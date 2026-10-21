@@ -12,7 +12,7 @@ from wrap.cli import setup_prover, execute_script
 from wrap.service import (
     Service, Target, AidaError, NotFound, InvalidRequest, LogicRefused, ContentRefused,
     Evaluation, WitnessEvaluations, GraphResult, LabelResult, TermResult, Rendering, Shared,
-    Tree, Inventory, Done,
+    Tree, Inventory, Done, LabellerTimeout,
 )
 
 
@@ -321,6 +321,18 @@ def test_long_commands_reach_fellowship(svc):
     state = s.send_command(f"theorem long : ({prop}).", include_ui=True)   # Fellowship itself
     assert "goal" in str(state.get("goals")) or state.get("goals")
     s.send_command("discard theorem.")
+
+
+def test_a_labeller_timeout_is_a_service_error(svc, monkeypatch):
+    # aida-labeller-timeout-error: no subprocess.TimeoutExpired reaches a caller
+    monkeypatch.setenv("ADF_BDD_TIMEOUT", "0.000001")
+    with pytest.raises(LabellerTimeout, match="ADF_BDD_TIMEOUT") as e:
+        svc.label("tweety", "preferred")
+    assert e.value.code == "adf_bdd_timeout" and e.value.stage == "label"
+    with pytest.raises(LabellerTimeout):
+        svc.evaluate("tweety", mode="credulous", semantics="preferred")
+    g = svc.graph("tweety", labels=True, semantics="preferred")
+    assert g.labels is None and "ADF_BDD_TIMEOUT" in g.labels_unavailable
 
 
 # -- importing (aida-scasp-importer-provenance) -----------------------------------

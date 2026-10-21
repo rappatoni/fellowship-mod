@@ -31,7 +31,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
 from core.ac.ast import FirstOrderNotSupported
-from core.comp.oracle import AdfBddNotFound
+from core.comp.oracle import AdfBddNotFound, AdfBddTimeout
 from core.dc.debate_graph import DebateCompileError, DebateGraph, canonical_prop, declaration_kinds
 from core.logging_util import artifact
 from wrap.prover import ProverError
@@ -101,6 +101,11 @@ class TooDeep(Refused):
 class LabellerMissing(AidaError):
     """adf-bdd is not installed: there is no labelling."""
     code = "adf_bdd_missing"
+
+
+class LabellerTimeout(AidaError):
+    """adf-bdd did not finish within ADF_BDD_TIMEOUT (aida-labeller-timeout-error)."""
+    code = "adf_bdd_timeout"
 
 
 class ContentRefused(Refused):
@@ -1092,7 +1097,7 @@ class Service:
                 result.labels, result.labelling = self._overlay(result.graph, semantics, mode, issue)
                 if result.labels is None:
                     result.labels_unavailable = result.labelling
-            except AdfBddNotFound as e:
+            except (AdfBddNotFound, AdfBddTimeout) as e:
                 # The graph needs no labeller; labels are an overlay.  But
                 # say loudly why they are missing - there is no fallback.
                 logger.warning("Labels unavailable for the graph view: %s", e)
@@ -1135,6 +1140,9 @@ class Service:
         except AdfBddNotFound as e:
             logger.error("Labelling refused for '%s': %s", target.text, e)
             raise LabellerMissing(str(e), stage="label", cause=e)
+        except AdfBddTimeout as e:
+            logger.error("Labelling refused for '%s': %s", target.text, e)
+            raise LabellerTimeout(str(e), stage="label", cause=e)
         return LabelResult(target, graph, semantics, found)
 
     # -- evaluation ----------------------------------------------------------
@@ -1198,7 +1206,7 @@ class Service:
                 try:
                     return on_shared(shared, name, **options)
                 except (EvaluationRefused, DebateCompileError, FirstOrderNotSupported,
-                        AdfBddNotFound, RecursionError):
+                        AdfBddNotFound, AdfBddTimeout, RecursionError):
                     raise
                 except Exception as e:
                     logger.warning("Evaluating '%s' from its shared debate failed (%s: %s); "
@@ -1221,6 +1229,9 @@ class Service:
         except AdfBddNotFound as e:
             logger.warning("Evaluation refused for '%s': %s", name, e)
             raise LabellerMissing(str(e), stage="evaluate", cause=e)
+        except AdfBddTimeout as e:
+            logger.warning("Evaluation refused for '%s': %s", name, e)
+            raise LabellerTimeout(str(e), stage="evaluate", cause=e)
         except (EvaluationRefused, DebateCompileError, FirstOrderNotSupported) as e:
             logger.warning("Evaluation refused for '%s': %s", name, e)
             raise EvaluationFailed(str(e), stage="evaluate", cause=e)
@@ -1388,7 +1399,7 @@ class Service:
         if graph is not None:
             try:
                 labels = grounded_labels(graph)
-            except AdfBddNotFound as e:
+            except (AdfBddNotFound, AdfBddTimeout) as e:
                 logger.warning("Tree for '%s' drawn without labels: %s", name, e)
                 unavailable = str(e)
         if which is not None:

@@ -126,4 +126,4 @@ def test_a_graph_names_its_labelling(svc):
     assert plain["labelling"] is None
     out = valid(to_json(svc.graph("tweety", labels=True, semantics="preferred", mode="credulous"),
                         svc.session))
-    assert out["aida"] == "1.1" and out["labelling"].startswith("preferred, credulous")
+    assert out["aida"] == "1.2" and out["labelling"].startswith("preferred, credulous")

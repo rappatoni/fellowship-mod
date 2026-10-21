@@ -28,7 +28,7 @@ from typing import Any, Dict, Optional
 
 from core.ac import ast as A
 
-VERSION = "1.1"
+VERSION = "1.2"
 
 
 def envelope(kind: str, **data) -> Dict[str, Any]:

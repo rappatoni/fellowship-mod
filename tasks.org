@@ -809,7 +809,8 @@ Fellowship's bare parse error. The names are checked for uniqueness
 already (README, "Names are unique per document"); the keyword list is
 in wrap/fellowship/lexer.mll.
 
-** BACKLOG Recover the prover session after a command times out
+** DONE Recover the prover session after a command times out
+CLOSED: [2026-10-22 Thu]
 :PROPERTIES:
 :ID:             aida-prover-timeout-desync
 :AREA:           phd
@@ -846,7 +847,26 @@ other timeout is set in wrap/ or core/) - and the next call, =k85=
 credulous, is refused with "You need to specify an identifier", again a
 reply out of step.
 
-** BACKLOG Report a labeller timeout as a service error
+Done 2026-10-22 (branch tweety-roundtrip). =ProverWrapper._await_reply=
+(wrap/prover.py): a command slower than =ACDC_TIMEOUT= is waited for
+=ACDC_GRACE= seconds more (default 300) with a warning, and its reply is
+then read as its own; if it still does not answer, the process is killed
+and =lost= is set, so every later send refuses with "the prover session
+is lost" instead of reading a reply out of step. The single-command and
+batch paths and the start-up wait use it; the interactive continuation
+(=allow_incomplete=) keeps the old behaviour. Restarting and replaying
+the document was not needed.
+Evidence: the call sequence of eval/tweety/compare.py on
+eval/tweety/aspic_random_01.fspy at the default 5 s: 237 of 237 calls
+pass (33 failed before). tests/test_prover_timeout.py: a 1 ms timeout
+still gives every command its own reply; a command Fellowship never
+answers loses the session and the next send is refused. README,
+wrap/README.md and docs/dui-integration.md describe ACDC_GRACE. Suite:
+2344 passed with the two batch-replay fakes adjusted (=lost= is a class
+attribute; start-up retries with the grace period only on a timeout).
+
+** DONE Report a labeller timeout as a service error
+CLOSED: [2026-10-22 Thu]
 :PROPERTIES:
 :ID:             aida-labeller-timeout-error
 :AREA:           phd
@@ -868,6 +888,14 @@ in 120 s, and the timeout surfaces as =subprocess.TimeoutExpired= from
 =core/comp/oracle.py:run_adf_bdd=. The cost itself is
 [[id:aida-multi-extension-labelling-cost]].
 
+Done 2026-10-22 (branch tweety-roundtrip). =core/comp/oracle.py=
+raises =AdfBddTimeout= (the timeout is =ADF_BDD_TIMEOUT=, default 120);
+=Service.label= and =evaluate= raise =LabellerTimeout= (code
+=adf_bdd_timeout=, stage label/evaluate), =graph= with labels and =tree=
+report the labels as unavailable. JSON 1.2 (the new code; docs version
+note, schema consts, examples and pins). Evidence:
+tests/test_service.py::test_a_labeller_timeout_is_a_service_error.
+
 ** BACKLOG Name the hypothesis of =elim NAME= on a goal written =~A=
 :PROPERTIES:
 :ID:             aida-elim-name-negation
@@ -888,6 +916,63 @@ Found 2026-10-21 (eval/REPORT.org part 6, Tweety's PlExample): on =~A=
 the hypothesis is named =H2=, so =axiom a.= later fails with "a is
 neither in your hypothesis nor in your conclusion". The name is Fellowship's
 choice for its primitive negation (=elim= builds mu'H:~A.<lambda H2:A...>).
+
+** BACKLOG Round-trip Tweety's arguments and debates, verified, with Tweety as a hammer
+:PROPERTIES:
+:ID:             aida-tweety-roundtrip
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         40:00
+:DEFERRALS:      0
+:OUTCOME:        A separate package tweety-aida (sibling repository, registered under the =acdc.importers= entry point) imports every Tweety reasoner's arguments and attacks one for one as AC/DC arguments (closed proof terms) and debates (rebut/undermine/undercut moves), exports them back, and agrees with Tweety per argument in labelling and evaluation on all Tweety example theories and on seeded random theories - except for differences that could not be encoded, each recorded in a divergence ledger with its reason; a library of the imported examples; Tweety usable as a hammer from AIDA.
+:VERIFY:         In tweety-aida: =pytest -m tweety= runs the fixture and random agreement checks and the round trips (IR -> AIDA -> IR, IR -> Tweety -> IR) for each finished family; the divergence ledger lists every remaining difference with its reason; in AIDA the hammer hook's tests ([[id:aida-tweety-hammer-hook]]) pass.
+:END:
+
+Planned 2026-10-22 with the author (plan in
+~/.claude/plans/shimmying-frolicking-finch.md; motivation:
+eval/REPORT.org part 6, whose translators write one argument per rule
+instance and compare literal verdicts only). Decisions: separate package;
+one Tweety argument = one closed AC term, one attack = one debate move;
+differences are first encoded (premise from a presumed source,
+transposition closure on export, preferences as undercuts, dialectical
+trees as debates) and only then recorded; the hammer takes the
+declarations (strict), a list of presumable formulae over the signature,
+and presumes every atomic proof and refutation (assertion by success,
+negation by failure).
+
+Phases:
+- [ ] 0: prerequisites [[id:aida-prover-timeout-desync]],
+  [[id:aida-labeller-timeout-error]]
+- [ ] 1: ASPIC+ end to end (bridge, IR, import, export, encodings,
+  fixtures, random, library, hammer)
+- [ ] 2: DeLP (dialectical trees as debates)
+- [ ] 3: ABA (flat and non-flat)
+- [ ] 4: deductive argumentation, simple PL logic
+- [ ] 5: abstract families (Dung, bipolar, SETAF, extended, claims, ADF)
+- [ ] 6: dialogues, causal
+
+** BACKLOG Let a hammer construct arguments from the declarations
+:PROPERTIES:
+:ID:             aida-tweety-hammer-hook
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         4:00
+:DEFERRALS:      0
+:OUTCOME:        Hammers register under an =acdc.hammers= entry point like importers; =Service.hammer(issue, reasoner, presumables)= and the command =hammer ISSUE with REASONER presuming F1, F2.= hand the document's declarations, the presumable formulae and the atomic presumptions (every atomic proof and refutation) to the hammer and register the arguments and debates it returns; the JSON envelope =hammer= is in the schema (minor version bump).
+:VERIFY:         tests/test_service.py and tests/test_syntax.py with a stub hammer (parse, refusals, registration, JSON); with tweety-aida installed, =hammer :Flies with aspic presuming Bird -> Flies.= on the Tweety penguin document registers the arguments for Flies and its contrary.
+:END:
+
+Part of [[id:aida-tweety-roundtrip]] (phase 1).
 
 ** DONE Never register a discarded argument or a refused declaration
 CLOSED: [2026-10-19 Mon]

@@ -425,7 +425,12 @@ environment variable for the whole session so a run leaves no files behind.
 
 - `FSP_ECHO_NOTES` (default `1`, i.e. on) — set to `0`/`false`/`no` to
   suppress echoing Fellowship's informational notes.
-- `ACDC_TIMEOUT` (default `5`) — seconds one Fellowship command may take.
+- `ACDC_TIMEOUT` (default `5`) — seconds one Fellowship command may take
+  before AIDA warns and waits `ACDC_GRACE` (default `300`) seconds more; a
+  command still unanswered then stops the prover, and the session refuses
+  every later call (no reply is read out of step).
+- `ADF_BDD_TIMEOUT` (default `120`) — seconds adf-bdd may take for one
+  labelling; beyond, the call fails with the error code `adf_bdd_timeout`.
 - `ACDC_TRANSPORT` (default `pipe`) — how AIDA talks to Fellowship: pipes,
   where commands of any length work; `pty` restores the old terminal, whose
   lines are limited to 1024 bytes on macOS.

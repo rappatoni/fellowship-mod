@@ -90,7 +90,8 @@ def _spawn(prover_cmd: str, env: dict):
     """The Fellowship process.  Pipes by default: a pty limits a line to
     1024 bytes in canonical mode (macOS), so a long command used to hang
     until the timeout (aida-transport-limits).  ACDC_TRANSPORT=pty keeps the
-    old pty; ACDC_TIMEOUT (seconds, default 5) bounds one command."""
+    old pty; ACDC_TIMEOUT (seconds, default 5) is how long one command may
+    take before AIDA warns and waits ACDC_GRACE more (ProverWrapper._await_reply)."""
     timeout = float(os.getenv("ACDC_TIMEOUT", "5"))
     if os.getenv("ACDC_TRANSPORT", "pipe").lower() == "pty":
         return pexpect.spawn(prover_cmd, encoding='utf-8', timeout=timeout, env=env)
@@ -109,6 +110,10 @@ TODO: Unified exception handling and logging.
 TODO: Consistent use of type annotations.
 TODO: Mechanism to declare a scenario of default assumptions.
     """
+    #: Why the process was given up, once a command got no reply even after
+    #: the grace period; every later send refuses with it, so that no call
+    #: reads a reply meant for an earlier command (aida-prover-timeout-desync).
+    lost: Optional[str] = None
     def __init__(self, prover_cmd, env: Optional[dict] = None, log_level: Optional[int] = None):
         if log_level is not None:
             logger.setLevel(log_level)
@@ -117,7 +122,11 @@ TODO: Mechanism to declare a scenario of default assumptions.
         env_used.setdefault("FSP_MACHINE", "1")
 
         self.prover = _spawn(prover_cmd, env_used)
-        self.prover.expect(REPLY_END)
+        # Start-up is not a command: a slow start is waited out (ACDC_GRACE).
+        try:
+            self.prover.expect(REPLY_END)
+        except PexpectTIMEOUT:
+            self.prover.expect(REPLY_END, timeout=float(os.getenv("ACDC_GRACE", "300")))
         # Pexpect sleeps for 50 ms before every send by default.  Fellowship is
         # already at a stable prompt here and does not perform password-style
         # terminal echo negotiation, so that defensive delay only adds linear
@@ -168,6 +177,41 @@ TODO: Mechanism to declare a scenario of default assumptions.
         #: The current document (wrap/document.py).  Fellowship starts in a
         #: fresh theory; ``new_document`` sets its logic (setup_prover).
         self.doc = Document()
+
+    def _await_reply(self, what: str) -> None:
+        """Wait for Fellowship's reply to ``what``.  A command that takes
+        longer than ACDC_TIMEOUT is waited for ACDC_GRACE seconds more
+        (default 300), with a warning: giving up earlier would leave the late
+        reply in the pipe, to be read as the answer to the next command.  If
+        it still does not answer, the process is killed and the session is
+        lost."""
+        if self.lost:
+            raise ProverError(self.lost)
+        try:
+            self.prover.expect(REPLY_END)
+            return
+        except PexpectTIMEOUT:
+            grace = float(os.getenv("ACDC_GRACE", "300"))
+            logger.warning("Fellowship has not answered %s within %s s (ACDC_TIMEOUT); "
+                           "waiting up to %s s more (ACDC_GRACE)", what, self.prover.timeout, grace)
+        try:
+            self.prover.expect(REPLY_END, timeout=grace)
+        except PexpectTIMEOUT as e:
+            self.lost = (f"the prover session is lost: Fellowship did not answer {what} within "
+                         f"ACDC_TIMEOUT + ACDC_GRACE seconds and was stopped; start a new session")
+            logger.error("%s", self.lost)
+            self._kill()
+            raise ProverError(self.lost) from e
+
+    def _kill(self) -> None:
+        proc = getattr(self.prover, "proc", None)
+        try:
+            if proc is not None:
+                proc.kill()
+            else:
+                self.prover.terminate(force=True)
+        except Exception:                               # already gone
+            pass
 
     # -- the document --------------------------------------------------------
 
@@ -280,9 +324,14 @@ TODO: Mechanism to declare a scenario of default assumptions.
     def _send(self, command: str, silent: int = 1, *, include_ui: bool = False, allow_incomplete: bool = False) -> Dict[str, Any]:
         stripped = command.strip()
         logger.log(5, ">> %s", stripped)
+        if self.lost:
+            raise ProverError(self.lost)
         try:
             self.prover.sendline(command)
-            self.prover.expect(REPLY_END)
+            if allow_incomplete:
+                self.prover.expect(REPLY_END)
+            else:
+                self._await_reply(f"command {stripped[:80]!r}")
         except PexpectTIMEOUT as e:
             if allow_incomplete:
                 # The prover may be waiting for a continuation line / trailing '.'
@@ -330,10 +379,12 @@ TODO: Mechanism to declare a scenario of default assumptions.
         block = "\n".join(cleaned)
         logger.log(5, ">> batch(%d)\n%s", len(cleaned), block)
         outputs: List[str] = []
+        if self.lost:
+            raise ProverError(self.lost)
         try:
             self.prover.send(block + "\n")
             for _cmd in cleaned:
-                self.prover.expect(REPLY_END)
+                self._await_reply(f"command {_cmd[:80]!r} of a batch")
                 outputs.append(self._reply())
         except PexpectTIMEOUT as e:
             logger.error("pexpect timeout on command batch %r: %s", cleaned, e)

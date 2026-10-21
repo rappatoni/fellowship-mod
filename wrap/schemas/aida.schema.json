@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "https://aida.example/schemas/aida-1.1.json",
- "title": "AIDA service results, version 1.1",
+ "$id": "https://aida.example/schemas/aida-1.2.json",
+ "title": "AIDA service results, version 1.2",
  "oneOf": [
   {
    "type": "object",
@@ -13,7 +13,7 @@
    ],
    "properties": {
     "aida": {
-     "const": "1.1"
+     "const": "1.2"
     },
     "kind": {
      "const": "error"
@@ -30,7 +30,7 @@
    ],
    "properties": {
     "aida": {
-     "const": "1.1"
+     "const": "1.2"
     },
     "kind": {
      "const": "graph"
@@ -61,7 +61,7 @@
    ],
    "properties": {
     "aida": {
-     "const": "1.1"
+     "const": "1.2"
     },
     "kind": {
      "const": "labellings"
@@ -93,7 +93,7 @@
    ],
    "properties": {
     "aida": {
-     "const": "1.1"
+     "const": "1.2"
     },
     "kind": {
      "const": "evaluation"
@@ -128,7 +128,7 @@
    ],
    "properties": {
     "aida": {
-     "const": "1.1"
+     "const": "1.2"
     },
     "kind": {
      "const": "evaluations"
@@ -152,7 +152,7 @@
    ],
    "properties": {
     "aida": {
-     "const": "1.1"
+     "const": "1.2"
     },
     "kind": {
      "const": "term"
@@ -175,7 +175,7 @@
    ],
    "properties": {
     "aida": {
-     "const": "1.1"
+     "const": "1.2"
     },
     "kind": {
      "const": "rendering"
@@ -199,7 +199,7 @@
    ],
    "properties": {
     "aida": {
-     "const": "1.1"
+     "const": "1.2"
     },
     "kind": {
      "const": "shared"
@@ -222,7 +222,7 @@
    ],
    "properties": {
     "aida": {
-     "const": "1.1"
+     "const": "1.2"
     },
     "kind": {
      "const": "tree"
@@ -248,7 +248,7 @@
    ],
    "properties": {
     "aida": {
-     "const": "1.1"
+     "const": "1.2"
     },
     "kind": {
      "const": "inventory"
@@ -267,7 +267,7 @@
    ],
    "properties": {
     "aida": {
-     "const": "1.1"
+     "const": "1.2"
     },
     "kind": {
      "const": "done"
@@ -287,7 +287,7 @@
    ],
    "properties": {
     "aida": {
-     "const": "1.1"
+     "const": "1.2"
     },
     "kind": {
      "const": "report"
@@ -316,7 +316,7 @@
    ],
    "properties": {
     "aida": {
-     "const": "1.1"
+     "const": "1.2"
     },
     "kind": {
      "const": "import"

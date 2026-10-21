@@ -9,7 +9,7 @@ Files
   - send_command(), machine payload parsing; the logic toggles, valid at the
     head of a document only.
   - Exceptions: ProverError, MachinePayloadError.
-  - Env: ACDC_TIMEOUT (seconds per command, default 5); FSP_MACHINE=1
+  - Env: ACDC_TIMEOUT (seconds per command before a warning, default 5), ACDC_GRACE (seconds more, default 300); FSP_MACHINE=1
     enables machine mode; FSP_ECHO_NOTES toggles note logging;
     ACDC_NO_RENDER=1 stops `graph ... show` and `tree` writing image/DOT files
     (ACDC_NO_OPEN=1 only stops the viewer).
@@ -41,7 +41,7 @@ Files
     Service.check(text) replays a whole document and reports on every
     command; Service.import_document() imports from another formalism.
 - serialize.py, schemas/aida.schema.json
-  - Versioned JSON for every result, error and report (`{"aida": "1.1",
+  - Versioned JSON for every result, error and report (`{"aida": "1.2",
     "kind": ...}`), terms as text and as trees; the JSON Schema describes it.
 - importers.py
   - The importer contract and the `acdc.importers` entry point (s(CASP):
