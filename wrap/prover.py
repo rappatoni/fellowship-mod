@@ -345,7 +345,12 @@ TODO: Mechanism to declare a scenario of default assumptions.
             raise ProverError(f"Prover I/O timeout (possible incomplete command): {e}") from e
         except PexpectEOF as e:
             logger.error("pexpect EOF on command %r: %s", command, e)
+            self.lost = "the prover session is lost: the Fellowship process ended; start a new session"
             raise ProverError(f"Prover I/O EOF: {e}") from e
+        except OSError as e:                     # BrokenPipeError: the process is gone
+            self.lost = "the prover session is lost: the Fellowship process ended; start a new session"
+            logger.error("%s (%s on command %r)", self.lost, type(e).__name__, command)
+            raise ProverError(self.lost) from e
 
         output = self._reply()
         logger.log(5, "<< %s", output)
@@ -391,7 +396,12 @@ TODO: Mechanism to declare a scenario of default assumptions.
             raise ProverError(f"Prover I/O timeout during command batch: {e}") from e
         except PexpectEOF as e:
             logger.error("pexpect EOF on command batch %r: %s", cleaned, e)
+            self.lost = "the prover session is lost: the Fellowship process ended; start a new session"
             raise ProverError(f"Prover I/O EOF during command batch: {e}") from e
+        except OSError as e:                     # BrokenPipeError: the process is gone
+            self.lost = "the prover session is lost: the Fellowship process ended; start a new session"
+            logger.error("%s (%s on a command batch)", self.lost, type(e).__name__)
+            raise ProverError(self.lost) from e
 
         logger.log(5, "<< batch %s", "".join(outputs))
         state: Optional[Dict[str, Any]] = None

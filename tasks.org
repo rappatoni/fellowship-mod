@@ -865,6 +865,12 @@ wrap/README.md and docs/dui-integration.md describe ACDC_GRACE. Suite:
 2344 passed with the two batch-replay fakes adjusted (=lost= is a class
 attribute; start-up retries with the grace period only on a timeout).
 
+Also 2026-10-22: a Fellowship process that has ended (killed, crashed)
+raised a raw =BrokenPipeError= from =send_command=; it now loses the
+session the same way (=ProverError= "the prover session is lost", every
+later call refused). tests/test_prover_timeout.py::
+test_a_dead_prover_loses_the_session.
+
 ** DONE Report a labeller timeout as a service error
 CLOSED: [2026-10-22 Thu]
 :PROPERTIES:
@@ -7342,6 +7348,16 @@ tasks below.
 with 2^n paths, type check on, median of three: n=8 label 0.72 s,
 evaluate 0.89 s; n=11 label 3.56 s, evaluate 8.80 s. Evaluation about
 doubles per level (eval/results/scaling.txt).
+
+2026-10-22 (tweety-aida, random ASPIC+ theories): a closed debate over
+9 imported arguments with 23 attacks (seed 4 of
+tweety_aida/families/aspic_random.py, transposition closure) labels
+its first debates in 1.5 s, the next one does not finish in 90 s: the
+time goes to =copy.deepcopy= under =oracle_terms._replace_free=
+(substitution), the debate term growing combinatorially; with the type
+check on, single Fellowship tactics of the replay exceed 5 s (binder
+names reach =alt696=). The registered arguments of the same theory label
+in under 0.2 s each.
 
 ** BACKLOG Remove the quadratic hot spots of the pipeline
 :PROPERTIES:

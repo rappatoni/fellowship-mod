@@ -43,3 +43,14 @@ def test_no_reply_even_after_the_grace_period_loses_the_session(slow_prover):
         p.send_command("theorem t : (A")            # Fellowship waits for the rest
     with pytest.raises(ProverError, match="session is lost"):
         p.send_command("declare B : bool.")         # refused, not answered out of step
+
+
+def test_a_dead_prover_loses_the_session(slow_prover):
+    p = slow_prover(5, 5)
+    p.send_command("declare A : bool.")
+    p.prover.proc.kill()
+    p.prover.proc.wait()
+    with pytest.raises(ProverError, match="session is lost"):
+        p.send_command("declare B : bool.")     # not a raw BrokenPipeError
+    with pytest.raises(ProverError, match="session is lost"):
+        p.send_command("declare C : bool.")
