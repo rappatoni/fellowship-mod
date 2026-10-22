@@ -952,17 +952,20 @@ and presumes every atomic proof and refutation (assertion by success,
 negation by failure).
 
 Phases:
-- [ ] 0: prerequisites [[id:aida-prover-timeout-desync]],
-  [[id:aida-labeller-timeout-error]]
-- [ ] 1: ASPIC+ end to end (bridge, IR, import, export, encodings,
-  fixtures, random, library, hammer)
+- [X] 0: prerequisites [[id:aida-prover-timeout-desync]],
+  [[id:aida-labeller-timeout-error]] (2026-10-22)
+- [-] 1: ASPIC+ end to end (bridge, IR, import, export, encodings,
+  fixtures, random, library, hammer) - all in place 2026-10-22; open:
+  the long random runs, the reverse-defeat cases the encoding leaves
+  unencoded, first-order theories
 - [ ] 2: DeLP (dialectical trees as debates)
 - [ ] 3: ABA (flat and non-flat)
 - [ ] 4: deductive argumentation, simple PL logic
 - [ ] 5: abstract families (Dung, bipolar, SETAF, extended, claims, ADF)
 - [ ] 6: dialogues, causal
 
-** BACKLOG Let a hammer construct arguments from the declarations
+** DONE Let a hammer construct arguments from the declarations
+CLOSED: [2026-10-22 Thu]
 :PROPERTIES:
 :ID:             aida-tweety-hammer-hook
 :AREA:           phd
@@ -979,6 +982,50 @@ Phases:
 :END:
 
 Part of [[id:aida-tweety-roundtrip]] (phase 1).
+
+Done 2026-10-22 (branch tweety-roundtrip). wrap/hammers.py (entry point
+=acdc.hammers=, contract in its docstring); =Service.hammer= registers
+the returned terms and debates, skips and notes a refused registration
+or move, drops a debate whose opening was refused; the command =hammer
+ISSUE with REASONER [presuming F1, F2].=; JSON =hammer= envelope (1.2).
+Evidence: tests/test_hammer.py (stub hammer: parse and refusals,
+registration, notes, dropped debate, schema, the command); with
+tweety-aida installed (editable, in .venv), =hammer Flies with aspic
+presuming Bird -> Flies.= on the penguin declarations registers 13
+arguments and 5 debates; tweety-aida tests/test_aspic.py
+::test_hammer_on_the_penguin. Suite: 2351 passed. README and
+docs/dui-integration.md describe it.
+
+** BACKLOG Register the printed refutation through a rule spelled with ~
+:PROPERTIES:
+:ID:             aida-register-negation-replay
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      no
+:URGENT:         no
+:EISENHOWER:     Q3
+:ICK:            2
+:EFFORT:         2:00
+:DEFERRALS:      0
+:OUTCOME:        A refutation that applies a declared rule spelled =B -> ~D= can be registered in the short shape AIDA prints, =μ'x:D.<r||b*x*_F_>=, or AIDA prints the shape it registers (Fellowship's =μ'x:D.<x||μ'y:D.<μth:~D.<r||b*th>||μ'h:~D.<h||y*_F_>>>=), so that a printed term registers again.
+:VERIFY:         =register x : D := "μ'x:D.<s_nd||fb*x*_F_>".= with =s_nd : (B -> ~D)= and =fb : (B)= registers, labels D[c] IN and evaluates to a value (now: "Where is the goal ?"); the same with =B -> D -> false= keeps working.
+:END:
+
+Found 2026-10-22 by the Tweety hammer (tweety-aida). The counterargument
+built with tactics evaluates and prints as =μ'x5:D.<s_nd||fb*x5*_F_>=,
+but registering exactly that term fails: the generated instructions end
+with an =elim= for =_F_= that Fellowship does not need, because
+eliminating the primitive =~D= consumes the falsum.
+=InstructionsGenerationVisitor._collect_autoclosed_falsum= knows that
+rule but checks only a head whose own type is =~A=; here =~D= is the
+head's type after one argument. Teaching it that makes =register=
+accept the term, but the graph's type check then refuses it: Fellowship
+reconstructs the wrapper form, so the short shape is not its term. The
+stored body is Fellowship's wrapper form (=μ'x5:D.<x5||μ'x:D.<μth:~D.<
+s_nd||fb*th>||μ'H1:~D.<H1||x*_F_>>>=); the printed form is a
+simplification. tweety-aida builds the wrapper form for user rules
+spelled with ~ and spells its own negations =X -> false=.
 
 ** DONE Never register a discarded argument or a refused declaration
 CLOSED: [2026-10-19 Mon]

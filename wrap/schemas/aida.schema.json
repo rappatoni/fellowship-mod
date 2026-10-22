@@ -43,7 +43,10 @@
     },
     "labelling": {
      "description": "Which labelling the graph's labels are (since 1.1): 'grounded labelling', or the semantics, the mode and how the labelling was chosen; null without labels.",
-     "type": ["string", "null"]
+     "type": [
+      "string",
+      "null"
+     ]
     },
     "diagnostics": {
      "$ref": "#/$defs/diagnostics"
@@ -376,6 +379,59 @@
      "$ref": "#/$defs/diagnostics"
     }
    }
+  },
+  {
+   "type": "object",
+   "required": [
+    "aida",
+    "kind",
+    "issue",
+    "reasoner",
+    "arguments",
+    "debates",
+    "notes",
+    "text",
+    "diagnostics"
+   ],
+   "properties": {
+    "aida": {
+     "const": "1.2"
+    },
+    "kind": {
+     "const": "hammer"
+    },
+    "issue": {
+     "type": "string"
+    },
+    "reasoner": {
+     "type": "string"
+    },
+    "arguments": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "debates": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "notes": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "text": {
+     "type": "string"
+    },
+    "diagnostics": {
+     "$ref": "#/$defs/diagnostics"
+    }
+   },
+   "description": "Arguments a hammer constructed for an issue and registered (since 1.2; wrap/hammers.py)."
   }
  ],
  "$defs": {

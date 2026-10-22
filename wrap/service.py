@@ -402,6 +402,26 @@ class ImportReport:
     diagnostics: List[Diagnostic] = field(default_factory=list)
 
 
+@dataclass
+class HammerReport:
+    """What a hammer constructed (wrap/hammers.py) and what of it the
+    document took: the arguments and debates registered, the notes of the
+    hammer and of every refused registration or move, and the fragment."""
+    issue: str
+    reasoner: str
+    arguments: List[str]
+    debates: List[str]
+    notes: List[str]
+    text: str
+    diagnostics: List[Diagnostic] = field(default_factory=list)
+
+    @property
+    def message(self) -> str:
+        head = (f"hammer {self.reasoner}: {len(self.arguments)} argument(s) and "
+                f"{len(self.debates)} debate(s) registered about {self.issue}")
+        return "\n".join([head] + [f"  note: {n}" for n in self.notes])
+
+
 #: Which of an argument's terms `term`/`render`/`tree` can show
 #: (aida-unfold-entrypoints).
 TERM_SELECTORS = ("registered", "enriched", "unfolded", "normal", "evaluated")
@@ -541,6 +561,55 @@ class Service:
         else:
             text, sources = result.to_fspy(name=name), None
         return ImportReport(language, text, sources, self.check(text))
+
+    @_operation
+    def hammer(self, issue: str, reasoner: str = "aspic", presumables=()) -> HammerReport:
+        """Let ``reasoner``'s hammer construct arguments for ``issue`` and its
+        contrary from the document's declarations and ``presumables`` (and
+        every atomic proof and refutation), then register them and their
+        debates here (tasks.org, aida-tweety-hammer-hook).  A registration or
+        move the document refuses is skipped and noted."""
+        from wrap.hammers import HammerNotFound, load_hammer, missing_hammer_message
+        try:
+            run = load_hammer(reasoner)
+        except HammerNotFound:
+            raise NotFound(missing_hammer_message(reasoner), stage="hammer")
+        s = self.session
+        declarations = {n: (getattr(d, "kind", "prop"), str(d)) for n, d in s.declarations.items()}
+        try:
+            result = run(declarations, list(presumables), issue)
+        except ValueError as e:
+            raise InvalidRequest(f"hammer: {e}", stage="hammer", cause=e)
+        notes = list(getattr(result, "notes", []))
+        arguments, debates = [], []
+        for name, conclusion, term in result.registrations:
+            try:
+                self.register(name, conclusion, term)
+                arguments.append(name)
+            except AidaError as e:
+                notes.append(f"{name} not registered: {e}")
+        for name, onus, deb_issue, moves in result.debates:
+            try:
+                self.start_debate(name, deb_issue, onus)
+            except AidaError as e:
+                notes.append(f"debate {name} not started: {e}")
+                continue
+            for argument, verb, target, _comment in moves:
+                try:
+                    self.move(argument, verb, target)
+                except AidaError as e:
+                    notes.append(f"debate {name}: move {argument} skipped: {e}")
+            try:
+                self.close_debate()
+                debates.append(name)
+            except AidaError as e:
+                # a debate whose opening was refused is dropped, not left open
+                notes.append(f"debate {name} dropped: {e}")
+                s.recording_debate = None
+                s.debates.pop(name, None)
+                if s.names.get(name) == "debate":
+                    s.names.pop(name)
+        return HammerReport(issue, reasoner, arguments, debates, notes, getattr(result, "text", ""))
 
     @_operation
     def set_typecheck(self, mode: str) -> Done:

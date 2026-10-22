@@ -445,6 +445,27 @@ def _p_projection(verb):
     return parse
 
 
+def _p_hammer(words, rest, text):
+    """hammer ISSUE with REASONER [presuming F1, F2] (wrap/hammers.py)."""
+    usage = "Use: hammer ISSUE with REASONER [presuming F1, F2]."
+    body = rest.strip()
+    issue, sep, after = body.partition(" with ")
+    if not sep or not issue.strip() or not after.strip():
+        raise SyntaxRefused(usage)
+    reasoner, _, more = after.strip().partition(" ")
+    presumables = []
+    more = more.strip()
+    if more:
+        if not more.startswith("presuming"):
+            raise SyntaxRefused(usage)
+        listed = more[len("presuming"):].strip()
+        presumables = [f.strip() for f in listed.split(",") if f.strip()]
+        if not presumables:
+            raise SyntaxRefused(usage)
+    return Command("hammer", text, args={"issue": issue.strip(), "reasoner": reasoner,
+                                         "presumables": presumables})
+
+
 def _p_tactic(words, rest, text):
     raise SyntaxRefused("`tactic` is gone: the wrapper has no tactics of its own "
                         "(tasks.org, aida-tactic-registration).")
@@ -485,6 +506,7 @@ COMMANDS = {
     "cedat": _p_cedat,
     "ct": _p_bare("close_debate", "Use: ct.  (short for cedat tempus.)"),
     "register": _p_register,
+    "hammer": _p_hammer,
     "decorate": _p_decorate,
     "adopt": _p_adopt,
     "graph": _p_query("graph"),

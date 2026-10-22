@@ -232,6 +232,28 @@ separate packages that register under the `acdc.importers` entry point (see
 .venv/bin/acdc --import scasp path/to/proof.json interactive
 ```
 
+### Hammers: arguments constructed by an external reasoner
+
+`hammer ISSUE with REASONER [presuming F1, F2].` hands the document's
+declarations to an external reasoner and registers the arguments it
+constructs for ISSUE and its contrary, with their debates, in the current
+document. Declared literals and implications of literals are its strict
+facts and rules; F1, F2 are formulas over the signature that may be
+presumed (a literal a premise, an implication a defeasible rule); every
+atomic proof and refutation may be presumed as well (assertion by success,
+negation by failure). Hammers are separate packages registered under the
+`acdc.hammers` entry point (see `wrap/hammers.py` for the contract); the
+ASPIC+ hammer is the `tweety-aida` package (TweetyProject's reasoner),
+reasoner `aspic`. A registration or move the document refuses is skipped
+and noted in the reply.
+
+```text
+declare Bird, Penguin, Flies : bool.
+declare bird : (Bird).
+declare penguins_dont_fly : (Penguin -> ~Flies).
+hammer Flies with aspic presuming Bird -> Flies.
+```
+
 ## Logging and environment variables
 
 ### CLI logging

@@ -164,6 +164,18 @@ labellings within `ADF_BDD_TIMEOUT` seconds, default 120), `content`.
 during the call (on results too). The reference adapter answers 404 for
 `not_found`, 422 for any other refusal.
 
+## Hammers
+
+`svc.hammer(issue, reasoner="aspic", presumables=[...])` lets an external
+reasoner construct arguments for `issue` and its contrary from the
+document's declarations (wrap/hammers.py; the `tweety-aida` package
+provides `aspic`) and registers them and their debates in the current
+document. The result, `HammerReport`, names the arguments and debates
+registered and carries the hammer's notes and every refused registration
+or move; `to_json` gives `{"kind": "hammer", "issue", "reasoner",
+"arguments", "debates", "notes", "text", "diagnostics"}`. An unknown
+reasoner is `not_found`, an issue the hammer cannot use `invalid`.
+
 ## Importing from s(CASP)
 
 With the `scasp-aida` package installed (it registers itself as an
@@ -181,8 +193,8 @@ described by `wrap/schemas/aida.schema.json` (JSON Schema 2020-12). The
 version follows semver: additions raise the minor version, changes the
 major one.
 
-- 1.2 (2026-10-22): the error code `adf_bdd_timeout`; a labeller timeout
-  was a raw exception before.
+- 1.2 (2026-10-22): the error code `adf_bdd_timeout` (a labeller timeout
+  was a raw exception before); the `hammer` result.
 - 1.1 (2026-10-20): a `graph` result names the labelling its labels are,
   `labelling` (a string, or null without labels): `"grounded
   labelling"`, or the semantics and mode asked for and how the labelling
