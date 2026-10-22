@@ -964,6 +964,29 @@ Phases:
 - [ ] 5: abstract families (Dung, bipolar, SETAF, extended, claims, ADF)
 - [ ] 6: dialogues, causal
 
+Phase 1 evidence (2026-10-22/23, tweety-aida at 6408bb7 and later):
+- Tweety's ASPIC+ examples (ex1-ex4, the programmatic one, an undercut
+  case), with and without their rule orders: every argument agrees with
+  Tweety per semantics (grounded, complete, preferred, stable), in
+  skeptical and credulous evaluation, in its closed debate, and in both
+  round trips (IR -> AIDA -> IR, IR -> Tweety -> IR).
+- Seeded random theories (tools/random_check.py; tests/
+  random_aspic_200.out, random_aspic_order_100.out): 200 without order -
+  183 agree, 10 strictly inconsistent (AIDA: exception, accepted), 2
+  restricted rebut, 5 inconclusive (labelling timeouts); 100 with order -
+  89 agree, 7 strictly inconsistent, 4 inconclusive; none unexplained.
+- Divergence ledger (tweety_aida/verify.py): strictly inconsistent
+  theory; restricted rebut (a firm strict argument against a strict-topped
+  one on defeasible parts: no attack in ASPIC+, AIDA's strict phase
+  decides; Tweety has no unrestricted rebut, so not encodable);
+  inconclusive timeouts; no stable extension compared on the document.
+- Encoded differences (to_aida.py): premises from presumed sources by a
+  presumed rule (asymmetric guard); transposition closure of the strict
+  rules on Tweety's side; one-sided defeats (preferences, restricted
+  rebut) as undercuts from the winner's premises and rule.
+- Tweety bug found: AspicAttack.determineAttackRelations skips self-
+  attacks (incoherent preferred extensions); the bridge keeps them.
+
 ** DONE Let a hammer construct arguments from the declarations
 CLOSED: [2026-10-22 Thu]
 :PROPERTIES:
