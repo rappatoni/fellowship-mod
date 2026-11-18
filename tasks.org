@@ -1704,6 +1704,11 @@ Pedro once =pedro : iota= and =farmer [pedro]= are stated.
   =test_a_declared_constant_proves_its_sort_and_is_an_alternative=,
   =test_a_counterargument_of_the_sort_node_contests_a_presumed_choice=.
 
+*Superseded 2026-11-18* by the author: the sort node is no longer
+generated automatically ([[id:aida-referents-no-sort-node]]).
+=exists x:foo, true= stays an ordinary statement; disputing
+inhabitation is an attack the critic builds.
+
 ** DONE Design: the scaffold at a witness position
 CLOSED: [2026-10-22 Thu]
 :PROPERTIES:
@@ -1857,7 +1862,8 @@ I understand this").
   that is where the argument's own conclusion is the issue: =?c= makes
   the issue owe a witness and the term open; =!c= rests on the presumed
   sort node and the term is a value. So =whistles [!c]= alone reads
-  "someone whistles".
+  "someone whistles". (2026-11-18: no sort node is generated any more,
+  [[id:aida-referents-no-sort-node]].)
 - /Are parameters needed?/ Yes, for two jobs open choices cannot do: a
   site about a binder's individual (peirce_fo's =sup= fills
   =[z?:Pub] |- Dr z? -> false=; there is no existential to support), and
@@ -1877,6 +1883,13 @@ I understand this").
   =(!w, R z !w)= is kept.
 - An open choice in an argument with parameters is
   [[id:aida-referents-choice-under-parameter]].
+- /Existential binders/ (checked 2026-11-18): a binder from an
+  existential eliminated on the left (=(x:ι).=) captures a scion's
+  parameter exactly as a universal binder does (=gen : rich [?a]= placed
+  at =rich x= with =?a := x=, giving =!IN:rich x=), and is offered as a
+  reading for a scion's =?= choice (=(x, !IN:rich x)=). The code treats
+  =LamdaFO= and =DestructTermsPairFO= alike (core/dc/debate_graph.py
+  =contextualise=, core/dc/unfold.py).
 
 ** BACKLOG Review: an open choice does not depend on its argument's parameters
 :PROPERTIES:
@@ -1991,7 +2004,8 @@ for the author to review:
 - /A borrowed reading rests on the sort node/, as its owner's choice
   does: if the sort is argued empty, the reading does not stand
   (sort_node.fspy's =empty= keeps =some_farmer_owed= from standing on
-  =some_farmer='s farmer).
+  =some_farmer='s farmer). Goes with the sort node, 2026-11-18
+  ([[id:aida-referents-no-sort-node]]).
 - /A =!= choice's alternatives take the document's kind/ also in the
   argument being unfolded; before, they kept the kind the argument
   wrote there.
@@ -2228,6 +2242,695 @@ would again be both). Directions:
   Needs a node that is not a proposition.
 Ties: today the scaffold keeps the top reading (the latest antecedent)
 when both stand; the alternative is to leave the pronoun undecided.
+
+** DROPPED Design: the sort node as a site that grounds an open choice
+CLOSED: [2026-11-18 Wed]
+:LOGBOOK:
+- State "DROPPED"    from "BACKLOG"    [2026-11-18 Wed] \\
+  Decided by the author: the sort node is no longer generated
+  automatically ([[id:aida-referents-no-sort-node]]), so there is no
+  gap between graph and term for a site to close. "AIDA is not an
+  automated prover": an attack on =exists x:foo, true= yields an
+  attack on =exists x:foo, t= for any =t=, which the critic writes as
+  an ordinary counterargument.
+:END:
+:PROPERTIES:
+:ID:             aida-referents-sort-site
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            3
+:EFFORT:         3:00
+:DEFERRALS:      0
+:OUTCOME:        The author decides whether an open choice takes its individual from a site of the sort node =exists x:foo, true= in the unfolded term, whose supporters (constants, earlier arguments' =!= choices, binders in scope) are its candidates, and settles the four questions below.
+:VERIFY:         The decision is written here; an implementation has its own task, with sort_node.fspy plus =declare pedro : iota.= and =empty= as a fixture whose unfolded term holds the sort site and evaluates as the decision states.
+:END:
+
+Found 2026-11-17, discussing the review of part 2 of the branch
+([[id:aida-referents-review-findings]]) with the author.
+
+/The gap./ A =!w= choice rests on the sort node in the graph
+(=_Compiler._choice= makes it a source of the argument's edge) but not
+in the unfolded term: the term holds =(!w, ...)= with =!w= a constant of
+the referent environment and no site for =exists x:foo, true=.
+Evaluation reads the sort node's label where it meets the pair
+(=Standing._open_choice=). A counterargument of the sort node is a
+marker on the node, not an edge (=empty : (exists x:iota, true). by
+default.=), and never enters the term: sort_node.fspy with =empty=
+evaluates =some_farmer= to =?UNDEC: exists x:iota, farmer x= although
+its unfolded term holds neither the sort node nor =empty=. The
+obligation "a witness for ?w of A" (OUT in evaluation by the same rule)
+has no site either.
+
+/Proposal/ (Claude, with the author's reading below). The unfolder
+takes the individual from a presumed (=!w=) or owed (=?w=) site of the
+sort node, eliminated on the left:
+#+begin_example
+μsome_farmer : ∃x:ι. farmer x .
+  ⟨ !s : ∃x:ι.⊤  ∥  (x:ι). μ'_:⊤. ⟨ (x, !1 : farmer x) ∥ some_farmer ⟩ ⟩
+#+end_example
+It types by cut, μ, μ', the pair and the existential left (=x= is free
+neither in the hypotheses nor in =∃y. farmer y=); the site =!1= is the
+node =[x:ι] ⊢ farmer x=, today's =[!x:ι] ⊢ farmer !x= up to naming. A
+supporter of the sort node is a pair carrying its witness, and reduction
+reads the body at it: =⟨(pedro, ⋆) ∥ (x:ι). ...⟩= reduces to
+=⟨(pedro, !1 : farmer pedro) ∥ some_farmer⟩=. The author, 2026-11-17:
+"some_farmer *might* then be about Pedro. If other individuals are
+around [they] also become supporters of that pronoun. So this is like a
+kind of grounding which assembles all the possible individuals that
+could be meant by !s."
+
+/The shape/ (corrected the same day; the first version is rejected
+below). The witness scaffold stays at the quantified statement, so that
+each reading's body decides as today; every element of it takes its
+individual from the sort statement through one template, for a
+supplier =V : ∃x:ι.⊤=:
+#+begin_example
+E[V] = μk:∃y:ι.farmer y. ⟨ V ∥ (x:ι). μ'_:⊤. ⟨ (x, !farmer x) ∥ k ⟩ ⟩
+#+end_example
+- The root, the individual still to be found, is =E[R]=: =R= is the
+  debate at the sort site, the presumed site =!s= (=?s= for a =?w=
+  choice) wrapped in an attack scaffold per counterargument of the sort
+  node and a support scaffold per closed argument that it is inhabited.
+- One alternative per supporter of the sort node: =E[(c, _T_)]= for a
+  declared constant (=(c, _T_)= is the term =sort_individuals= builds
+  today), =E[(z, _T_)]= under a binder =z=, and one with an earlier
+  argument's borrowed =!a=. =E[(c, _T_)]= reduces to =(c, !farmer c)=,
+  the reading at =c=.
+For sort_node.fspy with =declare pedro : iota.= and =empty=, built with
+the term-side support and attack scaffolds of =Unfolder._support= and
+=Unfolder._attack=:
+#+begin_example
+μsome_farmer:∃y.farmer y.
+ ⟨ μalt1:∃y.farmer y.⟨ E[R] ∥ μ'β1.⟨ μ_.⟨β1 ∥ alt1⟩ ∥ μ'_.⟨ E[(pedro,_T_)] ∥ alt1 ⟩⟩⟩
+ ∥ some_farmer ⟩
+R = μalt2:∃x:ι.⊤.⟨ !s ∥ μ'β2.⟨ μ_.⟨β2 ∥ μ'e:∃x:ι.⊤.⟨e ∥ !t⟩⟩ ∥ μ'_.⟨β2 ∥ alt2⟩⟩⟩
+#+end_example
+(=μ'e:∃x:ι.⊤.⟨e ∥ !t⟩= is =empty='s body, its presumed refutation.)
+Support of and attacks on inhabitation land at the root's sort site; a
+constant's reading is untouched by =empty=, its supplier being strict.
+This is the rule of [[id:aida-referents-individuals]]: the sort node "is
+a source only of the root alternative of a witness-position scaffold,
+the individual still to be found; a constant is its own strict
+witness". The grounding is literal: the alternatives are the sort
+node's supporters, each read into the same body. Nested choices nest,
+each with its scaffold inside the elements of the outer one. The dual
+for a universal on the left (=?w * e=) is not written out; nothing here
+is tested (types, replay, labels).
+
+/Rejected/ (the first version of this proposal, 2026-11-17): the sort
+site's own scaffold in place of the witness scaffold, root =!s= and
+alternatives =(c, _T_)=, with the body after it shared. A scaffold is
+decided by the label of what its alternative stands for, here a proof
+that the sort is inhabited, so the body's statements at each candidate
+(=farmer pedro=, =whistles= of the knight) would not enter:
+anaphora_silent.fspy could not fall back to the queen.
+
+How it meets the record:
+- What populates the sort node ([[id:aida-referents-individuals]],
+  OUTCOME: constants strictly, =!x:foo= by default, bound variables
+  locally) is the candidate list of [[id:aida-referents-anaphora]]
+  (declared constants, other arguments' =!= choices, binder entries in
+  scope), read as supporters: =(c, ⋆)=, an earlier argument's presumed
+  individual, =(z, ⋆)= under =z=.
+- [[id:aida-referents-witness-scaffold]] unified "a witness for ?x" with
+  the sort node; the implementation deviated
+  ([[id:aida-referents-individuals]], Done) because a label said IN
+  where evaluation said open. With the sort node a site of the term that
+  reason may go (not checked).
+- The alternatives would be read off the sort node's supporters instead
+  of the candidate lists of =Unfolder._alternatives=, and the root's
+  sort site in the term replaces the label lookup of
+  =Standing._open_choice=; the dependence of a =?= choice's constants on
+  =graph.sorts= (finding 5 of [[id:aida-referents-review-findings]])
+  goes with them.
+- Graph and term agree: =empty= is one more counterargument at =!s=.
+
+A variant without the flow of the witness, should grounding not be
+wanted: the site states a witness-free atom "ι is inhabited",
+=⟨ !s : I_ι ∥ μ'_:I_ι. ⟨ (!x, !1 : farmer !x) ∥ some_farmer ⟩ ⟩=;
+=empty= attacks it and a constant proves it without choosing anyone,
+but it is not the ordinary statement =exists x:foo, true= the decision
+of 2026-10-21 names.
+
+Questions for the author:
+1. /Which reading wins./ Grounding assembles the candidates; the body's
+   sites at each candidate (=farmer pedro=, ...) decide.
+   [[id:aida-referents-anaphora]] splits by sigil: for =!w= (an
+   indefinite) a candidate wins only where its statement is argued
+   elsewhere, else the root stands, a new individual; for =?w= (a
+   pronoun) the root is owed, a candidate must win, and each
+   candidate's sites take the kind the argument wrote. The sigil would
+   then be the onus of the root alone.
+2. /Whether a merely declared constant counts./ Under grounding every
+   declared constant supports the sort node and is a candidate; whether
+   it wins is question 1. Finding 5 of
+   [[id:aida-referents-review-findings]] in this form.
+3. /Order./ A scaffold keeps one alternative on top (today the latest
+   antecedent); support gives a set, so the order of the alternatives
+   built from the sort node's supporters has to be defined.
+4. /Size./ The scaffold grows with the individuals and multiplies with
+   nested choices (accepted 2026-10-22: "that's life"). Only stated
+   individuals support the sort node, never constructed terms such as
+   =father pedro=, so the candidates stay finite (unlike findings 6 and
+   7 of [[id:aida-referents-review-findings]]).
+
+Open technical points: Fellowship replay of an unfolded term whose =x=
+is bound by the elimination rather than declared in the referent
+environment; the evaluator's class for a normal form whose root is the
+presumption =!s=; borrowed readings ("a borrowed reading rests on the
+sort node", [[id:aida-referents-anaphora]]) take the same route.
+
+** BACKLOG Remove the automatic sort node
+:PROPERTIES:
+:ID:             aida-referents-no-sort-node
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         3:00
+:DEFERRALS:      0
+:OUTCOME:        No node or edge for =exists x:foo, true= is generated for a =!w= choice, a parameter or a declared constant; evaluation no longer reads a sort node's label at an open choice; the witness scaffold reads a sort's constants from the declarations; disputing inhabitation is a counterargument the critic writes, which reaches a choice through ordinary edges and terms.
+:VERIFY:         sort_node.fspy: =some_farmer= stays a value against =empty= alone, presumed or strict; with =no_farmer= (below) it is open (UNDEC) against a presumed =empty= and an exception whose normal form shows =none= against a strict one; the three sort-node tests of tests/test_discourse_referents.py are rewritten to these results; the document of finding 5 of [[id:aida-referents-review-findings]] gives =w= the same verdict with and without =any=; the suite and the perf tests pass.
+:END:
+
+Decided by the author 2026-11-18, after the comparison of two
+encodings of a sort site ([[id:aida-referents-sort-site]], dropped):
+"AIDA is not an automated prover. Given a denial of/an attack on exists
+x:iota, true, one can derive an attack on exists x:iota, t for arbitrary
+formulae t. This then just becomes another attack on the existential.
+So why have a scaffold at all, just let the user build such attacks
+manually? [...] In other words, we can get rid of the sort node as an
+automatically generated object." Reverses the third point of
+[[id:aida-referents-individuals]] (any use of =!x:foo= presumes the
+sort node); =exists x:foo, true= stays an ordinary statement.
+
+The attack the critic writes, for sort_node.fspy:
+#+begin_example
+counterargument no_farmer : (exists x:iota, farmer [x]).
+elim x.
+cut (exists x:iota, true) s.
+elim [x].
+elim.
+by default.
+dixi.
+#+end_example
+
+Checked 2026-11-18 (Claude, in a script; the code is unchanged): with
+the =!w= branches of =_Compiler._choice= (core/dc/debate_graph.py:1763)
+and =Standing._open_choice= (core/comp/standing.py:156) patched off,
+=some_farmer= of sort_node.fspy evaluates to:
+| against                     | node generated (today)     | node off, with =no_farmer=                       |
+|-----------------------------+----------------------------+--------------------------------------------------|
+| nothing                     | value                      | value                                            |
+| presumed =empty=            | open, =?UNDEC=             | open, =?UNDEC= (same)                            |
+| strict =empty= (=moxia none=) | open, =?OUT=, no trace why | exception; =none= is in the normal form          |
+With the node off and =empty= alone, =some_farmer= stays a value. With
+the node off, the defeat comes from an edge and a term, so the gap
+between graph and term the dropped task described closes by removal.
+
+What goes: the =!w= branch of =_Compiler._choice=, the =!w= branch of
+=Standing._open_choice= (and with it the duplicate noted among the nits
+of [[id:aida-referents-review-findings]]), =sort_individuals= and
+=graph.sorts= (debate_graph.py:1653, 434, 756), =referents.sort_statement=
+if nothing else uses it; =Unfolder._constants= (core/dc/unfold.py:514)
+reads the declarations instead; the comment at unfold.py:1170 and the
+core/dc README. The obligation "a witness for ?w of A" (=witness_key=)
+is untouched.
+
+Effects on the record:
+- Findings 4 and 5 of [[id:aida-referents-review-findings]] go:
+  nothing depends any more on a registration or on some =!= choice
+  having created the node. Reading the constants from the declarations
+  offers every declared constant of the sort to a =?= choice, as today
+  once the node exists; whether a merely declared constant should count
+  stays open (it was question 2 of the dropped task).
+- The sigil on a parameter ([[id:aida-referents-anaphora]]: "=!c= rests
+  on the presumed sort node") differs only where the parameter's own
+  argument is the issue: =?c= open, =!c= a value.
+- "A borrowed reading rests on the sort node"
+  ([[id:aida-referents-anaphora]], 2026-10-22) goes: sort_node.fspy's
+  =empty= no longer keeps =some_farmer_owed= from standing on
+  =some_farmer='s farmer. Whether an attack on the owner's existential
+  reaches a borrowed reading is not checked.
+- Disputing inhabitation goes through attacks like =no_farmer=;
+  supplying it goes through the explicit inhabitation cut of
+  [[id:aida-referents-param-sigils]].
+
+** BACKLOG Design: the sigil of a parameter
+:PROPERTIES:
+:ID:             aida-referents-param-sigils
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            3
+:EFFORT:         5:00
+:DEFERRALS:      0
+:OUTCOME:        The author confirms the reading of =?= and =!= on a parameter and the two decisions below, and settles the open questions; then they are implemented: a =?= parameter is generic and never receives a =?= choice, a =!= parameter is never instantiated and is an antecedent, a =?= parameter as the issue is a value, and a statement about a =!= parameter is scoped to its argument.
+:VERIFY:         =foo : farmer [?x]. by default.= alone is a value; =farmer [!x]= is not instantiated at =pedro=, and a =?= choice resolves to its =!x=; two arguments' =farmer [!x]= and a counterargument =farmer [!y]= are three nodes; a pronoun resolving to a =!x= its owner identified with =pedro= is about =pedro=; in the =some=/=foo= example below =[?x:iota] ⊢ farmer ?x= is not labelled IN; the inhabitation example gives the results of its table; =P [?z]= falls instance by instance and =forall x:iota, P [x]= only through an attack like =no= (counter_instance.fspy); the suite and the perf tests pass.
+:END:
+
+Worked out with the author 2026-11-18, after it turned out that =!= and
+=?= on a parameter make almost no difference today (the parameter-sigil
+note under [[id:aida-referents-review-findings]]). Two earlier proposals
+of the same day are superseded by this one: =!= for the arbitrary case
+and =?= for a pronoun, and dropping the sigil in this position.
+
+/The reading/ (the author): "arg : farmer [!x] is about a concrete
+individual whose existence is presumed. It cannot be substituted (that
+might substitute in *another* individual!), but it can serve as a
+supporter for another node farmer [?x] and can itself be supported by an
+open choice (which is about figuring out what individual !x refers to).
+arg : farmer [?x] is about an individual that has to be supplied by the
+context (i.e. arbitrary). It behaves like the current parameter."
+| | =farmer [?x]= | =farmer [!x]= |
+|-+---------------+---------------|
+| about | any individual the context supplies | one individual presumed to exist |
+| closest to | a universal | an existential whose witness has a name |
+| substitution | instantiated at supplied individuals | never instantiated |
+| flow | down: supports or attacks its instances | up: an antecedent; a =?= choice resolves to =!x=, whose statement supports that reading |
+| identity | none, each use stands alone | identified with an earlier individual by a witness scaffold, as a =!= choice is today |
+| falls | instance by instance | as a whole |
+A =!= parameter is then an open choice whose individual is exported by
+name. The identification (Claude's extrapolation from =!= choices,
+confirmed by the author): with =farmer [pedro]= argued, =arg='s =!x=
+can turn out to be =pedro=; it is one reading, not a copy per
+individual, so =!x= still denotes one individual. So in both positions
+=!= means the argument introduces an individual and =?= that the context
+supplies one: any, for a parameter; one, resolved, for an open choice.
+The problem of making a pronoun refer to one individual only goes away:
+the particular individual is never instantiated, and a pronoun is
+identified with it by resolving to the name =!x=.
+
+/The reconciliation/ (the author): =?x= is the same in both positions;
+what differs is the claim built on it. "foo : farmer [?x]. by default.
+should be IN. But it needs an inhabitation proof or be discharged to make
+an existential IN." A generic statement holds even when nobody is
+supplied (vacuously, in an empty domain); an existential needs a
+supplied individual, which is the obligation "a witness for ?x of A"
+(=witness_key=; OUT while nothing supplies one, so the edge it is a
+source of fails). Inhabitation is supplied by the explicit cut:
+#+begin_example
+argument some : (exists x:iota, farmer [x]).
+cut (exists x:iota, true) e.
+next.
+elim y.
+cut (exists x:iota, farmer [x]) g.
+elim [y].
+next.
+axiom.
+dixi.
+#+end_example
+=foo : farmer [?x]. by default.= is captured at the binder =y=
+(=?x := y=). Checked 2026-11-18 (Claude):
+| added to =some= | =some= evaluates to |
+|-----------------+---------------------|
+| nothing, or =foo= only | open, =?OUT= (the inhabitation statement is owed) |
+| =foo= + =inh : (exists x:iota, true). by default.= | value, =⟨!IN:∃x:ι.⊤ ∥ (y:ι).μ'b1:⊤.⟨(y, !IN:farmer y) ∥ some⟩⟩= |
+| =foo= + =inh= by =elim [pedro]. elim.= | value, =(pedro, !IN:farmer pedro)= |
+| =foo= + presumed =inh= + =empty= | open, =?UNDEC= |
+Decided by the author: not through the witness scaffold. "The support
+via ?x and an inhabitation proof works, just not through the witness
+scaffold." An inhabitation argument stays unconnected to an =elim [?x]=
+written without the cut: it is not in that argument's issue graph, so it
+supplies no alternative (checked: =arg : [?x:iota] (exists x:iota,
+farmer [x]). elim [?x]. by default.= stays open with =inh= before or
+after it, with =!z= or =pedro=).
+
+/Decision 1/ (the author): a =?= parameter as the issue is a value, as
+=forall x:iota, farmer [x]. by default.= is. Today =rich [?a]= alone is
+open (=?OUT:rich ?a=) because =require_witnesses= owes a witness for
+=?a=; it no longer does for a =?= parameter.
+
+/Decision 2/ (the author): a parameter receives constants, binder
+variables, =!= individuals and other parameters, never a =?= choice.
+This revises the decision of 2026-10-21 under
+[[id:aida-referents-instantiation]] ("another argument's
+witness-position referents (support without an individual)"). Shown
+2026-11-18: with =some : [?x:iota] (exists x:iota, farmer [x]). elim
+[?x]. next.= and =foo : farmer [?a]. by default.=, =foo= is placed at
+the body (=?a := ?x=), so =[?x:iota] ⊢ farmer ?x= is IN, while "a
+witness for ?x of some" and =exists x:iota, farmer x= stay OUT and
+=some= stays open. The author: once placed it is tied to the choice and
+"cannot be captured from above. So there is -- I think -- no way for it
+to ever be IN as a supporter." Each alternative is its own reading,
+where the generic statement is matched again. So the support never
+contributes; the only visible effect is the IN on the body node.
+
+What changes:
+- =DebateGraph.instantiate= and =Unfolder._lineups= skip =!=
+  parameters.
+- =Unfolder._introduced= (core/dc/unfold.py) accepts =!= parameters as
+  antecedents; today an argument with parameters introduces none.
+- =require_witnesses= (core/dc/debate_graph.py) owes no witness for a
+  =?= parameter.
+- Matching gives no =?= choice to a parameter.
+- A statement about a =!= parameter is scoped to its argument, as a
+  statement about an open choice already is (=referents.rigid=);
+  statements about =?= parameters stay one node up to renaming. Today
+  =key("farmer !x") == key("farmer ?y")= (tests/test_discourse_referents.py),
+  which also causes the order dependence noted under
+  [[id:aida-referents-review-findings]]. Keeping the sigil in the key
+  is not enough (corrected 2026-11-18): =a1 : farmer [!x]=, =a2 :
+  farmer [!x]= and =counterargument c : farmer [!y]= are about three
+  individuals unless a reading identifies them; one node would make
+  "someone is a farmer" and "someone is not" contradict each other.
+- An identification holds for every argument that borrows the name: if
+  the owner's =!x= is identified with =pedro=, a pronoun resolving to
+  =!x= is about =pedro=. Today it is not (under
+  [[id:aida-referents-review-findings]], 2026-11-18).
+- Fixtures that use a =!= parameter generically switch to =?=:
+  =no_self_biting= and =self_biting_is_odd= (=[!z:iota] bites [!z]
+  [!z]=) in tests/discourse/self_biting.fspy, self_biting_argued.fspy
+  and tests/anaphora/multiple_dynamic.fspy (the author's, untracked).
+  conrad_peter.fspy and beat_lattice.fspy already write =?=.
+
+Open questions (found 2026-11-18, reviewing the design; its invariants
+are [[id:aida-referents-invariants]]):
+- /A =!= parameter next to =?= parameters./ In =owns [?x] [!d]=, is the
+  donkey one for everybody or one per =?x=? The same question as for an
+  open choice in [[id:aida-referents-choice-under-parameter]], now for
+  =!= parameters. The per-instance reading stays first-order: a
+  function symbol applied to the parameter (=d(x)=), no type depending
+  on a term; matching then meets such terms.
+- /Compound terms./ Decision 2 does not say whether a parameter
+  receives a compound term such as =father conrad=. Logically it should;
+  termination then has to come from invariant I6 of
+  [[id:aida-referents-invariants]], not from refusing compound terms.
+
+Background, checked 2026-11-18 (two constants =c=, =d=, the strict
+counterexample =not_c : P [c]=, uses =uc : R c=, =ud : R d=):
+=gen : P [!z]= (as today) falls instance by instance: =not_c= defeats
+=uc= only, =ud= and =gen= stay values, and =no= (counter_instance.fspy)
+does not touch =gen=. =everyone : forall x:iota, P [x]. by default.=
+used at =c= and =d= is not brought down by =not_c= alone (=ud= stays a
+value); with =no= added it falls as a whole: =everyone= an exception,
+=P d= and the universal OUT, =ud= open.
+
+** BACKLOG Invariants of the referent design
+:PROPERTIES:
+:ID:             aida-referents-invariants
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         4:00
+:DEFERRALS:      0
+:OUTCOME:        The author confirms or revises the invariants below; each confirmed invariant has a fixture test that pins it, or a linked task whose fix makes that test pass.
+:VERIFY:         One test per confirmed invariant in tests/test_discourse_referents.py, named after it; the tests of the invariants marked held pass, the others are linked from the task that fixes them; the suite passes.
+:END:
+
+Proposed by Claude 2026-11-18, reviewing the design of
+[[id:aida-referents-param-sigils]] and [[id:aida-referents-no-sort-node]]
+at the author's request. In short: =?= is a variable, =!= a name; the
+position of a variable fixes its quantifier (in the conclusion, every
+supplied individual; only at a witness position, one supplied
+individual, resolved).
+| invariant | the design | today |
+|-----------+------------+-------|
+| I1 /Position fixes the quantifier/: =?= in the conclusion ranges over every individual the context supplies; =?= only at a witness position is one supplied individual, resolved by a witness scaffold; =!= anywhere names one individual presumed to exist | held | broken: on parameters the sigils make no difference |
+| I2 /A name is one individual/: a =!= name is the same individual in its argument and wherever borrowed; two arguments' names are different individuals unless a reading identifies them; an identification holds for every borrower | held after the correction of 2026-11-18 (statements about =!= parameters scoped to their argument) | broken: see the identity finding under [[id:aida-referents-review-findings]] |
+| I3 /Direction of flow/: from a generic statement to its instances; from a statement about a candidate to a particular (by a reading); never from an instance to a generic statement | held | held for generic statements |
+| I4 /Only supplied individuals/: a parameter receives supplied individuals (constants, binder variables, =!= names, other parameters) and terms built from them, never an unanswered =?= choice | held (decision 2) | broken: the rule of 2026-10-21 under [[id:aida-referents-instantiation]] |
+| I5 /Vacuity asymmetry/: a generic statement needs no individual; an existential, or any reading that needs an individual, is IN only with a supplied one; a =!= name supplies one by presumption | held (decision 1, the explicit inhabitation cut) | broken: a =?= parameter as the issue is open; the sort node |
+| I6 /Finite, no search/: below | not covered | broken: findings 6 and 7 |
+| I7 /Order independence/: verdicts do not depend on the order of =declare= and =argument=, nor on how many arguments were registered, except that antecedents come before | held for findings 4, 5 and the sigil that follows the node, once the sort node goes and =!= statements are scoped | broken: findings 4, 5, 7; the sigil follows the node |
+| I8 /Graph and term agree/: every acceptance condition is an edge with a term; labels equal evaluation classes | better (no sort node) | three divergences not explained: =?w= under an inhabitation binder; =drinker_referent='s first labelling; =peirce_fo_closed='s UNDEC |
+| I9 /Inheritance with exceptions/: an instance with nothing of its own takes its generic statement's label; an attack at one instance reaches only that instance | held | held (the counter-instance comparison under [[id:aida-referents-param-sigils]]) |
+
+I6 /no new targets/ (proposal; the decision is open under findings 6
+and 7 of [[id:aida-referents-review-findings]]):
+- The nodes are fixed by what is written: arguments' conclusions and
+  premises as written, generic ones included.
+- Instantiation adds edges between written statements only; a copy
+  placed at an instance adds its premises as sources, never as targets.
+- Covering applies only to a reading's own statement; a placed
+  argument's premises are ordinary sites.
+- Bound: at most (generic statements × written statements) instance
+  edges, each found by one match (matching is one-sided); the work is
+  polynomial in the size of the document. Cycles can remain; they are
+  ordinary cycles of the graph.
+- Refinement (untested): a copy's premise takes the label of the
+  written generic premise it instantiates, so that =rich_fathers : Rich
+  [father ?z]= still supports =heir='s premise one step down, without
+  new nodes.
+- The price is decision (a) of [[id:aida-discourse-referents]] ("AIDA
+  is not an automated prover"): to chain =heir= twice, the author writes
+  the intermediate step. No depth limit is involved.
+
+** BACKLOG Review findings on part 2 of the referent branch (2026-11-17)
+:PROPERTIES:
+:ID:             aida-referents-review-findings
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            3
+:EFFORT:         6:00
+:DEFERRALS:      0
+:OUTCOME:        Each finding below is fixed with a fixture test that fails before the fix, or the author decides it is intended; findings that need a decision wait for it.
+:VERIFY:         The documents given per finding become fixtures with the results the fix or decision states; the suite passes; the perf tests pass after changes to instantiation or unfolding.
+:END:
+
+A cloud review (ultrareview) of =discourse-referents= against =fd7b5a3=
+(commits =f26bc02=..=b2d5847=, 69 files), 2026-11-17: seven findings and
+three nits. "Reproduced" means Claude ran the document given with this
+checkout's Fellowship (=ACDC_FSP= set to =wrap/fellowship/fsp=; the
+main checkout's binary refuses referents); "checked" means read in the
+code only.
+
+1. /Shared checklist misreads context-side markers/ (checked).
+   =wrap/service.py:1422= reads every marker as =KIND:PROP=
+   (=partition(":")=), but =core/dc/share.py:290= writes context-side
+   sites as =PROP:?= / =PROP:!=: =render ... checklist|pruefschema
+   shared= prints "to be shown: ?" for a refutation site and shows a
+   presumed one as owed; a statement with a colon (=forall x:S, ...=)
+   is cut. Fix: build the line from (statement, side, kind).
+2. /A renamed witness entry loses its base/ (checked).
+   =Entry.with_= (=core/ac/referents.py:124=) does not pass =base=, so a
+   choice renamed =?u_2= where =?u= is taken keys its statements
+   =w#A:?u_2= instead of =w#A:?u= (also =unfold.py:889=,
+   =debate_graph.py:173, 450=). Fix: =base=self.base=.
+3. /=!x= and =?x= compile differently; =!x= crashes/ (reproduced).
+   =_mentions_referent= (=core/dc/debate_graph.py:1621=) tests for =?=
+   only. =b : [!x:iota] q. cut (exists x:iota, farmer [x]) h. elim [!x].
+   by default. by default.= gives the edge =b.p1 → exists x:iota, farmer
+   x= with term =(!x, !1.1.1 : farmer !x)=; with =?x= there is none.
+   Adding =c : r. cut (exists x:iota, farmer [x]) k. next. by default.=,
+   evaluating =c= fails: "Fellowship rejected the unfolded term for 'c':
+   Symbol !x undefined" (=b.p1= placed without =b='s referent
+   environment). Which spelling is right depends on
+   [[id:aida-referents-open-horns]] (step 0); the crash is a bug either
+   way.
+4. /Constants prove their sort only after a registration/ (checked).
+   =sort_individuals= runs only in =document_add=
+   (=wrap/prover.py:832=): a =declare c : foo.= after the last argument
+   and closed-scope debates (=debate_graph=) get no strict constant
+   edge, so verdicts depend on the order of =declare= and =argument=.
+   Goes with =sort_individuals= ([[id:aida-referents-no-sort-node]],
+   2026-11-18).
+5. /A =?= choice gets constants only if some =!= choice exists/
+   (reproduced; recorded 2026-10-22 under [[id:aida-referents-anaphora]]
+   as "a gap, not a decision"). =declare pedro : iota.=, =everyone :
+   farmer [?z]. by default.=, =w : [?x:iota] (exists x:iota, farmer
+   [x]). elim [?x]. by default.=: =w= is open; adding the unrelated =any
+   : [!y:iota] (exists x:iota, farmer [x]). elim [!y]. by default.=
+   makes =w= the value =(pedro, !IN:farmer pedro)=. The reviewer's fix
+   (read the constants from the declarations) would implement the
+   unfiltered reading; whether a declared constant answers at all is
+   question 2 of [[id:aida-referents-sort-site]]. 2026-11-18: the
+   constants are to be read from the declarations
+   ([[id:aida-referents-no-sort-node]]); the filtering question stays
+   open.
+6. /Unfolding recurses without bound through a generic argument/
+   (reproduced). =_covering= (=core/dc/unfold.py:286=) covers a
+   statement no argument states and then the placed argument's premises
+   again. =declare conrad : person.=, =heir : Rich [?x]. cut (Rich
+   [father ?x]) h. next. by default.=, =w : [?u:person] (exists
+   x:person, Rich [x]). elim [?u]. next.= plus an unrelated =!y=
+   argument (finding 5 hides it otherwise): =evaluate w= raises
+   =RecursionError= (not =TooDeep=). Discussed 2026-11-17: recursive
+   covering is backward chaining over generic arguments with function
+   symbols, whose termination is undecidable in general (it stops at a
+   stated base, runs forever without one); matching stays one-sided, so
+   unification is not the issue; decision (a) of
+   [[id:aida-discourse-referents]]: "AIDA is not an automated prover".
+   The author: a depth limit is not the answer. Option (Claude): cover
+   only a reading's own statement (what anaphora needs) and treat the
+   placed argument's premises as ordinary sites.
+7. /Instances pile up with every registration/ (reproduced).
+   =DebateGraph.instantiate= (=core/dc/debate_graph.py:555=) stops at 6
+   rounds per call but keeps the nodes earlier calls added. =heir=
+   followed by n unrelated arguments: the deepest instance has 7+6n
+   =father=, nodes 8, 15, 22, 36, 64 for n = 0, 1, 2, 4, 8, one "still
+   growing" warning per registration. Same root as 6, forwards.
+   [[id:aida-referents-instantiation]] says edges go "only between
+   statements some argument states"; =instantiate= treats premises it
+   created as targets. Option (Claude, untested): only statements some
+   argument states are targets, created premises are sources only; the
+   target set is then fixed by the document, the fixpoint ends without a
+   bound, and the graph no longer depends on how many arguments were
+   registered (conrad_peter, beat_lattice, counter_instance must keep
+   their verdicts).
+   Proposal for 6 and 7 together (Claude, 2026-11-18): invariant I6 of
+   [[id:aida-referents-invariants]] (no new targets), which joins the two
+   options above. The design of [[id:aida-referents-param-sigils]] does
+   not solve 6 and 7 by itself: =!= parameters drop out of
+   instantiation, and decision 2 cuts finding 6 at its first step (the
+   root reading =Rich ?u=), but the chain that starts at a constant
+   (the reading =Rich conrad=, =heir='s premise =Rich (father conrad)=,
+   and so on) remains.
+- Nits: =strict.instance_edges= compiles the debate a second time
+  (=core/dc/strict.py:494=); =merge= re-instantiates from scratch on
+  every registration; =Standing._open_choice= duplicates
+  =_Compiler._choice= (its =!w= branch goes with
+  [[id:aida-referents-no-sort-node]]).
+
+*** Found 2026-11-17 in the discussion (for the author's review)
+
+- /The sigil on a parameter./ =gen : farmer [?z]. by default.= against
+  =farmer [!z]=, in six uses: only where =gen= itself is the issue do
+  they differ (=?z= open, =!z= a value). Instantiated at a constant, a
+  binder, a witness position, under a counter-instance, and with the
+  sort argued empty, they agree. The record says =!c= "rests on the
+  presumed sort node"; the code presumes it only for open choices: a
+  =!z= parameter creates no sort node, and an argument that the sort is
+  empty leaves =gen= IN. Moot once the node goes
+  ([[id:aida-referents-no-sort-node]]).
+  For a counterargument the sigil makes no difference even as the
+  issue (2026-11-18). Against =r : (forall x:iota, rich [x]). elim x.
+  by default.=, =c : rich [?a]. by default.= and =c' : rich [!a]. by
+  default.= (both counterarguments) give the same node =[x!:iota] ⊢ rich
+  x!= (=r='s site), the same presumption markers on both sides of it,
+  the same attack scaffold at =rich x= in =r='s unfolded term, =r= open
+  (=?UNDEC: forall x:iota, rich x=), and =c= and =c'= each open as the
+  issue, =μ'alt1:rich ?x.⟨alt1 ∥ OUT:rich ?x?⟩=, =c'= also shown with
+  =?x=. Not explained: seen from =r= the clash at =rich x= (a
+  presumption against a presumption) is UNDEC, seen from =c= the same
+  node's refutation side is OUT.
+- /The sigil follows the node, not the argument/ (2026-11-18). Keys
+  ignore the sigil, so an issue takes the spelling of whichever argument
+  created the node first: with =r : (forall x:iota, rich [x]). elim x.
+  by default.= registered first, =c' : rich [!a]. by default.= (a
+  counterargument) evaluates as =rich ?x=, open; alone it is a value.
+  Goes with keys that keep the sigil
+  ([[id:aida-referents-param-sigils]]).
+- /A =?= choice under an inhabitation binder stays open/ (2026-11-18,
+  not explained). The hand-written inhabitation argument of
+  [[id:aida-referents-param-sigils]] with =elim [?w].= in place of
+  =elim [y].=, plus =foo : farmer [?x]= and =inh= proved by =pedro=: the
+  witness scaffold offers =y=, the reading's body =farmer y= is
+  supported by =foo=, yet the argument is open (=?OUT=). A scion's =?b=
+  placed under a binder does resolve to it. Guess (Claude, unchecked):
+  the graph's OUT for "a witness for ?w of some" decides the top
+  scaffold although the term discharges the witness through =y=.
+- /A =!b= scion under a binder collapses/ (2026-11-18, not explained).
+  =w : [!b:iota] (exists y:iota, rich [y]). elim [!b]. by default.=
+  placed at a site =exists y:iota, rich y= under a universal or an
+  existential binder =x= of =r=: =x= is offered as a reading, but =r='s
+  normal form is just =!IN:= on its whole conclusion. With =?b= the
+  reading =(x, !IN:rich x)= shows.
+- /An identification does not reach borrowers/ (2026-11-18, invariant
+  I2 of [[id:aida-referents-invariants]]). sort_node.fspy preceded by
+  =declare pedro : iota.= and =fp : farmer [pedro]. by default.=:
+  =some_farmer= evaluates to =(pedro, !IN:farmer pedro)=, its =!x=
+  identified with Pedro, but the pronoun =some_farmer_owed= resolves to
+  =some_farmer='s individual as =(!x, !IN:farmer !x)=, not to Pedro.
+  Without =pedro= both are =(!x, !IN:farmer !x)=.
+- /Parameters and first-order Peirce./ tests/discourse/peirce_fo_closed.fspy
+  (new): peirce_fo.fspy with =sup='s referent statement replaced by the
+  closed universal =forall x:Pub, Dr x -> false=, which =a= cuts on and
+  instantiates at =z=. Alone, =a= evaluates to =!IN: forall z:Pub, ...=,
+  a value by presumption: =sup='s presumed site stays under its own
+  binder =x=, so =a='s =g : Dr z= captures nothing (capture happens at
+  placement); peirce_fo gives the classical proof. With =not_c=
+  (strictly refuting =Dr c -> false=) and =no : [?c:Pub] (forall x:Pub,
+  Dr [x] -> false)=, peirce_fo is unchanged and the closed version is
+  open, UNDEC (not OUT as in counter_instance.fspy; not explained). So
+  the note "peirce_fo can do without the parameter by cutting on the
+  closed universal" (under [[id:aida-referents-anaphora]], found
+  2026-10-22) holds for filling the site, not for the result. No
+  fixture proves first-order Peirce or the drinker without a parameter
+  argument, open choices included. A design option (untested): when a
+  closed universal is placed at a cell =z * ...=, substitute =z= into
+  its binder before capture, as for a parameter.
+- /drinker_referent labels./ The first labelling marks =a='s claim and
+  its owed continuation under =y= OUT, while =a= evaluates to a value
+  without markers; not explained.
+- /drinker_closed.fspy's comment/ calls its =peirce= presumed; with a
+  bare =dixi= it is owed (recorded 2026-10-20). Presumed (=by
+  default.=), =a= stays open: it owes the claim's continuation under
+  =y=.
+
+** BACKLOG A refused argument header still starts recording
+:PROPERTIES:
+:ID:             aida-referents-refused-header
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            1
+:EFFORT:         1:00
+:DEFERRALS:      0
+:OUTCOME:        When Fellowship does not open the theorem for an =argument= (or =counterargument=) header, AIDA refuses the header with Fellowship's reason, records nothing, and the corrected header can be given at once.
+:VERIFY:         A test sends the session below: the header without sorts is refused, nothing is being recorded, the corrected header starts recording and =elim [!x].= applies; the suite passes.
+:END:
+
+Found by the author 2026-11-18 at the prompt; reproduced by Claude with
+=acdc --interactive= and this checkout's Fellowship:
+#+begin_example
+lk.
+declare iota : type.
+declare A : iota -> bool.
+argument test : [!x,!y] exists x:iota, A x.
+  Prover note: The sort of the referent !x cannot be inferred: give it, as in [!x:SORT].
+  Started recording argument 'test' with conclusion 'exists x:iota, A x'.
+argument test : [!x:iota,!y:iota] exists x:iota, A x.
+  refused: 'test' is still being recorded; end it with `dixi.` (or `qed.`) first.
+elim [!x].
+  Prover note: Where is the goal ?
+dixi.
+  refused: 'test': a step left Fellowship with no theorem open; an argument's steps cannot include `discard theorem.`, `qed.` or other commands that end the proof.
+#+end_example
+After that =dixi.= the corrected header works, so the way out exists,
+but nothing points to it, and its message blames steps that were never
+given. Fellowship's refusal is right (=!x= is a witness-only referent,
+=!y= is unused, so their sorts must be given).
+
+Cause: =Interpreter._open= (=wrap/interpreter.py=, around line 293)
+treats only a =ProverError= from the =theorem= command as a failure.
+Fellowship reports the failed sort inference as a note
+(=wrap/fellowship/core.ml:401=), so nothing is raised and recording
+starts with no theorem open. Either Fellowship reports it as an error,
+or =_open= checks that the returned state has a goal and otherwise
+refuses and releases the name (as it does on a =ProverError=). Other
+notes that refuse a header may take the same path.
+
+A second case, found 2026-11-18 (Claude, with the test helper
+=session=): a free variable, neither a declared constant, a referent
+nor bound by a binder. Fellowship answers =theorem a : (farmer [x]).=
+with the note "Symbol x undefined" and stays idle; =argument a : farmer
+[x]. by default. dixi.= starts recording and only =dixi.= is refused,
+with the same "no theorem open" message. Likewise for a free variable
+inside the header, =(farmer [y] -> Q) -> Q=. Without brackets,
+=farmer x= is a parse error, raised as a =ProverError= and refused
+correctly. The VERIFY test should cover this case too.
 
 * Specification and verification
 

@@ -1,0 +1,30 @@
+# First-order Peirce without a parameter: peirce_fo.fspy with sup's
+# referent statement Dr ?x -> false replaced by the closed universal
+# forall x:Pub, Dr x -> false (tasks.org, "Are parameters needed?" under
+# aida-referents-anaphora). a cuts on the universal, leaves it owed and
+# instantiates it at z on the left; sup states it closed, under its own
+# binder x.
+lk.
+# Referents are instantiated on the unfolded route only, for now.
+pipeline unfolded.
+declare Pub : type.
+declare Dr : Pub -> bool.
+argument a : (forall z:Pub, ((Dr [z] -> false) -> Dr [z]) -> Dr [z]).
+elim z.
+elim f.
+cut ((Dr [z] -> false) -> Dr [z]) g.
+axiom f.
+elim.
+cut (forall x:Pub, Dr [x] -> false) u.
+next.
+elim [z].
+axiom u.
+axiom g.
+dixi.
+argument sup : (forall x:Pub, Dr [x] -> false).
+elim x.
+elim p.
+cut (Dr [x]) m.
+axiom p.
+by default.
+dixi.
