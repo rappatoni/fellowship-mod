@@ -1,0 +1,22 @@
+# Mechanism B of the graph/term correspondence (tasks.org,
+# aida-referents-review-findings, 2026-11-19): a pair that is not one
+# side of a cut has no proposition.  r owes an existential under its
+# binder x and chooses its witness with ?w.  Enrichment types a pair only
+# from the command it is cut against or from an enclosing pair; directly
+# under the lambda nothing types it, so the compiler adds no witness
+# obligation for ?w and the unfolder no witness scaffold.  The graph
+# labels r's conclusion IN (foo supports rich ?w), the term is open (?w
+# is never supplied), and x is never offered as a reading.
+# tests/test_adequacy.py lists r under "IN => value".
+lk.
+pipeline unfolded.
+declare iota : type.
+declare rich : iota -> bool.
+argument r : [?w:iota] (forall x:iota, exists y:iota, rich [y]).
+elim x.
+elim [?w].
+next.
+dixi.
+argument foo : rich [?a].
+by default.
+dixi.
