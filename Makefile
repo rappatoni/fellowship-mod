@@ -6,7 +6,7 @@ PIP := $(VENV)/bin/pip
 ADF_BDD_VERSION := 0.3.0
 ADF_BDD := $(VENV)/bin/adf-bdd
 
-.PHONY: venv install reset-venv cli test test-perf lint format typecheck binlink clean adf-bdd
+.PHONY: venv install reset-venv cli test test-perf test-tm lint format typecheck binlink clean adf-bdd
 
 # Create the venv only if none exists: re-running `python3 -m venv` over a
 # venv made by a different interpreter (e.g. uv's 3.12 vs Homebrew's 3.14)
@@ -41,6 +41,11 @@ test: install
 # The performance tests (pytest marker `perf`): run sparingly.
 test-perf: install
 	$(VENV)/bin/pytest -q -m perf tests
+
+# The Tableau Machine difference tests (pytest marker `tm`; tests/tm): the
+# course's and GLIF's implementations run by path, see tests/tm/tmlib.py.
+test-tm: install
+	$(VENV)/bin/pytest -q -m 'tm and not slow' tests/tm
 
 lint: install
 	$(VENV)/bin/ruff check core pres wrap tests

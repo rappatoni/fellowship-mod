@@ -1,0 +1,96 @@
+% Overlay for the course's model generator (fol.elpi, FAU SymNLProj), used by
+% the Tableau Machine difference tests (tests/tm, tasks.org
+% aida-tm-difference-tests).  fol.elpi is not modified; this file is
+% accumulated *before* it, so that its clauses take precedence over fol's
+% catch-all `atomic _` and over the fall-through clauses of `modgen`.
+%
+% It adds what the course lacks and the LBS notes and AIDA share:
+% - the chapter 5 pronoun rule: a pronoun denotes an individual already
+%   present, never a new witness (`pron Ref S A`);
+% - sorted quantifiers (`sall S A`, `sex S A`), and an indefinite that
+%   records its individual (`sexi Ref S A`).
+% Sorts are unary facts (p1 S X), asserted for every named individual before
+% the discourse and for every witness when it is introduced.  A sorted
+% quantifier ranges over the individuals whose sort fact is already on the
+% branch and says nothing about the others.  A pronoun or indefinite records
+% the individual it takes as the fact (p1 Ref X).
+
+type pron id -> id -> (ii -> oo) -> oo.
+type sall id -> (ii -> oo) -> oo.
+type sex id -> (ii -> oo) -> oo.
+type sexi id -> id -> (ii -> oo) -> oo.
+type sguard id -> ii -> oo -> oo.
+
+atomic (pron _ _ _) :- !, fail.
+atomic (sall _ _) :- !, fail.
+atomic (sex _ _) :- !, fail.
+atomic (sexi _ _ _) :- !, fail.
+atomic (sguard _ _ _) :- !, fail.
+
+simplify (pron R S A) (pron R S A2) :- !, pi x \ simplify (A x) (A2 x).
+simplify (sall S A) (sall S A2) :- !, pi x \ simplify (A x) (A2 x).
+simplify (sex S A) (sex S A2) :- !, pi x \ simplify (A x) (A2 x).
+simplify (sexi R S A) (sexi R S A2) :- !, pi x \ simplify (A x) (A2 x).
+simplify (sguard S X A) (sguard S X A2) :- !, simplify A A2.
+
+getconsts (pron _ _ A) L :- !, getconsts (A placeholder) L0, listDel L0 placeholder L.
+getconsts (sall _ A) L :- !, getconsts (A placeholder) L0, listDel L0 placeholder L.
+getconsts (sex _ A) L :- !, getconsts (A placeholder) L0, listDel L0 placeholder L.
+getconsts (sexi _ _ A) L :- !, getconsts (A placeholder) L0, listDel L0 placeholder L.
+getconsts (sguard _ _ A) L :- !, getconsts A L.
+
+subst X Y (pron R S A) (pron R S A2) :- !, pi x \ subst X Y (A x) (A2 x).
+subst X Y (sall S A) (sall S A2) :- !, pi x \ subst X Y (A x) (A2 x).
+subst X Y (sex S A) (sex S A2) :- !, pi x \ subst X Y (A x) (A2 x).
+subst X Y (sexi R S A) (sexi R S A2) :- !, pi x \ subst X Y (A x) (A2 x).
+subst X Y (sguard S Z A) (sguard S Z2 A2) :- !, subst_i X Y Z Z2, subst X Y A A2.
+
+% the individuals of sort S on the branch (each once)
+type csorted id -> list marked -> list ii -> prop.
+csorted _ [] [].
+csorted S [mT (p1 S X) | R] Xs :- !, csorted S R Xs0, cadd X Xs0 Xs.
+csorted S [_ | R] Xs :- csorted S R Xs.
+type cadd ii -> list ii -> list ii -> prop.
+cadd X L L :- std.mem! L X, !.
+cadd X L [X | L].
+
+% the pronoun rule (notes, TVpAna): one branch per individual of the sort
+% already on the branch; never a new witness
+modgen [mT (pron R S P) | Rest] (extra UF HB WN I O) :- !,
+    csorted S I Xs, std.mem Xs X,
+    modgen [mT (p1 R X), mT (P X) | Rest] (extra UF HB WN I O).
+modgen [mF (pron R S P) | Rest] (extra UF HB WN I O) :- !,
+    csorted S I Xs, std.mem Xs X,
+    modgen [mT (p1 R X), mF (P X) | Rest] (extra UF HB WN I O).
+
+% a sorted universal: every individual of the sort now, and (guarded) every
+% witness introduced later
+modgen [mT (sall S A) | Rest] (extra UF HB WN I O) :- !,
+    csorted S I Xs,
+    std.map Xs (x \ y \ y = mT (A x)) Bonus,
+    std.append Bonus Rest Rest2,
+    modgen Rest2 (extra [(x \ sguard S x (A x)) | UF] HB WN I O).
+modgen [mT (sguard S X A) | Rest] (extra UF HB WN I O) :-
+    std.mem! I (mT (p1 S X)), !, modgen [mT A | Rest] (extra UF HB WN I O).
+modgen [mT (sguard _ _ _) | Rest] E :- !, modgen Rest E.
+modgen [mF (sguard S X A) | Rest] (extra UF HB WN I O) :-
+    std.mem! I (mT (p1 S X)), !, modgen [mF A | Rest] (extra UF HB WN I O).
+modgen [mF (sguard _ _ _) | Rest] E :- !, modgen Rest E.
+modgen [mF (sall S A) | Rest] E :- !, modgen [mT (sex S (x \ neg (A x))) | Rest] E.
+modgen [mF (sex S A) | Rest] E :- !, modgen [mT (sall S (x \ neg (A x))) | Rest] E.
+modgen [mF (sexi _ S A) | Rest] E :- !, modgen [mT (sall S (x \ neg (A x))) | Rest] E.
+
+% a sorted existential: an individual of the sort already present, or a new
+% witness (with the course's limit of 5)
+modgen [mT (sex S A) | Rest] (extra UF HB WN I O) :-
+    csorted S I Xs, std.mem Xs X, modgen [mT (A X) | Rest] (extra UF HB WN I O).
+modgen [mT (sex S A) | Rest] (extra UF HB WN I O) :- !,
+    WN2 is WN + 1, WN2 =< 5, W = wit WN,
+    applyAll UF (uf \ mT (uf W)) Bonus, std.append Bonus Rest Rest2,
+    modgen [mT (p1 S W), mT (A W) | Rest2] (extra UF [W | HB] WN2 I O).
+modgen [mT (sexi R S A) | Rest] (extra UF HB WN I O) :-
+    csorted S I Xs, std.mem Xs X, modgen [mT (p1 R X), mT (A X) | Rest] (extra UF HB WN I O).
+modgen [mT (sexi R S A) | Rest] (extra UF HB WN I O) :- !,
+    WN2 is WN + 1, WN2 =< 5, W = wit WN,
+    applyAll UF (uf \ mT (uf W)) Bonus, std.append Bonus Rest Rest2,
+    modgen [mT (p1 S W), mT (p1 R W), mT (A W) | Rest2] (extra UF [W | HB] WN2 I O).

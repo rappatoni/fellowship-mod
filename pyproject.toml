@@ -34,5 +34,7 @@ wrap = ["schemas/*.json"]
 # default run; run them sparingly, with `make test-perf` or `pytest -m perf`.
 markers = [
     "perf: performance test - size and growth on generated documents; run sparingly (pytest -m perf)",
+    "tm: Tableau Machine difference test - needs AIDA_TM_COURSE, AIDA_TM_GLIF, AIDA_TM_ELPI, AIDA_TM_ELPI_OLD (make test-tm)",
+    "slow: takes minutes; left out of make test-tm",
 ]
-addopts = "-m 'not perf'"
+addopts = "-m 'not perf and not tm'"
