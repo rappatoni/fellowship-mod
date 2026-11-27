@@ -601,6 +601,8 @@ def document_issue_graph(source: DebateGraph, issue, strict_edges=(), name: str 
     used = {issue} | {(s.key, s.side) for e in kept for s in e.sources}
     graph = DebateGraph()
     graph.declarations = getattr(source, "declarations", None)
+    graph.mentions = getattr(source, "mentions", None)
+    graph.names = getattr(source, "names", None)
     graph.quiet = True                     # copied edges were logged when compiled
     for edge in kept:
         if edge.role == "argument":

@@ -214,6 +214,7 @@ class Unfolder:
         #: aida-referents-review-findings)
         self._walking = []
         self._reading = []
+        self._mentions_cache = None
         self._by_target = {}
         for edge in graph.edges:
             if edge.role == "subargument" and not self.expose:
@@ -455,15 +456,20 @@ class Unfolder:
           where a site of ``body`` mentioning ``wname`` stands (``read``:
           a site's proposition as written here); for a ``?`` choice every
           constant of the sort;
-        - the ``!`` open choices of earlier arguments (``_introduced``),
-          those a statement is about likewise, for a ``?`` choice all,
-          in document order; each with a witness entry of its owner, so
-          that statements about it are its owner's;
+        - the ``!`` individuals of the other arguments (``_introduced``),
+          before and after the choosing one, those a statement is about
+          likewise, for a ``?`` choice all; each with a witness entry of its
+          owner, so that statements about it are its owner's;
+
+          both ordered by mention (``_by_mention``: anaphora above
+          cataphora, the nearest on top in each, unmentioned declared names
+          at the bottom);
         - the variables binders introduced in scope (``fo``), outermost
-          first so that the innermost is on top.
+          first so that the innermost is on top of everything.
 
         tasks.org, aida-referents-witness-scaffold, aida-referents-anaphora
-        (2026-10-22)."""
+        (2026-10-22), aida-referents-candidate-order (decided 2026-11-25,
+        implemented 2026-11-27)."""
         asked = not referents.is_presumed(wname)
         introduced = self._introduced(sort, owner)
         constants, borrowed = [], []
@@ -500,12 +506,17 @@ class Unfolder:
         binders = [e[0] for e in fo
                    if not referents.is_witness(e) and e[1] is not None and sort_text(e[1]) == sort]
         taken = {e[0] for e in fo} | {e[0] for e in self._fo_here} | {wname} | set(binders)
-        out = [(c, None) for c in constants if c not in binders]
+        constants = [c for c in constants if c not in binders]
+        out = []
         # an individual borrowed already, by an enclosing scaffold: the
         # same entry, under the same name
         known = {(e.owner, e.base): e for e in (*fo, *self._fo_here)
                  if referents.is_witness(e) and getattr(e, "base", None)}
-        for choice_owner, name in borrowed:
+        for item in self._by_mention(constants, borrowed, owner):
+            if isinstance(item, str):
+                out.append((item, None))
+                continue
+            choice_owner, name = item
             entry = known.get((choice_owner, name))
             if entry is not None:
                 out.append((entry[0], entry))
@@ -519,6 +530,62 @@ class Unfolder:
             out.append((shown, referents.Entry(shown, sort, "witness", choice_owner, base=name)))
         return out + [(b, None) for b in binders]
 
+    def _mention_index(self):
+        """(argument -> its place, constant -> [(place, position)],
+        (owner, ! name) -> [(place, position)]) from the statements each
+        argument writes (``DebateGraph.mentions``, registration order)."""
+        if self._mentions_cache is None:
+            mentions = getattr(self.graph, "mentions", None) or {}
+            order = {name: i for i, name in enumerate(mentions)}
+            names, rigid = {}, {}
+            for name, i in order.items():
+                for j, (key, text) in enumerate(mentions[name]):
+                    for tok in dict.fromkeys(re.findall(r"[A-Za-z_][\w']*", str(text))):
+                        names.setdefault(tok, []).append((i, j))
+                    for who, nm in dict.fromkeys(re.findall(r"w#(\w+):([!?]\w+)", str(key))):
+                        rigid.setdefault((who, nm), []).append((i, j))
+            self._mentions_cache = (order, names, rigid)
+        return self._mentions_cache
+
+    def _by_mention(self, constants, borrowed, owner):
+        """The candidates in the decided order, bottom of the stack first
+        (tasks.org, aida-referents-candidate-order, the author 2026-11-25):
+        names and ``!`` individuals alike, placed by their mention - any
+        statement of an argument, its place in the document; anaphora
+        (mentioned in or before the choosing argument; the nearest is the
+        latest, within one argument the later written) above cataphora
+        (mentioned only after it; the nearest is the earliest); a name
+        mentioned before and after counts by its nearest earlier mention;
+        the declared names nothing mentions at the bottom, by their written
+        declaration order.  Binder variables go above all (the caller).  The
+        order changes only the reading evaluation keeps, never a label.
+        Returns one list, names (str) and borrowed individuals ((owner,
+        name)) interleaved.  Without the document's mentions (a graph
+        compiled from a term) the order is left as found: names, then
+        borrowed individuals."""
+        order, names, rigid = self._mention_index()
+        head = (owner or "").split(".", 1)[0]
+        if head not in order:
+            return list(constants) + list(borrowed)
+        here = order[head]
+        declared = list(getattr(self.graph, "names", None) or ())
+
+        def rank(mentioned, decl_pos):
+            if not mentioned:
+                return (0, decl_pos, 0)
+            before = [m for m in mentioned if m[0] <= here]
+            if before:
+                place, pos = max(before)
+                return (2, place, pos)
+            place, pos = min(m for m in mentioned if m[0] > here)
+            return (1, -place, -pos)
+
+        ranked = [(rank(names.get(c, ()), declared.index(c) if c in declared else -1), 0, c)
+                  for c in constants]
+        ranked += [(rank(rigid.get(b, ()) or [(order.get(b[0], -1), 0)], -1), 1, b) for b in borrowed]
+        ranked.sort(key=lambda item: item[0])
+        return [c for _r, _k, c in ranked]
+
     def _introduced(self, sort, owner=None) -> list:
         """The individuals introduced before ``owner``, (argument, name) in
         document order: the ``!`` open choices of sort ``sort`` of the
@@ -531,7 +598,11 @@ class Unfolder:
                        for e in self.graph.edges if e.term is not None}
         for name, env in self.graph.referent_envs.items():
             if name == owner:
-                break
+                # cataphora as well as anaphora: every other argument's
+                # individuals are candidates; their order is by mention
+                # (``_by_mention``; the author 2026-11-25, tasks.org
+                # aida-referents-candidate-order)
+                continue
             if name not in conclusions:
                 continue
             stated = referents.mentioned(conclusions[name])

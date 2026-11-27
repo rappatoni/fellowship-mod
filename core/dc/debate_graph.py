@@ -437,6 +437,12 @@ class DebateGraph:
         #: it (tasks.org, aida-referents-no-sort-node; no sort node is
         #: generated any more).
         self.declarations = None
+        #: the statements each argument writes ({name: [(key, statement)]},
+        #: registration order) and every name taken, in written order: live
+        #: references set by the document (wrap/document.py), None for a graph
+        #: compiled from a term (tasks.org, aida-referents-candidate-order)
+        self.mentions = None
+        self.names = None
 
     # -- construction -------------------------------------------------------
 
@@ -790,6 +796,10 @@ class DebateGraph:
             self.asserted.setdefault((key, side), set()).update(kinds)
         if self.declarations is None:
             self.declarations = getattr(other, "declarations", None)
+        if self.mentions is None:
+            self.mentions = getattr(other, "mentions", None)
+        if self.names is None:
+            self.names = getattr(other, "names", None)
         self.edges.extend(e for e in other.edges
                           if e.role != "weakening" and e.generic is None and not self._holds(e))
         self.has_contexts = self.has_contexts or getattr(other, "has_contexts", False)

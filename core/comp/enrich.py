@@ -40,19 +40,25 @@ def _under_universal_introduction(node) -> None:
     Mechanism B of tasks.org aida-referents-review-findings (decided a bug
     2026-11-25): without it a pronoun's choice written inside a universal
     argument had no statement, no witness obligation and no candidates."""
-    while isinstance(node, LamdaFO) and node.prop:
+    while isinstance(node, (LamdaFO, Lamda)) and node.prop:
         try:
             quant = Prop.parse(str(node.prop).strip())
         except PropError:
             return
-        if not (isinstance(quant, PQuant) and quant.quantifier is Quantifier.FORALL):
-            return
-        first, rest = quant.names[0], quant.names[1:]
-        body = PQuant(quant.quantifier, rest, quant.sort, quant.body) if rest else quant.body
-        if first != node.var:
-            body = body.subst(first, TSym(node.var))
+        if isinstance(node, Lamda):
+            # an implication's introduction λh:A. t on the way down: t is B
+            if not (isinstance(quant, PBin) and quant.op is BinOp.IMP):
+                return
+            body = quant.right
+        else:
+            if not (isinstance(quant, PQuant) and quant.quantifier is Quantifier.FORALL):
+                return
+            first, rest = quant.names[0], quant.names[1:]
+            body = PQuant(quant.quantifier, rest, quant.sort, quant.body) if rest else quant.body
+            if first != node.var:
+                body = body.subst(first, TSym(node.var))
         inner = node.term
-        if not isinstance(inner, (TermsPairFO, ConsFO, LamdaFO)):
+        if not isinstance(inner, (TermsPairFO, ConsFO, LamdaFO, Lamda)):
             return
         if inner.prop is None:
             inner.prop = str(body)

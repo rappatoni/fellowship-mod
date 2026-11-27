@@ -795,6 +795,9 @@ TODO: Mechanism to declare a scenario of default assumptions.
         an old edge back out, and default markers are not tracked per edge."""
         self.doc.graph = DebateGraph()
         self.doc.graph.declarations = self.declarations
+        self.doc.mentions.clear()
+        self.doc.graph.mentions = self.doc.mentions
+        self.doc.graph.names = self.doc.names
         for argument in self.arguments.values():
             if not getattr(argument, "composed", False):
                 self.document_add(argument)
@@ -831,6 +834,7 @@ TODO: Mechanism to declare a scenario of default assumptions.
         if graph is None:
             return
         self.graph.merge(graph)
+        self.doc.mentions[argument.name] = [(k, str(graph.nodes[k])) for k in graph.nodes]
         logger.debug("Document graph: +%d edges from '%s'", len(graph.edges), argument.name)
 
     def _compile_argument(self, argument: Any, into: str):
@@ -888,6 +892,8 @@ TODO: Mechanism to declare a scenario of default assumptions.
 
         graph = DebateGraph()
         graph.declarations = self.declarations
+        graph.mentions = self.doc.mentions
+        graph.names = self.doc.names
         for name in scope_names(debate, cited):
             argument = self.arguments.get(name)
             compiled = self._compile_argument(argument, f"debate '{debate.name}'") if argument else None
