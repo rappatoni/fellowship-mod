@@ -3294,7 +3294,10 @@ to be recorded):
   mechanical either way. Merging them before IRIS's own merge would make
   registration behave alike on both branches (9e28d72 enriches before
   compiling). Default taken overnight: none brought.
-  The decision: [[id:aida-iris-shared-commits-decision]].
+  The decision: [[id:aida-iris-shared-commits-decision]]. The author,
+  2026-11-27: "Merge them." Cherry-picked onto =discourse-referents=
+  (6169886, 4244da1, ff5458b); the suite and the difference tests pass
+  (numbers there).
 
 *** DONE Measure whether an identification reaches borrowers by accident
 CLOSED: [2026-11-27 Fri]
@@ -3375,7 +3378,8 @@ Progress 2026-11-27 (Claude):
   (document, logical form, graph and labels, unfolded term, normal form,
   reason) the OUTCOME asks for. Stays BACKLOG until that is done.
 
-*** NEXT Decide whether to bring IRIS's shared-code commits into discourse-referents
+*** DONE Decide whether to bring IRIS's shared-code commits into discourse-referents
+CLOSED: [2026-11-27 Fri]
 :PROPERTIES:
 :ID:             aida-iris-shared-commits-decision
 :AREA:           phd
@@ -3397,6 +3401,31 @@ unchanged by the round either way; merging conflicts mechanically in
 =DebateGraph.merge= and the Makefile; 9e28d72 (enrich before compiling)
 would make registration behave alike on both branches. Default taken:
 none brought.
+
+Decided by the author 2026-11-27: "Merge them." Brought as cherry-picks
+(=-x=, oldest first), not as a merge of =iris-experiment=, which would
+also bring the IRIS experiment itself:
+- 24ea8db -> 6169886 (graph numbering). One conflict, in
+  =DebateGraph.merge=: kept the round's =declarations=, =mentions= and
+  =names= and added the merge of =asserted_by=; dropped =self.sorts=,
+  which the round removed (Phase 3). Its deletion of two IRIS figures
+  did not apply (they are not on this branch).
+- c41c05d -> 4244da1 (brackets around a =*= operand). Clean. Fellowship
+  rebuilt from the merged core.ml (after =touch core.ml=): the binary is
+  byte-identical to the one committed (sha1 889cdfbe...).
+- 9e28d72 -> ff5458b (refuse an argument the graph cannot take). Clean;
+  =_merge_into_document= keeps the round's mention index.
+Not brought: e28771a (jsonschema in the dev requirements), outside the
+three named.
+
+Evidence, 2026-11-27, on ff5458b: =.venv/bin/pytest -q tests= 2855
+passed, 22 skipped, 4 xfailed, 1 xpassed (2837 passed before; the 18
+more are the three commits' new test files); =make test-tm='s command
+80 passed. =make test= itself stops at its =install= step because this
+worktree's venv has no pip, so the target's pytest command was run
+directly. The perf tests were not run: none of the three touches
+sharing, unfolding or the instance resolver. The IRIS branch already
+has the three commits, so its results are unchanged.
 
 *** NEXT Decide whether statements under a binder's entry are owed
 :PROPERTIES:
@@ -3420,6 +3449,15 @@ owing nothing; a binder entry =y?= is a variable a binder introduced, not
 a parameter, so =require_witnesses= still owes it and
 drinker_referent.fspy keeps its adequacy entries (=value => IN= fails at
 those sites).
+
+The review of 2026-11-27 (finding F1 of
+docs/reviews/referents-first-principles-review-2026-11-27.org;
+[[id:aida-referents-first-principles-review]]) found that "as today" is
+not order-independent: a binder's variable and a =?= parameter share one
+node, and the node owes a witness or not depending on which of the two
+named it first. In tests/discourse/counter_instance.fspy =gen= is a
+value when registered before =a= and open after it (12 of the 24
+orders). To be decided together with D2 of that report.
 
 *** NEXT Fix: an argument placed under binders that binds a binder's name is refused
 :PROPERTIES:
@@ -3575,6 +3613,78 @@ the states measured after each phase - and the tests, fixtures, harness,
 minicourse and tasks.org follow in 042f7d2..0d79fee, so the tests fail
 at the phase commits. Rewriting needs the tests split by phase by hand.
 
+
+** NEXT Work through the first-principles review of the referent branch
+:PROPERTIES:
+:ID:             aida-referents-first-principles-review
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            3
+:EFFORT:         4:00
+:DEFERRALS:      0
+:OUTCOME:        Every item of docs/reviews/referents-first-principles-review-2026-11-27.org - the findings F1 to F8 and R1, the decisions D1 to D7, the properties P1 to P6, the simplifications of its section 7 and the further test targets of its section 11 - has a disposition recorded in the checklist below: a linked task with OUTCOME and VERIFY, a quoted decision of the author, or a rejection with its reason.
+:VERIFY:         Each line of the checklist is ticked and carries an =id:= link or a dated quote of the author; every linked task exists; the Org IDs of tasks.org are unique and no =id:= link dangles.
+:END:
+
+The author, 2026-11-27: "Reanalyse the work that has been done on this
+branch. Approach the problem from first principles. ..." and then
+"Please write your findings into a detailed report file and add a task
+to work through the report." The report is
+docs/reviews/referents-first-principles-review-2026-11-27.org, written
+by Claude on commit e4594cc with no source file changed; its appendix A
+holds the two scripts that repeat every run it quotes (31 documents, and
+an order check over the fixtures: 157 orders, 12 with a changed class or
+label, all in tests/discourse/counter_instance.fspy).
+
+In short: arguing under a binder is achieved and anchored by the replay.
+The three main findings are about generic arguments and contradict the
+recorded invariants: a bare generic claim is a value or open depending
+on the order of registration (F1; I7, I9); a presumption set under a
+binder counts for every statement of that shape and for the generic
+statement, but not for instances (F2; I3, I9); a generic argument's
+support stops at statements nobody wrote, so two rule steps do not chain
+and a claim that is merely owed turns another verdict (F3; the price of
+I6). The report recommends an option for each; none is decided.
+
+It changes the facts of one open decision:
+[[id:aida-referents-binder-entry-owed]] is not a free choice, since "as
+today" is order-dependent (F1). D1 and D2 of the report touch the same
+code and are best decided together.
+
+Checklist (a line is ticked when its disposition is recorded here):
+- [ ] F1 the order of registration and bare generic claims; D1
+  ([[id:aida-referents-binder-entry-owed]])
+- [ ] F2 a presumption set under a binder; D2
+- [ ] F3 chains through statements nobody wrote; D3, the refinement of
+  I6 ([[id:aida-referents-invariants]])
+- [ ] F4 the candidate order reads the displayed text (a fix)
+- [ ] F5 the individual of a refuted indefinite; D4
+- [ ] F6 the =heir= document is not a rule (a second fixture, or lesson
+  9 reworded)
+- [ ] F7 normal forms are not replayed; labels have no outside check
+- [ ] F8 the twelve documentation passages of section 8
+  ([[id:aida-minicourse-first-order-revision]],
+  [[id:aida-review-minicourse-first-order]])
+- [ ] R1 the narrower doubt about witness scaffolds inside one another:
+  a test with two choices under a binder, or dropped
+- [ ] D5 whether the written-out document is the meaning of a document
+  with generic arguments, and which one
+- [ ] D6 which of the properties P1 to P6 join the invariants
+  ([[id:aida-referents-invariants]])
+- [ ] D7 the scope of a first paper (section 9); a PhD-level outcome, to
+  be mirrored in the supervision repository if taken up
+- [ ] the simplifications of section 7, among them the branch no
+  document reaches ([[id:aida-evaluation-force-two-attackers]])
+- [ ] the further targets for difference testing of section 11
+  ([[id:aida-tm-difference-tests]])
+
+Already tasks before the review and only cross-referenced in it:
+[[id:aida-referents-placed-binder-name-clash]],
+[[id:aida-referents-i2-design]].
 
 ** BACKLOG Review findings on part 2 of the referent branch (2026-11-17)
 :PROPERTIES:
