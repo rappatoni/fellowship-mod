@@ -341,8 +341,9 @@ _EVAL_OPTIONS = ("skeptical", "credulous", "grounded", "complete", "preferred", 
 
 def _eval_options(verb, rest_words):
     favour = "favour" in rest_words
+    force = True if "force" in rest_words else False if "noforce" in rest_words else None
     mode = semantics = base = witness = None
-    for tok in (t for t in rest_words if t != "favour"):
+    for tok in (t for t in rest_words if t not in ("favour", "force", "noforce")):
         if tok in ("skeptical", "credulous"):
             mode = tok
         elif tok in ("grounded", "complete", "preferred", "stable"):
@@ -359,7 +360,7 @@ def _eval_options(verb, rest_words):
     if witness is not None and (mode or "skeptical") != "credulous":
         raise SyntaxRefused(f"{verb}: a witness number or 'all' requires credulous mode")
     return {"mode": mode or "skeptical", "semantics": semantics or "preferred",
-            "base": base or "cbn", "witness": witness, "favour": favour}
+            "base": base or "cbn", "witness": witness, "favour": favour, "force": force}
 
 
 def _p_query(verb):
@@ -522,6 +523,7 @@ COMMANDS = {
     "pipeline": _p_choice("pipeline", ("shared", "unfolded")),
     "subarguments": _p_choice("subarguments", ("default", "share", "preserve")),
     "undecided": _p_choice("undecided", ("witness", "credulous")),
+    "force": _p_choice("force", ("on", "off")),
     "load": _p_load,
     "save": _p_save,
     "tactic": _p_tactic,

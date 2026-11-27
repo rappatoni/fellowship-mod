@@ -171,6 +171,12 @@ TODO: Mechanism to declare a scenario of default assumptions.
         #: tasks.org, aida-credulous-tiebreak-grounded.  FSP_UNDECIDED or
         #: `undecided MODE` selects it.
         self.undecided = os.getenv("FSP_UNDECIDED", "witness")
+        #: Whether evaluation commits every scaffold to one wing (on, the
+        #: default and the behaviour before 2026-11-27) or leaves a scaffold
+        #: with more than one IN supporter or attacker undecided (off):
+        #: tasks.org, aida-evaluation-answer-selection.  FSP_FORCE or
+        #: `force on|off` selects it.
+        self.force = os.getenv("FSP_FORCE", "on") != "off"
         #: The current document (wrap/document.py).  Fellowship starts in a
         #: fresh theory; ``new_document`` sets its logic (setup_prover).
         self.doc = Document()

@@ -212,6 +212,8 @@ class Interpreter:
             return self._service(c, svc.set_subarguments, c["mode"])
         if c.kind == "undecided":
             return self._service(c, svc.set_undecided, c["mode"])
+        if c.kind == "force":
+            return self._service(c, svc.set_force, c["mode"])
         if c.kind in QUERIES:
             return self._query(c)
         if c.kind in CLI_ONLY:
@@ -248,7 +250,8 @@ class Interpreter:
                 result = svc.label(svc.target(c["target"]), c["semantics"])
             elif c.kind == "evaluate":
                 result = svc.evaluate(svc.target(c["target"]), mode=c["mode"], semantics=c["semantics"],
-                                      base=c["base"], witness=c["witness"], favour=c["favour"])
+                                      base=c["base"], witness=c["witness"], favour=c["favour"],
+                                      force=c.args.get("force"))
             elif c.kind == "render":
                 target = svc.target(c["target"])
                 if c["which"] == "shared" or (c["which"] is None and target.kind == "argument"):

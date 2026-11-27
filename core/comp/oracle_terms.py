@@ -420,7 +420,21 @@ def _step_anywhere(node, strategy: str, fired=None):
     Mu/Mutilde binders.  Returns the rewritten node, or None if the whole
     tree is in normal form.
     """
-    if isinstance(node, (Mu, Mutilde)):
+    parts = getattr(node, "undecided", None)
+    if parts:
+        # a scaffold evaluation left undecided (``force`` off, tasks.org
+        # aida-evaluation-answer-selection): its own wiring is not reduced,
+        # which would commit it; its wings are normalised in place
+        for parent, slot in parts:
+            child = getattr(parent, slot, None)
+            if isinstance(child, ProofTerm):
+                stepped = _step_anywhere(child, strategy, fired)
+                if stepped is not None:
+                    setattr(parent, slot, stepped)
+                    return node
+        return None
+    if isinstance(node, (Mu, Mutilde)) and not (getattr(node.term, "undecided", None)
+                                               or getattr(node.context, "undecided", None)):
         step = _step_command(node.term, node.context, strategy, fired)
         if step is not None:
             node.term, node.context = step

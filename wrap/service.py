@@ -619,6 +619,21 @@ class Service:
         return Done({"witness": "not accepted (resolved as by the witness)",
                      "credulous": "the credulous tiebreak (keep supporters, drop attacks)"}[mode])
 
+    @_operation
+    def set_force(self, mode: str) -> Done:
+        """``on`` (default): evaluation commits every scaffold to one wing,
+        the top viable alternative; ``off``: a scaffold with more than one IN
+        supporter or attacker stays undecided in the one normal form (the
+        author 2026-11-25, tasks.org aida-evaluation-answer-selection)."""
+        if mode not in ("on", "off"):
+            raise InvalidRequest(f"force: on or off, not '{mode}'")
+        value = mode == "on"
+        if self.session.force != value:
+            self.session.force = value
+            self.session.bump_revision()
+        return Done({"on": "every scaffold committed to one wing",
+                     "off": "scaffolds with several IN wings left undecided"}[mode])
+
     def _issue_source(self, found):
         """The graph ``found``'s issue graph is taken from: the document
         graph, a debate's own graph (its scope), or None - compile from the
@@ -1208,7 +1223,7 @@ class Service:
 
     @_operation
     def evaluate(self, target, *, mode: str = "skeptical", semantics: str = "preferred",
-                 base: str = "cbn", witness=None, favour: bool = False):
+                 base: str = "cbn", witness=None, favour: bool = False, force=None):
         """Label-guided evaluation of ``target``'s debate term (an
         ``Evaluation``; a ``WitnessEvaluations`` for ``witness="all"``).
 
@@ -1217,8 +1232,10 @@ class Service:
         mode ``witness`` N picks labelling N of `label`, ``"all"`` evaluates
         under every labelling that accepts the issue; ``favour`` (credulous,
         an argument) prefers a witness in which the argument's own
-        derivation is IN.  The normal form is cached on the
-        argument or debate (`render NAME evaluated`)."""
+        derivation is IN.  ``force`` (None: the session's `force` setting)
+        commits every scaffold to one wing; off, a scaffold with more than
+        one IN supporter or attacker stays undecided.  The normal form is
+        cached on the argument or debate (`render NAME evaluated`)."""
         from core.comp.evaluate import (evaluate_debate, evaluate_witnesses, evaluate_shared,
                                         evaluate_witnesses_shared, EvaluationRefused)
         from core.dc.unfold import argument_edge
@@ -1246,7 +1263,7 @@ class Service:
         common = dict(strict_names=s.declarations.keys(),
                       strict_kinds=declaration_kinds(s.declarations),
                       base=base, semantics=semantics, source=self._issue_source(found),
-                      undecided=s.undecided)
+                      undecided=s.undecided, force=s.force if force is None else bool(force))
 
         def run(on_shared, on_term, **options):
             """Evaluate from the shared debate, one instance of a sub-debate
