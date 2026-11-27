@@ -7,7 +7,7 @@ from core.ac.ast import (
     Mu, Mutilde, Lamda, Admal, Cons, Sonc, Goal, Laog, Deleg, Geled, ID, DI,
     LamdaFO, ConsFO, TermsPairFO, DestructTermsPairFO,
 )
-from core.ac.prop import BinOp, PBin, PQuant, Prop, PropError, Quantifier
+from core.ac.prop import BinOp, PBin, PQuant, Prop, PropError, Quantifier, TSym
 
 logger = logging.getLogger(__name__)
 
@@ -23,12 +23,43 @@ def _cell_from_command(node) -> None:
     ``visit_ConsFO``): they are the rule or the existential they are cut
     against (aida-first-order-reduction)."""
     for cell, other in ((node.context, node.term), (node.term, node.context)):
-        if (isinstance(cell, (Cons, Sonc, ConsFO, TermsPairFO)) and cell.prop is None
+        if (isinstance(cell, (Cons, Sonc, ConsFO, TermsPairFO, LamdaFO)) and cell.prop is None
                 and getattr(other, "prop", None)):
             cell.prop = other.prop
             logger.debug("Enriching cell with type %s from its command", cell.prop)
         _nested_from_quantifier(cell)
         _first_order_cells_along_spine(cell)
+        _under_universal_introduction(cell)
+
+
+def _under_universal_introduction(node) -> None:
+    """The type of a pair, cell or universal introduction directly under a
+    universal introduction ``λx. t``: Fellowship types none of them, and
+    ``t`` is in no command.  It is the universal's body, ``forall x:S, B``
+    giving ``B`` (the binder's own name substituted for the statement's).
+    Mechanism B of tasks.org aida-referents-review-findings (decided a bug
+    2026-11-25): without it a pronoun's choice written inside a universal
+    argument had no statement, no witness obligation and no candidates."""
+    while isinstance(node, LamdaFO) and node.prop:
+        try:
+            quant = Prop.parse(str(node.prop).strip())
+        except PropError:
+            return
+        if not (isinstance(quant, PQuant) and quant.quantifier is Quantifier.FORALL):
+            return
+        first, rest = quant.names[0], quant.names[1:]
+        body = PQuant(quant.quantifier, rest, quant.sort, quant.body) if rest else quant.body
+        if first != node.var:
+            body = body.subst(first, TSym(node.var))
+        inner = node.term
+        if not isinstance(inner, (TermsPairFO, ConsFO, LamdaFO)):
+            return
+        if inner.prop is None:
+            inner.prop = str(body)
+            logger.debug("Enriching %s under a universal introduction with type %s",
+                         type(inner).__name__, inner.prop)
+            _nested_from_quantifier(inner)
+        node = inner
 
 
 def _first_order_cells_along_spine(cell) -> None:

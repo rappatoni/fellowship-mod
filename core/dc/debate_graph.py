@@ -2100,6 +2100,18 @@ class _Compiler:
             if isinstance(node, (ConsFO, TermsPairFO)):
                 choice = self._choice(node)
                 if choice is not None:
+                    if (statement_of(node) not in (None, own)
+                            and any(getattr(e, "kind", None) == "bound"
+                                    for e in getattr(node.prop, "scope", ()) or ())):
+                        # An open choice under a binder (``elim x. elim
+                        # [?w].``, or under an existential's ``(y).``): the
+                        # pair is its own node, the statement in the binder's
+                        # context, which the witness scaffold's alternatives
+                        # support; inlined, the argument owed the witness
+                        # whatever they gave (mechanism D of tasks.org
+                        # aida-referents-review-findings; the design of
+                        # 2026-10-22 under aida-referents-anaphora).
+                        return sub_edge(node, f"{name}.p{next(self._fresh)}", env)
                     return choice + visit_fo(node, env, spine, scope, spine_node)
             return visit_fo(node, env, spine, scope, spine_node)
 
