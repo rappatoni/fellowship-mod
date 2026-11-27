@@ -1,6 +1,7 @@
 # self_biting.fspy with the knowledge argued (tasks.org,
 # aida-referents-anaphora-knowledge): self_biting_is_odd derives the attack
-# on bites !z !z from a premise it presumes, ~bites !z !z. Placed at a
+# on bites ?z ?z from a premise it presumes, ~bites ?z ?z (a ? parameter
+# since 2026-11-27: generic, aida-referents-param-sigils). Placed at a
 # reading, the instance keeps that presumption; a derivation defeats a
 # bare presumption, so bites !donkey !donkey is OUT, and the second
 # pronoun falls back to the farmer.
@@ -19,8 +20,8 @@ elim [?c].
 elim [?d].
 by default.
 dixi.
-counterargument self_biting_is_odd : [!z:iota] bites [!z] [!z].
-cut (~bites [!z] [!z]) n.
+counterargument self_biting_is_odd : bites [?z] [?z].
+cut (~bites [?z] [?z]) n.
 by default.
 next.
 elim n.

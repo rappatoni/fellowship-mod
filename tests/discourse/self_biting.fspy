@@ -22,6 +22,6 @@ elim [?c].
 elim [?d].
 by default.
 dixi.
-counterargument no_self_biting : [!z:iota] bites [!z] [!z].
+counterargument no_self_biting : bites [?z] [?z].
 by default.
 dixi.

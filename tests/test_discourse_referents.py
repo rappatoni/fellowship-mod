@@ -298,18 +298,19 @@ def test_the_shared_route_refuses_a_referent_debate_with_a_pointer():
 
 # -- an uncaught use (decision (c)), step 5 ----------------------------------------
 
-def test_a_referent_target_owes_a_witness_and_is_open():
-    """sup alone: nothing above its root catches ?x, so the witness is an
-    unmet obligation; the label and the evaluation agree."""
+def test_a_parameter_target_is_a_value():
+    """Decision 1 of aida-referents-param-sigils (2026-11-18, implemented
+    2026-11-27): sup alone is generic - nothing is owed for its ?x, so it is
+    a value and IN, as forall x, ... by default is; at a's use the referent
+    is caught and a is a value and IN as before."""
     prover, svc, report = session((DISCOURSE / "peirce_fo.fspy").read_text())
     try:
         assert report.ok
-        assert evaluated(svc, "sup")[0] == "open"
+        assert evaluated(svc, "sup")[0] == "value"
         issue = svc.issue_term(svc.target("sup"), want_term=False).issue
-        assert svc.label(svc.target("sup")).labellings[0][issue] == "OUT"
+        assert svc.label(svc.target("sup")).labellings[0][issue] == "IN"
         graph = svc.graph(svc.target("sup")).graph
-        assert any(s.key.startswith("a witness for ?") for e in graph.edges for s in e.sources)
-        # at a's use the referent is caught: a is still a value and IN
+        assert not any(s.key.startswith("a witness for ?") for e in graph.edges for s in e.sources)
         assert evaluated(svc, "a")[0] == "value"
         issue = svc.issue_term(svc.target("a"), want_term=False).issue
         assert svc.label(svc.target("a")).labellings[0][issue] == "IN"
@@ -317,15 +318,15 @@ def test_a_referent_target_owes_a_witness_and_is_open():
         prover.close()
 
 
-def test_a_referent_argument_without_sites_is_not_strict_as_a_target():
-    """Strict at a caught use, but as its own target it owes the witness."""
+def test_a_parameter_argument_without_sites_is_strict_as_a_target():
+    """Decision 1: a ? parameter owes nothing, so t is a value and IN."""
     text = HEAD + "argument t : (Dr [?x] -> Dr [?x]).\nelim p.\naxiom p.\ndixi.\n"
     prover, svc, report = session(text)
     try:
         assert report.ok
-        assert evaluated(svc, "t")[0] == "open"
+        assert evaluated(svc, "t")[0] == "value"
         issue = svc.issue_term(svc.target("t"), want_term=False).issue
-        assert svc.label(svc.target("t")).labellings[0][issue] != "IN"
+        assert svc.label(svc.target("t")).labellings[0][issue] == "IN"
     finally:
         prover.close()
 
@@ -342,21 +343,19 @@ def test_an_uncaught_referent_makes_a_normal_form_open():
         prover.close()
 
 
-def test_a_presumption_about_a_referent_holds_only_given_a_witness():
-    """sup's presumed (Dr ?x)⊥ as its own target: a presumption about
-    nobody - not IN, and open."""
+def test_a_presumption_about_a_parameter_is_a_generic_presumption():
+    """sup's presumed (Dr ?x)⊥ as its own target: a generic presumption
+    (decision 1), IN and a value."""
     prover, svc, report = session((DISCOURSE / "peirce_fo.fspy").read_text())
     try:
         assert report.ok
         target = svc.target("issue Dr ?x:")
-        assert evaluated(svc, "issue Dr ?x:")[0] == "open"
+        assert evaluated(svc, "issue Dr ?x:")[0] == "value"
         issue = svc.issue_term(target, want_term=False).issue
-        assert svc.label(target).labellings[0][issue] == "OUT"
+        assert svc.label(target).labellings[0][issue] == "IN"
     finally:
         prover.close()
 
-
-# -- fixes to the instantiation, step 5a -------------------------------------------
 
 def test_a_supporters_own_binder_is_renamed_where_its_name_is_taken():
     """sup proves a closed lemma under its own z; at a's use it goes under
@@ -537,17 +536,18 @@ def test_a_statement_about_an_open_choice_is_its_arguments_own():
         prover.close()
 
 
-def test_a_generic_argument_bears_on_an_instance_where_it_is_used():
-    """he_does_not_bite_him is generic; interpretation1 owes bite ?u ?v,
-    an instance of its contrary, so it attacks there - its presumptions
-    read at ?u and ?v - and the instance is OUT.  The document graph copies
-    the argument, with its parts, to the instance."""
+def test_a_generic_argument_is_not_placed_at_an_unanswered_choice():
+    """Decision 2 of aida-referents-param-sigils (implemented 2026-11-27): a
+    parameter never receives a ? choice.  interpretation1 owes bite ?u ?v
+    about its own unanswered ?u, ?v; the generic he_does_not_bite_him (and
+    he_bites_him) are not copied there, and the statement stays OUT, owed,
+    as the evaluation (open) has it."""
     prover, svc, report = session((DISCOURSE / "donkey.fspy").read_text())
     try:
         g = prover.graph
-        copies = [e for e in g.edges if e.name == "he_does_not_bite_him" and e.generic is not None]
-        assert copies and all("w#interpretation1" in e.target_key for e in copies)
-        assert any(e.name == "he_does_not_bite_him.c1" and e.generic is not None for e in g.edges)
+        assert not [e for e in g.edges
+                    if e.name.startswith(("he_does_not_bite_him", "he_bites_him"))
+                    and e.generic is not None and "w#interpretation1" in e.target_key]
         assert statement_label(svc, "interpretation1", "[?u:iota, ?v:iota] ⊢ bite ?u ?v") == "OUT"
         assert evaluated(svc, "interpretation1")[0] == "open"
     finally:
@@ -609,17 +609,18 @@ declare farmer : iota -> bool.
 """
 
 
-def test_a_presumed_choice_presumes_its_sort_has_an_individual():
-    """!x presumes exists x:iota, true (the sort node) and is a value
-    where nothing catches it; ?x owes its individual and is open."""
+def test_a_presumed_choice_rests_on_no_sort_node():
+    """No sort node (tasks.org, aida-referents-no-sort-node, decided
+    2026-11-18): !x is an individual presumed to exist, resting on nothing
+    more, a value where nothing catches it; ?x owes its individual and is
+    open."""
     prover, svc, report = session((DISCOURSE / "sort_node.fspy").read_text())
     try:
         assert report.ok
         g = prover.graph
+        assert key("exists x:iota, true") not in g.nodes
         some, = [e for e in g.edges if e.name == "some_farmer"]
-        assert (key("exists x:iota, true"), "term", "presumption") in {
-            (s.key, s.side, s.kind) for s in some.sources}
-        assert "presumption" in g.defaults[(key("exists x:iota, true"), "term")]
+        assert all(src.key != key("exists x:iota, true") for src in some.sources)
         assert evaluated(svc, "some_farmer")[0] == "value"
         assert statement_label(svc, "some_farmer", "exists x:iota,farmer x") == "IN"
     finally:
@@ -638,29 +639,24 @@ dixi.
         prover.close()
 
 
-def test_a_declared_constant_proves_its_sort_and_is_an_alternative():
-    prover, svc, report = session(SORTS + """declare pedro : iota.
-argument fp : farmer [pedro].
-by default.
-dixi.
-argument some_farmer_owed : [?x:iota] (exists x:iota, farmer [x]).
+@pytest.mark.parametrize("declared_last", [False, True], ids=["declared first", "declared last"])
+def test_a_declared_constant_is_an_alternative_without_any_presumed_choice(declared_last):
+    """Findings 4 and 5 (tasks.org aida-referents-review-findings): the
+    declared constants are read from the declarations, so pedro answers the
+    pronoun without an unrelated ! choice in the document, and wherever it
+    is declared."""
+    decl = "declare pedro : iota.\n"
+    body = """argument some_farmer_owed : [?x:iota] (exists x:iota, farmer [x]).
 elim [?x].
 by default.
 dixi.
-argument any : [!y:iota] (exists x:iota, farmer [x]).
-elim [!y].
-by default.
-dixi.
-""")
+"""
+    text = SORTS + (body + decl if declared_last else decl + body)
+    prover, svc, report = session(text)
     try:
         assert report.ok
-        g = prover.graph
-        sort = key("exists x:iota, true")
-        assert any(e.name == "pedro" and e.target_key == sort and e.strict and not e.sources
-                   for e in g.edges)
         cls, nf = evaluated(svc, "some_farmer_owed")
-        assert cls == "value" and "(pedro," in nf               # the alternative pedro decides
-        assert statement_label(svc, "some_farmer_owed", "exists x:iota,farmer x") == "IN"
+        assert cls == "value" and "(pedro," in nf
     finally:
         prover.close()
 
@@ -693,17 +689,35 @@ def test_a_counter_instance_defeats_the_instance_and_the_closed_universal_only()
         prover.close()
 
 
-def test_a_counterargument_of_the_sort_node_contests_a_presumed_choice():
-    text = (DISCOURSE / "sort_node.fspy").read_text() + """counterargument empty : (exists x:iota, true).
+NO_FARMER = """counterargument no_farmer : (exists x:iota, farmer [x]).
+elim x.
+cut (exists x:iota, true) s.
+elim [x].
+elim.
 by default.
 dixi.
 """
-    prover, svc, report = session(text)
+
+
+@pytest.mark.parametrize("against, expected", [
+    ("", "value"),
+    ("counterargument empty : (exists x:iota, true).\nby default.\ndixi.\n", "value"),
+    (NO_FARMER + "counterargument empty : (exists x:iota, true).\nby default.\ndixi.\n", "open"),
+    ("deny none : (exists x:iota, true).\n" + NO_FARMER
+     + "counterargument empty : (exists x:iota, true).\nmoxia none.\ndixi.\n", "exception"),
+], ids=["nothing", "empty alone", "presumed empty with no_farmer", "strict empty with no_farmer"])
+def test_inhabitation_is_disputed_by_an_attack_the_critic_writes(against, expected):
+    """The table of aida-referents-no-sort-node (2026-11-18): an argument
+    that the sort is empty reaches some_farmer only through an attack on
+    its existential, such as no_farmer; a strict one makes it an
+    exception whose normal form shows none."""
+    prover, svc, report = session((DISCOURSE / "sort_node.fspy").read_text() + against)
     try:
         assert report.ok
-        assert statement_label(svc, "some_farmer", "exists x:iota,true") == "UNDEC"
-        assert statement_label(svc, "some_farmer", "exists x:iota,farmer x") == "UNDEC"
-        assert evaluated(svc, "some_farmer")[0] == "open"
+        cls, nf = evaluated(svc, "some_farmer")
+        assert cls == expected, nf
+        if expected == "exception":
+            assert "none" in nf
     finally:
         prover.close()
 
@@ -717,7 +731,7 @@ def test_a_concluded_referent_statement_is_shown_as_its_argument_states_it():
         found = svc.graph(svc.target("sup")).graph
         shown = {found.shown(k) for k, _s in found.statements()}
         assert "[?x:Pub] ⊢ Dr ?x->false" in shown
-        assert "a witness for ?x" in shown
+        assert "a witness for ?x" not in shown         # decision 1: nothing owed
         assert not any("?z" in text or "z?" in text for text in shown)
     finally:
         prover.close()
@@ -784,9 +798,11 @@ argument alone : [?c:iota](exists x:iota, whistles [x]). elim [?c]. by default. 
 
 
 def test_an_indefinite_is_identified_only_where_its_statement_is_argued():
-    """!w keeps its own individual unless its statement is argued of an
-    earlier one: the knight is no plumber, the second man walking may be
-    the first; the first never takes the second's."""
+    """!w keeps its own individual unless its statement is argued of
+    another's: the knight is no plumber, the second man walking may be the
+    first.  With cataphora (decided 2026-11-25, aida-referents-candidate-
+    order) the first may be the second too: the two swap individuals, which
+    the author decided is no problem (both readings say the men are one)."""
     prover, svc, report = session((DISCOURSE / "anaphora.fspy").read_text())
     try:
         assert report.ok
@@ -801,16 +817,18 @@ argument second : [!b:iota](exists x:iota, man [x] - ~walks [x]). elim [!b]. by 
         assert report.ok
         assert "(!a,!IN:man !a-~walks !a)" in evaluated(svc, "second")[1]
         term = pres_str(svc.issue_term(svc.target("first"), want_term=True).term)
-        assert "(!b," not in term.split("μfirst:")[1].split("||first:")[0]
+        assert "(!b," in term.split("μfirst:")[1].split("||first:")[0]
+        assert "(!b,!IN:man !b-~walks !b)" in evaluated(svc, "first")[1]
     finally:
         prover.close()
 
 
 def test_the_choice_of_an_argument_with_parameters_is_no_antecedent():
-    """tasks.org, aida-referents-choice-under-parameter: sup's !w is one
-    individual for all its instances, so it is offered to nobody."""
+    """tasks.org, aida-referents-choice-under-parameter (decided 2026-11-26:
+    as today): sup's !w is one individual for all the instances of its ?
+    parameter, so it is offered to nobody."""
     prover, svc, report = session(ANAPHORA + """
-argument sup : [!x:iota, !w:iota] (exists y:iota, R [!x] [y]). elim [!w]. by default. dixi.
+argument sup : [?x:iota, !w:iota] (exists y:iota, R [?x] [y]). elim [!w]. by default. dixi.
 argument he : [?c:iota](exists x:iota, whistles [x]). elim [?c]. by default. dixi.
 """)
     try:
@@ -821,17 +839,37 @@ argument he : [?c:iota](exists x:iota, whistles [x]). elim [?c]. by default. dix
         prover.close()
 
 
+def test_a_stated_bang_parameter_is_an_antecedent():
+    """aida-referents-param-sigils (implemented 2026-11-27): a ! referent a
+    conclusion states names one individual presumed to exist, never
+    instantiated; with no ? parameter beside it, the argument's individuals
+    are antecedents like any indefinite's."""
+    prover, svc, report = session(ANAPHORA + """
+argument sup : [!x:iota, !w:iota] (exists y:iota, R [!x] [y]). elim [!w]. by default. dixi.
+argument he : [?c:iota](exists x:iota, whistles [x]). elim [?c]. by default. dixi.
+""")
+    try:
+        assert report.ok
+        term = pres_str(svc.issue_term(svc.target("he"), want_term=True).term)
+        assert "!x" in term and "!w" in term
+        assert evaluated(svc, "he")[0] == "value"
+    finally:
+        prover.close()
+
+
 BINDER = ANAPHORA + """
 argument all_r : (forall z:iota, exists y:iota, R z y). elim z. next. dixi.
 """
 
 
 def test_a_binder_captures_a_pronoun_but_not_an_indefinite():
-    """Under forall z, the !w choice is offered z and keeps its own
+    """(sup's parameter written ?x since 2026-11-27: a !x is never
+    instantiated, aida-referents-param-sigils.)
+    Under forall z, the !w choice is offered z and keeps its own
     individual (R z z is argued by nobody); a ?w choice's by default is
     about whoever answers, so z answers: bound anaphora."""
     prover, svc, report = session(BINDER + """
-argument sup : [!x:iota, !w:iota] (exists y:iota, R [!x] [y]). elim [!w]. by default. dixi.
+argument sup : [?x:iota, !w:iota] (exists y:iota, R [?x] [y]). elim [!w]. by default. dixi.
 """)
     try:
         assert report.ok
@@ -843,7 +881,7 @@ argument sup : [!x:iota, !w:iota] (exists y:iota, R [!x] [y]). elim [!w]. by def
     finally:
         prover.close()
     prover, svc, report = session(BINDER + """
-argument sup : [!x:iota, ?w:iota] (exists y:iota, R [!x] [y]). elim [?w]. by default. dixi.
+argument sup : [?x:iota, ?w:iota] (exists y:iota, R [?x] [y]). elim [?w]. by default. dixi.
 """)
     try:
         assert report.ok
@@ -949,3 +987,435 @@ def test_a_reading_meets_a_rule_as_a_stated_instance_does(fixture):
         assert {side: got[("bites pedro pedro", side)] for side in ("term", "context")} == reading
     finally:
         prover.close()
+
+
+# -- the referent design round of 2026-11 (tasks.org, aida-referents-round-2026-11)
+
+def test_a_renamed_entry_keeps_its_base():
+    """Review finding 2: a borrowed choice renamed because its name is taken
+    keeps the name its owner gave it, under which its statements are keyed."""
+    e = referents.Entry("?u", "iota", "witness", "w")
+    renamed = e.with_(name="?u_2")
+    assert renamed[0] == "?u_2" and renamed.base == "?u"
+    assert renamed.with_(sort="Pub").base == "?u"
+
+
+def test_a_scion_under_a_binder_keeps_its_derivation():
+    """Mechanism A: a scion placed under the rootstock's binder has its sites
+    keyed in that context; their labels are found by weakening, so r keeps
+    its derivation (resting on B) instead of the bare root."""
+    prover, svc, report = session((DISCOURSE / "scion_under_binder.fspy").read_text())
+    try:
+        assert report.ok
+        cls, nf = evaluated(svc, "r")
+        assert cls == "value" and "!IN:B" in nf and nf.startswith("μr:")
+    finally:
+        prover.close()
+
+
+def test_an_unanswered_choice_is_not_strict():
+    """Mechanism C: w proves Q ?x from an axiom but nobody supplies ?x; no
+    strict edge rests on it, so w is open and n stays a value."""
+    prover, svc, report = session((DISCOURSE / "strict_owed_choice.fspy").read_text())
+    try:
+        assert report.ok
+        assert evaluated(svc, "w")[0] == "open"
+        assert evaluated(svc, "n")[0] == "value"
+    finally:
+        prover.close()
+
+
+def test_a_subtraction_proof_is_a_statement_occurrence():
+    """Mechanism I: a supporter placed at a subtraction statement has a
+    subtraction proof as its scion's root, which now counts as the statement
+    H - C, so evaluating that statement no longer fails."""
+    prover, svc, report = session((DISCOURSE / "beat_lattice.fspy").read_text())
+    try:
+        assert report.ok
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            result = svc.evaluate(svc.target("issue :beat peter conrad-~beat conrad conrad"))
+        assert result.nf_class in ("value", "open")
+    finally:
+        prover.close()
+
+
+@pytest.mark.parametrize("reverse", [False, True], ids=["binders on top", "constants on top"])
+@pytest.mark.parametrize("sigil", ["?", "!"])
+def test_a_counter_instance_reaches_the_closed_universal_whatever_the_order(reverse, sigil, monkeypatch):
+    """Mechanism E (decided 2026-11-26): no's choice at S has the readings c
+    (closed, strict, by not_c) and z (a's own context z*u).  The strict phase
+    collects a strict edge from every alternative that closes, so no* arises
+    from the reading at c whichever alternative is on top, and a, resting on
+    S, is OUT."""
+    import core.dc.unfold as unfold
+    if reverse:
+        original = unfold.Unfolder._alternatives
+        monkeypatch.setattr(unfold.Unfolder, "_alternatives",
+                            lambda self, *a, **k: list(reversed(original(self, *a, **k))))
+    text = (DISCOURSE / "peirce_fo_closed_counter.fspy").read_text()
+    if sigil == "!":
+        text = text.replace("[?c:Pub]", "[!c:Pub]").replace("elim [?c].", "elim [!c].")
+    prover, svc, report = session(text)
+    try:
+        assert report.ok
+        cls, nf = evaluated(svc, "a")
+        assert nf.startswith("?OUT:"), nf
+    finally:
+        prover.close()
+
+
+def test_a_subargument_placed_elsewhere_keeps_its_referent_environment():
+    """Review finding 3, the crash only: b's subargument b.p1 (the pair
+    (!x, farmer !x)) placed at c's owed site used to reach Fellowship without
+    b's environment ("Symbol !x undefined").  Which spelling of b.p1 is right
+    waits for aida-referents-open-horns."""
+    doc = (HEAD.split("declare Pub")[0] + "pipeline unfolded.\ndeclare iota : type.\n"
+           "declare q, r : bool.\ndeclare farmer : iota -> bool.\n"
+           "argument b : [!x:iota] q.\ncut (exists x:iota, farmer [x]) h.\nelim [!x].\n"
+           "by default.\nby default.\ndixi.\n"
+           "argument c : r.\ncut (exists x:iota, farmer [x]) k.\nnext.\nby default.\ndixi.\n")
+    prover, svc, report = session(doc)
+    try:
+        assert report.ok
+        evaluated(svc, "c")                      # no TypeCheckRefused
+    finally:
+        prover.close()
+
+
+SIGILS = """lk.
+pipeline unfolded.
+declare iota : type.
+declare pedro : iota.
+declare farmer : iota -> bool.
+"""
+
+
+def test_a_bang_parameter_is_never_instantiated_and_is_scoped_to_its_argument():
+    """aida-referents-param-sigils (implemented 2026-11-27): farmer [!x] is
+    not copied to farmer pedro; two arguments' farmer [!x] and a
+    counterargument's farmer [!y] are about three individuals, three
+    nodes."""
+    prover, svc, report = session(SIGILS + """argument fp : farmer [pedro].
+by default.
+dixi.
+argument a1 : farmer [!x].
+by default.
+dixi.
+argument a2 : farmer [!x].
+by default.
+dixi.
+counterargument c : farmer [!y].
+by default.
+dixi.
+""")
+    try:
+        assert report.ok
+        g = prover.graph
+        assert not [e for e in g.edges if e.generic is not None]
+        about = {k for k in g.nodes if "farmer" in k and "w#" in k}
+        assert {next(o for o in ("w#a1:", "w#a2:", "w#c:") if o in k) for k in about} \
+            == {"w#a1:", "w#a2:", "w#c:"}
+        assert len(about) == 3
+    finally:
+        prover.close()
+
+
+def test_a_generic_statement_is_not_placed_at_an_unanswered_choice():
+    """Decision 2, the example of 2026-11-18: foo's farmer [?a] is not placed
+    at some's own ?x, so [?x:iota] ⊢ farmer ?x is not labelled IN and some
+    stays open."""
+    prover, svc, report = session(SIGILS.replace("declare pedro : iota.\n", "")
+                                  + """argument some : [?x:iota] (exists x:iota, farmer [x]).
+elim [?x].
+next.
+dixi.
+argument foo : farmer [?a].
+by default.
+dixi.
+""")
+    try:
+        assert report.ok
+        assert statement_label(svc, "some", "[?x:iota] ⊢ farmer ?x") != "IN"
+        assert evaluated(svc, "some")[0] == "open"
+    finally:
+        prover.close()
+
+
+def test_a_parameter_receives_a_term_built_from_supplied_individuals():
+    """Invariant I4 (decided 2026-11-26): rich [?x] supports the owed site
+    rich (father conrad); without it the site stays open."""
+    head = """lk.
+pipeline unfolded.
+declare person : type.
+declare conrad : person.
+declare father : person -> person.
+declare rich, happy : person -> bool.
+"""
+    h = ("argument h : rich [father conrad] - ~happy [father conrad].\nelim.\nelim.\n"
+         "by default.\nnext.\ndixi.\n")
+    for gen, expected in (("argument gen : rich [?x].\nby default.\ndixi.\n", "value"), ("", "open")):
+        prover, svc, report = session(head + gen + h)
+        try:
+            assert report.ok
+            cls, nf = evaluated(svc, "h")
+            assert cls == expected, nf
+            if gen:
+                assert "!IN:rich (father conrad)" in nf
+        finally:
+            prover.close()
+
+
+HEIR = """lk.
+pipeline unfolded.
+declare person : type.
+declare conrad : person.
+declare father : person -> person.
+declare Rich : person -> bool.
+argument heir : Rich [?x].
+cut (Rich [father ?x]) h.
+next.
+by default.
+dixi.
+argument w : [?u:person] (exists x:person, Rich [x]).
+elim [?u].
+next.
+dixi.
+"""
+
+
+def _unrelated(n):
+    return "".join(f"argument any{i} : [!y{i}:person] (exists x:person, Rich [x]).\n"
+                   f"elim [!y{i}].\nby default.\ndixi.\n" for i in range(n))
+
+
+def test_unfolding_does_not_chain_through_a_generic_argument():
+    """Finding 6, I6 (adopted 2026-11-26): heir is placed at w's reading
+    Rich conrad, and its premise Rich (father conrad) is an ordinary site,
+    not covered by heir again; w is open (the author writes the
+    intermediate step), no RecursionError."""
+    prover, svc, report = session(HEIR)
+    try:
+        assert report.ok
+        assert evaluated(svc, "w")[0] == "open"
+    finally:
+        prover.close()
+
+
+def test_instances_do_not_pile_up_with_registrations():
+    """Finding 7, I6: only written statements are instance targets, so the
+    statements about father do not grow with unrelated arguments."""
+    seen = []
+    for n in (0, 1, 3):
+        prover, svc, report = session(HEIR + _unrelated(n))
+        try:
+            assert report.ok
+            seen.append(sorted(prover.graph.nodes[k] for k in prover.graph.nodes if "father" in k))
+        finally:
+            prover.close()
+    # one instance per written statement: heir's own premise and, per
+    # unrelated argument, its Rich !y_i; never a chain
+    assert all(max(text.count("father") for text in nodes) <= 2 for nodes in seen)
+    assert set(seen[1]) - set(seen[0]) == {"Rich (father !y0)"}
+    assert set(seen[2]) - set(seen[0]) == {f"Rich (father !y{i})" for i in range(3)}
+
+
+def test_a_choice_inside_a_universal_argument_gets_the_binder_as_a_reading():
+    """Mechanisms B and D (fixed 2026-11-27): r chooses ?w under its own
+    binder x; the pair is typed from the universal and is its own node in
+    x's context, so the scaffold offers x, foo's rich [?a] supports rich x,
+    and r is a value."""
+    prover, svc, report = session((DISCOURSE / "pair_under_binder.fspy").read_text())
+    try:
+        assert report.ok
+        cls, nf = evaluated(svc, "r")
+        assert cls == "value" and "(x,!IN:rich x)" in nf
+    finally:
+        prover.close()
+
+
+def test_a_choice_under_an_existential_binder_completes_the_argument():
+    """Mechanism D: the inhabitation argument of aida-referents-param-sigils
+    with elim [?w] in place of elim [y]; with foo and inh (by pedro) it is a
+    value, as the explicit cut gives."""
+    prover, svc, report = session("""lk.
+pipeline unfolded.
+declare iota : type.
+declare pedro : iota.
+declare farmer : iota -> bool.
+argument some : [?w:iota] (exists x:iota, farmer [x]).
+cut (exists x:iota, true) e.
+next.
+elim y.
+cut (exists x:iota, farmer [x]) g.
+elim [?w].
+next.
+axiom.
+dixi.
+argument foo : farmer [?x].
+by default.
+dixi.
+argument inh : (exists x:iota, true).
+elim [pedro].
+elim.
+dixi.
+""")
+    try:
+        assert report.ok
+        assert evaluated(svc, "some")[0] == "value"
+    finally:
+        prover.close()
+
+
+ORDER_HEAD = ("lk.\npipeline unfolded.\ndeclare iota : type.\n"
+              "declare plumber, knight, man, walks, whistles, surprised, camein, sad, smiles, "
+              "farmer, visitor : iota -> bool.\ndeclare loves, talks : iota -> iota -> bool.\n")
+
+
+def _ind(name, choice, p1, p2):
+    return (f"argument {name} : [!{choice}:iota] exists x:iota, {p1} [x] - ~{p2} [x].\n"
+            f"elim [!{choice}].\nby default.\ndixi.\n")
+
+
+def _fact(name, statement):
+    return f"argument {name} : {statement}.\nby default.\ndixi.\n"
+
+
+def _pron(name, choice, pred):
+    return f"argument {name} : [?{choice}:iota] exists x:iota, {pred} [x].\nelim [?{choice}].\nby default.\ndixi.\n"
+
+
+A_MAN = "argument a1 : [!a:iota] exists x:iota, man [x].\nelim [!a].\nby default.\ndixi.\n"
+GREETING = ("argument greeting : (forall x:iota, forall y:iota, farmer [x] -> visitor [y] -> "
+            "(exists z:iota, smiles [z])).\nelim x.\nelim y.\nelim hx.\nelim hy.\ndixi.\n")
+GREETING_OWN = ("argument greeting : [?c:iota] (forall x:iota, forall y:iota, farmer [x] -> visitor [y] -> "
+                "(exists z:iota, smiles [z])).\nelim x.\nelim y.\nelim hx.\nelim hy.\nelim [?c].\n"
+                "by default.\ndixi.\n")
+
+#: The table of aida-referents-candidate-order (decided 2026-11-25): the
+#: reading evaluation keeps.
+ORDER_ROWS = [
+    ("A plumber walks. A knight walks. He whistles.",
+     _ind("a1", "a", "plumber", "walks") + _ind("a2", "b", "knight", "walks") + _pron("he", "c", "whistles"),
+     "he", "(!b,"),
+    ("A knight walks. A plumber walks. He whistles.",
+     _ind("a1", "a", "knight", "walks") + _ind("a2", "b", "plumber", "walks") + _pron("he", "c", "whistles"),
+     "he", "(!b,"),
+    ("He was surprised. A man came in.",
+     _pron("he", "c", "surprised") + _ind("a1", "a", "man", "camein"), "he", "(!a,"),
+    ("He was surprised. Peter walks. (Peter declared after)",
+     _pron("he", "c", "surprised") + "declare peter : iota.\n" + _fact("pw", "walks [peter]"),
+     "he", "(peter,"),
+    ("John walks. He whistles. Peter walks.",
+     "declare john, peter : iota.\n" + _fact("jw", "walks [john]") + _pron("he", "c", "whistles")
+     + _fact("pw", "walks [peter]"), "he", "(john,"),
+    ("John walks. He whistles. Peter whistles.",
+     "declare john, peter : iota.\n" + _fact("jw", "walks [john]") + _pron("he", "c", "whistles")
+     + _fact("pw", "whistles [peter]"), "he", "(john,"),
+    ("(John, Peter declared) Peter whistles. He whistles.",
+     "declare john, peter : iota.\n" + _fact("pw", "whistles [peter]") + _pron("he", "c", "whistles"),
+     "he", "(peter,"),
+    ("A man came in. He whistles. Peter walks.",
+     "declare peter : iota.\n" + _ind("a1", "a", "man", "camein") + _pron("he", "c", "whistles")
+     + _fact("pw", "walks [peter]"), "he", "(!a,"),
+    ("John talks to Mary. Sasha is sad. He loves her.",
+     "declare john, mary, sasha : iota.\n" + _fact("t", "talks [john] [mary]") + _fact("s", "sad [sasha]")
+     + "argument he : [?c:iota,?d:iota] exists x:iota, exists y:iota, loves [x] [y].\n"
+       "elim [?c].\nelim [?d].\nby default.\ndixi.\n", "he", "(sasha,(sasha,"),
+    # the pronoun binds z: with x, a name greeting's own binder takes,
+    # Fellowship refuses the unfolded term (an older bug, recorded
+    # 2026-11-27; test_a_placed_argument_binding_a_taken_name_replays)
+    ("A man came in. Pedro is a farmer. Whenever a farmer meets a visitor, he smiles.",
+     "declare pedro : iota.\n" + A_MAN + _fact("pf", "farmer [pedro]") + GREETING
+     + "argument he : [?c:iota] exists z:iota, smiles [z].\nelim [?c].\nby default.\ndixi.\n",
+     "greeting", "(y,"),
+    ("... the choice written inside the universal argument",
+     "declare pedro : iota.\n" + A_MAN + _fact("pf", "farmer [pedro]")
+     + GREETING_OWN, "greeting", "(y,"),
+]
+
+
+@pytest.mark.parametrize("text, target, reading", [r[1:] for r in ORDER_ROWS],
+                         ids=[r[0] for r in ORDER_ROWS])
+def test_the_candidate_order_keeps_the_decided_reading(text, target, reading):
+    """tasks.org aida-referents-candidate-order: binder variables on top,
+    the innermost first; then names and ! individuals alike by mention,
+    anaphora (nearest first) above cataphora (nearest first); then the
+    declared names nothing mentions."""
+    prover, svc, report = session(ORDER_HEAD + text)
+    try:
+        assert report.ok
+        cls, nf = evaluated(svc, target)
+        assert reading in nf.replace(" ", ""), nf
+    finally:
+        prover.close()
+
+
+@pytest.mark.parametrize("parts", [
+    [_ind("a1", "a", "plumber", "walks"), _ind("a2", "b", "knight", "walks"), _pron("he", "c", "whistles")],
+    [_fact("jw", "walks [john]"), _pron("he", "c", "whistles"), _fact("pw", "whistles [peter]")],
+], ids=["two indefinites and a pronoun", "two names and a pronoun"])
+def test_labels_do_not_depend_on_the_order_of_arguments(parts):
+    """I7 as reworded 2026-11-25: the candidate order changes only the
+    reading evaluation keeps; every candidate is a supporter, so no label
+    depends on the order the arguments are written in."""
+    import itertools
+    seen = []
+    for perm in itertools.permutations(parts):
+        prover, svc, report = session(ORDER_HEAD + "declare john, peter : iota.\n" + "".join(perm))
+        try:
+            assert report.ok
+            found = svc.label(svc.target("he"))
+            seen.append({found.graph.shown(k) + ":" + side: v
+                         for (k, side), v in found.labellings[0].items()})
+        finally:
+            prover.close()
+    assert all(labels == seen[0] for labels in seen)
+
+
+@pytest.mark.xfail(strict=True, reason="found 2026-11-27, before this round's changes too: an argument "
+                   "placed under binders whose own bound variable has a binder's name is refused by "
+                   "Fellowship (tasks.org aida-referents-review-findings)")
+def test_a_placed_argument_binding_a_taken_name_replays():
+    """he binds x, the name of greeting's own binder, and is placed under
+    it; the unfolded term should replay (the binder renamed)."""
+    prover, svc, report = session(ORDER_HEAD + "declare pedro : iota.\n" + A_MAN
+                                  + _fact("pf", "farmer [pedro]") + GREETING + _pron("he", "c", "smiles"))
+    try:
+        assert report.ok
+        assert "(y," in evaluated(svc, "greeting")[1]
+    finally:
+        prover.close()
+
+
+def test_without_force_an_ambiguous_pronoun_keeps_its_readings():
+    """aida-evaluation-answer-selection (decided 2026-11-25, implemented
+    2026-11-27): force on, the default and the behaviour before, keeps the
+    top reading (the knight); force off leaves the scaffold with more than
+    one IN supporter undecided in the one normal form, both readings in it."""
+    prover, svc, report = session((DISCOURSE / "anaphora.fspy").read_text())
+    try:
+        assert report.ok
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            default = pres_str(svc.evaluate(svc.target("he_whistles")).normal_form)
+            forced = pres_str(svc.evaluate(svc.target("he_whistles"), force=True).normal_form)
+            free = svc.evaluate(svc.target("he_whistles"), force=False)
+        assert default == forced and "(!a_2," in forced and "(!a," not in forced.replace("(!a_2,", "")
+        nf = pres_str(free.normal_form)
+        assert "(!a,!IN:whistles !a)" in nf and "(!a_2,!IN:whistles !a_2)" in nf
+        assert free.nf_class == "value"
+        svc.set_force("off")
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            assert pres_str(svc.evaluate(svc.target("he_whistles")).normal_form) == nf
+    finally:
+        prover.close()
+
+
+def test_force_is_a_setting_and_an_evaluate_option():
+    cmd = parse("force off")
+    assert cmd.kind == "force" and cmd["mode"] == "off"
+    cmd = parse("evaluate he_whistles noforce")
+    assert cmd["force"] is False
+    assert parse("evaluate he_whistles")["force"] is None

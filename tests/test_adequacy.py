@@ -44,7 +44,7 @@ import pytest
 
 from conftest import DEFAULT_SCRIPTS
 from core.ac.ast import ID, DI, Goal, Laog, Deleg, Geled, Mu, Mutilde, ProofTerm
-from core.comp.labelled import statement_of
+from core.comp.labelled import label_for, statement_of, weakening_index
 from core.dc.unfold import argument_edge
 from wrap.cli import setup_prover
 from wrap.service import LabellerMissing, LogicRefused, Service, Target
@@ -93,14 +93,11 @@ KNOWN["IN => value"] |= {(fixture, text, where)
                          for where in BOTH}
 #: Mechanism B: a pair directly under a lambda has no proposition, so no
 #: witness obligation and no witness scaffold; mechanism C: the strict
-#: phase does not see an unanswered ? choice (the fixtures' comments).
-KNOWN["IN => value"] |= {(fixture, text, where)
-                         for fixture, texts in (
-                             ("pair_under_binder.fspy",
-                              ("r", "issue :forall x:iota,exists y:iota,rich y")),
-                             ("strict_owed_choice.fspy", ("w", "issue :exists x:iota,Q x")))
-                         for text in texts
-                         for where in BOTH}
+#: phase does not see an unanswered ? choice (the fixtures' comments; C fixed
+#: 2026-11-27, core/dc/strict.py _is_owed_choice).
+#: (pair_under_binder's r left 2026-11-27 with decision 2 of
+#: aida-referents-param-sigils: foo's generic rich [?a] is no longer placed at
+#: r's unanswered ?w, so the graph no longer labels r IN; B itself is open.)
 #: Mechanism G: a statement about an open ? choice put as the issue.  The
 #: graph labels it without owing the individual (IN where presumed or
 #: supported); the term leaves the choice uncaught, which classify_nf
@@ -116,17 +113,15 @@ KNOWN["IN => value"] |= {(fixture, text, where)
                                  "issue :[?c:iota, ?d:iota] ⊢ bites ?c ?d"
                                  " = A(A(S:bites,t:w#he_bites_it:?c),t:w#he_bites_it:?d)",
                                  "issue [?c:iota, ?d:iota] ⊢ ~bites ?c ?d:")),
-                             ("counter_instance.fspy", ("issue :[?c:iota] ⊢ P ?c",)),
-                             ("donkey.fspy", ("issue :[?u:iota] ⊢ farmer ?u",
-                                              "issue :[?v:iota] ⊢ donkey ?v",
-                                              "issue [?v:iota] ⊢ ~donkey ?v:",
-                                              "issue [?u:iota, ?v:iota] ⊢ bite ?u ?v:")),
                              ("self_biting.fspy", ("issue :[?c:iota, ?d:iota] ⊢ bites ?c ?d",)),
                              ("self_biting_argued.fspy",
                               ("issue :[?c:iota, ?d:iota] ⊢ bites ?c ?d",)),
                              ("sort_node.fspy", ("issue :[?x:iota] ⊢ farmer ?x",)))
                          for text in texts
                          for where in BOTH}
+#: (counter_instance's [?c:iota] ⊢ P ?c and donkey's statements about ?u, ?v
+#: left 2026-11-27 with decision 2: a generic statement is no longer placed at
+#: an unanswered ? choice, so the graph no longer labels them IN.)
 
 # -- value => IN --------------------------------------------------------------
 
@@ -142,25 +137,22 @@ KNOWN["value => IN"] |= {("drinker_referent.fspy", text, "skeptical")
 KNOWN["value => IN"] |= {(fixture, text, "skeptical")
                          for fixture, text in (
                              ("drinker_referent.fspy", f"issue :[y?:Pub] ⊢ {DRINKER}"),
-                             ("drinker_referent.fspy", f"issue :[y?:Pub] ⊢ {PEIRCE}"),
-                             ("peirce_fo_lemma.fspy", "issue :[?x:Pub] ⊢ forall z:Pub,Dr z->Dr z"))}
+                             ("drinker_referent.fspy", f"issue :[y?:Pub] ⊢ {PEIRCE}"))}
+#: (peirce_fo_lemma's [?x:Pub] ⊢ forall z:Pub,Dr z->Dr z left with decision 1,
+#: 2026-11-27.  The drinker's entries are statements under the binder entry
+#: y?, which require_witnesses still owes: decision 1 is about ? parameters.)
+#: Mechanism E (tests/discourse/peirce_fo_closed_counter.fspy): the refutation
+#: of S under a's binder z evaluates to no's reading at z, a's own context
+#: z*u, which the strict phase takes for a strict defeat while the graph
+#: gets no edge for it.
+KNOWN["value => IN"] |= {("peirce_fo_closed_counter.fspy",
+                          "issue [z?:Pub] ⊢ forall x:Pub,Dr x->false:", "skeptical")}
 
 # -- bare root ----------------------------------------------------------------
 
-#: Mechanism A: a scion placed without a substitution under the rootstock's
-#: binder has its sites keyed in the rootstock's context, which the label
-#: lookup does not weaken; the scion is dropped and the root alone stays.
-KNOWN["bare root"] |= {(fixture, text, where)
-                       for fixture, texts, wheres in (
-                           ("peirce_fo_closed.fspy", ("a", f"issue :{PEIRCE}"), BOTH),
-                           ("scion_under_binder.fspy", ("r", "issue :forall x:iota,A"), BOTH),
-                           ("weakening.fspy", ("a", "issue :forall y:Pub,Use"), ("witness 1",)))
-                       for text in texts
-                       for where in wheres}
-#: Mechanism G (above): the supporter of bite ?u ?v: rests on the owed
-#: individuals, so the term drops it while the graph labels the root IN.
-KNOWN["bare root"] |= {("donkey.fspy", "issue [?u:iota, ?v:iota] ⊢ bite ?u ?v:", where)
-                       for where in BOTH}
+#: Mechanism A (fixed 2026-11-27: labels are looked up through weakening,
+#: core/comp/labelled.py label_for) left no bare root.
+#: (donkey's bite ?u ?v: left with decision 2, 2026-11-27.)
 #: By design: an unfounded loop accepted credulously keeps no derivation;
 #: its root site is named IN (tests/test_unfold_exposure.py,
 #: test_an_unfounded_loop_is_the_bare_delegation and the lesson 8a test
@@ -176,30 +168,8 @@ KNOWN["bare root"] |= {(fixture, text, where)
 
 # -- unlabelled site ----------------------------------------------------------
 
-#: Mechanism A: every site without a label has one under a weaker context.
-KNOWN["unlabelled site"] |= {(fixture, text, "skeptical")
-                             for fixture, texts in (
-                                 ("drinker_closed.fspy", (f"issue :[y?:Pub] ⊢ {DRINKER}",
-                                                          f"issue [y?:Pub] ⊢ {DRINKER}:")),
-                                 ("drinker_referent.fspy", (f"issue :[y?:Pub] ⊢ {DRINKER}",
-                                                            f"issue [y?:Pub] ⊢ {DRINKER}:")),
-                                 ("drinker_split.fspy", (f"issue :[y?:Pub] ⊢ {DRINKER}",
-                                                         f"issue [y?:Pub] ⊢ {DRINKER}:")),
-                                 ("hypothesis_horn.fspy", (f"issue :[y?:Pub] ⊢ {DRINKER}",
-                                                           f"issue [y?:Pub] ⊢ {DRINKER}:")),
-                                 ("peirce_fo_closed.fspy",
-                                  ("a", f"issue :{PEIRCE}", "issue :[z?:Pub] ⊢ forall x:Pub,Dr x->false")),
-                                 ("scion_under_binder.fspy",
-                                  ("r", "issue :forall x:iota,A", "issue :[x?:iota] ⊢ A")),
-                                 ("weakening.fspy", ("a", "issue :forall y:Pub,Use",
-                                                     "issue :[y?:Pub] ⊢ Eff", "issue [y?:Pub] ⊢ Eff:")),
-                                 ("witness_import.fspy",
-                                  ("a", "issue :forall y:Pub,Q y->(exists x:Pub,Q x)",
-                                   "issue :[y?:Pub] ⊢ exists x:Pub,Q x")),
-                                 ("witness_two.fspy",
-                                  ("a", "issue :forall z:Pub,forall y:Pub,Q z->Q y->(exists x:Pub,Q x)",
-                                   "issue :[z?:Pub, y?:Pub] ⊢ exists x:Pub,Q x")))
-                             for text in texts}
+#: Mechanism A (fixed 2026-11-27, label_for): no site is left without a label;
+#: a site without one is now an error (UnlabelledSite).
 
 # -- refused ------------------------------------------------------------------
 
@@ -208,21 +178,8 @@ KNOWN["unlabelled site"] |= {(fixture, text, "skeptical")
 #: (tasks.org, aida-negation-spelling-in-unfolding).
 KNOWN["refused"] |= {("lesson16_spelling.fspy", text, "TypeCheckRefused")
                      for text in ("p", "issue :P")}
-#: Mechanism I: a supporter placed at a subtraction statement H - C has a
-#: subtraction proof (Sonc) as its scion's root, which statement_of
-#: (core/comp/labelled.py) does not count as a statement occurrence, so the
-#: scaffold's issue has no label and evaluation refuses.
-KNOWN["refused"] |= {(fixture, text, "EvaluationFailed")
-                     for fixture, texts in (
-                         ("anaphora_silent.fspy", ("issue :[!a:iota] ⊢ knight !a-~walks !a",)),
-                         ("anaphora_two.fspy", ("issue :[!a:iota, !b:iota] ⊢ farmer !a-~donkey !b",
-                                                "issue :[?c:iota, ?d:iota] ⊢ farmer ?c-~donkey ?d")),
-                         ("beat_lattice.fspy", ("issue :beat peter conrad-~beat conrad conrad",)),
-                         ("donkey.fspy", ("issue :[?u:iota, ?v:iota] ⊢ farmer ?u-~donkey ?v",
-                                          "issue :[?u:iota, ?v:iota] ⊢ farmer ?u-~donkey ?v-~has ?u ?v",
-                                          "issue :[?x:iota, ?y:iota] ⊢ farmer ?x-~donkey ?y",
-                                          "issue :[?x:iota, ?y:iota] ⊢ bite ?x ?y")))
-                     for text in texts}
+#: Mechanism I (fixed 2026-11-27: Sonc counts as a statement occurrence)
+#: left no refusal.
 
 
 def _shown_targets(prover):
@@ -265,7 +222,10 @@ def _sites(term):
 
 
 def _has_unlabelled_site(term, sigma) -> bool:
-    return any(statement is None or sigma.get(statement) is None
+    """A site without a label, by weakening if need be (label_for, the
+    lookup the labelling uses since mechanism A was fixed)."""
+    index = weakening_index(sigma)
+    return any(statement is None or label_for(sigma, statement, index) is None
                for statement in map(statement_of, _sites(term)))
 
 

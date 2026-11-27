@@ -7,7 +7,11 @@
 # obligation for ?w and the unfolder no witness scaffold.  The graph
 # labels r's conclusion IN (foo supports rich ?w), the term is open (?w
 # is never supplied), and x is never offered as a reading.
-# tests/test_adequacy.py lists r under "IN => value".
+# tests/test_adequacy.py listed r under "IN => value".
+# Fixed 2026-11-27: enrichment types a pair under a universal introduction
+# from the universal (B), and the compiler makes the pair its own node in
+# x's context (D); the scaffold offers x, foo's rich [?a] supports the
+# reading rich x, and r is a value, (x, !IN:rich x).
 lk.
 pipeline unfolded.
 declare iota : type.

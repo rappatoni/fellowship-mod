@@ -1,0 +1,59 @@
+# Mechanism E (tasks.org, "Graph and term" under
+# aida-referents-review-findings): peirce_fo_closed.fspy plus a constant
+# c, a counterargument not_c to Dr c -> false, and a counterargument no to
+# forall x:Pub, Dr x -> false whose individual ?c is open.
+#
+# a owes S = forall x:Pub, Dr x -> false under its binders z and f, and
+# uses it as z*u, u being where a needs Dr z -> false (f's antecedent):
+#   lambda z. lambda f. mu g.< f || (mu u.< S || z*u >) * g >
+# not_dc strictly denies Dr c -> false; not_c refutes Dr c -> false by
+# not_dc. no attacks S at ?c and owes the refutation of Dr ?c -> false.
+#
+# Placed at S, no's witness scaffold offers, bottom first:
+#   ?c := c : c * (mu' not_c.< not_c || not_dc >)   closed, strict
+#   ?c := z : z * u   the owed refutation filled by a's own u
+# z*u is the context S already has in a. The strict phase decides the
+# scaffold by its top alternative, z: it logs "attacker strict: defeat"
+# but adds no edge for no ("not closed (free: u)"), c is never examined,
+# and a is ?UNDEC. With c on top (the order reversed in a script,
+# 2026-11-25) no* is a strict edge and a is ?OUT.
+#
+# Decided 2026-11-26 (the author): a is OUT. a as written rests on S, and S
+# falls to no at c, which rests on not_c's strict refutation; not_c alone
+# leaves a a value. Decided the same day: the strict phase collects strict
+# edges from every alternative that closes, not only the top one, which
+# gives ?OUT whatever the order (prototyped 2026-11-26); the reading at z
+# still counts and stays the reading kept.
+lk.
+# Referents are instantiated on the unfolded route only, for now.
+pipeline unfolded.
+declare Pub : type.
+declare Dr : Pub -> bool.
+declare c : Pub.
+deny not_dc : (Dr [c] -> false).
+argument a : (forall z:Pub, ((Dr [z] -> false) -> Dr [z]) -> Dr [z]).
+elim z.
+elim f.
+cut ((Dr [z] -> false) -> Dr [z]) g.
+axiom f.
+elim.
+cut (forall x:Pub, Dr [x] -> false) u.
+next.
+elim [z].
+axiom u.
+axiom g.
+dixi.
+argument sup : (forall x:Pub, Dr [x] -> false).
+elim x.
+elim p.
+cut (Dr [x]) m.
+axiom p.
+by default.
+dixi.
+counterargument not_c : Dr [c] -> false.
+moxia not_dc.
+dixi.
+counterargument no : [?c:Pub] (forall x:Pub, Dr [x] -> false).
+elim [?c].
+next.
+dixi.

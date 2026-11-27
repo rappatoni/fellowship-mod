@@ -229,3 +229,15 @@ def test_the_formula_graph_is_unchanged_without_prose():
     g, labels = _refuted_only_graph()
     dot = g.to_dot(labels=labels)
     assert 'label="R\\nc=IN"' in dot and "[t:p]" in dot and "arrowhead=empty" in dot
+
+
+def test_a_shared_site_marker_is_read_by_its_ends():
+    """Review finding 1: context-side markers (A:?, A:!) are refutation
+    sites, and a statement with a colon of its own is kept whole."""
+    from wrap.service import site_marker
+    assert site_marker("?:A") == ("?", "A", False)
+    assert site_marker("!:forall x:S, P x") == ("!", "forall x:S, P x", False)
+    assert site_marker("forall x:S, P x:?") == ("?", "forall x:S, P x", True)
+    assert site_marker("B:!") == ("!", "B", True)
+    with pytest.raises(ValueError):
+        site_marker("A")
