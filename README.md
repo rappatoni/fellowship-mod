@@ -908,8 +908,11 @@ cedat tempus.
   it, or one of its exposed nodes - a declared axiom it applies, a lemma,
   a lambda - which `attack` and `support` reach (kind `derivation`), the
   verbs that name a site kind not. An intermediate conclusion on the
-  spine of a curried application is no node, by decision. Without a verb
-  a move is not checked: a non sequitur is allowed and simply joins the
+  spine of a curried application is no node, by decision. A generic
+  argument, one about a referent (`P [?x]`), reaches a node at any
+  instance of its conclusion: `undermine gen arg` holds if `arg`
+  presumes the contrary of `P c`. Without a verb a move is not checked:
+  a non sequitur is allowed and simply joins the
   scope.
 
 Every command that takes an argument also takes a debate: `evaluate`,

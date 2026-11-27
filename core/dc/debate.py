@@ -29,9 +29,10 @@ A debate is a *recipe*, recorded in a script as
   conclusion and, since 2026-10-16, its exposed nodes - the axioms it
   applies, its lemmas, its lambdas (kind ``derivation``; tasks.org,
   aida-rational-closure) - which ``attack`` and ``support`` reach, while
-  the verbs that name a site kind do not.  A move without a verb is
-  checked for nothing - a non sequitur is allowed, and simply joins the
-  scope.
+  the verbs that name a site kind do not.  A generic mover (an argument
+  about a referent, ``P [?x]``) reaches a node at any instance of its
+  conclusion (``mover_statements``).  A move without a verb is checked
+  for nothing - a non sequitur is allowed, and simply joins the scope.
 
 A debate never contributes to the document graph: its term is compiled
 on demand from the recipe and the document as they stand.
@@ -228,6 +229,21 @@ def check_opening(debate: Debate, graph: DebateGraph, name: str, statement_of) -
             f"'{name}' concludes {_show(graph, statement)}.")
 
 
+def mover_statements(graph: DebateGraph, name: str, conclusion) -> set:
+    """The statements the argument ``name`` bears on as a mover: its
+    ``conclusion`` and, for a generic argument (one about a referent,
+    ``P [?x]``), each instance of it in ``graph`` - the target of a copy
+    of its edge (``Edge.generic``), or, for a bare claim, which compiles
+    to no edge, a statement it asserts (``asserted_by``, which
+    ``DebateGraph.instantiate`` extends to the instances)."""
+    found = {conclusion}
+    for edge in graph.edges:
+        if edge.name == name and edge.generic is not None and edge.role != "subargument":
+            found.add((edge.target_key, edge.target_side))
+    found.update(statement for statement, names in graph.asserted_by.items() if name in names)
+    return found
+
+
 def check_move(debate: Debate, graph: DebateGraph, move: Move, statement_of) -> None:
     """Refuse a move that the debate cannot take: a name that is not a
     registered argument, a target that was not moved before, or a verb
@@ -247,8 +263,11 @@ def check_move(debate: Debate, graph: DebateGraph, move: Move, statement_of) -> 
         return
     relation, kind = VERBS[move.verb]
     wanted = contrary(mover) if relation == "attack" else mover
+    # A generic mover bears on the target at any instance of its statement.
+    reach = {contrary(m) if relation == "attack" else m
+             for m in mover_statements(graph, move.argument, mover)}
     nodes = target_nodes(graph, move.target, statement_of(move.target))
-    if not any(s == wanted and (kind is None or k == kind) for s, k in nodes):
+    if not any(s in reach and (kind is None or k == kind) for s, k in nodes):
         what = {None: "node", "obligation": "obligation", "presumption": "presumption"}[kind]
         raise DebateError(
             f"debate '{debate.name}': {move.verb}: '{move.argument}' concludes "
