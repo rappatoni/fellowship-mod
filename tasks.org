@@ -13488,6 +13488,41 @@ tests/test_graph_root_on_top.py (fixture tests/graph_root_cycle.fspy):
 another node on top of =a_claim='s graph. Suite (=pytest -n auto
 tests=): 2816 passed, 20 skipped, 5 xfailed.
 
+** DONE Let a generic argument answer a debate move at an instance
+CLOSED: [2026-11-27 Fri]
+:PROPERTIES:
+:ID:             aida-debate-verb-instances
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            1
+:EFFORT:         1:00
+:DEFERRALS:      0
+:OUTCOME:        A debate move whose argument is generic (about a referent, =P [?x]=) passes its verb's check when the target has a node of the right kind on an instance of the mover's statement; a move with no such node is still refused.
+:VERIFY:         tests/test_debate_generic_mover.py: =undermine gen duty= (gen refutes =M ?e=, duty presumes =M e1=) and =rebut face no_cor= (face, a bare claim, presumes =Correct ?f=; no_cor owes the refutation of =Correct f1=) are taken; the same movers with a verb of the wrong kind are refused; the suite passes.
+:END:
+
+Found 2026-11-27 while giving the IRIS debates verbs: =draft_mn_in_force=
+could not =undermine draft_metanorm=, nor =bgh2011_face_value= =rebut
+bgh2011_no_cor=, because =check_move= compared the mover's statement
+with the target's nodes literally.
+
+Done: =mover_statements= (core/dc/debate.py) adds the instances the
+debate's graph has of the mover's statement - the targets of the copies
+of its edge (=Edge.generic=, =DebateGraph.instantiate=), and for a bare
+claim, which compiles to no edge, the statements it asserts
+(=asserted_by=). The target side needed nothing: its nodes already
+include its copied edges. README: the move verbs.
+
+Evidence (branch debate-verb-instances): with the old check both moves
+of tests/debate_generic_mover.fspy are refused ("'duty' has no
+presumption on :M ?e to attack"); with the new one they are taken.
+tests/test_debate_generic_mover.py: 4 passed. Suite (=pytest -n auto
+tests=): 2808 passed, 20 skipped, 5 xfailed.
+
 ** BACKLOG Remove the recursion-depth limit from term traversals
 :PROPERTIES:
 :ID:             aida-deep-term-recursion
