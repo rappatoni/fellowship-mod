@@ -1,0 +1,36 @@
+% Printers and drivers for GLIF's tableau (tableau.elpi), used by tests/tm (the Tableau Machine difference tests).
+
+gshowt (witness K) S :- !, S is "w#" ^ {std.any->string K}.
+gshowt X S :- term_to_string X S.
+
+gshowf (p0app P) S :- term_to_string P SP, S is "(p " ^ SP ^ ")".
+gshowf (p1app P A) S :- term_to_string P SP, gshowt A SA, S is "(p " ^ SP ^ " " ^ SA ^ ")".
+gshowf (p2app P A B) S :- term_to_string P SP, gshowt A SA, gshowt B SB, S is "(p " ^ SP ^ " " ^ SA ^ " " ^ SB ^ ")".
+
+glit (truef A) S :- gshowf A SA, S is "+" ^ SA.
+glit (falsef A) S :- gshowf A SA, S is "-" ^ SA.
+
+gjoin [] "".
+gjoin [S] S :- !.
+gjoin [S|R] T :- gjoin R T1, T is S ^ " ; " ^ T1.
+
+gmodel_line Prefix M S :- std.map M glit Ls, gjoin Ls J, S is Prefix ^ J.
+
+say L :- output std_out L, output std_out "\n", flush std_out.
+
+% All models of a discourse given as one batch (GLIF's generateModel on simplified formulas).
+gall L :- std.map L simplify L2, (generateModel L2 M, gmodel_line "MODEL " M S, say S, fail ; say "END").
+
+% Model existence, and questions answered as the course's answer_core does it.
+gnomodel L :- std.map L simplify L2, not (generateModel L2 _).
+gask L Q :- gnomodel L, !, say "ANSWER Contradiction".
+gask L Q :- gnomodel [lnot Q | L], !, say "ANSWER Yes".
+gask L Q :- gnomodel [Q | L], !, say "ANSWER No".
+gask _ _ :- say "ANSWER Not sure".
+gwho L Q [] :- say "END".
+gwho L Q [C|Cs] :- term_to_string C SC,
+  (gnomodel [lnot (Q C) | L], !, say {calc ("WHO " ^ SC ^ " yes")} ;
+   gnomodel [Q C | L], !, say {calc ("WHO " ^ SC ^ " no")} ;
+   say {calc ("WHO " ^ SC ^ " possibly")}),
+  gwho L Q Cs.
+

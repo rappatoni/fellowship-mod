@@ -1,25 +1,53 @@
-"""Adequacy, the IN half (debate-graph-spec.org, T3; tasks.org,
-aida-judge-by-what-it-stands-for): if the witness labelling sigma labels
-the issue IN, the evaluated debate term is a value.
+"""Adequacy (debate-graph-spec.org, T3; tasks.org,
+aida-judge-by-what-it-stands-for, aida-adequacy-checks): the witness
+labelling sigma and the evaluated debate term agree.
 
-Since 2026-10-16 sigma judges every expression by what it stands for in
-the term, so a site is instantiated only by a founded derivation; a
-statement IN without one (an unfounded loop accepted credulously) stays
-an indeterminate, which the discharge names IN - still a value.  Checked
-for every argument and statement of the fixtures, skeptically and under
-every accepting preferred witness."""
+Checked for every argument and statement of the fixtures, skeptically and
+under every accepting preferred witness:
+
+- IN => value: if sigma labels the issue IN, the evaluated term is a
+  value.  Since 2026-10-16 sigma judges every expression by what it
+  stands for in the term, so a site is instantiated only by a founded
+  derivation; a statement IN without one (an unfounded loop accepted
+  credulously) stays an indeterminate, which the discharge names IN -
+  still a value.
+- value => IN, the converse.
+- bare root: if the issue is IN and the normal form is its root site
+  alone, the issue is presumed.  A presumption is its own reason; any
+  other IN rests on a derivation, and a term that dropped it disagrees
+  with the graph about why the issue holds.
+- unlabelled site: every site of the unfolded term has a label
+  (skeptically; which statements sigma labels does not depend on the
+  witness).  A site without one counts as UNDEC when a scaffold is
+  decided, so a disagreement about the debate's shape changes verdicts
+  without a refusal.
+- refused: the evaluations the service refuses are listed and compared
+  with the known ones; a debate in lj is refused by design and not
+  listed.
+
+An issue is addressed by its key in the document graph, so statements with
+referents, which the `issue` syntax cannot write, are checked too.  A
+witness obligation ("a witness for ?x of A") is not a proposition and is
+left out.
+
+Each known violation names its cause; the mechanisms A-F are those of the
+graph/term correspondence under aida-referents-review-findings (tasks.org,
+2026-11-19)."""
 
 import glob
 import warnings
+from collections import Counter
+from functools import lru_cache
 from pathlib import Path
 
 import pytest
 
 from conftest import DEFAULT_SCRIPTS
+from core.ac.ast import ID, DI, Goal, Laog, Deleg, Geled, Mu, Mutilde, ProofTerm
+from core.comp.labelled import label_for, statement_of, weakening_index
 from core.dc.unfold import argument_edge
-from pres.gen import pres_str
 from wrap.cli import setup_prover
-from wrap.service import LogicRefused, Service, TypeCheckRefused
+from wrap.service import LabellerMissing, LogicRefused, Service, Target
 
 TESTS = Path(__file__).parent
 FIXTURES = sorted({str(TESTS / s) for s in DEFAULT_SCRIPTS}
@@ -27,27 +55,131 @@ FIXTURES = sorted({str(TESTS / s) for s in DEFAULT_SCRIPTS}
                   | set(glob.glob(str(TESTS / "demo" / "*.fspy")))
                   | set(glob.glob(str(TESTS / "exposure" / "*.fspy")))
                   | set(glob.glob(str(TESTS / "first_order" / "*.fspy")))
+                  | set(glob.glob(str(TESTS / "discourse" / "*.fspy")))
                   | {str(TESTS / "entrypoints.fspy"), str(TESTS / "circular_supporter.fspy"),
                      str(TESTS / "rationality" / "self_attack_lk.fspy"),
                      str(TESTS / "rationality" / "even_loop_lk.fspy")})
 
+CHECKS = ("IN => value", "value => IN", "bare root", "unlabelled site", "refused")
+SITES = (Goal, Laog, Deleg, Geled)
+#: core/dc/debate_graph.py, ``witness_key``
+WITNESS = "a witness for "
+BOTH = ("skeptical", "witness 1")
+DRINKER_B = "issue :forall z:Pub,(Dr z->false)->(exists x:Pub,Dr x->(forall y:Pub,Dr y))"
+DRINKER = "exists x:Pub,Dr x->(forall y:Pub,Dr y)"
+PEIRCE = "forall z:Pub,((Dr z->false)->Dr z)->Dr z"
 
-#: Known violations, (fixture, target, where): tests/test1.fspy is an
-#: inconsistent document - two strict derivations of EfficientMetro and
-#: ~EfficientMetro - and a strict argument facing a strict refutation is
-#: the uncatchable exception, whatever the labels say (tasks.org,
-#: aida-strict-layer, aida-uncatchable-exception-terminology).  Present
-#: before 2026-10-16 as well.
-KNOWN = {("test1.fspy", text, where)
-         for text in ("arg1", "issue :UseMetro", "issue :EfficientMetro", "issue EfficientMetro:")
-         for where in ("skeptical", "witness 1")}
-#: tests/first_order/hypothesis_horn.fspy: b proves its statement by ex
-#: falso under lambda-bound hypotheses, which classify_nf takes for an
-#: uncatchable clash (tasks.org, aida-exfalso-under-lambda-exception).
-KNOWN |= {("hypothesis_horn.fspy", text, where)
-          for text in ("b", "issue :forall z:Pub,(Dr z->false)->"
-                            "(exists x:Pub,Dr x->(forall y:Pub,Dr y))")
-          for where in ("skeptical", "witness 1")}
+KNOWN = {check: set() for check in CHECKS}
+
+# -- IN => value ------------------------------------------------------------
+
+#: tests/test1.fspy is an inconsistent document - two strict derivations of
+#: EfficientMetro and ~EfficientMetro - and a strict argument facing a
+#: strict refutation is the uncatchable exception, whatever the labels say
+#: (tasks.org, aida-strict-layer, aida-uncatchable-exception-terminology).
+#: Present before 2026-10-16 as well.
+KNOWN["IN => value"] |= {("test1.fspy", text, where)
+                         for text in ("arg1", "issue :UseMetro", "issue :EfficientMetro",
+                                      "issue EfficientMetro:")
+                         for where in BOTH}
+#: b proves its statement by ex falso under lambda-bound hypotheses, which
+#: classify_nf takes for an uncatchable clash (tasks.org,
+#: aida-exfalso-under-lambda-exception): tests/first_order/hypothesis_horn.fspy
+#: and the drinker's b (tests/discourse).
+KNOWN["IN => value"] |= {(fixture, text, where)
+                         for fixture in ("hypothesis_horn.fspy", "drinker_closed.fspy",
+                                         "drinker_referent.fspy")
+                         for text in ("b", DRINKER_B)
+                         for where in BOTH}
+#: Mechanism B: a pair directly under a lambda has no proposition, so no
+#: witness obligation and no witness scaffold; mechanism C: the strict
+#: phase does not see an unanswered ? choice (the fixtures' comments; C fixed
+#: 2026-11-27, core/dc/strict.py _is_owed_choice).
+#: (pair_under_binder's r left 2026-11-27 with decision 2 of
+#: aida-referents-param-sigils: foo's generic rich [?a] is no longer placed at
+#: r's unanswered ?w, so the graph no longer labels r IN; B itself is open.)
+#: Mechanism G: a statement about an open ? choice put as the issue.  The
+#: graph labels it without owing the individual (IN where presumed or
+#: supported); the term leaves the choice uncaught, which classify_nf
+#: reads as open.  Same family as B and C: the owed individual is not one
+#: site that graph and term both read.
+KNOWN["IN => value"] |= {(fixture, text, where)
+                         for fixture, texts in (
+                             ("anaphora.fspy", ("issue :[?c:iota] ⊢ whistles ?c",)),
+                             ("anaphora_silent.fspy", ("issue :[?c:iota] ⊢ whistles ?c",)),
+                             ("anaphora_two.fspy", (
+                                 "issue :[?c:iota, ?d:iota] ⊢ bites ?c ?d"
+                                 " = A(A(S:bites,t:w#he_bites_him:?c),t:w#he_bites_him:?d)",
+                                 "issue :[?c:iota, ?d:iota] ⊢ bites ?c ?d"
+                                 " = A(A(S:bites,t:w#he_bites_it:?c),t:w#he_bites_it:?d)",
+                                 "issue [?c:iota, ?d:iota] ⊢ ~bites ?c ?d:")),
+                             ("self_biting.fspy", ("issue :[?c:iota, ?d:iota] ⊢ bites ?c ?d",)),
+                             ("self_biting_argued.fspy",
+                              ("issue :[?c:iota, ?d:iota] ⊢ bites ?c ?d",)),
+                             ("sort_node.fspy", ("issue :[?x:iota] ⊢ farmer ?x",)))
+                         for text in texts
+                         for where in BOTH}
+#: (counter_instance's [?c:iota] ⊢ P ?c and donkey's statements about ?u, ?v
+#: left 2026-11-27 with decision 2: a generic statement is no longer placed at
+#: an unanswered ? choice, so the graph no longer labels them IN.)
+
+# -- value => IN --------------------------------------------------------------
+
+#: Mechanism F: the strict-edge collector (core/dc/strict.py) refuses a*
+#: because a's term still holds b's ex falso under lambda, which its normal
+#: form no longer does; with that check off, both are IN.
+KNOWN["value => IN"] |= {("drinker_referent.fspy", text, "skeptical")
+                         for text in ("a", f"issue :{DRINKER}")}
+#: Mechanism H: require_witnesses owes "a witness for ?y" for a ? parameter,
+#: or a binder variable sharing its node, in the issue's context, so the
+#: graph labels the statement OUT; the term proves it strictly.  Goes with
+#: decision 1 of aida-referents-param-sigils.
+KNOWN["value => IN"] |= {(fixture, text, "skeptical")
+                         for fixture, text in (
+                             ("drinker_referent.fspy", f"issue :[y?:Pub] ⊢ {DRINKER}"),
+                             ("drinker_referent.fspy", f"issue :[y?:Pub] ⊢ {PEIRCE}"))}
+#: (peirce_fo_lemma's [?x:Pub] ⊢ forall z:Pub,Dr z->Dr z left with decision 1,
+#: 2026-11-27.  The drinker's entries are statements under the binder entry
+#: y?, which require_witnesses still owes: decision 1 is about ? parameters.)
+#: Mechanism E (tests/discourse/peirce_fo_closed_counter.fspy): the refutation
+#: of S under a's binder z evaluates to no's reading at z, a's own context
+#: z*u, which the strict phase takes for a strict defeat while the graph
+#: gets no edge for it.
+KNOWN["value => IN"] |= {("peirce_fo_closed_counter.fspy",
+                          "issue [z?:Pub] ⊢ forall x:Pub,Dr x->false:", "skeptical")}
+
+# -- bare root ----------------------------------------------------------------
+
+#: Mechanism A (fixed 2026-11-27: labels are looked up through weakening,
+#: core/comp/labelled.py label_for) left no bare root.
+#: (donkey's bite ?u ?v: left with decision 2, 2026-11-27.)
+#: By design: an unfounded loop accepted credulously keeps no derivation;
+#: its root site is named IN (tests/test_unfold_exposure.py,
+#: test_an_unfounded_loop_is_the_bare_delegation and the lesson 8a test
+#: after it).  lesson15_capture is the even loop with P argued twice.
+KNOWN["bare root"] |= {(fixture, text, where)
+                       for fixture, texts, where in (
+                           ("site_obligation.fspy",
+                            ("argP", "argP2", "argQ", "issue :P", "issue :Q"), "witness 1"),
+                           ("lesson8a_cycle.fspy",
+                            ("pro", "back", "issue :A", "issue :B"), "witness 1"),
+                           ("lesson15_capture.fspy", ("p1", "p2", "issue :P"), "witness 2"))
+                       for text in texts}
+
+# -- unlabelled site ----------------------------------------------------------
+
+#: Mechanism A (fixed 2026-11-27, label_for): no site is left without a label;
+#: a site without one is now an error (UnlabelledSite).
+
+# -- refused ------------------------------------------------------------------
+
+#: tests/minicourse/lesson16_spelling.fspy: the expanded replay of a
+#: statement spelled two ways is refused, which is the lesson's point
+#: (tasks.org, aida-negation-spelling-in-unfolding).
+KNOWN["refused"] |= {("lesson16_spelling.fspy", text, "TypeCheckRefused")
+                     for text in ("p", "issue :P")}
+#: Mechanism I (fixed 2026-11-27: Sonc counts as a statement occurrence)
+#: left no refusal.
 
 #: The fixtures with nothing to check: their debates are refused (lj) or no
 #: issue of theirs is IN.  Pinned, so that a fixture cannot drop out unnoticed.
@@ -56,44 +188,150 @@ NOTHING_TO_CHECK = {"exposure/lemma_scope_cases.fspy", "first_order/birds_fly_op
                     "rationality/self_attack.fspy", "tactics.fspy"}
 
 
-def targets(prover):
-    found = [name for name in prover.arguments if argument_edge(prover.graph, name) is not None]
-    for key, side in prover.graph.statements():
-        prop = prover.graph.nodes.get(key, key)
-        found.append(f"issue :{prop}" if side == "term" else f"issue {prop}:")
+def _shown_targets(prover):
+    """(text, Target) for every argument with an edge and every statement of
+    the document graph but witness obligations.  A statement is written as
+    the graph shows it (with its context), its key added where two
+    statements show alike."""
+    graph = prover.graph
+    found = [(name, Target("argument", name))
+             for name in prover.arguments if argument_edge(graph, name) is not None]
+    statements = [(key, side) for key, side in graph.statements() if not key.startswith(WITNESS)]
+    shown = {statement: graph.shown(*statement) for statement in statements}
+    alike = Counter((prop, side) for (key, side), prop in shown.items())
+    for key, side in statements:
+        prop = shown[(key, side)]
+        if alike[(prop, side)] > 1:
+            prop = f"{prop} = {key}"
+        text = f"issue :{prop}" if side == "term" else f"issue {prop}:"
+        found.append((text, Target("issue", text, (key, side))))
     return found
 
 
-@pytest.mark.parametrize("script", FIXTURES, ids=lambda p: str(Path(p).relative_to(TESTS)))
-def test_an_issue_in_under_the_witness_evaluates_to_a_value(script):
+def _root_alone(nf) -> bool:
+    """Whether a normal form is a single site, possibly eta-expanded
+    (mu a.<site || a>, or its dual)."""
+    if isinstance(nf, Mu) and isinstance(nf.context, ID) and nf.context.name == nf.id.name:
+        nf = nf.term
+    elif isinstance(nf, Mutilde) and isinstance(nf.term, DI) and nf.term.name == nf.di.name:
+        nf = nf.context
+    return isinstance(nf, SITES)
+
+
+def _sites(term):
+    stack = [term]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, SITES):
+            yield node
+        stack.extend(child for child in vars(node).values() if isinstance(child, ProofTerm))
+
+
+def _has_unlabelled_site(term, sigma) -> bool:
+    """A site without a label, by weakening if need be (label_for, the
+    lookup the labelling uses since mechanism A was fixed)."""
+    index = weakening_index(sigma)
+    return any(statement is None or label_for(sigma, statement, index) is None
+               for statement in map(statement_of, _sites(term)))
+
+
+def _presumed(issue, graph, term) -> bool:
+    """Whether the issue is presumed: a presumption marker in the graph, or
+    a presumption site of the issue's statement in the unfolded term (a
+    presumption the graph turned into an edge, such as the sort node's
+    for a ! parameter)."""
+    return ("presumption" in graph.defaults.get(issue, ())
+            or any(isinstance(site, (Deleg, Geled)) and statement_of(site) == issue
+                   for site in _sites(term)))
+
+
+@lru_cache(maxsize=None)
+def findings(script):
+    """The violations of every check for one fixture: {check: {(fixture,
+    target, where)}}, where is "skeptical", "witness N" or, for a refusal,
+    the refusal's class.  None if no debate of the fixture is evaluated."""
+    name = Path(script).name
+    found = {check: set() for check in CHECKS}
+    evaluated = 0
     prover = setup_prover()
     svc = Service.of(prover)
-    name = Path(script).name
-    checked, violations = 0, set()
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             svc.check(Path(script).read_text())
-            for text in targets(prover):
+            for text, target in _shown_targets(prover):
                 try:
-                    target = svc.target(text)
                     skeptical = svc.evaluate(target, mode="skeptical")
                     witnesses = svc.evaluate(target, mode="credulous", witness="all")
-                except (LogicRefused, TypeCheckRefused):
-                    continue                  # refused (lj, first order, ...): not this check's business
+                    term = svc.issue_term(target, want_term=True).term
+                except LogicRefused:
+                    continue                  # lj: debates are classical
+                except LabellerMissing:
+                    raise
+                except Exception as e:
+                    found["refused"].add((name, text, type(e).__name__))
+                    continue
+                evaluated += 1
                 issue = svc.issue_term(target, want_term=False).issue
-                if skeptical.sigma.get(issue) == "IN":
-                    checked += 1
-                    if skeptical.nf_class != "value":
-                        violations.add((name, text, "skeptical"))
-                for number, nf, cls, sigma in witnesses.results:
-                    if sigma.get(issue) == "IN":
-                        checked += 1
-                        if cls != "value":
-                            violations.add((name, text, f"witness {number}"))
+                presumed = _presumed(issue, skeptical.graph, term)
+                runs = [("skeptical", skeptical.normal_form, skeptical.nf_class, skeptical.sigma)]
+                runs += [(f"witness {number}", nf, cls, sigma)
+                         for number, nf, cls, sigma in witnesses.results]
+                for where, nf, cls, sigma in runs:
+                    label = sigma.get(issue)
+                    if label == "IN" and cls != "value":
+                        found["IN => value"].add((name, text, where))
+                    if cls == "value" and label != "IN":
+                        found["value => IN"].add((name, text, where))
+                    if label == "IN" and not presumed and _root_alone(nf):
+                        found["bare root"].add((name, text, where))
+                if _has_unlabelled_site(term, skeptical.sigma):
+                    found["unlabelled site"].add((name, text, "skeptical"))
     finally:
         prover.close()
-    assert (not checked) == (str(Path(script).relative_to(TESTS)) in NOTHING_TO_CHECK)
-    if not checked:
-        pytest.skip("no debate of this fixture is evaluated (refused or none)")
-    assert violations == {k for k in KNOWN if k[0] == name}
+    return found if evaluated or found["refused"] else None
+
+
+def _ids(path):
+    return str(Path(path).relative_to(TESTS))
+
+
+def _compare(script, check):
+    try:
+        found = findings(script)
+    except LabellerMissing:
+        pytest.skip("adf-bdd is not installed")
+    if found is None:
+        pytest.skip("no debate of this fixture is evaluated (refused in lj, or none)")
+    name = Path(script).name
+    known = {k for k in KNOWN[check] if k[0] == name}
+    new, gone = sorted(found[check] - known), sorted(known - found[check])
+    assert not new and not gone, (
+        f"{check}: {len(new)} new, {len(gone)} known but no longer found\n"
+        + "".join(f"  new:  {k}\n" for k in new)
+        + "".join(f"  gone: {k}\n" for k in gone))
+
+
+@pytest.mark.parametrize("script", FIXTURES, ids=_ids)
+def test_an_issue_in_under_the_witness_evaluates_to_a_value(script):
+    _compare(script, "IN => value")
+
+
+@pytest.mark.parametrize("script", FIXTURES, ids=_ids)
+def test_a_value_has_its_issue_in(script):
+    _compare(script, "value => IN")
+
+
+@pytest.mark.parametrize("script", FIXTURES, ids=_ids)
+def test_an_issue_in_keeps_its_derivation_unless_presumed(script):
+    _compare(script, "bare root")
+
+
+@pytest.mark.parametrize("script", FIXTURES, ids=_ids)
+def test_every_site_of_the_term_has_a_label(script):
+    _compare(script, "unlabelled site")
+
+
+@pytest.mark.parametrize("script", FIXTURES, ids=_ids)
+def test_refusals_are_the_known_ones(script):
+    _compare(script, "refused")

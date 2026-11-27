@@ -243,6 +243,8 @@ class Interpreter:
             return self._service(c, svc.set_subarguments, c["mode"])
         if c.kind == "undecided":
             return self._service(c, svc.set_undecided, c["mode"])
+        if c.kind == "force":
+            return self._service(c, svc.set_force, c["mode"])
         if c.kind in QUERIES:
             return self._query(c)
         if c.kind in CLI_ONLY:
@@ -282,11 +284,12 @@ class Interpreter:
                 result = svc.label(svc.target(c["target"]), c["semantics"])
             elif c.kind == "evaluate":
                 result = svc.evaluate(svc.target(c["target"]), mode=c["mode"], semantics=c["semantics"],
-                                      base=c["base"], witness=c["witness"], favour=c["favour"])
+                                      base=c["base"], witness=c["witness"], favour=c["favour"],
+                                      force=c.args.get("force"))
             elif c.kind == "render":
                 target = svc.target(c["target"])
-                if c["which"] is None and target.kind == "argument":
-                    result = svc.render(target, None, c["style"])
+                if c["which"] == "shared" or (c["which"] is None and target.kind == "argument"):
+                    result = svc.render(target, c["which"], c["style"])
                 else:
                     result = svc.term(target, c["which"] or "unfolded")
             elif c.kind == "tree":
@@ -342,14 +345,16 @@ class Interpreter:
         except ProverError as e:
             return Outcome(None, c.text, c.kind, "refused", str(e), error=e)
         current = {"name": name, "conclusion": conclusion, "instructions": [], "is_anti": anti,
+                   "referents": c.args.get("referents"),
                    "_opened_at": c.span, "_transcript_from": len(self.transcript),
                    "_session": s, "_short": c["name"] if extension is not None else None}
         kind = "counterargument" if anti else "argument"
         if self.live:
             opener = "antitheorem" if anti else "theorem"
             try:
-                current["_state"] = s.send_command(f"{opener} {name} : ({_command_prop(conclusion)}).",
-                                                   include_ui=True)
+                env = f"[{current['referents']}] " if current["referents"] else ""
+                current["_state"] = s.send_command(
+                    f"{opener} {name} : {env}({_command_prop(conclusion)}).", include_ui=True)
                 self.show_ui(current["_state"])
             except MachinePayloadError:
                 raise

@@ -7,6 +7,7 @@ ordered selection of the document's arguments, recorded as
 
 compiled on demand, and never part of the document graph."""
 
+import re
 import os
 import re
 import tempfile

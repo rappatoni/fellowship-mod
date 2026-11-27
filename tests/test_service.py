@@ -264,21 +264,28 @@ def test_a_document_check_reports_every_command(svc):
     assert evaluation["span"]["line"] == 46 and evaluation["result"]["verdict"] == "open"
 
 
-def test_an_argument_the_graph_cannot_take_is_refused_on_its_own_entry(svc):
-    """An argument Fellowship accepts but the document graph cannot take
-    (here one that owes an open formula) is refused at its `dixi` and not
-    registered (tasks.org, aida-refuse-dropped-argument; it used to be
-    registered with a warning, aida-check-dropped-argument)."""
-    from pathlib import Path
-    text = (Path(__file__).parent / "first_order" / "birds_fly_open.fspy").read_text()
+def test_an_argument_the_graph_cannot_take_is_refused_on_its_own_entry(svc, monkeypatch):
+    """An argument Fellowship accepts but the document graph cannot take is
+    refused at its `dixi` and not registered (tasks.org,
+    aida-refuse-dropped-argument; it used to be registered with a warning,
+    aida-check-dropped-argument).  The presumed open formula that used to
+    be dropped is a presumption in its context since 2026-10-20, so the
+    refusal is forced here."""
+    import wrap.prover
+    from core.dc.debate_graph import DebateCompileError
+
+    def refuse(body, name, **kw):
+        raise DebateCompileError(f"Edge '{name}': refused for the test.")
+
+    monkeypatch.setattr(wrap.prover, "compile_debate", refuse)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        report = svc.check(text)
+        report = svc.check("lk.\ndeclare A : bool.\nargument a : (A -> A).\nelim h.\naxiom h.\ndixi.\n")
     dixi = [e for e in report.entries if e.kind == "dixi"]
     assert len(dixi) == 1 and dixi[0].status == "refused"
     assert "cannot be added to the document graph" in dixi[0].message
-    assert "birds_fly" not in svc.session.arguments
-    assert "birds_fly" not in svc.session.names
+    assert "a" not in svc.session.arguments
+    assert "a" not in svc.session.names
 
 
 def test_an_argument_over_a_conjunction_is_refused_in_one_line(svc):

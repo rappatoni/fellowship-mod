@@ -48,6 +48,12 @@ class StepOutsideArgument(ProverError):
 _NO_GOAL_NOTES = {"Where is the goal ?", "Quid erat demonstrandum?"}
 
 
+class ReferentRefused(ProverError):
+    """An argument has a discourse referent its conclusion does not state:
+    deferred by design, not refused by the logic (tasks.org,
+    aida-discourse-referents)."""
+
+
 class StrictnessRefused(ProverError):
     """`qed` demanded a strict witness and the witness still has open
     obligations or presumptions.  Nothing reaches Fellowship's theorems."""
@@ -184,6 +190,12 @@ TODO: Mechanism to declare a scenario of default assumptions.
         #: tasks.org, aida-credulous-tiebreak-grounded.  FSP_UNDECIDED or
         #: `undecided MODE` selects it.
         self.undecided = os.getenv("FSP_UNDECIDED", "witness")
+        #: Whether evaluation commits every scaffold to one wing (on, the
+        #: default and the behaviour before 2026-11-27) or leaves a scaffold
+        #: with more than one IN supporter or attacker undecided (off):
+        #: tasks.org, aida-evaluation-answer-selection.  FSP_FORCE or
+        #: `force on|off` selects it.
+        self.force = os.getenv("FSP_FORCE", "on") != "off"
         #: The current document (wrap/document.py).  Fellowship starts in a
         #: fresh theory; ``new_document`` sets its logic (setup_prover).
         self.doc = Document()
@@ -911,6 +923,10 @@ TODO: Mechanism to declare a scenario of default assumptions.
         registration order.  Needed after a replacement: merging cannot take
         an old edge back out, and default markers are not tracked per edge."""
         self.doc.graph = DebateGraph()
+        self.doc.graph.declarations = self.declarations
+        self.doc.mentions.clear()
+        self.doc.graph.mentions = self.doc.mentions
+        self.doc.graph.names = self.doc.names
         for argument in self.arguments.values():
             if not getattr(argument, "composed", False):
                 self.document_add(argument)
@@ -948,6 +964,7 @@ TODO: Mechanism to declare a scenario of default assumptions.
 
     def _merge_into_document(self, graph: DebateGraph, argument: Any) -> None:
         self.graph.merge(graph)
+        self.doc.mentions[argument.name] = [(k, str(graph.nodes[k])) for k in graph.nodes]
         logger.debug("Document graph: +%d edges from '%s'", len(graph.edges), argument.name)
 
     def require_compilable(self, argument: Any) -> DebateGraph:
@@ -961,7 +978,8 @@ TODO: Mechanism to declare a scenario of default assumptions.
         try:
             return compile_debate(argument.body, argument.name,
                                   strict_names=self.declarations.keys(),
-                                  strict_kinds=declaration_kinds(self.declarations))
+                                  strict_kinds=declaration_kinds(self.declarations),
+                                  env=tuple(getattr(argument, "referent_env", None) or ()))
         except (DebateCompileError, FirstOrderNotSupported) as e:
             raise GraphRefused(
                 f"'{argument.name}' cannot be added to the document graph: {e} "
@@ -1011,6 +1029,9 @@ TODO: Mechanism to declare a scenario of default assumptions.
             return [n for n in cited_names(body) if n in self.arguments] if body is not None else []
 
         graph = DebateGraph()
+        graph.declarations = self.declarations
+        graph.mentions = self.doc.mentions
+        graph.names = self.doc.names
         for name in scope_names(debate, cited):
             argument = self.arguments.get(name)
             compiled = self._compile_argument(argument) if argument else None
@@ -1034,6 +1055,13 @@ TODO: Mechanism to declare a scenario of default assumptions.
     def issue_of(argument: Any):
         """The statement an argument (or debate) is about."""
         side = "context" if getattr(argument, "is_anti", False) else "term"
+        env = getattr(argument, "referent_env", None)
+        if env:
+            # the statement in the argument's referent environment, the
+            # import (tasks.org, aida-discourse-referents)
+            from core.ac.referents import InContext, entries
+            scope = entries(tuple((n, str(s)) for n, s in env), argument.conclusion, argument.name)
+            return (canonical_prop(InContext(argument.conclusion, scope)), side)
         return (canonical_prop(argument.conclusion), side)
 
     def anon_name(self, statement) -> str:

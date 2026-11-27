@@ -1,0 +1,1183 @@
+#+title: The referent branch reanalysed from first principles
+#+date: 2026-11-27
+#+startup: overview
+
+# AI NOTE: Written by an AI agent (Claude) at the author's request of
+# 2026-11-27: "Reanalyse the work that has been done on this branch.
+# Approach the problem from first principles." It is a review of the
+# implementation and its documentation - critique, not manuscript prose,
+# and not a record of decisions. The proposals in it are Claude's and are
+# argued from AIDA's own calculus, invariants and recorded decisions.
+# Sections 2 and 10 describe other systems because the author asked about
+# them; they inform, they are not reasons for any proposal here.
+# Every run quoted was made on commit e4594cc of branch
+# discourse-referents; appendix A holds the scripts that repeat them.
+# The task that works through this report: tasks.org,
+# aida-referents-first-principles-review.
+
+* Summary
+
+The branch does what its tests pin, and its first goal - arguing under a
+binder - is achieved and anchored: Fellowship replays every unfolded
+term.
+
+The two goals added later are less secure.
+- /Generic arguments/ (one argument standing for a copy per individual)
+  have no meaning stated apart from the code. Three behaviours, all
+  reproduced, contradict the branch's own invariants: F1 (I7, I9), F2
+  (I3, I9) and F3 (I7's second clause).
+- /Open choices/ (pronouns and indefinites) work on the discourses
+  tested. There is one bug in the candidate order (F4) and one undecided
+  consequence of removing the sort node (F5).
+
+No finding concerns whether a term is a proof. All concern labels, and
+which copies of a generic argument exist.
+
+As a whole the branch is not yet publishable. A narrower paper is
+realistic once F1 to F3 are decided (section 9).
+
+| | finding | how established | conflicts with | needs |
+|-+---------+-----------------+----------------+-------|
+| F1 | Whether a bare generic claim is a value or open depends on which argument was registered first | run: 12 of 157 orders over the fixtures, and 8 probes | I7, I9 | decision D1, then a fix |
+| F2 | A presumption set under a binder counts for every statement of that shape and for the generic statement, but not for instances | run: 7 probes | I3, I9 | decision D2 |
+| F3 | A generic argument's support stops at statements nobody wrote: two rule steps do not chain, and a claim that is merely owed turns another verdict from open to value | run: 7 probes | I7 (second clause); the document's own propositional counterpart | decision D3 |
+| F4 | The candidate order counts words of the displayed statements as mentions of constants | run: 3 probes | the candidate order decided 2026-11-25 | a fix |
+| F5 | The individual of a strictly refuted indefinite stays an antecedent; nothing can defeat the presumption that a =!= individual exists | run: 1 probe | nothing recorded | decision D4 |
+| F6 | The =heir= document is not a rule: it owes its premise and presumes that premise's refutation | run: the term | lesson 9's description | a second fixture, or a rewording |
+| F7 | Normal forms are not replayed by Fellowship, and labels have no check outside the implementation | reading | - | two checks |
+| F8 | Twelve passages of the minicourse, README and glossary describe an earlier state or hold in one order only | reading, against the runs | - | corrections (section 8) |
+| R1 | Withdrawn as stated: "witness scaffolds inside one another are tried at equal positions only"; a narrower doubt remains | run, and a closer reading | - | at most one test |
+
+Against my answer in the conversation of 2026-11-27, three things
+changed on rerunning everything for this report:
+- One concern is withdrawn as I stated it (R1). I had it from reading
+  the code; a run shows the plain case works, and a closer reading
+  leaves only a narrow doubt.
+- F1 has two more faces: an /owed/ generic claim is a value or open
+  depending on the order (F1.5, F1.6), and in one order a generic claim
+  is OUT while its instance is IN (F1.7).
+- F3 now has the comparison that makes it a wrong label and not only an
+  incomplete search: the same document with the individual written into
+  the names, evaluated propositionally, is a value (F3.4).
+
+* How this was checked
+
+** State
+
+Commit e4594cc on =discourse-referents=, nothing pushed. The working
+tree held only the author's own uncommitted files (among them a modified
+tests/discourse/anaphora_silent.fspy, which the order check therefore
+read as modified). No source file was changed for this review.
+
+** Read
+
+In full: core/ac/referents.py, core/dc/matching.py, core/dc/unfold.py.
+The parts that referents touch in core/dc/debate_graph.py (statement
+keys, contexts, =DebateGraph= up to =merge=, the witness obligation,
+instantiation), core/dc/strict.py (lines 84-651), core/comp/standing.py,
+core/comp/evaluate.py (scaffold resolution) and core/comp/oracle_terms.py
+(classification, stepping). README: the overview and the sections on
+first-order logic and discourse referents. tasks.org:
+aida-discourse-referents, aida-referents-invariants,
+aida-referents-review-findings. The whole first-order minicourse. The
+=KNOWN= lists of tests/test_adequacy.py.
+
+** Run
+
+- 31 documents in seven groups (appendix A.1), each printed with class,
+  normal form and, where useful, the first preferred labelling.
+- The order check (appendix A.2): every fixture of tests/discourse and
+  tests/first_order with two or more arguments, in every order (up to
+  four arguments) or reversed (more): 157 orders.
+- Not rerun, because no source changed: the suite, the perf tests,
+  =make test-tm= and the IRIS measurement, as recorded under
+  aida-referents-round-2026-11 (2837 passed, 22 skipped, 4 xfailed, 1
+  xpassed; 18 passed; 80 passed; 44 passed, 1 xfailed).
+
+** Not checked
+
+- The shared route (it refuses referents).
+- The OCaml changes that make Fellowship read referents (trusted).
+- The overlays of the Tableau Machine harness, beyond what section 11
+  says.
+- Performance, beyond one measurement (section 7).
+- Lessons 1 and 2 of the minicourse against new runs; their quoted
+  outputs are pinned by tests/minicourse/test_first_order_course.py.
+- Whether the predictions marked "predicted" below come true. They are
+  inferences from the code, not runs.
+
+* 1 Is the design goal clear?
+
+Referents serve three goals through one mechanism.
+
+| | goal | where it is stated | is there a meaning apart from the code? | state |
+|-+------+--------------------+-----------------------------------------+-------|
+| G1 | /Arguing under a binder/: an argument fills a site that depends on a variable bound elsewhere (first-order Peirce, the drinker) | README, "Discourse referents", first paragraph | yes, the calculus: the unfolded term must type-check, and evaluation is normalisation | achieved; anchored by the replay |
+| G2 | /Generic arguments/: one argument for every individual, with exceptions per individual | the decision of 2026-10-21, "a presumed generic statement is a default for each instance" (aida-referents-counter-instances) | half: the decision says what a generic default means; nothing says which instances exist, nor what a presumption set under a binder means | F1 to F3 all lie in this gap |
+| G3 | /Open choices/: an individual chosen in the debate (pronouns, indefinites) | the decisions of 2026-10-20 to 2026-11-26 | by examples and the candidate order; the author, 2026-11-25: "the linguistic interpretation is nice but not design-guiding" | works on the discourses tested; I2 is open |
+
+Three observations.
+
+1. G1 is the only goal with a criterion outside the implementation. For
+   G2 the author's own decision supplies one that is not yet used. Read
+   literally, "a default for each instance" says that a document with a
+   generic argument means what the same document means with that
+   argument written out once per individual. Propositional AIDA can
+   evaluate the written-out document. F3 does this by hand for one
+   document, and the two disagree.
+2. Much of the round's new testing targets G3: the difference tests, the
+   candidate table, the I2 measurement. G2, where the three main
+   findings lie, has no independent check at all.
+3. One syntax carries four notions (two sigils, each as a parameter or
+   as an open choice), and the code has a fifth: a variable a binder
+   introduced, which shares its nodes with =?= parameters. I1 says what
+   the four mean. Nothing says what the fifth is. F1 and F2 both come
+   from that gap.
+
+* 2 Is there a standard approach?
+
+This section answers the author's question. Under the design stance none
+of it is a reason; the proposals in section 3 are argued from AIDA's own
+decisions.
+
+- /G1/ needs nothing imported: the calculus settles it.
+- /G2, rules with variables./ Two families exist.
+  - /Instantiation/: a rule stands for its instances over the
+    individuals in play, and the document means what its fully
+    instantiated version means. Engines differ in how many instances
+    they build: all of them; only those derivable from the facts, bottom
+    up, which is finite without function symbols (database engines); or
+    on demand while answering one question (s(CASP)). Work on
+    argumentation with variables typically proves that the version with
+    variables agrees with the instantiated one under stated conditions.
+  - /Matching against what is present/: a quantified fact is
+    instantiated where a term matching a chosen pattern occurs in the
+    problem. Solvers for program verification do this. It is cheap and
+    incomplete by design: whether a consequence is found depends on
+    which terms happen to occur, and a rule that creates new matching
+    terms can loop.
+  The branch's I6 belongs to the second family: a generic argument is
+  copied where a written statement matches it. F3 is that family's known
+  cost, and the =heir= recursion (finding 6) was its known hazard.
+- /G3, witnesses./ In tableau rules and in dialogue games the party that
+  must show an individual picks one already in play or introduces a new
+  one, and the rules fix who may introduce. I4 is of this kind.
+- /G3, pronouns./ Three lines of work: referents global to the discourse
+  and identified by equations, with rules for which are accessible
+  (discourse representation theory); pronoun resolution as proof search
+  (dependent type semantics); and dynamic semantics by continuations, in
+  the same family of calculi as AIDA's. In all three a resolution, once
+  made, holds for the rest of the discourse. In AIDA each witness
+  scaffold chooses alone, which is where I2 comes from.
+
+What has no standard is the combination: labels of a defeasible debate
+computed over classical proof terms, with choices decided by the debate.
+I found no system that does this.
+
+* 3 Findings
+
+Each run is named as in appendix A.1. "Predicted" marks an inference from
+the code that was not run.
+
+** F1 The order of registration decides whether a bare generic claim is a value
+
+Two words. A /bare claim/ is an argument whose whole body is =by
+default.= (the claim is presumed) or =next.= (it is owed). A /binder
+variable/ is a variable that =elim x= introduces from a universal on the
+right or an existential on the left.
+
+*** What happens
+
+The arguments:
+- =B : (forall y:S, Q [y]). elim y. next.= owes =Q y= under its binder
+  =y=.
+- =Au : (forall x:S, P [x] -> Q [x]). elim x. elim k. by default.=
+  presumes =Q x= under its binder =x= and the hypothesis =P x=.
+- =GB : Q [?z]. by default.= and =GO : Q [?z]. next.= are bare generic
+  claims, presumed and owed.
+- =G2 : Q [?z]= has a body: a presumed rule and its presumed premise.
+- =C : Q [c]. next.= owes the instance =Q c=.
+
+| run | registered, in this order | result |
+|-----+---------------------------+--------|
+| F1.1 | GB | GB value |
+| F1.2 | B, GB | GB *open*; its statement is shown as =[y?:S] ⊢ Q y?=, OUT, with "a witness for ?y" OUT |
+| F1.3 | GB, B | GB value |
+| F1.4 | B, G2 | G2 value: a generic argument with a body is not affected |
+| F1.5 | Au, GO | GO open |
+| F1.6 | GO, Au | GO *value*: the owed claim is met by =Au='s presumption about its own variable (F2) |
+| F1.7 | Au, GB, C | GB open, C value: the generic claim is OUT and its instance IN |
+| F1.8 | GB, Au, C | GB value, C value |
+
+The same in a shipped fixture. tests/discourse/counter_instance.fspy has
+four arguments, written =gen=, =a=, =not_c=, =no=. =gen : P [?z]. by
+default.= is a value in that order and in the 11 other orders that keep
+=gen= before =a=. In all 12 orders with =a= before =gen= it is open: its
+statement is OUT and a node "a witness for ?x" appears, OUT. These 12
+are the only orders of the 157 checked in which a class or a label
+changed.
+
+The suite's own test of I7,
+=test_labels_do_not_depend_on_the_order_of_arguments=, permutes two
+pronoun discourses. No generic claim beside a binder is among them.
+
+*** Cause (from the code)
+
+1. A statement's node is found by a key that numbers the binder
+   variables and parameters the statement mentions. So =Q y= under =B='s
+   binder, =Q x= under =Au='s, and the generic =Q ?z= are one node
+   (=context_key=, core/dc/debate_graph.py:93). This is intended: it is
+   how a generic argument fills a site under a binder.
+2. The node keeps the context of whoever stated it first
+   (=DebateGraph.merge=, core/dc/debate_graph.py:773). The first
+   argument that /derives/ the statement renames the node to its own
+   naming. A bare claim leaves no edge, only a default marker
+   (=add_edge=, :725), so it never renames.
+3. Where the statement is the issue, a witness is owed for each entry of
+   that first context that is a binder variable, and none for a
+   parameter (=require_witnesses=, :1699; decision 1 of
+   aida-referents-param-sigils made the parameter owe nothing). Where a
+   witness is owed, the presumption is taken off the issue ("a
+   presumption about nobody").
+
+So one claim owes a witness or not, depending on whether a binder or a
+parameter named its node first.
+
+*** Why it matters
+
+- It breaks I7 as reworded on 2026-11-25: "labels do not depend on the
+  order of declarations and arguments".
+- F1.7 breaks I9 from a second side: an instance with nothing of its own
+  is IN while its generic statement is OUT.
+- Lessons 3 and 8 of the minicourse quote =gen= as a value. That holds
+  in the fixture's order only.
+- The open question aida-referents-binder-entry-owed is not the free
+  choice it is recorded as. "As today" is order-dependent for as long as
+  the two kinds of variable share a node.
+- A reader sees an argument's own claim displayed with another
+  argument's variable (=Q ?y=, "a witness for ?y" in F1.2).
+
+*** Options
+
+- (a) /Nothing is owed for a binder variable/, as for a parameter since
+  decision 1. The ground is the first clause of I5, "a generic statement
+  needs no individual": a statement under a binder is generic in the
+  binder's variable in the same sense. Predicted: F1.2, F1.5 and F1.7
+  become values in both orders, and the adequacy entries of
+  drinker_referent.fspy (a value, but not IN, at sites under =y?=) go.
+- (b) /A statement under a binder is a node of its own/, apart from the
+  generic statement and reached from it as an instance is. The witness
+  can then stay owed. This is also option (b) of F2.
+- (c) /One node, the obligation tied to the asker/: what is owed follows
+  from the entry of the argument whose claim is the issue, not from the
+  node's first context. The smallest change; it leaves two kinds of
+  variable on one node.
+
+I recommend (a) together with option (a) of F2; the reasons are there.
+
+*** A test
+
+The order check of appendix A.2 over the fixtures (today it fails on
+counter_instance.fspy only), and the pairs F1.2/F1.3 and F1.5/F1.6
+pinned to agree.
+
+** F2 A presumption set under a binder counts sideways and upwards, not downwards
+
+*** What happens
+
+=A= and =A2= prove =(exists x, P x) -> (exists x, Q x)= and =(exists x,
+R2 x) -> (exists x, Q x)=: each takes the witness =x= of its hypothesis
+and gives =(x, Q x)=. =A= presumes =Q x=, =A2= owes it.
+
+| run | registered | result |
+|-----+------------+--------|
+| F2.1 | propositional: =Bp : Q0. next.= | Bp open |
+| F2.2 | =Ap : (P0 -> Q0). elim k. by default.=, then Bp | Bp value |
+| F2.3 | B | B open |
+| F2.4 | Au, B | B *value*, =λy:S.!IN:Q y= |
+| F2.5 | Au, C | C *open*, =Q c= OUT |
+| F2.6 | A2 | A2 open |
+| F2.7 | A, A2 | A2 *value* |
+
+F2.2 is the propositional rule: a presumption is a default of its
+statement for the whole document, whatever hypothesis it was made under.
+F2.4 is that rule applied to =Q x= under a binder: every statement of
+that shape under any binder reads IN, and so does the generic statement
+=Q ?z= (F1.6). F2.5 is where it stops: the instance =Q c= does not
+inherit. In F2.7 the witnesses of two different existentials share one
+presumption.
+
+So in one document "everything is Q" is accepted and "c is Q" is not.
+
+*** Cause (from the code)
+
+The default sits on the shared node (cause 1 of F1). What reaches
+instances is narrower. =DebateGraph.instantiate= copies to each instance
+the arguments that derive or contest the generic statement, and "each
+default marker an argument asserts of it" - the default of a bare claim.
+Its docstring goes on: "A marker a site sets on the generic statement -
+an argument's own premise about its parameter - stays there"
+(core/dc/debate_graph.py:576). The note of 2026-10-22 under
+aida-referents-instantiation gives the reason: "a part bears on an
+instance only where its argument is placed".
+
+*** Two readings
+
+What does a presumption under a binder say?
+
+/Reading 1: it is about every individual./ =Au='s term is =λx.λk.!Q x=.
+The presumed site lies in the scope of =x=, so whatever fills it must
+prove =Q x= for every =x=: the calculus itself makes the presumption
+generic. That =k : P x= is in scope too does not narrow the statement,
+just as the hypothesis =P0= does not narrow =Q0= in F2.2. On this
+reading the shared node is right and F2.5 is the error: by I9 the
+instance takes the generic statement's label.
+
+/Reading 2: it belongs to its argument./ The author's correction of
+2026-10-22 says of a use at a binder entry: "we do not know the context
+in which the entry will be instantiated, and that context may rule =c=
+out". And a part of an argument bears "only where its argument is
+placed". On this reading =Au='s presumption counts at =Au='s site only,
+and F2.4, F2.7 and F1.6 are the errors: by I3 nothing flows from an
+instance to a generic statement, and a site under a binder is the
+generic statement read at a variable.
+
+Today's behaviour is reading 1 towards other binder sites and the
+generic statement, and reading 2 towards instances.
+
+*** Options
+
+- (a) /Reading 1 throughout/: a default on a generic statement is a
+  default for each of its instances, whoever set it. I9 then holds as
+  worded, and so does the decision of 2026-10-21 ("a presumed generic
+  statement is a default for each instance"). Predicted: F2.5 and F3.5
+  become values. Attacks are untouched: an instance that is attacked has
+  something of its own and does not simply inherit, so a counter-instance
+  still defeats its instance only.
+- (b) /Reading 2 throughout/: a statement under a binder is a node of its
+  own argument; generic arguments reach it as they reach an instance;
+  nothing leaves it. Predicted: F2.4, F2.7 and F1.6 become open.
+- (c) /As today/, with I3 and I9 reworded to allow it and F1 solved
+  separately.
+
+I recommend (a), for three reasons from AIDA itself.
+- It is what the propositional calculus already does (F2.2). Under (b)
+  the same presumption would be document-wide without a binder and
+  private with one, and I found no recorded reason for that difference.
+- Writing the document out for the individual =c= gives it: =Au= at =c=
+  is =P c -> Q c= presuming =Q c=, and by F2.2 an owed =Q c= is then a
+  value.
+- It removes a distinction (defaults a claim asserts against defaults a
+  site sets) where (b) adds a kind of node.
+
+The cost of (a) should be plain: "for any x with P x, presumably Q x"
+then presumes Q of everybody, P or not. The propositional calculus has
+the same cost. An author who wants less presumes the implication, not
+its consequent.
+
+What speaks for (b) is the correction of 2026-10-22, if its reason
+("that context may rule =c= out") is meant for presumptions as well as
+for counter-instances. Only the author can say.
+
+*** A test
+
+F2.4 and F2.5 pinned to agree (both values or both open); the same for
+F2.7 with an owed instance beside it.
+
+** F3 A generic argument's support stops at statements nobody wrote
+
+*** What happens
+
+A /rule/ here is a generic argument that derives its head from a
+presumed implication and an owed premise:
+
+#+begin_example
+argument r1 : mortal [?x].
+cut (man [?x] -> mortal [?x]) r.
+by default.
+next.
+elim.
+next.
+axiom r.
+dixi.
+#+end_example
+
+With =sm : man [socrates]. by default.=, the rules =r1= (mortal if man)
+and =r2= (buried if mortal), and the owed claims =q1 : mortal
+[socrates]. next.= and =q2 : buried [socrates]. next.=:
+
+| run | registered | result |
+|-----+------------+--------|
+| F3.0 | r1 | r1 open: =mortal ?x= OUT, since =man ?x= is owed of nobody in particular |
+| F3.1 | sm, r1, q1 | q1 value |
+| F3.2 | sm, r1, r2, q2 | q2 *open*: =buried socrates= OUT, =mortal socrates= OUT |
+| F3.3 | sm, r1, r2, q1, q2 | q2 *value* |
+| F3.4 | F3.2 with the individual written into the names (=man_s=, =mortal_s=, =buried_s=), so propositional | q2 value |
+| F3.5 | sm, r1, =qi : (man [socrates] -> mortal [socrates]). next.= | qi open |
+| F3.6 | sm, r1, q1, qi | qi value |
+
+*** Cause
+
+This is I6, "no new targets", working as adopted. =r2= is copied to the
+written statement =buried socrates=. The copy's premise =mortal
+socrates= is added as a source only, so =r1= is not copied to it. Once
+anybody writes =mortal socrates=, even as a claim that is merely owed,
+it is a target and the chain closes (F3.3). F3.5 and F3.6 show the same
+on a presumed premise: =r1='s presumed implication reaches socrates only
+inside a copy of =r1=, and that copy exists only where =mortal socrates=
+is written.
+
+*** Why it matters
+
+The price was recorded when I6 was adopted: "to chain =heir= twice, the
+author writes the intermediate step" (decision (a), "AIDA is not an
+automated prover"). Three things were not visible then.
+- It applies to the plainest chain without function symbols, where no
+  search and no question of termination is involved.
+- "Writing the intermediate step" needs no argument. =q1= supports
+  nothing; it asks. Adding it turns =q2= from open to a value. A verdict
+  then depends on which questions other participants happened to ask.
+  That strains the second clause of I7 ("nor on arguments unrelated to
+  them"): whether =q1= counts as related is a matter of wording, but it
+  contributes no support.
+- The document and its propositional counterpart disagree (F3.2 against
+  F3.4). If "a default for each instance" is what a generic argument
+  means, F3.2 is a wrong label and not only an incomplete search.
+
+*** Options
+
+- (a) /As today./ Then the price belongs in lesson 9, with this example,
+  and the second clause of I7 needs an exception for statements that are
+  written but not argued.
+- (b) /The refinement noted with I6/: "a copy's premise takes the label
+  of the written generic premise it instantiates". Predicted not to help
+  here: the generic premise =mortal ?x= is OUT (F3.0), while =mortal
+  socrates= should be IN.
+- (c) /A premise that a copy creates is itself a target when every term
+  in it is written in the document./ It stays finite and without search:
+  the terms are fixed by the document, so the statements are too.
+  =heir= still stops after one step, because nobody writes =father
+  conrad=. For a document without function symbols the result no longer
+  depends on which intermediate statements anybody wrote, and F3.2
+  agrees with F3.4. With function symbols a dependence remains, on
+  which terms are written. Untested; the perf-marked referent test
+  would have to bound the cost.
+
+I recommend (c) as the refinement the author planned for a second phase:
+it keeps both purposes of I6 (finite, no search) and removes the
+dependence on claims nobody argues. If rules are not meant to chain at
+all, (a) with the documentation is coherent.
+
+*** A test
+
+F3.2 equal to F3.4, as the first case of the instantiation property (P3
+in section 4).
+
+** F4 The candidate order reads the displayed text
+
+The decided order puts the declared names that nothing mentions at the
+bottom, "by their written declaration order, the later on top"
+(aida-referents-candidate-order; lesson 7). With =he : [?c:iota] exists
+x:iota, whistles [x]. elim [?c]. by default.= and two constants that no
+statement mentions:
+
+| declared | =he= takes | |
+|----------+------------+-|
+| =k1, k2= | =k2= | as decided |
+| =a, b= | =a= | wrong: =b= is the later declared |
+| =b, a= | =a= | right, by accident |
+
+Cause (from the code): the index of mentions collects every word of the
+text each node is displayed with (=_mention_index=,
+core/dc/unfold.py:533). The node the pronoun itself owes is displayed as
+"a witness for ?c of he". So a constant named =a= counts as mentioned in
+the pronoun's own argument and rises above the unmentioned ones. By the
+same reading, not run: a constant named like a bound variable (=x= in
+=exists x:iota, ...=), like a referent without its sigil (=c= for
+=?c=), like an argument (=he=), or =witness=, =for=, =of=.
+
+Why it matters: renaming two constants changes which individual a
+pronoun takes. The reading changes; in these runs no label does.
+
+Fix: collect mentions from the terms of the statements an argument
+writes, not from their displayed text, and leave the witness node out.
+Test: the three runs above agree, and constants named =x=, =c=, =he= and
+=of= behave like =k1=.
+
+** F5 The individual of a refuted indefinite stays an antecedent
+
+The document: =nu : forall x:iota, unicorn [x] -> false= is declared, so
+strict. =a1 : [!a:iota] exists x:iota, unicorn [x]. elim [!a]. by
+default.= ("a unicorn ..."). The counterargument =none= refutes the
+existential from =nu=. =it : [?c:iota] exists x:iota, whistles [x]. elim
+[?c]. by default.= ("it whistles").
+
+Result: =a1= is an exception, its existential OUT. =it= is a value,
+=(!a, !IN:whistles !a)=: the pronoun takes the unicorn. =[!a:iota] ⊢
+unicorn !a= stays IN beside the strict =forall x, unicorn x -> false=.
+
+Why:
+1. A =!= individual is a candidate for every open choice of its sort,
+   whatever became of the argument that introduced it.
+2. Since the sort node went (aida-referents-no-sort-node), that an
+   individual exists is no statement of the graph, so no argument can
+   make it OUT. The README says an argument that the sort is empty "is
+   an ordinary attack on the existential, written by the critic".
+   =none= is that attack; it succeeds; the individual remains.
+3. =unicorn !a= IN beside the strict universal is the known missing
+   step: nobody wrote the instance of =nu= at =!a=, and AIDA does not
+   derive it.
+
+I found no decision on this. Two positions can be held.
+- /The individual stays./ A referent, once introduced, can be talked
+  about even when what was said of it is refuted ("That is no unicorn."
+  "Well, it whistles.").
+- /The individual goes with its introduction./ I5 says a =!= name
+  supplies an individual "by presumption", and a presumption that
+  nothing can defeat is not a default in AIDA's sense.
+
+** F6 The =heir= document is not a rule
+
+=heir : Rich [?x]. cut (Rich [father ?x]) h. next. by default.= has the
+term
+
+#+begin_example
+μheir:Rich ?x.<μh:Rich ?x.<?1.1:Rich (father ?x)||1.2:Rich (father ?x)!>||heir:Rich ?x>
+#+end_example
+
+The cut sets an owed proof of =Rich (father ?x)= against a presumed
+refutation of the same statement, and =h=, the name of the conclusion,
+is never used. So =heir= concludes =Rich ?x= from a clash between a
+premise it owes and that premise's refutation, which it presumes. It
+does not say "rich if the father is rich". Compare the term of a rule
+(F3.1), where the conclusion's name is used:
+
+#+begin_example
+μr1:mortal socrates.<!IN:man socrates->mortal socrates||!IN:man socrates*r1:mortal socrates>
+#+end_example
+
+The document is a fair regression test for findings 6 and 7 (the
+recursion and the growing graph), which is what it was written for. As
+the example of a rule it misleads (lesson 9: "a generic argument for
+=Rich ?x= with the premise =Rich (father ?x)="). And because it is not a
+rule, lesson 9 never shows what I6 costs on one (F3).
+
+** F7 What nothing outside the implementation checks
+
+1. /Normal forms./ Fellowship replays the issue's unfolded term and a
+   debate's term (wrap/service.py:1019 and :1064). It does not replay
+   what evaluation returns. The calculus guarantees that reduction keeps
+   the type, but the reduction is AIDA's own code: the scaffold
+   resolution, and since Phase 8 a new stuck form under =force off=.
+   Replaying each normal form at the issue's statement would catch an
+   error of the evaluator for one more replay per evaluation. Whether
+   the replay accepts labelled sites as it accepts open ones needs
+   trying.
+2. /Labels./ The adequacy test compares the graph's labels with the
+   classes of the terms: the implementation with itself. An error both
+   share passes; in F2.4 graph and term agree that =B= is a value. The
+   one outside check, the Tableau Machine comparison, reads the
+   candidates of open choices, not the labels of generic statements
+   (section 11).
+3. /Fellowship as modified/ for referents is trusted.
+
+** R1 Withdrawn as stated: witness scaffolds inside one another
+
+In my answer of 2026-11-27 I wrote that the strict phase "runs one
+strict pass per alternative position across the whole term. For nested
+witness scaffolds it tries only equal positions, so 'no order changes a
+label' is not guaranteed." I had that from reading
+=witness_strict_edges= (core/dc/strict.py:512), without a run. As
+stated it was wrong.
+
+- /Run/ (R1 in appendix A.1): an attack with two open choices on
+  =forall x, forall y, R x y -> false=, and one strict denial about one
+  pair. For each of the four pairs, the two unequal ones included, the
+  attack is found and =sup= is an exception at that pair.
+- /Reading again/: in the pass for position j an alternative gives way
+  to the one below it only where both are strict (no open site). A
+  scaffold with one strict alternative keeps it in every pass, and a
+  scaffold with several keeps one of them in every pass. So a pass never
+  loses a strict alternative for lack of trying its position.
+
+What remains is narrower, from reading only. The passes do not visit
+every combination of positions. An alternative can be strict without
+closing - the reading at =z= in peirce_fo_closed_counter.fspy is one:
+it uses a variable of the argument around it - and such an alternative
+decides its scaffold but gives no strict edge. A statement could then
+miss its strict edge if, inside one alternative of an outer scaffold,
+the inner scaffold keeps a strict alternative that does not close in
+every pass that keeps that outer alternative, while another inner
+alternative would close. The candidate order puts binder variables, the
+usual source of alternatives that do not close, on top, which makes
+this unlikely. I did not try to build such a document. A test with two
+choices under a binder would settle it.
+
+Lesson 10's sentence "no candidate order changes a label" is therefore
+not contradicted by any run here. It is pinned on one fixture
+(peirce_fo_closed_counter.fspy, two orders, two sigils) and on the
+candidate table. It must not be read as I7: the order of /registration/
+does change labels (F1).
+
+** Known before this review
+
+- /A name clash/ (aida-referents-placed-binder-name-clash): an argument
+  placed under a binder whose own bound variable has that binder's name
+  is refused by Fellowship. Older than the round. It is a failure of
+  renaming (P1 in section 4), and it shows the replay doing its job: the
+  wrong term is refused, not accepted.
+- /I2/ (aida-referents-i2-design): 3 of 3 pronouns that met an
+  identification took the indefinite's own name, not the individual it
+  had been identified with.
+- /The adequacy ledger/ (=KNOWN= in tests/test_adequacy.py) still lists:
+  statements about an open =?= choice put as the issue (mechanism G);
+  =drinker_referent='s =a= (F) and its statements under =y?= (H, which
+  option (a) of F1 is predicted to remove); a residue of E; ex falso
+  under a λ; and, by design, the bare roots of unfounded loops.
+- /Force off with two IN attackers/
+  (aida-evaluation-force-two-attackers): by reading, no document can
+  reach that branch. The attackers of a statement are stacked as
+  supporters of its contrary inside one attack scaffold (=_wing=,
+  core/dc/unfold.py), so "more than one IN attacker" is "more than one
+  IN supporter" there, which the other branch handles. The task's own
+  alternative applies: record why and drop the branch.
+
+* 4 Are the invariants the right ones?
+
+| | verdict | why |
+|-+---------+-----|
+| I1 Position fixes the quantifier | the right idea, incomplete | It says what =?= and =!= mean at the two positions. It is silent on binder variables, which the code treats as a further kind sharing nodes with =?= parameters (F1, F2) |
+| I2 A name is one individual | not reachable as built | An identification is an equality between two individuals. Each witness scaffold decides alone, so no other choice can see it. It needs a mechanism that carries a resolution out of its scaffold |
+| I3 Direction of flow | right; broken by F2 | A default set at a binder site reaches the generic statement and other binder sites |
+| I4 Only supplied individuals | right; holds where tested | |
+| I5 Vacuity asymmetry | right, with a gap | "A =!= name supplies one by presumption": since the sort node went, nothing can defeat that presumption (F5). Its first clause argues for option (a) of F1 |
+| I6 No new targets | does its job (finite, no search) at a higher price than recorded | F3 |
+| I7 Order independence | right; broken by F1, strained by F3 | |
+| I8 Graph and term agree | right; checked in five parts | The check compares the implementation with itself (F7) |
+| I9 Inheritance with exceptions | right as worded; holds only for defaults of bare claims and for derivations | F1.7, F2.5, F3.5 |
+
+Properties worth adding. Each is a test that needs no expected value: it
+runs one document in two forms that must agree.
+
+- P1 /Renaming./ Classes, labels and readings do not change when
+  constants, referents or bound variables are renamed consistently,
+  declaration order kept. Broken today by F4 and by the name clash.
+- P2 /A question supports nothing./ Adding a bare claim that is owed
+  changes no other statement's label. Broken today by F3.3.
+- P3 /Instantiation./ For a document without function symbols and
+  without open choices, the labels of its written statements equal those
+  of the propositional document in which every generic argument is
+  written out once per declared individual of its sorts. Broken today by
+  F3.2. Which written-out document is the reference is a decision (D5).
+- P4 /Order./ I7's first clause, tested over the fixtures as in appendix
+  A.2. Broken today by F1.
+- P5 /Normal forms replay./ Every normal form is accepted by Fellowship
+  at the issue's statement (F7).
+- P6 /One individual per name in a labelling./ Within one labelling
+  every use of a =!= name is the same individual. This is I2 in a form
+  that can be tested once a mechanism exists.
+
+* 5 Possible causes of unsoundness
+
+"Unsound" can mean four things here.
+
+- /A term that is no proof./ Guarded: every unfolded term is replayed,
+  by default. Three holes: the replay can be switched off; normal forms
+  are not replayed (F7); the modified Fellowship is trusted.
+- /A label IN that the document does not justify./ F2.4, F2.7 and F1.6
+  are of this kind under reading 2 of F2, and justified under reading 1.
+  F1.7 is of this kind in one order whatever the reading: an instance IN
+  under a generic statement that is OUT.
+- /A label OUT although the document justifies IN./ F1.2, F2.5 (under
+  reading 1) and F3.2. If the instantiated document is the meaning, these
+  are wrong labels. Otherwise they are support the implementation did
+  not look for.
+- /Two answers to one document./ F1: at most one of the two orders can
+  be right.
+
+Three further places to watch.
+- /Identification without equality/ (I2): one scaffold can identify two
+  names and another keep them apart, within one labelling. No statement
+  records the identification, so nothing can contradict it.
+- /Existence/ of a =!= individual cannot be attacked (F5).
+- /An argument from a clash/ (F6): an argument may owe a statement and
+  presume its refutation; its conclusion then rests on the clash of the
+  two. I did not run what evaluation makes of such an argument once the
+  premise is supplied.
+
+* 6 Unintuitive or unintended-looking results
+
+1. "Everything is Q" is accepted and "c is Q" is not (F2.4, F2.5).
+2. A generic claim is OUT and its instance IN (F1.7).
+3. A question nobody argues turns another verdict (F3.3).
+4. "It" refers to a unicorn that was just refuted (F5).
+5. Renaming two constants changes a pronoun's reading (F4).
+6. =heir= concludes from a clash (F6).
+7. An argument's own claim is shown with another argument's variable
+   (F1.2: =GB : Q [?z]= shown as =Q ?y=, owing "a witness for ?y").
+8. Decided, and likely to surprise a reader all the same:
+   - first-order Peirce, a tautology, is OUT in
+     peirce_fo_closed_counter.fspy (decided 2026-11-26; the ground
+     recorded with it: "the document's only argument for it uses a
+     refuted premise");
+   - =owns [?x] [!d]= gives one donkey for all farmers (noted "may be
+     reconsidered");
+   - with =force= on, of two readings that both stand the upper one is
+     kept without a trace of the other;
+   - the name a =!= individual gets in a normal form (=!a_2=) depends on
+     the order of processing.
+
+* 7 Opportunities for simplification
+
+1. /One kind per variable./ Record for each entry of a context what it
+   is - parameter, binder variable, open choice, name - as a field of
+   the statement's key, where today 19 lines in five files build or
+   test the key's text (="r#"=, ="w#=, a leading =[=). With option (a)
+   of F1 and of F2 the kinds "parameter" and "binder variable" become
+   one, and
+   the special case in the witness obligation, the renaming in
+   =DebateGraph.merge= and mechanism H go. Predicted; that would be code
+   removed, not added.
+2. /One rule for defaults on generic statements./ With option (a) of F2
+   the distinction between defaults a claim asserts and defaults a site
+   sets goes (=asserted=, =generic_asserted=, =_covering_markers=).
+3. /The strict pass per alternative./ Collect each closing alternative's
+   edge in one traversal, where today there is one whole strict
+   resolution per position. That would also settle the doubt left under
+   R1. A whole evaluation of one pronoun took 0.08 s with 4 declared
+   constants, 0.14 s with 8, 0.30 s with 16 and 0.74 s with 32; how much
+   of that is this pass was not profiled.
+4. /Leftovers./ The attacker branch of the =force off= test (see "Known
+   before"); =instantiate='s unused =rounds= and its one-pass loop;
+   =referents.sort_statement=, unused; two parameters that
+   =strict_in_debate= ignores; two docstrings that describe the state
+   before the round (=_introduced=: "introduced before";
+   =Standing._open_choice=: "stands as its sort node").
+5. /Larger: one source of truth./ All nine mechanisms A to I of the
+   review of 2026-11-19 were disagreements between the graph compiled
+   from the document and the unfolded term. The edges of placed
+   instances and the strict edges are already read off the term. Reading
+   the whole issue graph off it would make I8 hold by construction. The
+   document graph would still be needed to decide what to unfold, so
+   this is a partial unification, and the largest change listed here.
+
+* 8 Does the minicourse describe the implementation?
+
+Mostly. Its quoted outputs are pinned by tests and are current. The
+prose is behind in the places below. Line numbers are those of commit
+e4594cc.
+
+| where | what it says | what holds |
+|-------+--------------+------------|
+| minicourse, lesson 3, line 178 | "=?x= owes an individual, =!x= presumes one" | true of an open choice; a =?= parameter owes nothing since decision 1 (the same lesson's example, line 223, and lesson 8) |
+| lesson 3, line 191 | "A parameter's sigil matters only where nothing gives it a value ... =?x= owes a witness and the term stays open; =!x= presumes the sort has an individual" | stale: a =?= parameter as the issue is a value; a =!= parameter names one individual of its argument and is never given a value |
+| lesson 3, line 223, and lesson 8, line 530 | =gen : P [?z]. by default.= "gives ... IN" and a value | in the fixture's order only (F1) |
+| lesson 6, line 347 | candidates "declared constants, the =!= choices of earlier arguments ..., and the variables of binders" | the order before Phase 7; lesson 7 (line 415) has the decided one |
+| lesson 8, line 525, against lesson 5, line 290 | "=gen : farmer [?x]= is the presumption =∀x. farmer x=" against "a default for each individual ... A closed =forall x, P x= is one statement" | the two lessons give a generic claim two logical forms; lesson 5's is the one decided on 2026-10-21 |
+| lesson 9, line 587 | =heir= is "a generic argument for =Rich ?x= with the premise =Rich (father ?x)=" | it presumes the premise's refutation (F6); the lesson has no example of what I6 costs on a rule (F3) |
+| lesson 10, line 628 | "So no candidate order changes a label." | not contradicted by a run (R1); it needs a neighbour saying that the order of registration is another matter, for as long as F1 stands |
+| README, line 1088 | "=?x= owes an individual, =!x= presumes one exists" | as lesson 3, line 178 |
+| README, line 1112 | alternatives "declared constants, the =!= open choices of arguments registered earlier (those without parameters), then the variables binders introduced" | the order before Phase 7 |
+| README, line 1139 | =no_self_biting : [!z:iota] bites [!z] [!z]= | the fixture has =bites [?z] [?z]= (tests/discourse/self_biting.fspy:25) |
+| README, line 1152 | "a referent statement as its own target owes one for each referent" | not for a =?= parameter since decision 1, nor for a =!= name |
+| glossary, line 339 | "A /binder entry/ is a variable a universal right or an existential left introduced, or a parameter; it owes /cover/" | the code has three kinds, and as the issue a parameter owes nothing while a binder variable owes a witness (F1) |
+
+Two additions would help a reader more than any correction: the rule of
+F3 with its two-step chain in lesson 9, and F2.4 beside F2.5 in lesson
+8 or 13, whichever way D2 is decided.
+
+* 9 Is this version of first-order argumentation publishable?
+
+Not as a whole. What a reviewer would stop at:
+- No reference meaning and no proved property. The branch has pins and
+  decided verdicts. For G2 a meaning is within reach (section 1,
+  observation 1), and with it a first theorem: agreement with the
+  written-out document.
+- F1 to F3. The syllogism of F3 is the first thing a reader of a paper
+  on rules with variables tries.
+- Central decisions carry the note "may be reconsidered" (the
+  identification rule, the exported individual), and I2 is open.
+- The fragment has no conjunction, disjunction or equality. Equality is
+  what an identification is.
+- No comparison with another system on shared examples.
+
+What is new, as far as the search for section 10 went: arguments as
+classical proof terms with quantifiers; generic arguments with
+exceptions per individual in that setting; the classical theorems
+(Peirce, the drinker) as debates that presume no classical principle;
+and the witness of an existential chosen by the debate.
+
+A narrower paper is realistic: generic arguments over proof terms, with
+the instantiation property stated and tested (P3), the classical
+theorems as debates, and the IRIS experiment as the case study. It needs
+D1 to D3 decided and implemented, and D5. The open choices would follow
+in a second paper once I2 has a mechanism.
+
+This is an assessment. Whether and what to claim is the author's.
+
+* 10 Are there competitors, and what can be learned?
+
+Described as found; none of this is a reason for a design.
+
+| system | what it does | what its authors report or prove |
+|--------+--------------+----------------------------------|
+| Grounding rule-based argumentation with a database engine (Diller, Gaggl, Hanisch, Monterosso, Rauschenbach; KR 2025) | rules with variables over defeasible and strict knowledge, instantiated by a Datalog engine | which instances can matter is decided by derivability from the facts; the blow-up of instantiation and ways to prune it |
+| Constrained assumption-based argumentation (De Angelis, Fioravanti, Meo, Pettorossi, Proietti, Toni; AAMAS 2026) | arguments with variables and constraints, not instantiated | equivalence with the instantiated version, under stated conditions |
+| s(CASP) (Arias, Carro and others) | answers a question top down, without instantiating the program; gives a justification | AIDA already imports from it |
+| Argumentation over existential rules (Arioua, Croitoru, Vesic) | rules that create new individuals, instantiated step by step from the facts | termination for known classes of rules; the size of the argument graph |
+| Sequent-based argumentation (Arieli, Straßer) | arguments are sequents, attacks are rules that eliminate sequents | the nearest relative in proof theory; I could not confirm a first-order version |
+| Practical first-order argumentation (Besnard, Hunter; AAAI 2005) | arguments as a minimal consistent set of first-order formulas entailing a claim | title and venue confirmed by search; the description is from my memory of the paper, not reread |
+| For pronouns: dependent type semantics (Bekki); continuations (de Groote, Lebedeva); CURT (Blackburn, Bos) | resolution as proof search; as exception handling; readings filtered by a prover and a model builder | a resolution holds for the rest of the discourse |
+
+What can be learned, in answer to the author's question (the
+proposals of section 3 do not rest on it):
+- Each system that keeps variables states how it relates to the
+  instantiated version. That is P3.
+- Where instances are built, what decides which exist is derivability
+  from the facts, not what happens to be written. That is the difference
+  between today's I6 and option (c) of F3.
+- For rules that create individuals, termination comes from the shape of
+  the rules, not from a depth limit.
+- None of them computes labels over proof terms. Nothing found competes
+  with G1.
+
+* 11 Is the Tableau Machine a good target for difference testing?
+
+Useful, and narrow.
+
+What it gives: two independent implementations (the course's and
+GLIF's) that agree with each other on their shared fragment, with rules
+close to the branch's for pronouns and indefinites.
+
+Where it is weak:
+- The pronoun rule and the sorts are overlays written for the harness,
+  so on the referent cases the oracle is partly our own.
+- 19 of the 62 cases have referents.
+- It reads a whole discourse at once and takes knowledge as certain.
+  AIDA's knowledge is presumed and its choices are made per scaffold.
+- It cannot see a label, an instance, a default, or an order of
+  registration: F1 to F3 are invisible to it. So is F4, although it is
+  about a pronoun: the comparison reads the set of individuals a choice
+  can take, not which of them is kept.
+
+Other targets, the most valuable first:
+1. /Propositional AIDA through instantiation/ (P3). It checks labels of
+   generic statements, which nothing checks today, and the oracle is
+   AIDA's own tested core.
+2. /Tests without an oracle/: order (P4), renaming (P1), an added
+   question (P2). They found F1, F3 and F4.
+3. /Replaying normal forms/ (P5).
+4. /A model finder on each labelling/: do the statements that are IN,
+   together with the strict declarations, have a model? It measures
+   whether what is accepted together can be true together; F5 would
+   show there (=unicorn !a= IN beside the strict universal). It cannot
+   test the other direction: AIDA judges the arguments written, so a
+   statement the strict part entails may rightly be OUT (section 6,
+   item 8).
+5. /A database or answer-set engine/ for which instances are derivable,
+   once D3 is decided.
+
+* 12 Decisions asked of the author
+
+- D1 /Is a witness owed for a binder variable?/ (the existing
+  aida-referents-binder-entry-owed.) F1 shows "as today" is
+  order-dependent. Options under F1; I recommend (a), nothing owed.
+- D2 /Whom does a default set at a site of a generic statement count
+  for?/ Options under F2; I recommend (a), the statement and each of its
+  instances.
+- D3 /The refinement of I6./ Options under F3; I recommend (c), premises
+  over written terms become targets.
+- D4 /Does the individual of an indefinite whose statement is OUT stay a
+  candidate, and can the presumption that a =!= individual exists be
+  defeated?/ (F5.)
+- D5 /Is the written-out document the meaning of a document with generic
+  arguments, and which written-out document?/ Over the declared
+  individuals of each sort, or over the terms the document writes. (P3.)
+- D6 /Which of P1 to P6 join the invariants./
+- D7 /The scope of a first paper/ (section 9).
+
+D1 and D2 touch the same code and are best decided together.
+
+* 13 A possible order of work
+
+1. Independent of every decision: the order check as a test, marked as
+   failing on counter_instance.fspy (F1); the fix of F4 with its tests;
+   the corrections of section 8 that depend on no decision; the
+   leftovers of section 7, item 4; a trial of replaying normal forms
+   (F7).
+2. D1 and D2, then D3.
+3. Their implementation, with P2 and P3 as tests over the fixtures
+   without function symbols.
+4. D4, and the design for I2.
+5. D7.
+
+* Appendix A - Repeating the runs
+
+Both scripts are run from the repository root with the project's
+interpreter and a referent-aware =fsp=. Save each block under the name
+in its first lines.
+
+** A.1 The probes
+
+#+begin_src python
+# review_probes.py
+"""Probes of the review of 2026-11-27.  Run from the repository root:
+
+    ACDC_FSP=wrap/fellowship/fsp .venv/bin/python review_probes.py [F1 F2 ...]
+
+Each probe checks a document and prints the class and normal form of the
+arguments named, and where asked the first preferred labelling of the issue."""
+import sys, warnings
+sys.path.insert(0, "."); sys.path.insert(0, "tests")
+from test_discourse_referents import session, HEIR
+from pres.gen import pres_str
+
+HEAD = "lk.\npipeline unfolded.\n"
+
+
+def run(title, doc, targets, labels=()):
+    print("==", title)
+    prover, svc, report = session(HEAD + doc)
+    try:
+        for e in report.entries:
+            if e.status != "ok":
+                print("   NOT CHECKED:", e.text[:60], "->", (e.message or "")[:160])
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            for t in targets:
+                r = svc.evaluate(svc.target(t))
+                print(f"   {t}: {r.nf_class}  {pres_str(r.normal_form)}")
+            for t in labels:
+                found = svc.label(svc.target(t), "preferred")
+                for (k, s), v in found.labellings[0].items():
+                    print(f"      {found.graph.shown(k)} [{s}] {v}")
+    finally:
+        prover.close()
+
+
+# -- the arguments ----------------------------------------------------------
+SIG = "declare S : type.\ndeclare c : S.\ndeclare P, Q, R2 : S -> bool.\n"
+# owes Q y under its own binder y
+B = "argument B : (forall y:S, Q [y]).\nelim y.\nnext.\ndixi.\n"
+# bare generic claims: presumed, owed
+GB = "argument GB : Q [?z].\nby default.\ndixi.\n"
+GO = "argument GO : Q [?z].\nnext.\ndixi.\n"
+# a generic argument with a body: Q ?z from the presumed rule and its presumed premise
+G2 = ("argument G2 : Q [?z].\ncut (P [?z] -> Q [?z]) r.\nby default.\nnext.\nelim.\n"
+      "by default.\nnext.\naxiom r.\ndixi.\n")
+# presumes Q x under its binder x and the hypothesis P x
+AU = "argument Au : (forall x:S, P [x] -> Q [x]).\nelim x.\nelim k.\nby default.\ndixi.\n"
+# owes the instance Q c
+C = "argument C : Q [c].\nnext.\ndixi.\n"
+
+
+def ex_left(name, pred, how):
+    """(exists x, pred x) -> (exists x, Q x): Q of the hypothesis's witness,
+    presumed (how = 'by default.\nnext.') or owed (how = 'next.')."""
+    return (f"argument {name} : ((exists x:S, {pred} [x]) -> (exists x:S, Q [x])).\nelim h.\n"
+            f"cut (exists x:S, {pred} [x]) t1.\naxiom h.\nelim x.\ncut (exists x:S, Q [x]) k.\n"
+            f"elim [x].\n{how}\naxiom t1.\ndixi.\n")
+
+
+def F1():
+    run("F1.1 GB alone", SIG + GB, ["GB"])
+    run("F1.2 B, then GB", SIG + B + GB, ["GB"], labels=["GB"])
+    run("F1.3 GB, then B", SIG + GB + B, ["GB"])
+    run("F1.4 B, then G2 (a generic argument with a body)", SIG + B + G2, ["G2"])
+    run("F1.5 Au, then the owed claim GO", SIG + AU + GO, ["GO"])
+    run("F1.6 GO, then Au", SIG + GO + AU, ["GO"])
+    run("F1.7 Au, GB, C", SIG + AU + GB + C, ["GB", "C"])
+    run("F1.8 GB, Au, C", SIG + GB + AU + C, ["GB", "C"])
+
+
+def F2():
+    prop = "declare P0, Q0 : bool.\n"
+    ap = "argument Ap : (P0 -> Q0).\nelim k.\nby default.\ndixi.\n"
+    bp = "argument Bp : Q0.\nnext.\ndixi.\n"
+    run("F2.1 propositional: Bp alone", prop + bp, ["Bp"])
+    run("F2.2 propositional: Ap presumes Q0 under the hypothesis P0; Bp owes Q0", prop + ap + bp, ["Bp"])
+    run("F2.3 B alone", SIG + B, ["B"])
+    run("F2.4 Au, then B", SIG + AU + B, ["B"], labels=["B"])
+    run("F2.5 Au, then C", SIG + AU + C, ["C"])
+    run("F2.6 A2 alone (owes Q of the witness of exists x, R2 x)", SIG + ex_left("A2", "R2", "next."), ["A2"])
+    run("F2.7 A (presumes Q of the witness of exists x, P x), then A2",
+        SIG + ex_left("A", "P", "by default.\nnext.") + ex_left("A2", "R2", "next."), ["A2"], labels=["A2"])
+
+
+def rule(name, head, body, x="[?x]"):
+    """head from the presumed rule (body -> head) and the owed premise body."""
+    return (f"argument {name} : {head} {x}.\ncut ({body} {x} -> {head} {x}) r.\nby default.\nnext.\n"
+            f"elim.\nnext.\naxiom r.\ndixi.\n").replace("  ", " ")
+
+
+def F3():
+    sig = "declare S : type.\ndeclare socrates : S.\ndeclare man, mortal, buried : S -> bool.\n"
+    sm = "argument sm : man [socrates].\nby default.\ndixi.\n"
+    r1, r2 = rule("r1", "mortal", "man"), rule("r2", "buried", "mortal")
+    q1 = "argument q1 : mortal [socrates].\nnext.\ndixi.\n"
+    q2 = "argument q2 : buried [socrates].\nnext.\ndixi.\n"
+    qi = "argument qi : (man [socrates] -> mortal [socrates]).\nnext.\ndixi.\n"
+    run("F3.0 the rule alone: r1", sig + r1, ["r1"], labels=["r1"])
+    run("F3.1 one step: sm, r1, q1", sig + sm + r1 + q1, ["q1"])
+    run("F3.2 two steps: sm, r1, r2, q2", sig + sm + r1 + r2 + q2, ["q2"], labels=["q2"])
+    run("F3.3 two steps and the owed claim q1", sig + sm + r1 + r2 + q1 + q2, ["q2"])
+    psig = "declare man_s, mortal_s, buried_s : bool.\n"
+    run("F3.4 the same with socrates written into the names (propositional)",
+        psig + "argument sm : man_s.\nby default.\ndixi.\n" + rule("r1", "mortal_s", "man_s", "")
+        + rule("r2", "buried_s", "mortal_s", "") + "argument q2 : buried_s.\nnext.\ndixi.\n", ["q2"])
+    run("F3.5 the rule's instance, owed: sm, r1, qi", sig + sm + r1 + qi, ["qi"])
+    run("F3.6 the same after the owed claim q1", sig + sm + r1 + q1 + qi, ["qi"])
+
+
+def F4():
+    he = "argument he : [?c:iota] exists x:iota, whistles [x].\nelim [?c].\nby default.\ndixi.\n"
+    for names in ("k1, k2", "a, b", "b, a"):
+        run(f"F4 constants {names}, mentioned nowhere; he",
+            f"declare iota : type.\ndeclare {names} : iota.\ndeclare whistles : iota -> bool.\n" + he, ["he"])
+
+
+def F5():
+    sig = ("declare iota : type.\ndeclare unicorn, whistles : iota -> bool.\n"
+           "declare nu : (forall x:iota, unicorn [x] -> false).\n")
+    a1 = "argument a1 : [!a:iota] exists x:iota, unicorn [x].\nelim [!a].\nby default.\ndixi.\n"
+    none = ("counterargument none : (exists x:iota, unicorn [x]).\nelim x.\n"
+            "cut (forall x:iota, unicorn [x] -> false) k.\naxiom nu.\nelim [x].\nelim.\naxiom k.\nelim.\ndixi.\n")
+    it = "argument it : [?c:iota] exists x:iota, whistles [x].\nelim [?c].\nby default.\ndixi.\n"
+    run("F5 a unicorn walks (strictly refuted); it whistles", sig + a1 + none + it, ["a1", "it"], labels=["a1", "it"])
+
+
+def F6():
+    prover, svc, report = session(HEIR)
+    print("== F6 the term of heir")
+    print("  ", prover.get_argument("heir").enriched_proof_term)
+    prover.close()
+
+
+def R1():
+    for d1, d2 in (("c1", "c1"), ("c2", "c2"), ("c1", "c2"), ("c2", "c1")):
+        run(f"R1 two open choices in one attack; the strict denial is about ({d1}, {d2})",
+            "declare Pub : type.\ndeclare R : Pub -> Pub -> bool.\ndeclare c1, c2 : Pub.\n"
+            f"deny not_r : (R [{d1}] [{d2}] -> false).\n"
+            "argument sup : (forall x:Pub, forall y:Pub, R [x] [y] -> false).\nelim x.\nelim y.\nelim p.\n"
+            "cut (R [x] [y]) m.\naxiom p.\nby default.\ndixi.\n"
+            f"counterargument not_c : R [{d1}] [{d2}] -> false.\nmoxia not_r.\ndixi.\n"
+            "counterargument no : [?c:Pub, ?d:Pub] (forall x:Pub, forall y:Pub, R [x] [y] -> false).\n"
+            "elim [?c].\nelim [?d].\nnext.\ndixi.\n", ["sup"])
+
+
+if __name__ == "__main__":
+    probes = {"F1": F1, "F2": F2, "F3": F3, "F4": F4, "F5": F5, "F6": F6, "R1": R1}
+    for name in sys.argv[1:] or probes:
+        probes[name]()
+#+end_src
+
+** A.2 The order check
+
+#+begin_src python
+# review_orders.py
+"""Order check of the review of 2026-11-27 (invariant I7): classes and labels
+must not depend on the order of the arguments.  For every fixture in
+tests/discourse and tests/first_order, the written order is compared with
+every other order (up to four arguments) or with the reversed one (more).
+Run from the repository root:
+
+    ACDC_FSP=wrap/fellowship/fsp .venv/bin/python review_orders.py"""
+import sys, re, glob, itertools, warnings
+sys.path.insert(0, "."); sys.path.insert(0, "tests")
+from pathlib import Path
+from test_discourse_referents import session
+
+def blocks(text):
+    lines = [l for l in text.splitlines() if l.strip() and not l.lstrip().startswith(("#", "%"))]
+    head, args, cur = [], [], None
+    for l in lines:
+        if re.match(r"\s*(argument|counterargument)\s", l):
+            cur = [l]; continue
+        if cur is not None:
+            cur.append(l)
+            if l.strip() == "dixi.":
+                args.append("\n".join(cur) + "\n"); cur = None
+        else:
+            head.append(l)
+    return "\n".join(head) + "\n", args
+
+def verdicts(doc, names):
+    prover, svc, report = session(doc)
+    out = {}
+    try:
+        if not report.ok:
+            return None
+        for n in names:
+            try:
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore")
+                    r = svc.evaluate(svc.target(n))
+                    found = svc.label(svc.target(n))
+                labs = frozenset(((k, s), v) for (k, s), v in found.labellings[0].items())
+                out[n] = (r.nf_class, labs)
+            except Exception as e:
+                out[n] = ("ERR " + type(e).__name__, frozenset())
+    finally:
+        prover.close()
+    return out
+
+total = bad = 0
+for path in sorted(glob.glob("tests/discourse/*.fspy") + glob.glob("tests/first_order/*.fspy")):
+    head, args = blocks(Path(path).read_text())
+    if len(args) < 2:
+        continue
+    names = [re.match(r"\s*\w+\s+(\w+)", a).group(1) for a in args]
+    base = verdicts(head + "".join(args), names)
+    if base is None:
+        print(path, "base does not check"); continue
+    perms = list(itertools.permutations(range(len(args)))) if len(args) <= 4 else [tuple(reversed(range(len(args))))]
+    for perm in perms[1:] if len(args) <= 4 else perms:
+        got = verdicts(head + "".join(args[i] for i in perm), names)
+        total += 1
+        if got is None:
+            print(f"{path} order {perm}: does not check (an argument cites a later one?)"); continue
+        diff = [n for n in names if got[n] != base[n]]
+        if diff:
+            bad += 1
+            for n in diff:
+                (c0, l0), (c1, l1) = base[n], got[n]
+                changed = sorted((k[0][:50], k[1], dict(l0).get(k), dict(l1).get(k))
+                                 for k in set(dict(l0)) | set(dict(l1)) if dict(l0).get(k) != dict(l1).get(k))
+                print(f"{path} order {[names[i] for i in perm]}: {n} class {c0} -> {c1}; labels changed: {changed[:4]}")
+print(f"orders checked: {total}; with a changed class or label: {bad}")
+#+end_src
+
+It prints one line per order in which a class or a label changed, then
+"orders checked: 157; with a changed class or label: 12" on commit
+e4594cc.
+
+* Appendix B - Sources
+
+For sections 2 and 10. Found by search on 2026-11-27; read as far as
+abstracts and, where open, the text.
+
+- De Angelis, Fioravanti, Meo, Pettorossi, Proietti, Toni: Constrained
+  Assumption-Based Argumentation. https://arxiv.org/pdf/2602.13135
+- Diller, Gaggl, Hanisch, Monterosso, Rauschenbach: Grounding Rule-Based
+  Argumentation Using Datalog (KR 2025).
+  https://proceedings.kr.org/2025/28/kr2025-0028-diller-et-al.pdf
+- Arieli, Straßer: Sequent-based logical argumentation (Argument &
+  Computation 2015).
+  https://content.iospress.com/articles/argument-and-computation/1002536
+- Besnard, Hunter: Practical First-Order Argumentation (AAAI 2005).
+  https://cdn.aaai.org/AAAI/2005/AAAI05-092.pdf
+- Argumentation techniques for existential rules (thesis, HAL).
+  https://hal-univ-tlse3.archives-ouvertes.fr/INRIA/tel-02197405
+- Arias, Carro and others: Constraint Answer Set Programming without
+  Grounding. https://arxiv.org/abs/1804.11162
+- Ge, Garcia, Summers: A Formal Model to Prove Instantiation Termination
+  for E-matching-Based Axiomatisations. https://arxiv.org/pdf/2404.18007
+- Bekki: Representing anaphora with dependent types.
+  https://doi.org/10.1007/978-3-662-43742-1_2
+- de Groote, Lebedeva: Presupposition Accommodation as Exception
+  Handling. https://aclweb.org/anthology/W10-4313.pdf
+- Blackburn, Bos, Kohlhase, de Nivelle: Inference and computational
+  semantics.
+  https://www.let.rug.nl/bos/pubs/BlackburnBosKohlhaseNivelle2001.pdf
+- Clerbout: First-Order Dialogical Games and Tableaux (Journal of
+  Philosophical Logic 2014). https://doi.org/10.1007/s10992-013-9289-z

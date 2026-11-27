@@ -115,7 +115,7 @@ from core.ac.ast import (
     ProofTerm, Mu, Mutilde, Lamda, Admal, ID, DI,
     first_order_node, FirstOrderNotSupported,
 )
-from core.comp.standing import Standing, OWN, ROOT, _binder as _binder_name
+from core.comp.standing import Standing, OWN, ROOT, IN, _binder as _binder_name
 from core.comp.adf_label import (
     grounded_labels, labellings, intersection_labelling, SEMANTICS,
 )
@@ -125,7 +125,7 @@ from core.comp.oracle_terms import (
 )
 from core.dc.debate_graph import (
     DebateGraph, canonical_prop, compile_debate, _match_scaffold, Match,
-    DebateCompileError, binder_statements, scion_record,
+    DebateCompileError, binder_statements, scion_record, scaffold_parts,
 )
 from core.dc.cite import binder_names
 from core.dc.instances import IssueResolver, Stub, issue_graph
@@ -244,7 +244,7 @@ def derivation_status(records, labels=None) -> str:
 
 
 def resolve_scaffolds(body: ProofTerm, labels, mode: str, strict_names=(),
-                      trace=None, stubs=None, check_labels=None) -> ProofTerm:
+                      trace=None, stubs=None, check_labels=None, force=True) -> ProofTerm:
     """Replace every scaffold by its sigma-chosen wing, innermost-last.
 
     The body is labelled first (``label_term``, core/comp/labelled.py) and
@@ -268,7 +268,16 @@ def resolve_scaffolds(body: ProofTerm, labels, mode: str, strict_names=(),
     resolved instance of a sub-debate and is written out, one level, only
     when the walk reaches it - that is, only inside a wing it keeps.  To
     decide a scaffold the scion is read as the compiler reads it, a stub
-    being a source of its statement (``IssueResolver.for_record``)."""
+    being a source of its statement (``IssueResolver.for_record``).
+
+    ``force`` (on by default: today's behaviour) commits every scaffold to
+    one wing.  Off (the author 2026-11-25, tasks.org
+    aida-evaluation-answer-selection), a scaffold with more than one IN
+    supporter - its scion IN and its original standing IN too, which in a
+    stack means another alternative below it - or more than one IN attacker
+    stays in the term undecided; both its wings are resolved inside.  How
+    such a scaffold shows and is classed is deferred (``classify_nf`` as
+    today)."""
     if mode not in _MODES:
         raise ValueError(f"mode must be one of {_MODES}, got {mode!r}")
     strict_names = set(strict_names or ())
@@ -311,6 +320,18 @@ def resolve_scaffolds(body: ProofTerm, labels, mode: str, strict_names=(),
             status, _s_orig, choice, _whole = standing.scaffold(match, senv)
             if trace is not None:
                 trace.append((statement, status))
+            if not force and status == IN and _more_than_one_in(role, orig, _s_orig, senv):
+                logger.debug("sigma: %s %s has more than one IN %s -> left undecided (force off)",
+                             role, _show(statement, prop), role)
+                kept = {**senv, alt: ROOT}
+                (o_parent, o_slot), (s_parent, s_slot) = scaffold_parts(node, match)
+                setattr(o_parent, o_slot, walk(getattr(o_parent, o_slot), env, kept))
+                setattr(s_parent, s_slot, walk(getattr(s_parent, s_slot), env, kept))
+                # normalisation steps inside the two wings only, so the
+                # scaffold reaches the normal form undecided (oracle_terms,
+                # ``_step_anywhere``)
+                node.undecided = ((o_parent, o_slot), (s_parent, s_slot))
+                return node
             if logger.isEnabledFor(logging.DEBUG):
                 kept = ("original" if choice == "orig"
                         else ("supporter" if role == "supporter" else "attacker (the clash)"))
@@ -351,6 +372,13 @@ def resolve_scaffolds(body: ProofTerm, labels, mode: str, strict_names=(),
             if isinstance(child, ProofTerm):
                 setattr(node, slot, walk(child, inner, sinner))
         return node
+
+    def _more_than_one_in(role, orig, s_orig, senv):
+        if role == "supporter":
+            return s_orig == IN
+        inner = _match_scaffold(orig, strict_names)
+        return (inner is not None and inner[0] == "attacker"
+                and standing.scaffold(inner, senv)[0] == IN)
 
     return walk(label_term(body, labels), {}, {})
 
@@ -486,6 +514,7 @@ def evaluate_debate(
     favour=None,
     source=None,
     undecided: str = "witness",
+    force: bool = True,
 ):
     """Compile, label, choose the witness sigma, resolve, normalize,
     classify.
@@ -504,7 +533,7 @@ def evaluate_debate(
                  name, _show(issue, graph.nodes.get(issue[0])), mode, semantics, base)
     sigma, tiebreak = witness_labelling(graph, issue, mode, semantics, witness, favour)
     normal_form = _evaluate_under(body, name, sigma, _tiebreak(tiebreak, undecided),
-                                  strict_names, base)
+                                  strict_names, base, force=force)
     nf_class = classify_nf(normal_form)
     logger.debug("evaluate: '%s' is %s; the issue %s is %s", name, nf_class.upper(),
                  _show(issue, graph.nodes.get(issue[0])), sigma.get(issue))
@@ -521,6 +550,7 @@ def evaluate_witnesses(
     semantics: str = "preferred",
     source=None,
     undecided: str = "witness",
+    force: bool = True,
 ):
     """Credulous evaluation under every accepting witness.
 
@@ -534,7 +564,7 @@ def evaluate_witnesses(
     results = []
     for number, sigma in accepting_witnesses(graph, issue_of(body), semantics):
         nf = _evaluate_under(body, name, sigma, _tiebreak("credulous", undecided),
-                             strict_names, base)
+                             strict_names, base, force=force)
         results.append((number, nf, classify_nf(nf), sigma))
     return results, graph
 
@@ -552,7 +582,7 @@ def _compile_for_evaluation(body, name, strict_names, strict_kinds, source=None)
     return compile_issue(body, name, strict_names=strict_names, strict_kinds=strict_kinds)
 
 
-def _evaluate_under(body, name, sigma, tiebreak, strict_names, base):
+def _evaluate_under(body, name, sigma, tiebreak, strict_names, base, force=True):
     """The paper's two phases: strictness on the term first (strict
     redundancy and defeat), sigma for what it delays."""
     verbose = logger.isEnabledFor(logging.DEBUG)
@@ -572,7 +602,7 @@ def _evaluate_under(body, name, sigma, tiebreak, strict_names, base):
     # Phase 2: sigma decides what strictness delayed, reading the labelled term.
     sigma_trace = []
     resolved = resolve_scaffolds(strict_body, sigma, tiebreak, strict_names=strict_names,
-                                 trace=sigma_trace)
+                                 trace=sigma_trace, force=force)
     # The labels are discharged into the sites before normalisation.
     resolved = discharge_labels(resolved)
     logger.debug("evaluate: '%s' - %d scaffold(s) decided by strictness, %d by sigma "
@@ -605,6 +635,7 @@ def evaluate_shared(
     favour=None,
     source=None,
     undecided: str = "witness",
+    force: bool = True,
 ):
     """``evaluate_debate`` for a ``SharedDebate`` (core/dc/share.py): what
     ``evaluate_debate(shared.expand(), ...)`` returns, up to the names of
@@ -625,7 +656,8 @@ def evaluate_shared(
     logger.debug("evaluate: '%s' on %s (%s, %s, base %s)",
                  name, _show(issue, graph.nodes.get(issue[0])), mode, semantics, base)
     sigma, tiebreak = witness_labelling(graph, issue, mode, semantics, witness, favour)
-    normal_form = _evaluate_shared_under(resolver, name, sigma, _tiebreak(tiebreak, undecided), base)
+    normal_form = _evaluate_shared_under(resolver, name, sigma, _tiebreak(tiebreak, undecided), base,
+                                         force=force)
     nf_class = classify_nf(normal_form)
     logger.debug("evaluate: '%s' is %s; the issue %s is %s", name, nf_class.upper(),
                  _show(issue, graph.nodes.get(issue[0])), sigma.get(issue))
@@ -642,6 +674,7 @@ def evaluate_witnesses_shared(
     semantics: str = "preferred",
     source=None,
     undecided: str = "witness",
+    force: bool = True,
 ):
     """``evaluate_witnesses`` for a ``SharedDebate``: credulous evaluation
     under every accepting witness.  The instances are resolved by
@@ -650,7 +683,8 @@ def evaluate_witnesses_shared(
     graph = _shared_issue_graph(resolver, name, source)
     results = []
     for number, sigma in accepting_witnesses(graph, shared.statement, semantics):
-        nf = _evaluate_shared_under(resolver, name, sigma, _tiebreak("credulous", undecided), base)
+        nf = _evaluate_shared_under(resolver, name, sigma, _tiebreak("credulous", undecided), base,
+                                    force=force)
         results.append((number, nf, classify_nf(nf), sigma))
     return results, graph
 
@@ -666,7 +700,7 @@ def _shared_issue_graph(resolver, name, source):
     return issue_graph(resolver, name)
 
 
-def _evaluate_shared_under(resolver, name, sigma, tiebreak, base):
+def _evaluate_shared_under(resolver, name, sigma, tiebreak, base, force=True):
     """The paper's two phases on the shared debate: strictness has decided
     each instance (``IssueResolver.resolve``), sigma decides what it
     delayed, opening a cited instance only where it is kept."""
@@ -692,7 +726,7 @@ def _evaluate_shared_under(resolver, name, sigma, tiebreak, base):
         artifact(logger, "evaluate: the labelled term", pres_tree(label_term(strict_body, sigma)))
     sigma_trace = []
     resolved = resolve_scaffolds(strict_body, sigma, tiebreak, strict_names=strict_names,
-                                 trace=sigma_trace, stubs=resolver)
+                                 trace=sigma_trace, stubs=resolver, force=force)
     # The labels are discharged into the sites: a site's name is its label,
     # so a sub-debate written out twice needs no renumbering.
     resolved = discharge_labels(resolved)

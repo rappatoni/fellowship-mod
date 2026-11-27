@@ -302,6 +302,10 @@ class GraphResult:
     labels: Optional[Dict] = None             # the labelling drawn over the graph
     labels_unavailable: Optional[str] = None  # why there is none
     labelling: Optional[str] = None           # which labelling ``labels`` is
+    #: {argument name: number}: the arguments the user wrote, numbered in the
+    #: document's order, or for a debate in the order of first utterance
+    order: Dict[str, int] = field(default_factory=dict)
+    order_source: str = "document"            # "document" or "debate"
     diagnostics: List[Diagnostic] = field(default_factory=list)
 
 
@@ -499,7 +503,8 @@ class HammerReport:
 #: Which of an argument's terms `term`/`render`/`tree` can show
 #: (aida-unfold-entrypoints).
 TERM_SELECTORS = ("registered", "enriched", "unfolded", "normal", "evaluated")
-RENDER_STYLES = ("argumentation", "dialectical", "intuitionistic", "vanilla", "pruefschema")
+RENDER_STYLES = ("argumentation", "dialectical", "intuitionistic", "vanilla", "pruefschema",
+                 "checklist")
 MODES = ("skeptical", "credulous")
 SEMANTICS = ("grounded", "complete", "preferred", "stable")
 BASES = ("cbn", "cbv")
@@ -507,22 +512,47 @@ BASES = ("cbn", "cbv")
 
 def render_term(term, style: str, declarations=None, decorations=None) -> str:
     """A term in one of the natural-language styles (pres/nl.py)."""
-    from pres.nl import (pretty_natural, natural_language_argumentative_rendering,
-                         dialectical_rendering, natural_language_rendering,
-                         pruefschema_rendering, vanilla_rendering)
+    from pres.nl import pretty_natural
+    sem = render_semantics(style)
+    return pretty_natural(term, sem, declarations=declarations or {}, decorations=decorations or {})
+
+
+def render_semantics(style: str):
+    """The rendering semantics of a natural-language style (pres/nl.py)."""
+    from pres.nl import (natural_language_argumentative_rendering, dialectical_rendering,
+                         natural_language_rendering, pruefschema_rendering, checklist_rendering,
+                         vanilla_rendering)
     sem = {"argumentation": natural_language_argumentative_rendering,
            "dialectical": dialectical_rendering,
            "intuitionistic": natural_language_rendering,
            "vanilla": vanilla_rendering,
-           "pruefschema": pruefschema_rendering}.get(style.strip().lower())
+           "pruefschema": pruefschema_rendering,
+           "checklist": checklist_rendering}.get(style.strip().lower())
     if sem is None:
         raise InvalidRequest(f"Invalid render style '{style}' (expected: {', '.join(RENDER_STYLES)})")
-    return pretty_natural(term, sem, declarations=declarations or {}, decorations=decorations or {})
+    return sem
 
 
 # ---------------------------------------------------------------------------
 # The service
 # ---------------------------------------------------------------------------
+
+from pres.decorations import render_prop  # noqa: E402
+
+
+
+def site_marker(marker: str):
+    """(kind, statement, refuted) of a shared debate's site marker:
+    ``?:A`` / ``!:A`` on the term side, ``A:?`` / ``A:!`` on the context
+    side (``Shared.marker``); ``!`` presumed, ``?`` owed.  A statement may
+    hold colons itself (``forall x:S, ...``), so only the ends are read
+    (review finding 1, tasks.org aida-referents-review-findings)."""
+    if marker[:2] in ("?:", "!:"):
+        return marker[0], marker[2:].strip(), False
+    if marker[-2:] in (":?", ":!"):
+        return marker[-1], marker[:-2].strip(), True
+    raise ValueError(f"not a site marker: {marker!r}")
+
 
 class Service:
     def __init__(self, session):
@@ -740,6 +770,21 @@ class Service:
             self.session.bump_revision()
         return Done({"witness": "not accepted (resolved as by the witness)",
                      "credulous": "the credulous tiebreak (keep supporters, drop attacks)"}[mode])
+
+    @_operation
+    def set_force(self, mode: str) -> Done:
+        """``on`` (default): evaluation commits every scaffold to one wing,
+        the top viable alternative; ``off``: a scaffold with more than one IN
+        supporter or attacker stays undecided in the one normal form (the
+        author 2026-11-25, tasks.org aida-evaluation-answer-selection)."""
+        if mode not in ("on", "off"):
+            raise InvalidRequest(f"force: on or off, not '{mode}'")
+        value = mode == "on"
+        if self.session.force != value:
+            self.session.force = value
+            self.session.bump_revision()
+        return Done({"on": "every scaffold committed to one wing",
+                     "off": "scaffolds with several IN wings left undecided"}[mode])
 
     def _issue_source(self, found):
         """The graph ``found``'s issue graph is taken from: the document
@@ -1584,8 +1629,32 @@ class Service:
             _pipeline_logger.debug("issue: NOT unfolded and NOT type-checked - the issue is not in "
                                    "the document, so '%s' is evaluated as it was registered", name)
             return IssueTerm(target, arg, None, issue, arg.body, None, own_term=True)
+        # Discourse referents (tasks.org, aida-discourse-referents) are
+        # instantiated where a referent statement is unfolded, which the
+        # shared form does not do yet: such a debate is type-checked whole
+        # on the unfolded route, and refused on the shared one.
+        reached = document.reachable(issue)
+        # an argument with a referent environment, an open choice, or an
+        # instance of a generic argument (tasks.org,
+        # aida-referents-instantiation)
+        reaching = [e for e in document.edges if (e.target_key, e.target_side) in reached]
+        referents = (any("w#" in key for key, _side in reached)
+                     or any(e.generic is not None for e in reaching)
+                     or any(e.name.split(".")[0] in document.referent_envs for e in reaching))
+        # A statement in a context (a site under a first-order binder) is
+        # reached by weakening, which only the unfolded route follows:
+        # such a debate is evaluated from its unfolded term on either
+        # pipeline (tasks.org, aida-discourse-referents).
+        contexts = any(key.startswith("[") or "r#" in key for key, _side in reached)
+        if referents and not s.pipeline_unfolded:
+            raise UnfoldRefused(
+                f"the debate about '{document.nodes.get(issue[0], issue[0])}' reaches a statement "
+                f"with a discourse referent, which only the unfolded route instantiates: use "
+                f"`pipeline unfolded.`", stage="graph")
         try:
-            if s.pipeline_unfolded:
+            if referents or contexts:
+                shared = None
+            elif s.pipeline_unfolded:
                 # Built for the per-definition type check only: the term
                 # evaluated on this route is the unfolded one, which narrates
                 # its own unfolding, so the sharing builder stays quiet.
@@ -1600,13 +1669,14 @@ class Service:
         except UnfoldError as e:
             logger.warning("Unfolding refused for '%s': %s", name, e)
             raise UnfoldRefused(str(e), stage="graph", cause=e)
-        if _pipeline_logger.isEnabledFor(logging.DEBUG) and not s.pipeline_unfolded:
+        if _pipeline_logger.isEnabledFor(logging.DEBUG) and not s.pipeline_unfolded and shared:
             artifact(_pipeline_logger, "issue: the debate as named sub-debates", shared.to_text(tree=True))
         # A statement spelled two ways (~A and A -> false) joins two
         # spellings only in the expanded term, so that is the one to
         # type-check then (tasks.org, aida-negation-spelling-in-unfolding).
-        clashes = shared.spelling_clashes() if s.typecheck_enabled else {}
-        expanded_check = s.typecheck_enabled and (s.typecheck_expanded or bool(clashes))
+        clashes = shared.spelling_clashes() if s.typecheck_enabled and shared is not None else {}
+        expanded_check = s.typecheck_enabled and (s.typecheck_expanded or bool(clashes)
+                                                  or shared is None)
         term = None
         if want_term or expanded_check:
             try:
@@ -1630,8 +1700,17 @@ class Service:
                         "typecheck: the expanded term is replayed, since the debate spells %s "
                         "in more than one way", ", ".join(sorted(clashes)))
                 if expanded_check:
+                    # the referents the term carries: the root's and the
+                    # open choices of the arguments placed in it
+                    from core.dc.debate_graph import referent_scope
+                    from core.ac import referents as referents_mod
+                    scope = dict(referent_scope(term))
+                    for n, srt in document.contexts.get(issue[0]) or ():
+                        if referents_mod.is_referent(n) and srt:
+                            scope.setdefault(n, srt)
+                    env = ", ".join(f"{n}:{srt}" for n, srt in sorted(scope.items())) or None
                     typecheck(s, term, check_name, document.nodes.get(issue[0], issue[0]),
-                              issue[1] == "context")
+                              issue[1] == "context", referents=env)
                 else:
                     # One replay per sub-debate instead of one of the whole
                     # unfolded term (tasks.org, aida-shared-subarguments, stage 2).
@@ -1787,6 +1866,11 @@ class Service:
             self._report_onus_conflicts(graph)
             self._remember_strict_edges(graph, name)
             result = GraphResult(target, found.argument, found.debate, graph, term)
+        if result.debate is not None:
+            result.order = {a: k for k, a in enumerate(result.debate.arguments, 1)}
+            result.order_source = "debate"
+        else:
+            result.order = {a: k for k, a in enumerate(s.arguments, 1)}
         if labels:
             if mode == "credulous" and semantics != "grounded" and issue is None:
                 raise InvalidRequest("graph: credulous needs an issue to accept; "
@@ -1854,7 +1938,7 @@ class Service:
 
     @_operation
     def evaluate(self, target, *, mode: str = "skeptical", semantics: str = "preferred",
-                 base: str = "cbn", witness=None, favour: bool = False):
+                 base: str = "cbn", witness=None, favour: bool = False, force=None):
         """Label-guided evaluation of ``target``'s debate term (an
         ``Evaluation``; a ``WitnessEvaluations`` for ``witness="all"``).
 
@@ -1863,8 +1947,10 @@ class Service:
         mode ``witness`` N picks labelling N of `label`, ``"all"`` evaluates
         under every labelling that accepts the issue; ``favour`` (credulous,
         an argument) prefers a witness in which the argument's own
-        derivation is IN.  The normal form is cached on the
-        argument or debate (`render NAME evaluated`)."""
+        derivation is IN.  ``force`` (None: the session's `force` setting)
+        commits every scaffold to one wing; off, a scaffold with more than
+        one IN supporter or attacker stays undecided.  The normal form is
+        cached on the argument or debate (`render NAME evaluated`)."""
         from core.comp.evaluate import (evaluate_debate, evaluate_witnesses, evaluate_shared,
                                         evaluate_witnesses_shared, EvaluationRefused)
         from core.dc.unfold import argument_edge
@@ -1899,7 +1985,7 @@ class Service:
         common = dict(strict_names=s.declarations.keys(),
                       strict_kinds=declaration_kinds(s.declarations),
                       base=base, semantics=semantics, source=self._issue_source(found),
-                      undecided=s.undecided)
+                      undecided=s.undecided, force=s.force if force is None else bool(force))
 
         def run(on_shared, on_term, **options):
             """Evaluate from the shared debate, one instance of a sub-debate
@@ -2041,6 +2127,8 @@ class Service:
             text = (arg.render(normalized=False) if style is None
                     else render_term(arg.body, style, s.declarations, s.decorations))
             return Rendering(target, None, style, f"argument {arg.name}", text)
+        if which == "shared":
+            return self._render_shared(target, style)
         found = self.term(target, which or "unfolded")
         term = found.term
         if isinstance(term, str):
@@ -2051,6 +2139,59 @@ class Service:
             declarations, decorations = self._vocabulary(target)
             text = render_term(term, style, declarations, decorations)
         return Rendering(target, found.which, style, found.description, text)
+
+    def _render_shared(self, target, style: Optional[str]) -> Rendering:
+        """``render TARGET [STYLE] shared``: the debate as named sub-debates
+        (core/dc/share.py), each written once - the root's term, then every
+        named sub-debate under a header with the open sites it rests on,
+        citations pointing to them by name.  For an argument (its debate,
+        biased towards it) or an issue; a debate's own scope has no shared
+        form yet."""
+        from core.dc.unfold import UnfoldError
+        from pres.gen import pres_tree
+        from pres.nl import pretty_natural
+        s = self.session
+        if target.kind == "argument":
+            arg = s.get_argument(target.text)
+            if arg is None:
+                raise NotFound(f"Argument '{target.text}' not found.")
+            if not arg.executed:
+                arg.execute()
+            issue, top = s.issue_of(arg), arg
+        elif target.kind == "issue":
+            issue, top = target.issue, None
+        else:
+            raise InvalidRequest("`render ... shared` takes an argument or an issue; a debate's "
+                                 "own scope has no shared form yet.")
+        if issue not in set(s.graph.statements()):
+            raise Refused(f"'{target.text}' is not in the document graph; it has no debate to share.",
+                          stage="debate")
+        try:
+            shared = s.shared_debate(issue, top)
+            root, rows = shared.presented()
+        except UnfoldError as e:
+            raise UnfoldRefused(str(e), stage="debate", cause=e)
+        if style is None:
+            return Rendering(target, "shared", None, "the shared debate", shared.to_text(tree=True))
+        sem = render_semantics(style)
+        context = {"declarations": s.declarations, "decorations": s.decorations}
+        lines = [pretty_natural(root, sem, **context)]
+        sites = getattr(sem, "shared_site_templates", {}) or {}
+        for name, markers, body in rows:
+            lines.append("")
+            lines.append(sem.shared_header_template.replace("@name", name))
+            for marker in markers:
+                kind, prop, refuted = site_marker(marker)
+                name_ = ("presumed" if kind == "!" else "owed") + ("_refutation" if refuted else "")
+                template = sites.get(name_)
+                if template:
+                    shown = render_prop(prop.strip(), s.declarations, s.decorations,
+                                        getattr(sem, "connective_templates", {}))
+                    lines.append(sem.indentation + template.replace("@prop", shown))
+            lines.extend(sem.indentation + line
+                         for line in pretty_natural(body, sem, **context).splitlines())
+        return Rendering(target, "shared", style, "the shared debate, sub-debates by name",
+                         "\n".join(lines))
 
     @_operation
     def share(self, name: str) -> Shared:

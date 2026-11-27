@@ -1,0 +1,80 @@
+% Overlay for GLIF's tableau (tableau.elpi, gl.kwarc.info/COMMA/
+% glif-demo-ijcar-2020), used by the Tableau Machine difference tests
+% (tests/tm, tasks.org aida-tm-difference-tests).  GLIF's code is not
+% modified; this file is accumulated *before* it, so that its `simplify`
+% clauses precede GLIF's warning catch-all.
+%
+% The same two additions as course_tm.elpi, with the same meaning:
+% - the chapter 5 pronoun rule (`lpron Ref S F`): a pronoun denotes an
+%   individual of its sort already on the branch, never a new witness;
+% - sorted quantifiers (`lsall`, `lsex`) and an indefinite that records its
+%   individual (`lsexi Ref S F`).
+% Sorts are unary facts (p1app S X); a pronoun or indefinite records the
+% individual it takes as (p1app Ref X).
+
+type lpron pred1 -> pred1 -> (term -> formula) -> formula.
+type lsall pred1 -> (term -> formula) -> formula.
+type lsex pred1 -> (term -> formula) -> formula.
+type lsexi pred1 -> pred1 -> (term -> formula) -> formula.
+type lsguard pred1 -> term -> formula -> formula.
+
+simplify (lpron R S F) (lpron R S G) :- !, pi x \ simplify (F x) (G x).
+simplify (lsall S F) (lsall S G) :- !, pi x \ simplify (F x) (G x).
+simplify (lsex S F) (lsex S G) :- !, pi x \ simplify (F x) (G x).
+simplify (lsexi R S F) (lsexi R S G) :- !, pi x \ simplify (F x) (G x).
+simplify (lsguard S X F) (lsguard S X G) :- !, simplify F G.
+
+getTerms (lpron _ _ F) Black L :- !, getTerms (F faketerm) Black L.
+getTerms (lsall _ F) Black L :- !, getTerms (F faketerm) Black L.
+getTerms (lsex _ F) Black L :- !, getTerms (F faketerm) Black L.
+getTerms (lsexi _ _ F) Black L :- !, getTerms (F faketerm) Black L.
+getTerms (lsguard _ _ G) Black L :- !, getTerms G Black L.
+
+% the individuals of sort S among marked formulas (each once)
+type gsorted pred1 -> list markedformula -> list term -> prop.
+gsorted _ [] [].
+gsorted S [truef (p1app S X) | T] Xs :- !, gsorted S T Xs0, gadd X Xs0 Xs.
+gsorted S [_ | T] Xs :- gsorted S T Xs.
+type gadd term -> list term -> list term -> prop.
+gadd X L L :- std.mem! L X, !.
+gadd X L [X | L].
+
+% the pronoun rule: one branch per individual of the sort already processed
+branch WG FA [truef (lpron R S F) | T] Ato Res :- !,
+    gsorted S Ato Xs, std.mem Xs X,
+    branch WG FA [truef (p1app R X), truef (F X) | T] Ato Res.
+branch WG FA [falsef (lpron R S F) | T] Ato Res :- !,
+    gsorted S Ato Xs, std.mem Xs X,
+    branch WG FA [truef (p1app R X), falsef (F X) | T] Ato Res.
+
+% a sorted universal: every individual of the sort on the branch now, and
+% (guarded) every witness introduced later
+branch WG FA [truef (lsall S F) | T] Ato Res :- !,
+    std.append T Ato B, gsorted S B Xs,
+    std.map Xs (x \ y \ y = truef (F x)) Exp, std.append Exp T L,
+    branch WG [(x \ lsguard S x (F x)) | FA] L Ato Res.
+branch WG FA [truef (lsguard S X G) | T] Ato Res :-
+    std.append T Ato B, std.mem! B (truef (p1app S X)), !, branch WG FA [truef G | T] Ato Res.
+branch WG FA [truef (lsguard _ _ _) | T] Ato Res :- !, branch WG FA T Ato Res.
+branch WG FA [falsef (lsguard S X G) | T] Ato Res :-
+    std.append T Ato B, std.mem! B (truef (p1app S X)), !, branch WG FA [falsef G | T] Ato Res.
+branch WG FA [falsef (lsguard _ _ _) | T] Ato Res :- !, branch WG FA T Ato Res.
+branch WG FA [falsef (lsall S F) | T] Ato Res :- !,
+    branch WG FA [truef (lsex S (x \ lnot (F x))) | T] Ato Res.
+branch WG FA [falsef (lsex S F) | T] Ato Res :- !,
+    branch WG FA [truef (lsall S (x \ lnot (F x))) | T] Ato Res.
+branch WG FA [falsef (lsexi _ S F) | T] Ato Res :- !,
+    branch WG FA [truef (lsall S (x \ lnot (F x))) | T] Ato Res.
+
+% a sorted existential: an individual of the sort already processed, or a
+% new witness (GLIF has no witness limit)
+branch WG FA [truef (lsex S F) | T] Ato Res :-
+    gsorted S Ato Xs, std.mem Xs X, branch WG FA [truef (F X) | T] Ato Res.
+branch WG FA [truef (lsex S F) | T] Ato Res :- !,
+    generateWitness WG W, std.map FA (x \ marktrue (x W)) T2, std.append T2 T TT,
+    branch WG FA [truef (p1app S W), truef (F W) | TT] Ato Res.
+branch WG FA [truef (lsexi R S F) | T] Ato Res :-
+    gsorted S Ato Xs, std.mem Xs X, branch WG FA [truef (p1app R X), truef (F X) | T] Ato Res.
+branch WG FA [truef (lsexi R S F) | T] Ato Res :- !,
+    generateWitness WG W, std.map FA (x \ marktrue (x W)) T2, std.append T2 T TT,
+    branch WG FA [truef (p1app S W), truef (p1app R W), truef (F W) | TT] Ato Res.

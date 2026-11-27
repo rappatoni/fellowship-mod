@@ -1,0 +1,30 @@
+# Mechanism A of the graph/term correspondence (tasks.org,
+# aida-referents-review-findings, 2026-11-19): a scion placed without a
+# substitution under the rootstock's binder loses its labels.  r owes A
+# under its binder x; s supports A, resting on its presumed B.  The
+# unfolded term places s under x, so its site B is keyed in r's context,
+# [iota] ⊢ B, while the graph holds B.  The label lookup does not follow
+# weakening, so the site has no label, counts as UNDEC, and s is dropped:
+# r evaluates to the bare root !IN:forall x:iota,A, a value without its
+# derivation.  No referent is involved.  tests/test_adequacy.py lists r
+# under "bare root" and "unlabelled site".
+lk.
+pipeline unfolded.
+declare iota : type.
+declare A : bool.
+declare B : bool.
+declare rule : (B -> A).
+argument r : (forall x:iota, A).
+elim x.
+cut (A) g.
+next.
+axiom.
+dixi.
+argument s : A.
+cut (B -> A) th.
+axiom rule.
+elim.
+by default.
+next.
+axiom.
+dixi.

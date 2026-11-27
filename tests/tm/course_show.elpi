@@ -1,0 +1,50 @@
+% Structural printer for the course's formulas (oo) into a neutral s-expression.
+type vname ii -> string -> prop.
+type showf int -> oo -> string -> prop.
+type showt int -> ii -> string -> prop.
+showf N (neg A) S :- showf N A SA, S is "(not " ^ SA ^ ")".
+showf N (and A B) S :- showf N A SA, showf N B SB, S is "(and " ^ SA ^ " " ^ SB ^ ")".
+showf N (or A B) S :- showf N A SA, showf N B SB, S is "(or " ^ SA ^ " " ^ SB ^ ")".
+showf N (impl A B) S :- showf N A SA, showf N B SB, S is "(imp " ^ SA ^ " " ^ SB ^ ")".
+showf N (forall F) S :- N1 is N + 1, V is "x" ^ {std.any->string N}, (pi x \ vname x V => showf N1 (F x) SF), S is "(all " ^ V ^ " " ^ SF ^ ")".
+showf N (exists F) S :- N1 is N + 1, V is "x" ^ {std.any->string N}, (pi x \ vname x V => showf N1 (F x) SF), S is "(ex " ^ V ^ " " ^ SF ^ ")".
+showf N (eq A B) S :- showt N A SA, showt N B SB, S is "(eq " ^ SA ^ " " ^ SB ^ ")".
+showf N (p1 P A) S :- term_to_string P SP, showt N A SA, S is "(p " ^ SP ^ " " ^ SA ^ ")".
+showf N (p2 P A B) S :- term_to_string P SP, showt N A SA, showt N B SB, S is "(p " ^ SP ^ " " ^ SA ^ " " ^ SB ^ ")".
+showt _ X S :- vname X S, !.
+showt _ (const C) S :- term_to_string C S.
+showt _ (wit K) S :- S is "w#" ^ {std.any->string K}.
+showt N (descr F) S :- N1 is N + 1, V is "x" ^ {std.any->string N}, (pi x \ vname x V => showf N1 (F x) SF), S is "(the " ^ V ^ " " ^ SF ^ ")".
+type say string -> prop.
+say L :- output std_out L, output std_out "\n", flush std_out.
+
+% Drivers for the course's model generator (fol.elpi), used by tests/tm (the Tableau Machine difference tests).
+type clit marked -> string -> prop.
+clit (mT A) S :- showf 0 A SA, S is "+" ^ SA.
+clit (mF A) S :- showf 0 A SA, S is "-" ^ SA.
+type cjoin list string -> string -> prop.
+cjoin [] "".
+cjoin [S] S :- !.
+cjoin [S|R] T :- cjoin R T1, T is S ^ " ; " ^ T1.
+type cmodel_line string -> list marked -> string -> prop.
+cmodel_line Prefix M S :- std.map M clit Ls, cjoin Ls J, S is Prefix ^ J.
+
+% All models of a discourse (the course's has_model, as print_models uses it).
+type call list oo -> prop.
+call L :- (has_model L M, cmodel_line "MODEL " M S, say S, fail ; say "END").
+
+% Questions, as answer_core and answer_someone of fragnp_modgen.elpi define them.
+type cnomodel list oo -> prop.
+cnomodel L :- not (has_model L _).
+type cask list oo -> oo -> prop.
+cask L _ :- cnomodel L, !, say "ANSWER Contradiction".
+cask L Q :- cnomodel [neg Q | L], !, say "ANSWER Yes".
+cask L Q :- cnomodel [Q | L], !, say "ANSWER No".
+cask _ _ :- say "ANSWER Not sure".
+type cwho list oo -> (ii -> oo) -> list id -> prop.
+cwho _ _ [] :- say "END".
+cwho L Q [C|Cs] :- term_to_string C SC,
+  (cnomodel [neg (Q (const C)) | L], !, say {calc ("WHO " ^ SC ^ " yes")} ;
+   cnomodel [Q (const C) | L], !, say {calc ("WHO " ^ SC ^ " no")} ;
+   say {calc ("WHO " ^ SC ^ " possibly")}),
+  cwho L Q Cs.

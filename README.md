@@ -31,7 +31,8 @@ The current codebase supports:
 - debate graphs, ADF labelling (via adf-bdd) and label-guided evaluation,
   skeptical or credulous, call-by-name or call-by-value
 - natural-language rendering styles: `argumentation`, `dialectical`,
-  `intuitionistic`, `vanilla`, `pruefschema`
+  `intuitionistic`, `vanilla`, `pruefschema` (German check list) and
+  `checklist` (its English counterpart)
 - acceptance-tree export through Graphviz (with DOT fallback), coloured by
   the grounded labels
 - sessions and documents, a service layer for programs, whole-document
@@ -52,9 +53,11 @@ tracked in `tasks.org`:
 
 - **No transposition closure.** Strict edges are not yet closed under
   transposition, so there are no premise-attacks through strict edges.
-- **First-order debates need closed sites.** An argument that presumes or
-  owes an open formula under a quantifier is refused at its `dixi`, since
-  the document graph cannot take it (see *First-order logic*).
+- **Discourse referents are partial.** Referent debates run on the
+  unfolded route only, and a lemma whose statement or content mentions a
+  variable bound in its argument stays part of the argument instead of
+  being a node in its context (tasks.org, `aida-referents-open-horns`;
+  see *Discourse referents*).
 - **s(CASP) import is partial.** The importer translates the positive
   parts of a justification tree; negation as failure and global
   constraints are not translated yet, some query shapes are refused, and
@@ -69,6 +72,8 @@ Smaller design questions are open as well.
 exercises: `minicourse.org` (arguments, graphs and labels),
 `minicourse-evaluation.org` (the evaluation pipeline),
 `minicourse-sharing.org` (sub-debates shared by name),
+`minicourse-first-order.org` (quantifiers, discourse referents,
+instances, open choices and pronouns),
 `minicourse-superdeduction.org`, `minicourse-api.org` (AIDA from a
 program) and `minicourse-scasp-import.org` (the s(CASP) importer; a symlink
 to the file in a scasp-aida checkout beside this one, pinned by the tests
@@ -716,6 +721,10 @@ of the last `evaluate`).
 
 - `render TARGET [STYLE] [TERM]`
   - print the term in a natural-language style (see *Render styles*)
+- `render ARG|issue :X|X: [STYLE] shared`
+  - print the shared debate: the root, then each named sub-debate once,
+    cited by name wherever it recurs (see *Render styles*); a debate's own
+    scope has no shared form yet and is refused
 - `tree ARG [nl [STYLE] | pt] [TERM]` - **deprecated**: the tree renderer
   needs a complete overhaul (tasks.org, aida-tree-renderer-overhaul)
   - render an acceptance tree coloured by the grounded labels (see
@@ -751,7 +760,7 @@ admitted; `graph` reports which fragment (acyclic or cyclic) a debate
 is in. First-order arguments take part as described under *First-order
 logic*.
 
-- `graph TARGET|document [all] [grounded|complete|preferred|stable] [skeptical|credulous] ["FILE.dot"] [show]`
+- `graph TARGET|document [all] [grounded|complete|preferred|stable] [skeptical|credulous] [decorated] ["FILE.dot"] [show]`
   - print the nodes, hyperedges and default markers of the target's issue
     graph (unfolded from the document) or of the document graph; write
     Graphviz DOT when a filename is given (double-quoted; any other word
@@ -775,6 +784,21 @@ logic*.
     it decides a scaffold, but it derives its statement only from an
     inconsistency, so it claims no strict edge and surfaces as an
     `EXCEPTION` instead
+  - `decorated` writes each node's proposition through the decorations
+    (with English connectives) instead of as a formula, in the DOT file
+    and the picture, and words its markings (`proof: IN · refutation:
+    OUT` for `t=IN c=OUT`, `proof presumed` for `[t:p]`); a statement only
+    whose refutation is in play is drawn as its negation ("it is not the
+    case that ..."), so its fill, arrowheads and dashes read the right
+    way round
+  - the arguments the user wrote are numbered, so the course of a debate
+    can be read from the drawing: "3. duty" on an argument's arrow or
+    small box. For a debate the number is the order of first utterance
+    (its moves); for an argument, an issue or the document it is the
+    argument's place in the document. An argument that only presumes or
+    owes its own statement has no edge; its number stands under that
+    statement ("9. face_value"). Subarguments and declared axioms stay
+    unnumbered
   - `show` renders the graph and opens it in the platform viewer; without
     Graphviz installed it prints an indented text view instead
   - the drawing (DOT file or picture) carries a legend of the symbols it
@@ -1006,6 +1030,14 @@ arguments of a rendered proposition, so with the first line above the
 proposition `Bird Tweety` renders as `Tweety is a bird`. A single-quoted
 template is refused with its double-quoted replacement.
 
+A decoration names a thing wherever it occurs: a constant inside a term,
+and a function symbol, whose `@argN` are filled with its rendered
+arguments. With `decorate interim : "an interim order to submit @arg1".`
+and `decorate d_appl : "the application".` the term `interim d_appl`
+renders as `an interim order to submit the application`, also in the
+witness (`witnessed by ...`) and instantiation (`instantiated at ...`)
+lines of a first-order proof.
+
 A template uses JSON string syntax, which is also what the importers write
 (with `json.dumps`). These characters must be escaped:
 
@@ -1157,7 +1189,8 @@ exercises every first-order proof-term constructor.
 
 First-order arguments take part in debates on both routes, the shared (the
 default) and the unfolded (decided with the author 2026-10-16; tasks.org,
-`aida-first-order-reduction`; examples in `tests/first_order/`):
+`aida-first-order-reduction`; examples in `tests/first_order/` and
+`tests/discourse/`):
 
 - A statement is a proposition up to renaming of bound variables:
   `forall x:Animal, Bird [x] -> Flies [x]`, its instance
@@ -1168,20 +1201,115 @@ default) and the unfolded (decided with the author 2026-10-16; tasks.org,
   Owe the universal and instantiate it instead.
 - A general rule stands or falls as one statement. Instantiating it
   (`elim [tweety]`) is a step of the argument, not a point of attack: an
-  exception for one individual has to refute the rule itself.
-- Only a statement can be presumed or owed, not an open formula. An
-  argument that owes `Wings [x]` under `forall x` is refused at its
-  `dixi`, with the reason: the document graph cannot take it, and an
-  argument is registered only together with its place in the graph.
-  Presume or owe a closed statement - `forall x, Wings [x]`,
-  `forall x, Bird [x] -> Wings [x]`, or whatever proves it - and
-  instantiate it. Likewise, a lemma whose
-  statement mentions such a variable is part of its argument, not a node
-  of its own.
+  exception for one individual has to refute the rule itself. A generic
+  argument about a referent, `gen : P [?z]`, is the other kind of rule:
+  an exception at `c` defeats its instance `P c` only (see *Discourse
+  referents*, `tests/discourse/counter_instance.fspy`).
+- A site under a binder is a statement in its context: `Wings [x]` owed
+  under `forall x` is `[x?:Animal] ⊢ Wings x?` (see *Discourse
+  referents*). A lemma whose statement mentions such a variable is part
+  of its argument, not a node of its own.
+- An instantiation `elim [tweety]` or an existential's witness on the
+  spine of an argument is a step of it. Off the spine, where the cell or
+  pair is a part of its own, it is a node like any other part (the
+  horn rule, 2026-10-22).
 - Evaluation has two more rules, both strict: a universal introduction
   meeting an instantiation substitutes the instance
   (`<λx.t || u * e> → <t[u/x] || e>`), an existential's witness meeting its
   elimination likewise (`<(u, v) || (y).e> → <v || e[u/y]>`).
+
+### Discourse referents
+
+A discourse referent `?x` is a pseudo-constant local to an argument
+(decided with the author 2026-10-20 to 2026-10-22; tasks.org,
+`aida-discourse-referents` and the `aida-referents-*` tasks; examples in
+`tests/discourse/`). It lets an argument fill a site that depends on a
+variable bound elsewhere, which makes classical first-order debates such
+as first-order Peirce and the drinker paradox arguable without presuming
+a classical principle.
+
+- **Import.** An argument states its referents in its referent
+  environment: `argument sup : [?x:Pub] (Dr [?x] -> false).` The
+  environment can be left out when the conclusion mentions every
+  referent. Fellowship infers the sorts, holds the referents in the
+  theorem's goal environment and refuses `qed` on such a theorem, so no
+  referent is ever registered; `dixi` keeps the argument.
+- **Two kinds of referent.** A referent the conclusion mentions is a
+  *parameter*: whoever uses the argument fixes it. A referent only the
+  body uses, at `elim [?x]`, is the argument's *open choice* of an
+  individual; it needs the explicit environment.
+- **Onus.** `?x` owes an individual, `!x` presumes one exists. No
+  *sort node* `exists x:foo, true` is generated (since 2026-11-27,
+  tasks.org aida-referents-no-sort-node): the declared constants of a
+  sort are read from the declarations, and an argument that the sort is
+  empty is an ordinary attack on the existential, written by the critic.
+- **Contexts.** Every site exports its context: the variables binders
+  introduced above it and its argument's referents. `Wings [x]` owed
+  under `forall x` is `[x?:Animal] ⊢ Wings x?`; presumed, it reads
+  `[x!:Animal] ⊢ Wings x!`. The sigil after a name marks a variable a
+  binder introduced, with the onus of the statement; a referent keeps its
+  own sigil in front. A statement about an argument's open choice is that
+  argument's alone: `interpretation1`'s `farmer ?u` is never another
+  argument's `farmer ?x`. `graph` shows every node with its context.
+- **Instances.** A statement with parameters, or with variables a binder
+  introduced, covers every statement that is it with terms for them:
+  `beat ?x ?y` covers `beat conrad peter` and `beat ?x conrad`. Matching
+  is one-sided, so `beat ?a ?a` does not cover `beat conrad peter`.
+  Whatever derives or contests a generic statement bears on each of its
+  instances, its argument read at that instance; an attack on an
+  instance bears on that instance only. `graph` draws an edge from each
+  generic statement to its nearest instances.
+- **Witness scaffolds.** Where an argument names its own open choice,
+  the debate tries individuals for it: a support scaffold at the
+  quantified statement whose root is the open choice itself and whose
+  alternatives are, bottom first, declared constants, the `!` open
+  choices of arguments registered earlier (those without parameters),
+  then the variables binders introduced in scope, the innermost on top.
+  The kept alternative is the top one that stands. A `?` choice is never
+  tried. In `tests/discourse/witness_import.fspy`, `w` proves
+  `exists x, Q x` by its own choice `?x`, and under `a`'s `forall y` with
+  `h : Q y` the alternative `(y, h)` closes it.
+- **Indefinites and pronouns.** The two sigils differ in where an
+  argument's own onus goes. `!w` ("a man whistles") presumes an
+  individual of its own: an alternative wins only where its statement is
+  argued of that individual elsewhere, so an indefinite stays new unless
+  identified by argument. `?w` ("he whistles") owes the individual: each
+  alternative's sites keep the kind the argument wrote, so its
+  `by default` holds of whoever answers. In
+  `tests/discourse/anaphora.fspy` ("A plumber walks. A knight walks. He
+  whistles.") `he_whistles` keeps the knight's reading alone; in
+  `anaphora_silent.fspy` the knight's reading is contested and the
+  pronoun falls back to the queen. A reading borrowed from another
+  argument presumes its individual exists, as its owner's choice does. A
+  resolution supports nothing outside the pronoun's own argument yet
+  (tasks.org, aida-referents-anaphora-export).
+- **Knowledge against a reading.** A reading's statement is no node of
+  the document, but it meets a generic argument as the document's own
+  instances do: a presumption asserted of a generic statement covering
+  it, and a generic argument placed there with the premises it presumes.
+  In `tests/discourse/self_biting.fspy` ("A farmer has a donkey. He bites
+  him.") `he_bites_him` alone resolves both pronouns to the donkey;
+  `no_self_biting : [!z:iota] bites [!z] [!z]` by default contests the
+  reading `bites !donkey !donkey` (both sides UNDEC, an onus conflict),
+  and the second pronoun falls back to the farmer. Argued from a presumed
+  premise (`self_biting_argued.fspy`), the knowledge defeats that reading
+  (tasks.org, aida-referents-anaphora-knowledge).
+- **Weakening.** What bears on a statement bears on it in every larger
+  context: closed supporters and counterarguments of `E` reach
+  `[y?:Pub] ⊢ E` (dotted grey `weakening` edges in `graph`), and a binder
+  of `E` in scope captures it. A site stating an argument's own claim
+  under a binder is therefore captured by the claim's own binder.
+- **An uncaught referent.** A normal form that still mentions an open
+  `?x` is no value; one that mentions only `!x` is. An argument that
+  leaves its own open choice owes "a witness for ?x", and a referent
+  statement as its own target owes one for each referent, so `label` and
+  `evaluate` agree.
+- **Holes.** The unfolder numbers the open sites of a debate term `?1`,
+  `?2`, ... (presumed: `!1`), which no referent can be.
+- **Pipelines.** Debates with referents, open choices or instances need
+  `pipeline unfolded.`; the shared route refuses them. A debate that
+  reaches a statement in a context without referents is evaluated from
+  its unfolded term on either route.
 
 ## Render styles
 
@@ -1191,7 +1319,25 @@ default) and the unfolded (decided with the author 2026-10-16; tasks.org,
 - `dialectical`
 - `intuitionistic`
 - `vanilla`
-- `pruefschema`
+- `pruefschema`: a German check list (*Prüfschema*)
+- `checklist`: the same check list in English
+
+The two check-list styles phrase an owed site by its label once the term
+is evaluated: `not established:` / `Prüfung fehlgeschlagen:` (OUT),
+`undecided:` / `offen:` (UNDEC), `established:` / `es liegt vor:` (IN),
+and `to be checked:` / `noch zu prüfen:` before evaluation. The bottom
+alternative of a scaffold (the conclusion owed when every argument above
+it falls) reads `otherwise not established:` / `andernfalls nicht
+erwiesen:`, and a closed check names its outcome (`check completed
+(holds)` / `(refuted)`). Their quantifiers and connectives are in the
+style's language.
+
+`render ... shared` prints the shared form of a debate instead of its
+expansion, which abridges large terms: each sub-debate the debate reaches
+more than once is printed once under a header (`Check NAME:` / `Prüfung
+NAME:`) with its open sites (`to be shown:`, `presumed:`), and every
+occurrence cites it (`see check NAME: ...`). Without a style it prints the
+shared term itself.
 
 Examples:
 
@@ -1204,6 +1350,8 @@ Then inside the REPL:
 ```text
 render myarg vanilla.
 render myarg dialectical evaluated.
+render myarg checklist evaluated.
+render issue :Registrable checklist shared.
 ```
 
 ## Acceptance trees

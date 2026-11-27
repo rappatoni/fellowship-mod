@@ -35,6 +35,7 @@ wrap = ["schemas/*.json"]
 # `make test-all` runs them.  `make test-perf` runs the performance tests alone.
 markers = [
     "perf: performance test - size and growth on generated documents (make test-perf runs them alone)",
-    "slow: costly and adding little to the default run; listed in tests/slow_tests.txt (make test-all)",
+    "tm: Tableau Machine difference test - needs AIDA_TM_COURSE, AIDA_TM_GLIF, AIDA_TM_ELPI, AIDA_TM_ELPI_OLD (make test-tm)",
+    "slow: costly and adding little to the default run; listed in tests/slow_tests.txt, or a Tableau Machine run of minutes (make test-all; make test-tm leaves them out)",
 ]
-addopts = "-m 'not slow'"
+addopts = "-m 'not slow and not tm'"
