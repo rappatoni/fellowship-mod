@@ -3229,6 +3229,16 @@ roadblock"; nothing committed):
   form (when they win, the issue is OUT and only the root shows); that
   branch is untested.
 - Phase 9 (2026-11-27): [[id:aida-referents-i2-measure]], see there.
+- Phase 10 (2026-11-27): [[id:aida-minicourse-first-order-revision]],
+  see there (partly done).
+- Final verification (2026-11-27, committed as cd1bfe9..9425887): suite
+  2837 passed, 22 skipped, 4 xfailed, 1 xpassed (a first run found 2
+  failures from the new =force= key in every evaluate command's
+  arguments; fixed in 9425887 by adding the key only when written);
+  =make test-perf= 18 passed; =make test-tm= 80 passed; IRIS 44 passed,
+  1 xfailed, make_examples.py identical to the baseline. The six phase
+  commits hold the source only (snapshots of the states measured after
+  each phase); their tests come in 042f7d2.
 
 *** NEXT Phase 0: assess the round's effect on the IRIS experiment
 :PROPERTIES:
@@ -3249,6 +3259,41 @@ roadblock"; nothing committed):
 Nothing is written into the IRIS worktree; the measuring happens on a
 local scratch worktree (=iris-measure=: =discourse-referents= with
 =iris-experiment= merged), removed at the end.
+
+Assessment, 2026-11-27 (Claude; the author's decision on the merge still
+to be recorded):
+- Baseline: tests/iris 44 passed, 1 xfailed on a scratch worktree of
+  =iris-experiment= and on =iris-measure=; make_examples.py's summary
+  lines recorded (E1-E9, S-combined).
+- Measured after every phase (Phases 2-7 and the final state, Phase 8
+  included) on =iris-measure=: tests/iris 44 passed, 1 xfailed each time
+  (final: 44 passed, 1 xfailed, 522 s, on the committed branch at 9425887 merged with iris-experiment). make_examples.py on the final merged state: every
+  summary line identical to the baseline (verdicts and term sizes,
+  S-combined 34065/1133 lines, 12 sub-debates, 38 citations).
+- Per change, effect on IRIS:
+  - findings 1-3, I, A, C, E (Phase 2): no pinned IRIS result changed;
+    the =?UNDEC= pins hold (no IRIS site was unlabelled through
+    weakening), =test_rq6_witness_rises= holds;
+  - the sort node removed (Phase 3): =decision : [?o:Order]= still gets
+    the declared orders (now from the live declarations); the textual
+    conflict in =DebateGraph.merge= is IRIS's =self.sorts= line, which
+    goes, its =asserted_by= lines stay;
+  - the sigils (Phase 4): IRIS's =?= parameters (=MetaNorm [?e]=,
+    =Correct [?f]=) owe nothing now; no pinned verdict changed;
+  - I6 (Phase 5): the METANORM rows and the rq4/rq7 stages unchanged;
+  - B, D (Phase 6): no IRIS document has a pair under a binder;
+  - the candidate order (Phase 7): =test_rq6_decision_witness= unchanged;
+  - =force= (Phase 8): on by default, so nothing changes; IRIS never sets
+    it.
+- Textual conflicts when merging =iris-experiment= into the committed
+  branch: =DebateGraph.merge= (above) and the Makefile's =.PHONY= line and
+  targets (=test-tm= beside =iris=; keep both); tasks.org auto-merges.
+  Both mechanical.
+- Recommendation: bringing IRIS's shared-code commits (9e28d72, c41c05d,
+  24ea8db) here is not needed for this round; the conflicts are small and
+  mechanical either way. Merging them before IRIS's own merge would make
+  registration behave alike on both branches (9e28d72 enriches before
+  compiling). Default taken overnight: none brought.
 
 *** DONE Measure whether an identification reaches borrowers by accident
 CLOSED: [2026-11-27 Fri]
