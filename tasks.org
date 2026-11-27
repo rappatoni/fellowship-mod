@@ -13523,6 +13523,39 @@ presumption on :M ?e to attack"); with the new one they are taken.
 tests/test_debate_generic_mover.py: 4 passed. Suite (=pytest -n auto
 tests=): 2808 passed, 20 skipped, 5 xfailed.
 
+** DONE Print one "and" between the parts of a nested pair
+CLOSED: [2026-11-27 Fri]
+:PROPERTIES:
+:ID:             aida-render-double-and
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      no
+:URGENT:         no
+:EISENHOWER:     Q4
+:ICK:            0
+:EFFORT:         0:30
+:DEFERRALS:      0
+:OUTCOME:        In the natural-language renderings (check list, Prüfschema, argumentation) a stack or subtraction introduction whose first operand is another such pair no longer prints two "and" lines in a row; it puts its own "and" between its operands.
+:VERIFY:         tests/test_checklist_rendering.py, =test_a_nested_pair_never_prints_two_ands_in_a_row=: the guarded necessary condition =G - (H -> C)= of IRIS's =n_cor= renders with one "and" per pair and never two in a row; the suite passes.
+:END:
+
+Reported by the author 2026-11-27 on the check list of IRIS's
+=bgh2011_no_cor= ("and" / "and" after the witnesses). =visit_Cons= and
+=visit_Sonc= (pres/nl.py) each printed their "and" before both
+operands, so in =Sonc(Cons(th, 1!), entering)= the two came out back to
+back. Fixed in =_NLVisitor._pair=.
+
+Not fixed (recorded for the rendering review): under the check list's
+application pattern (=ApplicationRenderer=) a subtraction introduction
+as the argument still prints its "and" as the first child of the
+pattern's own "and" label, and its header leaves =@arg_prop= empty
+("For C it suffices that  holds"), since the pair has no proposition.
+
+Evidence (branch render-double-and): the new test passes (2 cases) and
+fails with the old pres/nl.py. Suite (=pytest -n auto tests=): 2824
+passed, 20 skipped, 5 xfailed.
+
 ** BACKLOG Remove the recursion-depth limit from term traversals
 :PROPERTIES:
 :ID:             aida-deep-term-recursion

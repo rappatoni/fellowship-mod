@@ -241,3 +241,23 @@ def test_a_shared_site_marker_is_read_by_its_ends():
     assert site_marker("B:!") == ("!", "B", True)
     with pytest.raises(ValueError):
         site_marker("A")
+
+
+# -- a pair whose first operand is a pair -------------------------------------
+
+@pytest.mark.parametrize("category, text", [
+    # a stack on the left of a subtraction introduction: the guarded
+    # necessary condition G - (H -> C), as IRIS's n_cor is used
+    ("context", "μ'th:H.<(th:H*1:C!)*g:G||n:G-(H->C)>"),
+    # the same with a second stack inside: three pairs, three "and"s
+    ("context", "μ'th:H.<(th:H*(k:K*1:C!))*g:G||n:G-(H->K->C)>"),
+])
+def test_a_nested_pair_never_prints_two_ands_in_a_row(category, text):
+    """A stack or subtraction introduction opens with "and"; one whose
+    first operand is another such pair used to print two "and" lines in a
+    row (``and / and / ...``). The outer one now goes between its
+    operands."""
+    rendered = pretty_natural(parse_proof_term(text, category=category), checklist_rendering)
+    lines = [line.lstrip("│├└─ ") for line in rendered.splitlines()]
+    assert not any(a == b == "and" for a, b in zip(lines, lines[1:])), rendered
+    assert lines.count("and") == text.count("*"), rendered

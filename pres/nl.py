@@ -799,11 +799,23 @@ class _NLVisitor(ProofTermVisitor):
         return term
 
     def visit_Cons(self, term: Cons):
-        indent_str = self._indent_str()
-        self.lines.append(f"{indent_str}" + self.semantic.Cons)
-        self.visit(term.term)
-        self.visit(term.context)
+        self._pair(term.term, term.context)
         return term
+
+    def _pair(self, first, second) -> None:
+        """A stack or a subtraction introduction: "and", then its two
+        operands.  If the first operand is itself such a pair, it opens
+        with an "and" of its own, and two "and" lines would follow each
+        other with nothing to join; this one then goes between the
+        operands instead."""
+        joiner = self._indent_str() + self.semantic.Cons
+        if isinstance(first, (Cons, Sonc)):
+            self.visit(first)
+            self.lines.append(joiner)
+        else:
+            self.lines.append(joiner)
+            self.visit(first)
+        self.visit(second)
 
     # -- first-order nodes -------------------------------------------------
     #
@@ -899,10 +911,7 @@ class _NLVisitor(ProofTermVisitor):
         return term
 
     def visit_Sonc(self, term: Sonc):
-        indent_str = self._indent_str()
-        self.lines.append(f"{indent_str}" + self.semantic.Cons)
-        self.visit(term.context)
-        self.visit(term.term)
+        self._pair(term.context, term.term)
         return term
 
     def visit_unhandled(self, term):
