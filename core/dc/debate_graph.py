@@ -431,8 +431,12 @@ class DebateGraph:
         #: (generic, instance) for every instance nearest to its generic
         #: statement, for display; the edges themselves are copied.
         self.instantiations: list = []
-        #: The sort nodes, {sort: key} (``referents.sort_statement``).
-        self.sorts: dict = {}
+        #: The document's declarations (wrap/document.py), a live reference
+        #: set by the document, or None for a graph compiled from a term:
+        #: the declared constants a witness scaffold offers are read from
+        #: it (tasks.org, aida-referents-no-sort-node; no sort node is
+        #: generated any more).
+        self.declarations = None
 
     # -- construction -------------------------------------------------------
 
@@ -753,7 +757,8 @@ class DebateGraph:
             self.defaults.setdefault((key, side), set()).update(kinds)
         for (key, side), kinds in getattr(other, "asserted", {}).items():
             self.asserted.setdefault((key, side), set()).update(kinds)
-        self.sorts.update(getattr(other, "sorts", {}))
+        if self.declarations is None:
+            self.declarations = getattr(other, "declarations", None)
         self.edges.extend(e for e in other.edges
                           if e.role != "weakening" and e.generic is None and not self._holds(e))
         self.has_contexts = self.has_contexts or getattr(other, "has_contexts", False)
@@ -1650,26 +1655,6 @@ def witness_key(referent: str, owner=None) -> str:
     return f"a witness for {referent}" + (f" of {owner}" if owner else "")
 
 
-def sort_individuals(graph, declarations) -> None:
-    """The declared constants of each sort a sort node is about, each a
-    strict proof that the sort has an individual (tasks.org,
-    aida-referents-individuals, decided 2026-10-21): the edge ``c`` with
-    the term ``(c, _T_)``."""
-    for sort, key in list(getattr(graph, "sorts", {}).items()):
-        if str(declarations.get(sort, "")).strip() != "type":
-            continue
-        for name, decl in declarations.items():
-            if str(decl).strip() != sort or name == sort:
-                continue
-            prop = referents.sort_statement(sort)
-            term = TermsPairFO(TSym(name), DI("_T_", "true"))
-            term.prop = prop
-            edge = Edge(name=name, target_key=key, target_side="term", sources=(), strict=True,
-                        role="subargument", term=term)
-            if not graph._holds(edge):
-                graph.add_edge(edge)
-
-
 def require_witnesses(graph, issue) -> None:
     """The issue graph of a target that is itself a referent statement:
     nothing above the root can catch its referents, so each is an unmet
@@ -1691,15 +1676,15 @@ def require_witnesses(graph, issue) -> None:
             return
     if not names:
         return
+    # a !x is an individual presumed to exist, owed by nobody; no sort
+    # node is presumed for it any more (aida-referents-no-sort-node)
+    names = [(name, sort) for name, sort in names if not referents.is_presumed(name)]
+    if not names:
+        return
     owed = []
     for name, sort in names:
-        if referents.is_presumed(name) and sort:
-            # !x: the sort is presumed to have an individual (aida-referents-individuals)
-            source = Source(graph.add_node(referents.sort_statement(sort)), "term", "presumption", name)
-            graph.sorts.setdefault(str(sort), source.key)
-        else:
-            source = Source(witness_key(name), "term", "obligation", name)
-            graph.nodes.setdefault(source.key, source.key)
+        source = Source(witness_key(name), "term", "obligation", name)
+        graph.nodes.setdefault(source.key, source.key)
         graph.mark_default(source.key, source.side, source.kind)
         owed.append(source)
     owed = tuple(owed)
@@ -1763,9 +1748,9 @@ class _Compiler:
     def _choice(self, node):
         """The source an argument's own open choice adds where it names it
         (``elim [?w]``): a witness for ``?w``, owed, which only an
-        alternative of the witness scaffold supplies (core/dc/unfold.py);
-        for ``!w`` the sort node, presumed - the sort has an individual
-        (tasks.org, aida-referents-individuals).  None elsewhere."""
+        alternative of the witness scaffold supplies (core/dc/unfold.py).
+        None for ``!w``, an individual presumed to exist (no sort node
+        since tasks.org aida-referents-no-sort-node), and elsewhere."""
         chosen = node.witness if isinstance(node, TermsPairFO) else node.fo_term
         if not isinstance(chosen, TSym) or not referents.is_referent(chosen.name):
             return None
@@ -1774,10 +1759,8 @@ class _Compiler:
                       if e[0] == chosen.name and referents.is_witness(e)), None)
         if entry is None:
             return None
-        if referents.is_presumed(chosen.name) and entry[1]:
-            key = self.graph.add_node(referents.sort_statement(entry[1]))
-            self.graph.sorts.setdefault(str(entry[1]), key)
-            return _Acc((Source(key, "term", "presumption", chosen.name),))
+        if referents.is_presumed(chosen.name):
+            return None
         key = witness_key(chosen.name, entry.owner)
         self.graph.nodes.setdefault(key, key)
         return _Acc((Source(key, "term", "obligation", chosen.name),))

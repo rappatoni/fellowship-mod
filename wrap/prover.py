@@ -794,6 +794,7 @@ TODO: Mechanism to declare a scenario of default assumptions.
         registration order.  Needed after a replacement: merging cannot take
         an old edge back out, and default markers are not tracked per edge."""
         self.doc.graph = DebateGraph()
+        self.doc.graph.declarations = self.declarations
         for argument in self.arguments.values():
             if not getattr(argument, "composed", False):
                 self.document_add(argument)
@@ -830,9 +831,6 @@ TODO: Mechanism to declare a scenario of default assumptions.
         if graph is None:
             return
         self.graph.merge(graph)
-        if self.graph.sorts:
-            from core.dc.debate_graph import sort_individuals
-            sort_individuals(self.graph, self.declarations)
         logger.debug("Document graph: +%d edges from '%s'", len(graph.edges), argument.name)
 
     def _compile_argument(self, argument: Any, into: str):
@@ -889,6 +887,7 @@ TODO: Mechanism to declare a scenario of default assumptions.
             return [n for n in cited_names(body) if n in self.arguments] if body is not None else []
 
         graph = DebateGraph()
+        graph.declarations = self.declarations
         for name in scope_names(debate, cited):
             argument = self.arguments.get(name)
             compiled = self._compile_argument(argument, f"debate '{debate.name}'") if argument else None

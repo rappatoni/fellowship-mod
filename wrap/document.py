@@ -42,6 +42,9 @@ class Document:
         self.arguments: Dict[str, Any] = {}
         #: The document graph: every registered atomic argument's edges.
         self.graph = DebateGraph()
+        #: the declared constants a witness scaffold offers are read from
+        #: the declarations, live (tasks.org, aida-referents-no-sort-node)
+        self.graph.declarations = self.declarations
         #: Recorded debates (core/dc/debate.py) and the one being recorded.
         self.debates: Dict[str, Any] = {}
         self.recording_debate: Optional[str] = None

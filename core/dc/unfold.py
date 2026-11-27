@@ -528,14 +528,16 @@ class Unfolder:
         return found
 
     def _constants(self, sort) -> list:
-        """The declared constants of ``sort``, as the sort node records
-        them (core/dc/debate_graph.py, ``sort_individuals``)."""
-        key = self.graph.sorts.get(sort) if sort else None
-        if key is None:
+        """The declared constants of ``sort``, read from the document's
+        declarations, in their order (tasks.org, aida-referents-no-sort-node,
+        decided 2026-11-18: no sort node; findings 4 and 5 of
+        aida-referents-review-findings go with it)."""
+        decls = getattr(self.graph, "declarations", None) or {}
+        if not sort or str(decls.get(sort, "")).strip() != "type":
             return []
-        return [e.term.witness.name for e in self.graph.edges
-                if e.target_key == key and e.strict and isinstance(e.term, TermsPairFO)
-                and isinstance(e.term.witness, TSym)]
+        return [name for name, decl in decls.items()
+                if name != sort and getattr(decl, "kind", "sort") == "sort"
+                and str(decl).strip() == sort]
 
     def _show(self, statement):
         """A statement for a log message: ``Prop[t]`` / ``Prop[c]``."""
@@ -1183,9 +1185,9 @@ class Unfolder:
                 out = (TermsPairFO(TSym(value), inner) if side == "term"
                        else ConsFO(TSym(value), inner))
                 # an individual borrowed from an earlier argument: its entry
-                # in the pair's context, so that the pair rests on what its
-                # owner presumes of it, the sort node (debate_graph.py,
-                # ``_choice``; core/comp/standing.py, ``_open_choice``)
+                # in the pair's context, so that statements about it are its
+                # owner's (``referents.rigid``); a presumed individual rests
+                # on nothing more (no sort node, aida-referents-no-sort-node)
                 out.prop = prop if fo2 is None else _with_witnesses(ip(node.prop, ren), fo2)
                 return out
 

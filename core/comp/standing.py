@@ -179,9 +179,8 @@ class Standing:
                       if e[0] == chosen.name and referents.is_witness(e)), None)
         if entry is None:
             return None
-        if referents.is_presumed(chosen.name) and entry[1]:
-            from core.dc.debate_graph import canonical_prop
-            return self.labels.get((canonical_prop(referents.sort_statement(entry[1])), "term")) or IN
+        if referents.is_presumed(chosen.name):
+            return None                    # presumed to exist; no sort node
         return OUT
 
     def _variable(self, node, env) -> str:

@@ -612,8 +612,9 @@ def classify_nf(v) -> str:
     if _contains(v, (Goal, Laog)):
         logger.debug("classify: OPEN%s", _because_open(v))
         return "open"
-    # an uncaught !x is presumed: its sort has an individual (tasks.org,
-    # aida-referents-individuals); only ?x asks for one
+    # an uncaught !x is an individual presumed to exist (tasks.org,
+    # aida-referents-individuals; no sort node since
+    # aida-referents-no-sort-node); only ?x asks for one
     uncaught = {r for r in uncaught_referents(v) if not r.startswith("!")}
     if uncaught:
         # decision (c) of aida-discourse-referents: a caught referent is
