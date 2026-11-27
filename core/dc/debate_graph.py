@@ -539,6 +539,34 @@ class DebateGraph:
                 kinds |= marked
         return kinds
 
+    def written(self) -> set:
+        """The statements the document writes: the targets and sources of
+        its own edges (not of instance copies), the statements a bare claim
+        asserts, and, by weakening, the same statements in larger contexts.
+        A premise an instance copy created is no written statement
+        (invariant I6, "no new targets", adopted by the author 2026-11-26;
+        tasks.org aida-referents-invariants)."""
+        found = set()
+        weakening = []
+        for e in self.edges:
+            if e.generic is not None:
+                continue
+            if e.role == "weakening":
+                weakening.append(e)
+                continue
+            found.add(e.target_key)
+            found.update(src.key for src in e.sources)
+        found.update(k for k, _side in self.asserted)
+        grown = True
+        while grown:
+            grown = False
+            for e in weakening:
+                ends = {e.target_key} | {src.key for src in e.sources}
+                if ends & found and not ends <= found:
+                    found |= ends
+                    grown = True
+        return found & set(self.nodes)
+
     def instantiate(self, rounds: int = 6) -> None:
         """The instances of generic statements (tasks.org,
         aida-referents-instantiation, decided 2026-10-21).  A statement with
@@ -552,9 +580,17 @@ class DebateGraph:
         statement bears on each instance and an attack on one instance on
         that instance alone (per-instance defeat, question 3).  A marker a
         site sets on the generic statement - an argument's own premise
-        about its parameter - stays there.  The copies' new sources are
-        nodes whose instances are found in the next round.  Recomputed
-        whenever the graph grows."""
+        about its parameter - stays there.  Recomputed whenever the graph
+        grows.
+
+        Invariant I6, "no new targets" (adopted by the author 2026-11-26,
+        tasks.org aida-referents-invariants; findings 6 and 7 of
+        aida-referents-review-findings): generic and instance statements are
+        written ones (``written``); a copy's new sources are sources only,
+        never targets, so one pass suffices, the instance edges are at most
+        generic statements x written statements, and the graph no longer
+        depends on how many arguments were registered.  ``rounds`` is kept
+        for callers and unused."""
         from core.dc import matching
         self.edges = [e for e in self.edges if e.generic is None]
         self.instantiations = []
@@ -577,9 +613,9 @@ class DebateGraph:
             return instances[key]
 
         copies = 0
-        for _round in range(rounds):
-            before = len(self.nodes)
-            keys = list(self.nodes)
+        written = self.written()
+        keys = [k for k in self.nodes if k in written]
+        for _pass in range(1):
             for g in [k for k in keys if "r#" in k]:
                 found = pattern_of(g)
                 if found is None:
@@ -606,11 +642,6 @@ class DebateGraph:
                                 if not self._holds(copy):
                                     self.add_edge(copy)
                                     copies += 1
-            if len(self.nodes) == before:
-                break
-        else:
-            logger.warning("compile: instances of generic statements still growing after %d "
-                           "rounds; stopped", rounds)
         self.instantiations = [(g, i) for g, i in matched
                                if not any((g, h) in matched and (h, i) in matched
                                           for h in self.nodes if h not in (g, i))]

@@ -206,6 +206,14 @@ class Unfolder:
         # scion is built
         self._betas = count(1)
         self._used = set()
+        #: the edges whose bodies are being walked (innermost last), and the
+        #: arguments whose witness alternatives are being built: a statement
+        #: no node holds is covered by the generic arguments only where it
+        #: is a reading's own statement (I6, "no new targets", tasks.org
+        #: aida-referents-invariants; finding 6 of
+        #: aida-referents-review-findings)
+        self._walking = []
+        self._reading = []
         self._by_target = {}
         for edge in graph.edges:
             if edge.role == "subargument" and not self.expose:
@@ -283,7 +291,10 @@ class Unfolder:
                 found.extend(self._by_target.get((other, side), []))
         if not found and key not in dict(self._bases.get(base, ())):
             found = list(self._by_target.get(statement, []))
-        if not found and key not in self.graph.nodes and key in self._frames:
+        if (not found and key not in self.graph.nodes and key in self._frames
+                and self._reading and self._walking and self._walking[-1] == self._reading[-1]):
+            # only a reading's own statement, never a placed argument's
+            # premise (I6): the chain of generic arguments ends
             found = self._covering(statement)
         if len(found) > 1:
             order = self._order
@@ -1224,11 +1235,13 @@ class Unfolder:
                     value, entry = candidates[k]
                     saved_kind = alt_kind[0]
                     alt_kind[0] = "document" if referents.is_presumed(wname) else "written"
+                    self._reading.append(edge.name)
                     try:
                         out = pair(value, {**(ren or {}), wname: value}, scopes[k],
                                    fo + (entry,) if entry is not None else None)
                     finally:
                         alt_kind[0] = saved_kind
+                        self._reading.pop()
                     mark_instantiated(out)
                     # its place in the stack, bottom first: the strict phase
                     # collects a strict edge from every alternative that
@@ -1248,7 +1261,11 @@ class Unfolder:
             finally:
                 self._fo_here = saved
 
-        copy = walk(edge.term, env, {}, ren=ren0 or None)
+        self._walking.append(edge.name)
+        try:
+            copy = walk(edge.term, env, {}, ren=ren0 or None)
+        finally:
+            self._walking.pop()
         if inst or ren0:
             # an instance placed here, or a placement whose open choice was
             # renamed: the strict phase reads its edges off the term
