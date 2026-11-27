@@ -379,7 +379,7 @@ class Unfolder:
             return [{}]
         frame = self._frames.get(statement[0])
         concl = getattr(edge.term, "prop", None) or ""
-        env = self.graph.referent_envs.get(edge.name) or ()
+        env = self._referent_env(edge)
         if frame is None and edge.generic is None and not env and not referents.mentioned(str(concl)):
             return [{}]
         literal, scope = frame if frame is not None else (self._prop(statement[0]), ())
@@ -409,12 +409,29 @@ class Unfolder:
         """The witness entries of ``edge``'s argument: the referents of its
         environment its conclusion does not state, but those ``inst``
         gives a value."""
-        env = self.graph.referent_envs.get(edge.name) or ()
+        env = self._referent_env(edge)
         if not env or edge.term is None:
             return ()
         stated = referents.mentioned(plain(getattr(edge.term, "prop", "") or ""))
-        return tuple(referents.Entry(n, s, "witness", edge.name) for n, s in env
+        owner = self._referent_owner(edge)
+        return tuple(referents.Entry(n, s, "witness", owner) for n, s in env
                      if n not in stated and n not in inst)
+
+    def _referent_owner(self, edge) -> str:
+        """The argument whose referent environment ``edge`` lives in: its own
+        name, or for a subargument edge (``b.p1``) its argument's (``b``).
+        Review finding 3 (tasks.org aida-referents-review-findings): a
+        subargument placed elsewhere kept its argument's ``!x`` but not its
+        environment, and Fellowship refused the term (Symbol !x undefined)."""
+        envs = self.graph.referent_envs
+        name = edge.name
+        if name in envs:
+            return name
+        head = name.split(".", 1)[0]
+        return head if head in envs else name
+
+    def _referent_env(self, edge) -> tuple:
+        return self.graph.referent_envs.get(self._referent_owner(edge)) or ()
 
     def _alternatives(self, body, wname, sort, fo, read, owner=None) -> list:
         """The individuals a witness scaffold tries for the open choice
@@ -1202,6 +1219,11 @@ class Unfolder:
                     finally:
                         alt_kind[0] = saved_kind
                     mark_instantiated(out)
+                    # its place in the stack, bottom first: the strict phase
+                    # collects a strict edge from every alternative that
+                    # closes, not only the top one (mechanism E, decided
+                    # 2026-11-26, tasks.org aida-referents-review-findings)
+                    out.alt_index = k
                     return out
 
                 stack = element(0)

@@ -122,8 +122,10 @@ class Entry(tuple):
         return f"Entry({self[0]!r}, {self[1]!r}, {self.kind!r}, {self.owner!r}{base})"
 
     def with_(self, name=None, sort=None):
+        # the base stays: a renamed entry keeps the name its owner gave it
+        # (review finding 2, tasks.org aida-referents-review-findings)
         return Entry(self[0] if name is None else name, self[1] if sort is None else sort,
-                     self.kind, self.owner)
+                     self.kind, self.owner, self.base)
 
 
 def entry(item) -> Entry:

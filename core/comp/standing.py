@@ -139,7 +139,16 @@ class Standing:
         if isinstance(node, (Goal, Laog)):
             return OUT
         if isinstance(node, (Deleg, Geled)):
-            return getattr(node, "label", None) or UNDEC
+            label = getattr(node, "label", None)
+            if label is None:
+                # every site has a label, by weakening if need be (mechanism
+                # A, tasks.org aida-referents-review-findings); none means the
+                # labelling and the term disagree about the debate's shape
+                from core.comp.labelled import UnlabelledSite
+                raise UnlabelledSite(
+                    f"No label for the site {getattr(node, 'number', '?')}:{node.prop}; the "
+                    f"labelling and the term disagree about the debate's shape.")
+            return label
         choice = self._open_choice(node)
         if choice is not None:
             return conj([choice] + [self.of(getattr(node, slot, None), env)

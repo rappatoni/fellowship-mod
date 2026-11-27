@@ -437,6 +437,20 @@ def render_semantics(style: str):
 from pres.decorations import render_prop  # noqa: E402
 
 
+
+def site_marker(marker: str):
+    """(kind, statement, refuted) of a shared debate's site marker:
+    ``?:A`` / ``!:A`` on the term side, ``A:?`` / ``A:!`` on the context
+    side (``Shared.marker``); ``!`` presumed, ``?`` owed.  A statement may
+    hold colons itself (``forall x:S, ...``), so only the ends are read
+    (review finding 1, tasks.org aida-referents-review-findings)."""
+    if marker[:2] in ("?:", "!:"):
+        return marker[0], marker[2:].strip(), False
+    if marker[-2:] in (":?", ":!"):
+        return marker[-1], marker[:-2].strip(), True
+    raise ValueError(f"not a site marker: {marker!r}")
+
+
 class Service:
     def __init__(self, session):
         self.session = session
@@ -1419,8 +1433,9 @@ class Service:
             lines.append("")
             lines.append(sem.shared_header_template.replace("@name", name))
             for marker in markers:
-                kind, _, prop = marker.partition(":")
-                template = sites.get("presumed" if kind.strip() == "!" else "owed")
+                kind, prop, refuted = site_marker(marker)
+                name_ = ("presumed" if kind == "!" else "owed") + ("_refutation" if refuted else "")
+                template = sites.get(name_)
                 if template:
                     shown = render_prop(prop.strip(), s.declarations, s.decorations,
                                         getattr(sem, "connective_templates", {}))

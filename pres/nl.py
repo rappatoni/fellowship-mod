@@ -116,7 +116,8 @@ class Rendering_Semantics:
         # (``render ... shared``): @name and @prop.
         self.cite_template = cite_template
         # The shared rendering's header of a named sub-debate (@name), and
-        # one line per open site it rests on: {"owed": ..., "presumed": ...},
+        # one line per open site it rests on: {"owed": ..., "presumed": ...,
+        # "owed_refutation": ..., "presumed_refutation": ...} (context-side sites),
         # each with @prop.
         self.shared_header_template = shared_header_template
         self.shared_site_templates = dict(shared_site_templates or {})
@@ -209,7 +210,9 @@ pruefschema_rendering = _checklist_semantics(
         "pair": "belegt durch @witness"},
     cite="siehe Prüfung @name: @prop",
     shared_header="Prüfung @name:",
-    shared_sites={"owed": "zu zeigen: @prop", "presumed": "vermutet: @prop"},
+    shared_sites={"owed": "zu zeigen: @prop", "presumed": "vermutet: @prop",
+                  "owed_refutation": "zu widerlegen: @prop",
+                  "presumed_refutation": "als widerlegt vermutet: @prop"},
     falsum="Widerspruch.",
 )
 
@@ -256,7 +259,9 @@ checklist_rendering = _checklist_semantics(
         "pair": "witnessed by @witness"},
     cite="see check @name: @prop",
     shared_header="Check @name:",
-    shared_sites={"owed": "to be shown: @prop", "presumed": "presumed: @prop"},
+    shared_sites={"owed": "to be shown: @prop", "presumed": "presumed: @prop",
+                  "owed_refutation": "to be refuted: @prop",
+                  "presumed_refutation": "presumed refuted: @prop"},
     falsum="contradiction.",
 )
 

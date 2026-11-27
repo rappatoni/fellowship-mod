@@ -95,12 +95,31 @@ def key_of(statement):
 _SITES = (Goal, Laog, Deleg, Geled)
 
 
+def _is_owed_choice(n) -> bool:
+    """A pair (cell) naming an argument's own ``?`` choice nobody answered:
+    an individual still owed, as open as an obligation (mechanism C,
+    tasks.org aida-referents-review-findings: an edge that rests on an
+    unanswered ``?`` choice is not strict)."""
+    from core.ac import referents
+    from core.ac.ast import TermsPairFO, ConsFO
+    from core.ac.prop import TSym
+    if not isinstance(n, (TermsPairFO, ConsFO)):
+        return False
+    chosen = n.witness if isinstance(n, TermsPairFO) else n.fo_term
+    if not isinstance(chosen, TSym) or not referents.is_referent(chosen.name):
+        return False
+    if referents.is_presumed(chosen.name):
+        return False
+    return any(e[0] == chosen.name and referents.is_witness(e)
+               for e in getattr(getattr(n, "prop", None), "scope", ()))
+
+
 def _is_assumption(n) -> bool:
-    """An open site, and nothing else.  A captured variable is not an
-    assumption of the subterm: the binder that caught it is a commitment
-    the debate already made, whether the site was an obligation or a
-    presumption (author, 2026-09-25)."""
-    return isinstance(n, _SITES)
+    """An open site, or an unanswered ``?`` choice, and nothing else.  A
+    captured variable is not an assumption of the subterm: the binder that
+    caught it is a commitment the debate already made, whether the site was
+    an obligation or a presumption (author, 2026-09-25)."""
+    return isinstance(n, _SITES) or _is_owed_choice(n)
 
 
 def _contains_assumption(node) -> bool:
@@ -243,7 +262,7 @@ def keep_attack_wing(node, match):
 # -- the strict phase ------------------------------------------------------
 
 def strict_resolve(term: ProofTerm, strict_names=(), trace=None, edges=True, *,
-                   scope=None, on_pending=None):
+                   scope=None, on_pending=None, witness_pick=None):
     """Decide every scaffold strictness decides, bottom-up, and return
     (term', strict_edges): the rewritten term and the strict edges the
     closed subterms containing a decision contribute.  ``trace``, if a
@@ -257,6 +276,13 @@ def strict_resolve(term: ProofTerm, strict_names=(), trace=None, edges=True, *,
     as ``strict_in_scope`` reads them), and ``on_pending(node, scope)``
     replaces a cited instance not yet chosen (a node marked ``pending``)
     where the walk meets it, under the scaffold variables in scope there.
+
+    ``witness_pick``: where a witness scaffold's alternatives (marked with
+    their ``alt_index`` by the unfolder) are both strict, the stack rule
+    keeps the higher; with ``witness_pick`` = j an alternative above j
+    gives way to the one below it, so the stack keeps alternative j.
+    ``witness_strict_edges`` runs a pass per j to collect the strict edges
+    of every alternative (mechanism E).
 
     Works on a copy; the input is not modified.
     """
@@ -347,6 +373,9 @@ def strict_resolve(term: ProofTerm, strict_names=(), trace=None, edges=True, *,
                 logger.debug("strict: %s both wings strict; the original holds an uncaught "
                              "contradiction, which wins", _show(statement, prop))
                 kept, what = keep_orig(node, orig, alt), "original strict"
+            elif (witness_pick is not None and s_orig and s_scion
+                  and getattr(scion, "alt_index", -1) > witness_pick):
+                kept, what = keep_orig(node, orig, alt), "original strict (lower alternative)"
             elif s_scion:
                 kept, what = keep_scion_support(node, scion, alt), "supporter strict"
             elif s_orig:
@@ -471,13 +500,48 @@ def compile_issue(term: ProofTerm, name: str, *, strict_names=None, strict_kinds
     return graph
 
 
+def _max_alt_index(term) -> int:
+    best, stack = -1, [term]
+    while stack:
+        node = stack.pop()
+        best = max(best, getattr(node, "alt_index", -1))
+        stack.extend(c for c in vars(node).values() if isinstance(c, ProofTerm))
+    return best
+
+
+def witness_strict_edges(term: ProofTerm, strict_names=(), edges=()) -> list:
+    """The strict edges of the lower alternatives of witness scaffolds: one
+    strict pass per alternative j below the top (``witness_pick``), so that
+    every alternative that closes contributes its edge and no candidate
+    order changes a label (mechanism E, decided by the author 2026-11-26:
+    "the strict phase collects a strict edge from every alternative of a
+    witness scaffold that closes"; tasks.org aida-referents-review-findings).
+    ``edges`` are those already collected; only new ones are returned."""
+    top = _max_alt_index(term)
+    seen = {(e.name, e.target_key, e.target_side) for e in edges}
+    out = []
+    for j in range(top):
+        _, more = strict_resolve(term, strict_names or (), witness_pick=j)
+        for e in more:
+            k = (e.name, e.target_key, e.target_side)
+            if k not in seen:
+                seen.add(k)
+                out.append(e)
+    if out:
+        logger.debug("strict: %d strict edge(s) from lower alternatives: %s",
+                     len(out), ", ".join(e.name for e in out))
+    return out
+
+
 def issue_strict_edges(term: ProofTerm, name: str, strict_names=None) -> list:
-    """The strict edges strictness on an issue's term contributes, and the
-    edges of the instances placed in it (``instance_edges``)."""
+    """The strict edges strictness on an issue's term contributes, those of
+    the lower alternatives of its witness scaffolds (``witness_strict_edges``)
+    and the edges of the instances placed in it (``instance_edges``)."""
     trace = []
     _, edges = strict_resolve(term, strict_names or (), trace=trace)
     logger.debug("strict: %d decision(s), %d strict edge(s) for '%s'",
                  len(trace), len(edges), name)
+    edges = edges + witness_strict_edges(term, strict_names or (), edges)
     return edges + instance_edges(term, name, strict_names)
 
 
