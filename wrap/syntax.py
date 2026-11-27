@@ -359,8 +359,11 @@ def _eval_options(verb, rest_words):
                                 f"a witness number or 'all')")
     if witness is not None and (mode or "skeptical") != "credulous":
         raise SyntaxRefused(f"{verb}: a witness number or 'all' requires credulous mode")
-    return {"mode": mode or "skeptical", "semantics": semantics or "preferred",
-            "base": base or "cbn", "witness": witness, "favour": favour, "force": force}
+    out = {"mode": mode or "skeptical", "semantics": semantics or "preferred",
+           "base": base or "cbn", "witness": witness, "favour": favour}
+    if force is not None:
+        out["force"] = force                  # only when written: None = the session's setting
+    return out
 
 
 def _p_query(verb):

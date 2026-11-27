@@ -1418,4 +1418,4 @@ def test_force_is_a_setting_and_an_evaluate_option():
     assert cmd.kind == "force" and cmd["mode"] == "off"
     cmd = parse("evaluate he_whistles noforce")
     assert cmd["force"] is False
-    assert parse("evaluate he_whistles")["force"] is None
+    assert "force" not in parse("evaluate he_whistles").args
