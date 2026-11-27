@@ -1891,7 +1891,8 @@ I understand this").
   =LamdaFO= and =DestructTermsPairFO= alike (core/dc/debate_graph.py
   =contextualise=, core/dc/unfold.py).
 
-** BACKLOG Review: an open choice does not depend on its argument's parameters
+** DONE Review: an open choice does not depend on its argument's parameters
+CLOSED: [2026-11-26 Thu]
 :PROPERTIES:
 :ID:             aida-referents-choice-under-parameter
 :AREA:           phd
@@ -1945,6 +1946,20 @@ Claude's recommendation: the pure schema; implemented meanwhile for
 candidates only ([[id:aida-referents-anaphora]]). The reading of =sup=
 itself is unchanged.
 
+Decided 2026-11-26 (the author, on the question as put that day: "an
+individual introduced under a binder ... the same question as one
+individual for all instances or one per instance"): "as today (but keep
+a note, may be reconsidered)". So an open choice of an argument with
+parameters is one individual for all instances, and it is not offered
+as a candidate (the rule implemented 2026-10-22); a =!= individual
+introduced under a binder is one individual and exported (the
+accessibility finding of 2026-11-25 under
+[[id:aida-referents-review-findings]]); a =!= parameter next to =?=
+parameters (=owns [?x] [!d]=) is one individual for everybody (the open
+question under [[id:aida-referents-param-sigils]]). Note: may be
+reconsidered; the per-instance reading and scoping to the binder are
+the alternatives recorded.
+
 ** DONE Anaphora: a =?= choice resolves to an individual introduced elsewhere
 CLOSED: [2026-10-22 Thu]
 :PROPERTIES:
@@ -1980,7 +1995,10 @@ you suggested"):
   ([[id:aida-referents-choice-under-parameter]]).
 - Order, bottom of the stack first: constants, other arguments' choices
   in document order, binder entries (innermost on top). The latest
-  antecedent is tried first.
+  antecedent is tried first. Superseded 2026-11-25 by the author's
+  decisions under [[id:aida-referents-candidate-order]]: names and
+  indefinites alike, placed by mention; anaphora above cataphora, the
+  nearest on top in each.
 - The difference between the sigils is where the argument's own onus
   goes. =!w= ("a man whistles") presumes an individual of its own; its
   =by default= is about that individual, and a candidate wins only where
@@ -2000,7 +2018,11 @@ for the author to review:
   choosing one offer their =!= choices. Without this, two indefinites
   "A man walks. A man walks." took each other's individual; now the
   second is identified with the first (its statement is argued of the
-  first man) and the first keeps its own.
+  first man) and the first keeps its own. Withdrawn 2026-11-25: the
+  swap leaves the labels alone (one labelling, everything IN) and both
+  readings say the two men are one (the author: "I don't see the
+  problem that needs to be fixed"), so cataphora is allowed
+  ([[id:aida-referents-candidate-order]]).
 - /A borrowed reading rests on the sort node/, as its owner's choice
   does: if the sort is argued empty, the reading does not stand
   (sort_node.fspy's =empty= keeps =some_farmer_owed= from standing on
@@ -2242,6 +2264,146 @@ would again be both). Directions:
   Needs a node that is not a proposition.
 Ties: today the scaffold keeps the top reading (the latest antecedent)
 when both stand; the alternative is to leave the pronoun undecided.
+Corrected 2026-11-25 (the author): an ambiguous pronoun does stay
+undecided in the graph. Every candidate is a supporter in the scaffold,
+viable unless labelled OUT; only evaluation commits to one. Whether it
+must is [[id:aida-evaluation-answer-selection]].
+
+** BACKLOG Design: pronoun candidates alike, placed by mention, cataphora included
+:PROPERTIES:
+:ID:             aida-referents-candidate-order
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         6:00
+:DEFERRALS:      0
+:OUTCOME:        The decisions of 2026-11-25 are implemented (the open question below was decided 2026-11-26: today's rule stays): a witness scaffold's candidates are, from the top, the binder variables in scope, then names and =!= individuals alike from before or after the choosing argument, each placed by its mention (anaphora above cataphora, the nearest on top in each group), then the declared names nothing mentions; the order changes only the reading evaluation keeps, never a label.
+:VERIFY:         A fixture test in tests/test_discourse_referents.py per document of the table below gives the reading in its last column; each document's labels are unchanged with its arguments reordered; the unfolded terms replay; the suite and the perf tests pass.
+:END:
+
+Decided by the author 2026-11-25, in the discussion of the Tableau
+Machine comparison under [[id:aida-referents-invariants]]:
+- /Argumentation first./ "we are first and foremost doing argumentation
+  here, the linguistic interpretation is nice but not design-guiding
+  when in doubt, information that pertains to a referent is to be
+  recorded whether it comes before or after the occurence, a linguistic
+  interpretation can still add additional resolution criteria on the
+  logical level or as an evaluation strategy".
+- /Names and indefinites are treated equally/ as candidates.
+- /A name's position is its mention./
+- /Cataphora/ is possible and treated equally to anaphora, for pronouns
+  and indefinites alike; "antecedents come before" of
+  [[id:aida-referents-anaphora]] goes. Two indefinites then swap
+  individuals ("A man walks. A man walks."); that is no problem to fix
+  (the author: "I don't see the problem that needs to be fixed"; see the
+  findings of 2026-11-25 under [[id:aida-referents-review-findings]]).
+- /Order/: "anaphora come first, then cataphora. Among cataphora the
+  order is reversed, i.e. the one closest to the pronoun is on top";
+  among anaphora the nearest (latest) is on top, as today.
+- /The order is an evaluation strategy./ "the anaphora/cataphora are all
+  supporters, in terms of argumentation semantics nothing changes by
+  ordering them differently in the scaffolds". An ambiguous pronoun
+  stays undecided in the graph; only evaluation commits
+  ([[id:aida-evaluation-answer-selection]]).
+
+Decided by the author 2026-11-25, second round (the questions were
+open 1 and 2 of the first recording):
+- /Binder variables go on top of the order/: the variables of an
+  enclosing binder in whose scope the pronoun stands ("Whenever a farmer
+  meets a visitor, he smiles": the farmer =x= and the visitor =y=) stand
+  above every name and =!= individual; among themselves the innermost
+  on top, as today.
+- /A declaration counts as a mention but goes to the bottom/: a declared
+  name no statement mentions is a candidate, below every mentioned one.
+  This answers question 2 of [[id:aida-referents-sort-site]] ("whether
+  a merely declared constant counts"): it counts. Among such names the
+  declaration's position orders them as a mention would (Claude's
+  reading of "counts as a mention"); within one =declare a, b, c= the
+  written order, which needs the declarations read rather than the
+  order Fellowship reports.
+- /A name mentioned before and after the pronoun is an anaphor/, placed
+  by its nearest earlier mention (the author: "the one before goes first
+  anyway since anaphors go before cataphors generally").
+- /Granularity/: a mention is an occurrence in any statement of an
+  argument, "like with any other node"; the position is the argument's
+  place in the document. "This follows the same principles as
+  everything else." Several candidates of one argument are then ordered
+  as the =!= choices of one argument are today, by the written order,
+  the later nearer (Claude's reading).
+
+Open (2026-11-25), decided 2026-11-26:
+3. /Identifying an indefinite with a candidate./ Decided 2026-11-26
+   (the author): as today, the indefinite's whole statement argued of
+   the candidate, site by site; "keep a note, may be reconsidered".
+   The record as it stood: the author asked
+   (2026-11-25) whether the filter holds for pronouns too, and why the
+   two differ. Checked 2026-11-25 (scratch script, this checkout's
+   Fellowship; =pedro= declared, "+ =!e=" as in the table below):
+   | document | result |
+   |----------+--------|
+   | Pedro is a man. He walks. + =!e= | Pedro, without "Pedro walks" argued: a pronoun is not filtered |
+   | Pedro is a man. A man. | Pedro |
+   | Pedro is a man. A man walks. (=man x - ~walks x= as one presumed site) | its own =!a=; Pedro is no candidate |
+   | the same, the site split in two (=man !a=, =walks !a=) | its own =!a=; Pedro is a candidate (one site matches) and loses (=walks pedro= is not argued) |
+   | Pedro is a man. Pedro walks. A man walks. (split) | Pedro |
+   | Pedro is a man. Pedro walks. A man walks. (one site) | its own =!a=: the one site matches no statement |
+   | Pedro is a man and walks (one statement). A man walks. (one site) | Pedro |
+   Why they differ: the decision of 2026-10-22 under
+   [[id:aida-referents-anaphora]] (the author: "proceed with the
+   implementation as you suggested") puts the argument's own onus in
+   different places. "He walks" (=?=) asserts walking of whoever answers,
+   so each candidate's sites take the kind the argument wrote and its
+   own =by default= supports =walks pedro=. "A man walks" (=!=) asserts
+   walking of an individual of its own; a candidate wins only where its
+   statement is argued of it elsewhere. Were its presumption carried to
+   every candidate, every indefinite would be identified with the top
+   individual of its sort and never introduce a new one. In code: for a
+   =!= choice =_alternatives= (core/dc/unfold.py:419) offers only
+   individuals some statement of the document is about at one of the
+   argument's sites; for a =?= choice every individual of the sort.
+   Found on the way: identification depends on how the indefinite's
+   argument is written, not only on what is argued (one site against
+   two, rows 5 and 6). The options were: keep the rule (the whole
+   statement argued, site by site); match by content rather than by
+   site; or allow a partial match (=man pedro= alone) as an evaluation
+   strategy. Decided: keep the rule (above). The spelling dependence
+   stays with it and is part of what may be reconsidered.
+Elsewhere: evaluation without commitment and answer selection
+([[id:aida-evaluation-answer-selection]]; =--force= decided, answer
+selection deferred 2026-11-26); an individual introduced under a binder
+(decided 2026-11-26: as today) and an identification reaching borrowers
+(needs design; an empirical check first), findings of 2026-11-25 under
+[[id:aida-referents-review-findings]]; mechanism E,
+where the order changes a label today (under "Graph and term" there;
+decided 2026-11-26: the strict phase takes an edge from every
+alternative, so the order will not).
+
+Today's behaviour, checked 2026-11-25 by Claude (scratch scripts, this
+checkout's Fellowship). "+ =!e=" marks an unrelated =!= argument after
+the pronoun, the workaround for finding 5 of
+[[id:aida-referents-review-findings]]. Among names, today the last
+declared is on top (within one =declare a, b, c= the order Fellowship
+reports, apparently alphabetical: Sasha of =john, mary, sasha=, Zed of
+=zed, adam, mike=); a name the pronoun's own statement is argued of
+goes to the bottom (=_alternatives= lists those first, for a =?= choice
+too); every earlier =!= individual stands above every name.
+| document | today | by the decisions |
+|----------+-------+------------------|
+| A plumber walks. A knight walks. He whistles. | the knight | the knight |
+| A knight walks. A plumber walks. He whistles. | the plumber | the plumber |
+| He was surprised. A man came in. | open: a later =!= is no candidate | the man |
+| He was surprised. Peter had never seen ... (Peter declared after) + =!e= | Peter | Peter |
+| John walks. He whistles. Peter walks. + =!e= | Peter | John |
+| John walks. He whistles. Peter whistles. + =!e= | John | John |
+| (=john=, =peter= declared) Peter whistles. He whistles. + =!e= | John | Peter (John unmentioned, at the bottom) |
+| A man came in. He whistles. Peter walks. | the man | the man |
+| John talks to Mary. Sasha is sad. He loves her. + =!e= | Sasha loves Sasha, in every order tried | Sasha loves Sasha (no gender) |
+| A man came in. Pedro is a farmer. Whenever a farmer meets a visitor, he smiles (the pronoun placed under the binders) | the visitor; candidates =pedro, !a, x, y= | the visitor (binders on top, the innermost first) |
+| the same with the choice inside the universal argument | open, no candidates (mechanism B) | as above, once B is fixed |
 
 ** DROPPED Design: the sort node as a site that grounds an open choice
 CLOSED: [2026-11-18 Wed]
@@ -2470,7 +2632,9 @@ Effects on the record:
   having created the node. Reading the constants from the declarations
   offers every declared constant of the sort to a =?= choice, as today
   once the node exists; whether a merely declared constant should count
-  stays open (it was question 2 of the dropped task).
+  stays open (it was question 2 of the dropped task). Decided
+  2026-11-25: it counts, below every mentioned candidate
+  ([[id:aida-referents-candidate-order]]).
 - The sigil on a parameter ([[id:aida-referents-anaphora]]: "=!c= rests
   on the presumed sort node") differs only where the parameter's own
   argument is the issue: =?c= open, =!c= a value.
@@ -2580,7 +2744,9 @@ open (=?OUT:rich ?a=) because =require_witnesses= owes a witness for
 =?a=; it no longer does for a =?= parameter.
 
 /Decision 2/ (the author): a parameter receives constants, binder
-variables, =!= individuals and other parameters, never a =?= choice.
+variables, =!= individuals and other parameters, never a =?= choice
+(and terms built from them, invariant I4; decided 2026-11-26, see the
+open questions below).
 This revises the decision of 2026-10-21 under
 [[id:aida-referents-instantiation]] ("another argument's
 witness-position referents (support without an individual)"). Shown
@@ -2629,11 +2795,17 @@ are [[id:aida-referents-invariants]]):
   open choice in [[id:aida-referents-choice-under-parameter]], now for
   =!= parameters. The per-instance reading stays first-order: a
   function symbol applied to the parameter (=d(x)=), no type depending
-  on a term; matching then meets such terms.
+  on a term; matching then meets such terms. Decided 2026-11-26 (the
+  author): as today, one for everybody; "keep a note, may be
+  reconsidered" ([[id:aida-referents-choice-under-parameter]]).
 - /Compound terms./ Decision 2 does not say whether a parameter
   receives a compound term such as =father conrad=. Logically it should;
   termination then has to come from invariant I6 of
   [[id:aida-referents-invariants]], not from refusing compound terms.
+  Decided 2026-11-26 (the author, accepting Claude's proposal): I4's
+  wording holds, a parameter receives supplied individuals "and terms
+  built from them"; decision 2 is read with that addition. I6 is adopted
+  the same day, so termination comes from it.
 
 Background, checked 2026-11-18 (two constants =c=, =d=, the strict
 counterexample =not_c : P [c]=, uses =uc : R c=, =ud : R d=):
@@ -2673,13 +2845,37 @@ individual, resolved).
 | I3 /Direction of flow/: from a generic statement to its instances; from a statement about a candidate to a particular (by a reading); never from an instance to a generic statement | held | held for generic statements |
 | I4 /Only supplied individuals/: a parameter receives supplied individuals (constants, binder variables, =!= names, other parameters) and terms built from them, never an unanswered =?= choice | held (decision 2) | broken: the rule of 2026-10-21 under [[id:aida-referents-instantiation]] |
 | I5 /Vacuity asymmetry/: a generic statement needs no individual; an existential, or any reading that needs an individual, is IN only with a supplied one; a =!= name supplies one by presumption | held (decision 1, the explicit inhabitation cut) | broken: a =?= parameter as the issue is open; the sort node |
-| I6 /Finite, no search/: below | not covered | broken: findings 6 and 7 |
-| I7 /Order independence/: verdicts do not depend on the order of =declare= and =argument=, nor on how many arguments were registered, except that antecedents come before | held for findings 4, 5 and the sigil that follows the node, once the sort node goes and =!= statements are scoped | broken: findings 4, 5, 7; the sigil follows the node |
+| I6 /Finite, no search/: below (adopted 2026-11-26) | held by I6 /no new targets/ below | broken: findings 6 and 7 |
+| I7 /Order independence/ (reworded 2026-11-25, see below): labels do not depend on the order of declarations and arguments, nor on arguments unrelated to them; the candidate order of a witness scaffold is an evaluation strategy ([[id:aida-referents-candidate-order]]), not an invariant | held for findings 4, 5 and the sigil that follows the node, once the sort node goes and =!= statements are scoped | broken: findings 4, 5, 7; the sigil follows the node; mechanism E (the candidate order changes a label through the strict phase, checked 2026-11-25) |
 | I8 /Graph and term agree/: every acceptance condition is an edge with a term; labels equal evaluation classes; every site of the unfolded term has a label (added 2026-11-19); an edge that rests on an unanswered =?= choice is not strict (added 2026-11-19) | better (no sort node) | broken by mechanisms A-I under "Graph and term" in [[id:aida-referents-review-findings]] (2026-11-19), which also explain the three divergences first listed here as unexplained (=?w= under an inhabitation binder: D; =drinker_referent='s first labelling: F and H; =peirce_fo_closed='s UNDEC: E); tests/test_adequacy.py checks five parts of it ([[id:aida-adequacy-checks]]) |
 | I9 /Inheritance with exceptions/: an instance with nothing of its own takes its generic statement's label; an attack at one instance reaches only that instance | held | held (the counter-instance comparison under [[id:aida-referents-param-sigils]]) |
 
-I6 /no new targets/ (proposal; the decision is open under findings 6
-and 7 of [[id:aida-referents-review-findings]]):
+I7, reviewed 2026-11-25 (the author: "Order independence of what? What
+is meant by 'antecedents'?"). It was Claude's proposal of 2026-11-18
+("Order independence, except that antecedents must come first"),
+accepted with the other invariants ("yes, record them") without
+discussion and recorded with two additions ("verdicts", and the count
+of registered arguments from finding 7). Meant: labels and evaluation
+results do not depend on the order of =declare= and =argument=, nor on
+unrelated arguments (findings 4, 5 and 7, the sigil that follows the
+node), except that a pronoun takes only individuals introduced by
+arguments before it, its antecedents. False as worded: the reading
+evaluation keeps depends on the order (the latest antecedent, the last
+declared name), though labels do not (checked 2026-11-25, table under
+[[id:aida-referents-candidate-order]]). Decided 2026-11-25: the
+candidate order is an evaluation strategy, and cataphora is allowed, so
+the exception goes. Reworded 2026-11-25 as Claude proposed (the author:
+"I7 wording: as you suggested"): "labels do not depend on the order of
+declarations and arguments, nor on arguments unrelated to them", with
+the candidate order recorded as the evaluation strategy, not as an
+invariant. The table row above holds the new wording; the old one read
+"verdicts do not depend on the order of =declare= and =argument=, nor
+on how many arguments were registered, except that antecedents come
+before".
+
+I6 /no new targets/ (Claude's proposal of 2026-11-18; adopted by the
+author 2026-11-26: "adopt I6 (refinement tbd in a second phase)"; it
+answers findings 6 and 7 of [[id:aida-referents-review-findings]]):
 - The nodes are fixed by what is written: arguments' conclusions and
   premises as written, generic ones included.
 - Instantiation adds edges between written statements only; a copy
@@ -2690,7 +2886,8 @@ and 7 of [[id:aida-referents-review-findings]]):
   edges, each found by one match (matching is one-sided); the work is
   polynomial in the size of the document. Cycles can remain; they are
   ordinary cycles of the graph.
-- Refinement (untested): a copy's premise takes the label of the
+- Refinement (untested; to be decided in a second phase, the author
+  2026-11-26): a copy's premise takes the label of the
   written generic premise it instantiates, so that =rich_fathers : Rich
   [father ?z]= still supports =heir='s premise one step down, without
   new nodes.
@@ -2722,6 +2919,415 @@ Three points follow:
 - World knowledge is certain there. In self_biting.fspy "nobody bites
   himself" is a presumption, so the reading is UNDEC where the tableau
   closes the branch.
+
+/The course and GLIF implementations compared/ (Claude, 2026-11-25, at
+the author's request: "Compare the glif and course versions. Use all
+test cases occuring in the course, the glif repo and the LBS notes,
+insofar as they can be handled"). The course's =fol.elpi= model
+generator (FAU SymNLProj) and GLIF's =tableau.elpi=
+(gl.kwarc.info/COMMA/glif-demo-ijcar-2020), both unmodified, run by a
+scratch harness on 43 cases: 21 from the notes (5.2-5.3, 7.4, 9.2), 12
+from GLIF, 10 from the course (formulas from the course's own
+translation of hand-written parse trees; GF was not installed). elpi
+1.20 (opam switch =elpi-old=, OCaml 4.14.2) runs both; elpi 4.1.1
+(switch =elpi=) rejects GLIF and gives the course identical results.
+| result | cases |
+|--------+-------|
+| same model sets up to renaming witnesses, same answers to the three questions | 31 |
+| same up to 5 witnesses; the course stops at its limit, GLIF does not (every dog poisons some cake) | 1 |
+| the course finishes (Fido with world knowledge, 247 s, 6 readings), GLIF finds no model in 10 minutes (clash checked only at a leaf) | 1 |
+| neither finishes in 10 minutes (natural numbers, 7.4.2) | 1 |
+| course only: definite descriptions (5), equality in the input refused (2) | 7 |
+| GLIF only: 0-place predicates | 2 |
+The two differ in termination, in when a clash is found, in which
+model comes first (the course tries the first-mentioned individual
+first, GLIF in batch mode the most recent, GLIF incrementally by the
+order of the sentences) and in expressiveness. Against the notes,
+neither has the chapter 5 pronoun rule (=TVpAna=: a branch per constant
+already present, never a new witness; both write a pronoun as an
+existential, GLIF with a gender conjunct it asserts), sorts, equality
+in the input, the refined definite article, questions answered by the
+preferred model, accessibility, a preference strategy, or a search
+that both ends and finds every finite model.
+
+/Difference testing against AIDA/, decided by the author 2026-11-26:
+as Claude proposed that day, "except that I *do* want the actual GLIF
+and course implementations to be used, not just their output"; the
+code is referenced by path, not copied (the author's choice of
+options); the difference tests are used "in addition to unit tests to
+validate the implementation". The task is
+[[id:aida-tm-difference-tests]].
+
+** BACKLOG Tableau Machine difference tests
+:PROPERTIES:
+:ID:             aida-tm-difference-tests
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         8:00
+:DEFERRALS:      0
+:OUTCOME:        tests/tm/ runs, under the pytest marker =tm=, the course and GLIF implementations (referenced by path and extended by overlays of ours with the notes' chapter 5 pronoun rule and sorted instantiation) and AIDA on one corpus written once in a single case format; per pronoun and indefinite it compares the individuals taken across the open branches with AIDA's readings not labelled OUT; every difference is in a ledger with its cause, deliberate or a named bug; the course and GLIF agree on their shared fragment.
+:VERIFY:         =make test-tm= passes with the =AIDA_TM_*= variables set and skips without them; adding or removing a ledger entry makes it fail; its self-test reproduces the 31 agreeing cases of 2026-11-25; =make test= is unaffected.
+:END:
+
+Decided by the author 2026-11-26 (see the comparison under
+[[id:aida-referents-invariants]]). Plan of 2026-11-26, Phase 1
+([[id:aida-referents-round-2026-11]]).
+
+- /External code by path./ =AIDA_TM_COURSE= (the directory holding
+  =fol.elpi=; never the course's student data), =AIDA_TM_GLIF= (a
+  clone of glif-demo-ijcar-2020; neither has a licence file, so nothing
+  is copied), =AIDA_TM_ELPI= (4.1.1) and =AIDA_TM_ELPI_OLD= (1.20, for
+  GLIF).
+- /Overlays/ =tests/tm/course_tm.elpi= and =glif_tm.elpi= add the
+  chapter 5 pronoun rule and sorted instantiation to the unmodified
+  originals. In the course the overlay clauses must come before
+  =accumulate fol.= (its =atomic _= is a catch-all); GLIF needs new
+  =branch=, =getTerms= and =simplify= clauses. Batch mode, where the
+  Herbrand base holds the whole discourse, is the cataphora variant;
+  GLIF's incremental machine the strictly anaphoric one.
+- /The corpus/ is written once (sorts, pronouns and indefinites marked,
+  knowledge strict or presumed, the expected relation) and generated
+  into a course program, a GLIF program and an AIDA document: the
+  expressible cases of 2026-11-25, the table of
+  [[id:aida-referents-candidate-order]], the Pedro table and the
+  accessibility documents.
+- /What should agree/: the candidates of a pronoun among the
+  individuals before it; sorts; generic knowledge instantiated at the
+  individuals present; strict knowledge excluding a reading (a closed
+  branch, an OUT reading); two pronouns of one sentence chosen
+  together.
+- /Deliberate differences/, each with the relation expected: cataphora
+  (AIDA has more readings); a pronoun never introduces an individual in
+  AIDA (as chapter 5, unlike chapter 7); indefinites are identified
+  only where their whole statement is argued (AIDA has fewer
+  identifications; decided 2026-11-26, may be reconsidered); presumed
+  knowledge (UNDEC where the tableau closes); AIDA checks only what is
+  written, the tableau saturates; an individual introduced under a
+  binder is exported (decided 2026-11-26, may be reconsidered); no
+  preferred reading is compared, only sets of readings.
+- /Out of scope/: equality and definite descriptions; a strict clash
+  against a strict clash; chains of new individuals (bounded by I6).
+- /Known bugs in the ledger until fixed/: findings 4 and 5, B, D of
+  [[id:aida-referents-review-findings]]; I2 until its design.
+
+Built 2026-11-27 (Claude), tests/tm/:
+- tmlib.py (case format, generators for the course, GLIF and AIDA, the
+  elpi runner, witness canonicalisation), corpus.py (the 43 cases of
+  2026-11-25 plus 18 sorted referent cases: the candidate-order table, the
+  Pedro table, the accessibility document, knowledge strict and presumed,
+  one borrowing case for I2), aida_side.py (AIDA's readings, recorded from
+  =Standing.scaffold= while evaluation computes the standings),
+  difference.py, ledger.py (=SELF=, =DIFF=), test_tm.py; overlays
+  course_tm.elpi and glif_tm.elpi; drivers course_show.elpi and
+  glif_show.elpi (from the scratch harness).
+- The overlays come before the original in the program (=accumulate=
+  order). elpi 4.1.1 type-checks each accumulated unit before the next,
+  so the course with an overlay runs on elpi 1.20, like GLIF.
+- One variant of the tableau only: sort facts of every name come first,
+  so a name is a candidate wherever it is mentioned (as decided for AIDA
+  2026-11-25), while a witness exists only from its indefinite on, so a
+  later indefinite is never a candidate in the tableau. GLIF's
+  incremental machine (the preferred model) is not compared: AIDA has no
+  preferred reading. Planned as "both modes" on 2026-11-26; reduced
+  because a tableau cannot refer forward to a witness not yet made.
+- Knowledge with a premise ("no cat barks") has no generated AIDA
+  spelling yet: the tactic sequence tried owed the counterargument's own
+  conclusion instead of using the rule. The corpus uses a strict denial of
+  one reading, a presumed one, and a strict general denial (=declare=d
+  axiom, =cut=, =axiom=, =elim [?x]=, =elim=, =axiom=, =elim=).
+- Local paths 2026-11-27: =AIDA_TM_COURSE= =/Users/maxrapp/Work/Uni/instructors=,
+  =AIDA_TM_GLIF= =/Users/maxrapp/Work/Uni/glif-demo-ijcar-2020= (a clone
+  made that day, remote gl.kwarc.info), =AIDA_TM_ELPI=
+  =~/.opam/elpi/bin/elpi= (4.1.1), =AIDA_TM_ELPI_OLD=
+  =~/.opam/elpi-old/bin/elpi= (1.20).
+- Evidence 2026-11-27: =make test-tm= equivalent, 80 passed in 27 s;
+  without the variables 81 skipped; the default run deselects all 82.
+  The self-test reproduces 2026-11-25 (31 cases agree; the rest as
+  =SELF= records). With the overlays the course and GLIF agree on all 18
+  referent cases (GLIF exceeds the output cap on "every man has a dog",
+  no witness limit). =DIFF= at the baseline (before the round's code
+  changes): 17 entries, 8 of them finding 5, 7 the identification rule
+  (deliberate), 1 a pronoun without an individual (the tableau has no
+  model at all; deliberate), 1 finding 5 with presumed knowledge.
+
+** BACKLOG Implement the referent design round of 2026-11
+:PROPERTIES:
+:ID:             aida-referents-round-2026-11
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            3
+:EFFORT:         40:00
+:DEFERRALS:      0
+:OUTCOME:        The decisions recorded up to 2026-11-26 are implemented in the order of the plan of 2026-11-26 (Phase 0 IRIS assessment; Phase 1 difference tests; Phases 2-8 below; Phase 9 the I2 measurement; Phase 10 the minicourse), each phase with fixture tests, the adequacy and difference-test ledgers reduced, and its effect on the IRIS experiment measured.
+:VERIFY:         Each linked task is DONE with its evidence; =make test=, =make test-perf=, =make test-tm= and tests/minicourse/test_first_order_course.py pass; tests/test_adequacy.py has no entries for A, B, C, D, E, I or findings 4 and 5; the IRIS assessment records the final run.
+:END:
+
+The author, 2026-11-26: "make an implementation plan for the sum of the
+design changes for this branch that we have recently discussed. Phase 0
+is to assess how the changes would affect the IRIS experiment branch.
+The Tableau machine based difference testing should be used in
+addition to unit tests to validate the implementation." Recorded bugs
+included at the author's choice. The plan: Claude's plan file of
+2026-11-26 (plans/crystalline-gathering-sundae.md, outside the
+repository); its phases:
+1. Phase 0: [[id:aida-referents-round-iris]].
+2. Phase 1: [[id:aida-tm-difference-tests]].
+3. Phase 2, local bugs and E: findings 1, 2, 3 (the crash only) and
+   mechanisms A, C, E, I of [[id:aida-referents-review-findings]].
+4. Phase 3: [[id:aida-referents-no-sort-node]] (findings 4 and 5).
+5. Phase 4: decisions 1 and 2 of [[id:aida-referents-param-sigils]]
+   with I4, without the borrower rule (I2).
+6. Phase 5: I6 of [[id:aida-referents-invariants]] (findings 6, 7).
+7. Phase 6: mechanisms B and D.
+8. Phase 7: [[id:aida-referents-candidate-order]].
+9. Phase 8: =--force= of [[id:aida-evaluation-answer-selection]].
+10. Phase 9: [[id:aida-referents-i2-measure]].
+11. Phase 10: [[id:aida-minicourse-first-order-revision]]; every phase
+    keeps the minicourse pins current as it goes.
+
+Progress (Claude, working autonomously 2026-11-27 at the author's
+request: "complete the plan autonomously unless you hit a critical
+roadblock"; nothing committed):
+- Phase 0 baseline: tests/iris 44 passed, 1 xfailed (523 s) on a scratch
+  worktree of =iris-experiment=, the same on =iris-measure=
+  (=discourse-referents= with =iris-experiment= merged, no conflict but
+  tasks.org, auto-merged); paper/make_examples.py ran on the scratch copy.
+  This branch's suite: 2791 passed, 3 failed (the adequacy checks met the
+  new fixture peirce_fo_closed_counter.fspy; its entries added: A and E).
+  The author's IRIS worktree was not touched. No decision on bringing
+  IRIS's shared-code commits here was possible overnight; the default
+  taken: none brought.
+- Phase 1: [[id:aida-tm-difference-tests]], see there.
+- Phase 2 (2026-11-27): finding 2 (=Entry.with_= keeps =base=), finding
+  1 (=site_marker= in wrap/service.py reads a marker by its ends; context
+  sites phrased "to be refuted" / "zu widerlegen"), finding 3 (the crash:
+  a subargument edge takes its argument's referent environment,
+  =Unfolder._referent_owner=), I (=Sonc= a term-side statement
+  occurrence), A (=label_for= in core/comp/labelled.py: labels by
+  weakening; a site without one raises =UnlabelledSite= in =Standing.of=),
+  C (=_is_owed_choice= in core/dc/strict.py), E (=alt_index= on each
+  alternative, =witness_pick= and =witness_strict_edges= in
+  core/dc/strict.py; peirce_fo_closed_counter.fspy's =a= is =?OUT= with
+  either order and with =!c=). Tests in tests/test_discourse_referents.py
+  and tests/test_checklist_rendering.py. Adequacy: the entries of A, C and
+  I are gone; new: donkey.fspy's =farmer ?u - ~donkey ?v= as the issue
+  (mechanism G, deferred; refused before by I). Suite: 2803 passed, 1
+  failed (minicourse lesson 2, exercise 2: =a= now keeps its derivation;
+  pin and lesson text updated, then 18 passed). Difference tests: 80
+  passed, ledger unchanged. IRIS on =iris-measure= with the Phase 2 code:
+  44 passed, 1 xfailed (unchanged).
+- Phase 3 (2026-11-27): no sort node. =_Compiler._choice= and
+  =Standing._open_choice= give nothing for a =!w=; =require_witnesses=
+  owes nothing for =!= names; =sort_individuals= and =graph.sorts= gone;
+  =DebateGraph.declarations= holds the document's declarations, live
+  (set by wrap/document.py, =rebuild_document=, the debate graph and
+  =document_issue_graph=); =Unfolder._constants= reads them. The three
+  sort-node tests rewritten to the table of
+  [[id:aida-referents-no-sort-node]] (=some_farmer= a value against
+  nothing and =empty= alone, open with =no_farmer= and a presumed
+  =empty=, an exception showing =none= against a strict one); findings 4
+  and 5 pinned (a declared constant answers a pronoun with no =!= choice
+  in the document, declared before or after). Minicourse lesson 6 and
+  the READMEs updated. Difference tests: the 9 finding-5 entries gone; the
+  presumed-knowledge case now differs only by the deliberate cause. E's
+  variants re-measured: with =c= declared and no =not_c=, =c= is now an
+  alternative and =a= stays a value; the fixture =?OUT= with either order.
+  Suite 2808 passed; IRIS 44 passed, 1 xfailed (the expected textual
+  conflict at =asserted_by=/=self.sorts= in =merge= resolved by hand on
+  =iris-measure=).
+- Phase 4 (2026-11-27): decision 1 (=require_witnesses= owes nothing for a
+  =?= parameter, only for a binder's entry and an unanswered open choice;
+  =classify_nf= does not count a =?= referent the root statement states,
+  unless the root's context lists it as an open choice); decision 2
+  (=matching.match= never binds a parameter to a =?= choice,
+  =_owed_choice_in=); a stated =!= referent is a witness entry of its
+  argument (=referents.entries=), its own individual in the unfolder
+  (=_own_witnesses=, skipping an entry already in scope for the same
+  owner) and an antecedent (=_introduced=); I4: a parameter receives
+  =father conrad= (test). self_biting*.fspy switched to =?z=. Adequacy:
+  H's peirce_fo_lemma entry, the G entries of counter_instance and
+  donkey, and pair_under_binder's B entry left (decision 2: no generic is
+  placed at an unanswered =?= choice any more). *For the author*: the
+  drinker's statements under the binder entry =y?= stay (=value => IN=):
+  decision 1 covers =?= parameters, and =require_witnesses= still owes a
+  witness for a binder's entry that shares its node. Tests rewritten for
+  the decisions: sup and t as targets are values; =he= with sup's stated
+  =!x= is a value; the binder test writes =?x=; minicourse lesson 3 (=gen=
+  a value; exercise 1: =!x= is never instantiated, so =a= is open).
+  Suite 2812 passed; difference tests 80 passed; IRIS 44 passed, 1
+  xfailed. Not audited one by one: the ="r#"= checks the review listed;
+  with =!= referents rigid they no longer see =!= parameters.
+- Phase 5 (2026-11-27): I6. =DebateGraph.written= (targets and sources
+  of the document's own edges, bare claims, and their weakenings);
+  =instantiate= takes generic and instance statements from it, one pass,
+  no round limit, no "still growing" warning. The unfolder covers a
+  statement no node holds only for a reading's own statement
+  (=_walking=/=_reading= stacks: the edge whose body is walked must be the
+  argument building the witness alternative). Finding 6's document: no
+  RecursionError, =w= open (heir's premise =Rich (father conrad)= an
+  ordinary owed site); finding 7: the statements about =father= no longer
+  grow with unrelated arguments (deepest =father= 2 for 0, 1, 2, 4
+  arguments; before 13, 19, 25, 37). conrad_peter, beat_lattice,
+  counter_instance keep their verdicts. New perf test
+  tests/test_referents_perf.py (2 generic rules x 4 facts: 8 copies,
+  0.11 s; 4 x 8: 32 copies, 0.60 s). Suite 2814 passed; perf 18 passed;
+  IRIS 44 passed, 1 xfailed.
+- Phase 6 (2026-11-27): B (=_under_universal_introduction= in
+  core/comp/enrich.py types a pair, cell or λ directly under a universal
+  introduction from the universal) and D (the compiler makes a pair
+  naming an open choice whose statement stands in a binder's context its
+  own node, =sub_edge=). pair_under_binder.fspy's =r= is a value,
+  =(x,!IN:rich x)=; the inhabitation argument with =elim [?w].= under
+  =(y).= is a value. Suite 2815 passed, 1 failed: an adequacy refusal on
+  rationality/cyclic_undercut.fspy (=TypeCheckRefused=, =AttributeError=)
+  while the IRIS run used the machine in parallel; it passes alone and in
+  a rerun of tests/test_adequacy.py (385 passed). IRIS 44 passed, 1
+  xfailed.
+- Phase 7 (2026-11-27): the candidate order. The document records the
+  statements each atomic argument writes (=Document.mentions=, kept live
+  on the graph as =DebateGraph.mentions=, with the names in written order
+  as =DebateGraph.names=); =Unfolder._by_mention= orders names and =!=
+  individuals alike (anaphora above cataphora, the nearest on top in
+  each, unmentioned declared names at the bottom by written declaration
+  order), binder variables above all; =_introduced= offers the
+  individuals of arguments after the choosing one too (cataphora). One
+  test per row of the table under [[id:aida-referents-candidate-order]]
+  (all eleven as decided), and labels unchanged under every permutation
+  of two documents' arguments. The B typing now also passes through an
+  implication's introduction (=λhx:farmer x.=), so the row "the choice
+  inside the universal argument" gives the visitor. The indefinite test
+  rewritten for the decided swap. Ledger: +1 deliberate entry (cataphora,
+  "He was surprised. A man came in."). Suite 2829 passed; IRIS 44 passed,
+  1 xfailed (=test_rq6_decision_witness= unchanged).
+  *Found, older than this round* (checked on the code of =cbfdf54=): an
+  argument placed under binders whose own bound variable has a binder's
+  name (the pronoun's =exists x= under greeting's =λx=) gives an unfolded
+  term Fellowship refuses ("This is not trivial"). Pinned as a strict
+  xfail, =test_a_placed_argument_binding_a_taken_name_replays=.
+- Phase 8 (2026-11-27): =--force=. A session setting =force on|off=
+  (=FSP_FORCE=; on by default) and the evaluate tokens =force= /
+  =noforce=, threaded through =Service.evaluate= to every evaluation
+  entry point, the shared route included, and =resolve_scaffolds=. Off,
+  a scaffold whose supporter is IN while its original stands IN too (in
+  a stack: another IN alternative below), or whose attacker is IN over
+  another IN attacker, stays in the term with its wings resolved inside;
+  the normaliser steps only inside its wings and fires no command with
+  it on one side, so it reaches the normal form undecided
+  (=undecided= on the node, core/comp/oracle_terms.py =_step_anywhere=);
+  classed as =classify_nf= classes it (deferred). anaphora.fspy:
+  =he_whistles= keeps the knight with force on, both readings with force
+  off. No document was found where two IN attackers survive to the normal
+  form (when they win, the issue is OUT and only the root shows); that
+  branch is untested.
+- Phase 9 (2026-11-27): [[id:aida-referents-i2-measure]], see there.
+
+*** NEXT Phase 0: assess the round's effect on the IRIS experiment
+:PROPERTIES:
+:ID:             aida-referents-round-iris
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         4:00
+:DEFERRALS:      0
+:OUTCOME:        Written here: a baseline of the IRIS tests and paper examples; for each change of [[id:aida-referents-round-2026-11]] its expected effect on the IRIS branch (textual conflicts, semantic reach, pinned results), measured where prototyped; a recommendation on bringing IRIS's shared-code commits into =discourse-referents=; the author's decision on it.
+:VERIFY:         The baseline (tests/iris and lib/iris_experiment/paper/make_examples.py outputs) and the prototype runs of mechanisms I and A on a merged scratch branch and on this branch's suite are recorded with their numbers; the author's decision is quoted.
+:END:
+
+Nothing is written into the IRIS worktree; the measuring happens on a
+local scratch worktree (=iris-measure=: =discourse-referents= with
+=iris-experiment= merged), removed at the end.
+
+*** DONE Measure whether an identification reaches borrowers by accident
+CLOSED: [2026-11-27 Fri]
+:PROPERTIES:
+:ID:             aida-referents-i2-measure
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         2:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-referents-candidate-order
+:OUTCOME:        It is known, with counts and counterexamples, whether every witness scaffold that borrows an identified =!= name takes the same individual as the identification, over the fixtures and the difference-test corpus, once the candidate order is implemented.
+:VERIFY:         A script or test lists every borrowing scaffold in the fixtures and the corpus with the individual it takes and the identification's; the counts and every counterexample are recorded under the I2 finding of [[id:aida-referents-review-findings]].
+:END:
+
+The author, 2026-11-26: "We keep this as 'needs design' for now, first
+I want to find out if empirically speaking the property already holds
+'by accident'".
+
+Measured 2026-11-27 (Claude; script tests/tm/i2_measure.py, after the
+candidate order of 2026-11-27): over the fixtures of
+tests/discourse and tests/anaphora, the referent cases of the
+difference-test corpus and two borrowing documents written for it (38
+documents with referents), every pronoun that meets an identification
+takes the indefinite's own name, none the individual it was identified
+with: *the property does not hold by accident.* 3 pronouns met an
+identification, all 3 are counterexamples:
+- "Pedro is a farmer. A farmer whistles. He sings." (corpus I2-farmer,
+  and the same written by hand): =a= keeps the reading Pedro, =he= takes
+  =!a=. By mention =!a= is the nearer antecedent, above Pedro, so the
+  order is the same in both stacks but the identification reaches only
+  =a='s.
+- "A man walks. A man walks. He whistles.": =second= keeps =!a= (the swap
+  of 2026-11-25), =he= takes =!b=, a name its owner does not use.
+A first run also listed tests/anaphora/multiple_dynamic.fspy; checked by
+hand, =a_farmer_has_a_donkey= keeps its own individuals (the script had
+paired readings with the environment order, not the =elim= order; fixed).
+The design question stays open (needs design, the author 2026-11-26).
+
+*** BACKLOG Revise and expand the first-order minicourse
+:PROPERTIES:
+:ID:             aida-minicourse-first-order-revision
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         8:00
+:DEFERRALS:      0
+:OUTCOME:        docs/minicourses/minicourse-first-order.org describes the implementation after the round of 2026-11 in more detail: every example with its document, logical form, graph and labels, unfolded term, normal form and the reason; lessons 6 and 7 rewritten (no sort node; the candidate order; the identification rule for indefinites); new lessons on the sigil of a parameter, instances and their bound (I6), the strict phase and witness scaffolds, evaluation with and without =--force=, and AIDA and the Tableau Machine; more exercises, all solved.
+:VERIFY:         tests/minicourse/test_first_order_course.py pins every quoted value and passes; new terms are in docs/minicourses/glossary.org; [[id:aida-review-minicourse-first-order]] notes the revision.
+:END:
+
+The author, 2026-11-26: "The plan should also include updating the
+minicourse (which should also be more detailed)." Teaching material,
+not manuscript; the file's AI note stays.
+
+Progress 2026-11-27 (Claude):
+- Done: lesson 6 (no sort node) and lesson 7 (the candidate order, the
+  identification rule with the Pedro table, I2) rewritten; new lessons 8
+  (the sigil of a parameter), 9 (instances and their bound, the =heir=
+  chain), 10 (the strict phase, peirce_fo_closed_counter.fspy), 11
+  (=force=), 12 (AIDA and the Tableau Machine); the old lesson 8 is
+  lesson 13, its open questions updated; solutions for every new
+  exercise, each checked by a run; glossary entries (parameter sigils,
+  candidate order, mention/anaphor/cataphor, no new targets, =force=,
+  the sort node marked removed, the strict phase at a witness scaffold);
+  a note on [[id:aida-review-minicourse-first-order]].
+  tests/minicourse/test_first_order_course.py: 24 passed (7 new pins).
+- Not done: lessons 1-5 are refreshed only where a change broke them,
+  not expanded; the older examples do not all show the full chain
+  (document, logical form, graph and labels, unfolded term, normal form,
+  reason) the OUTCOME asks for. Stays BACKLOG until that is done.
 
 ** BACKLOG Review findings on part 2 of the referent branch (2026-11-17)
 :PROPERTIES:
@@ -2826,7 +3432,8 @@ code only.
    instantiation, and decision 2 cuts finding 6 at its first step (the
    root reading =Rich ?u=), but the chain that starts at a constant
    (the reading =Rich conrad=, =heir='s premise =Rich (father conrad)=,
-   and so on) remains.
+   and so on) remains. Decided 2026-11-26 (the author): "adopt I6
+   (refinement tbd in a second phase)"; a depth limit stays rejected.
 - Nits: =strict.instance_edges= compiles the debate a second time
   (=core/dc/strict.py:494=); =merge= re-instantiates from scratch on
   every registration; =Standing._open_choice= duplicates
@@ -2938,10 +3545,23 @@ label; a root site that survives is named by its label. So a
 disagreement shows as a label that contradicts the class, or as a
 dropped derivation with only =!IN:= on the issue left. Nine separate
 causes; A, C, G and I are bugs, D deviates from a settled design, E
-needs a decision, F and H belong to existing tasks or decisions, B is a
-gap in enrichment. Each is listed in tests/test_adequacy.py
+needed a decision (decided 2026-11-26, see below; now a bug), F and H belong to existing tasks or decisions, B is a
+gap in enrichment (a bug, the author 2026-11-25, see below). Each is listed in tests/test_adequacy.py
 ([[id:aida-adequacy-checks]]) wherever a fixture shows it; a fix removes
 its entries there, and the test fails until they are removed.
+
+Checked 2026-11-25 against the analysis it was recorded from (Claude's
+messages of 2026-11-18 and 2026-11-19; this record was written after a
+context compaction): faithful in substance, with three deviations.
+(1) There B was one of three bugs (A, B, C); here it is "a gap in
+enrichment", a reclassification nobody decided. Decided 2026-11-25 (the
+author): "the 'gap in enrichment' is definitely a bug and should be
+fixed". It matters beyond the label: B is why a pronoun's choice written
+inside a universal argument gets no candidates
+([[id:aida-referents-candidate-order]]). (2) "The guess was half right"
+under the =?w= note and "a comparison, not a yardstick" in the Tableau
+Machine section were added. (3) Correction 1 names the site =Dr x=
+where the message wrote =Dr z=; =Dr x= matches the evidence.
 
 - /A. A scion's sites lose their labels under the rootstock's binder./
   The term keys a site in the context where it stands, so =B= placed
@@ -3007,6 +3627,107 @@ its entries there, and the test fails until they are removed.
   attack that equals the site's own continuation. Invisible to the
   adequacy test as well; a test should pin the verdict the decision
   gives.
+  Checked 2026-11-25 (scratch script; =declare c : Pub.=, =deny not_dc
+  : (Dr [c] -> false).=, =not_c= by =moxia not_dc=, =no= as above): the
+  log lists =no='s alternatives =c, z= (bottom first), the strict phase
+  finds no edge for =no= ("not closed (free: u)": the reading at =z=
+  borrows =a='s =u=), and =a= is =?UNDEC=. With the alternatives
+  reversed in a script (=c= on top) the strict phase adds =no*= and =a=
+  is =?OUT=. So the candidate order decides a label here: the strict
+  phase commits to the top alternative before labelling. That conflicts
+  with the decisions of 2026-11-25 under
+  [[id:aida-referents-candidate-order]] (the order is an evaluation
+  strategy, binders on top) and with I7 as reworded. The first option
+  above (constants above binders for an attacker) contradicts "binders
+  on top" and would still let the order decide. Open: (1) whether the
+  strict phase collects a strict edge from every alternative that
+  closes, not only the top one, so that no order can change a label
+  (Claude: this follows from the decisions); (2) whether a reading
+  whose refutation is the attacked argument's own continuation (=z *
+  u=, the context the site already has) is a reading at all (proposal,
+  Claude: drop it; it attacks nothing, and with =--force= on it would
+  be the reading evaluation keeps).
+  Decided 2026-11-26 (the author, asked what the label of =a= should
+  even be in tests/discourse/peirce_fo_closed_counter.fspy, new: the
+  example above as a fixture): "the label should be OUT". The forms,
+  with S = =∀x:Pub. Dr x → ⊥=:
+  - =a : ∀z:Pub. ((Dr z → ⊥) → Dr z) → Dr z=, Peirce's law for ⊥, by
+    =λz. λf. μg.⟨ f ∥ (μu.⟨ S ∥ z * u ⟩) * g ⟩=: =a= owes S and uses it
+    at =z=; =u : Dr z → ⊥= is where =a= hands =Dr z → ⊥= to =f=.
+  - =sup : S=, presumed: =λx. λp. μm.⟨ p ∥ 3 ⟩=, its site =3 : Dr x=
+    (by default) under =sup='s own binder =x=.
+  - =not_dc= strictly denies =Dr c → ⊥=; the counterargument =not_c=
+    refutes =Dr c → ⊥= by it (=μ'not_c.⟨ not_c ∥ not_dc ⟩=).
+  - The counterargument =no= refutes S at =?c=: =?c * 4=, owing =4=,
+    the refutation of =Dr ?c → ⊥=. Its alternatives at S, bottom
+    first: =c * not_c= (closed, strict) and =z * u= (=a='s own context
+    of S at =z=).
+  The grounds (Claude's, 2026-11-25): =a= as written rests on S
+  (=sup='s presumption stays under =sup='s binder =x=, so =a='s =g=
+  captures nothing; mechanism A and the design option under peirce_fo
+  above); S falls to =no= at =c=, which rests on =not_c='s strict
+  refutation, as a closed universal "falls as one"
+  ([[id:aida-referents-counter-instances]], 2026-10-22); with =not_c=
+  alone =a= stays a value (a counter-instance does not reach a use at a
+  binder). UNDEC has no ground, =not_c= being strict. So a tautology is
+  OUT here because the document's only argument for it uses a refuted
+  premise: AIDA judges the argument written (decision (a), "AIDA is not
+  an automated prover"). Not taken: IN as in peirce_fo.fspy, which
+  would need capture to reach =sup='s presumption through =sup='s own
+  binder.
+  Consequences, checked 2026-11-26 (scratch script):
+  - Open (1) above gives OUT: with the strict edges of both alternatives
+    united (the term still decided by the top one, =z=), the graph gains
+    =no*= from the reading at =c= and =a= evaluates to =?OUT=. Claude:
+    of the options listed, the only one that gives OUT whatever the
+    order; open until the author decides it.
+  - Leaving witness scaffolds to the labelling (no strict decision on
+    them) does not: no strict edge for =no= arises, which is today's
+    graph, where =a= is =?UNDEC=. Ruled out by the decision.
+  - Constants above binders for an attacker gives OUT here (=c= on top,
+    2026-11-25) but contradicts "binders on top" and lets the order
+    decide elsewhere.
+  - Open (2) no longer changes a label in this fixture (=a= is named by
+    its label); it stays open as the question which reading evaluation
+    keeps.
+  Variants run 2026-11-25, the two without =not_c= again 2026-11-26
+  (scratch scripts; attackers of S in the fixture changed as listed;
+  "c, z" bottom first; without =not_c=, =c= is offered no reading):
+  | variant                                     | =no='s alternatives | =a=    |
+  |---------------------------------------------+---------------------+--------|
+  | the fixture (=?c=, owed, with =not_c=)      | c, z                | ?UNDEC |
+  | =!c= in place of =?c=, with =not_c=         | c, z                | ?UNDEC |
+  | =?c= owed, no =not_c= (=c= declared or not) | z                   | value  |
+  | =?c= presumed (=by default.=), no =not_c=   | z                   | ?UNDEC |
+  | =elim [c]. by default.=, with =not_c=       | -                   | ?UNDEC |
+  | =elim [c]. moxia not_dc.=                   | -                   | ?OUT   |
+  | =not_c= only, no =no=                       | -                   | value  |
+  The presumed reading at =z= alone makes =a= UNDEC: its edge's source
+  is the context of =Dr z → ⊥= under =z=, a presumption (IN) where the
+  owed one is an obligation (OUT), the kind of the site captured.
+  Decided 2026-11-26 (the author, second round; "1: yes, 2: yes, 3: as
+  previously decided"):
+  1. The strict phase collects a strict edge from every alternative of
+     a witness scaffold that closes, not only from the top one; the
+     term is still decided by the top alternative (the reading
+     evaluation keeps, [[id:aida-referents-candidate-order]]). So no
+     candidate order changes a label through the strict phase (I7 as
+     reworded).
+  2. A reading whose refutation is the attacked argument's own
+     continuation (=z * u=) counts as a reading; Claude's proposal to
+     drop it, open (2) above, is not taken. With =--force= on it is the
+     reading kept here (binders on top), and the presumed variant stays
+     =?UNDEC=.
+  3. A closed counter-instance reaches a closed universal as decided
+     2026-10-22 ([[id:aida-referents-counter-instances]]): through a
+     counterargument such as =no= whose alternative is =c=, not by
+     landing directly at the conclusion of the binder that captures it
+     (the author's alternative of 2026-11-25, discussed with Claude).
+  So E is a bug against these decisions. Fix: (1) in core/dc/strict.py.
+  Verify: tests/discourse/peirce_fo_closed_counter.fspy pinned at =?OUT=
+  for =a= (=?UNDEC= today), the same with the alternatives reversed;
+  the variants above unchanged except the fixture's own row and the
+  =!c= row (expected =?OUT=, by the same reasoning); suite and perf.
 - /F. A strict edge is refused before normalising./ In
   drinker_referent.fspy the collector (core/dc/strict.py:404) refuses
   =a*= because =a='s term still holds =b='s ex falso under λ; =a='s
@@ -3014,7 +3735,7 @@ its entries there, and the test fails until they are removed.
   that check switched off (in a script), =a*= appears and =a= and its
   claim are IN. A new symptom of [[id:aida-exfalso-under-lambda-exception]];
   collecting strict edges from the normal form, or that task's decision,
-  removes it.
+  removes it. Deferred by the author 2026-11-26.
 - /G. A statement about an open =?= choice put as the issue./ The graph
   labels it without owing the individual (IN where presumed or
   supported); the term leaves the choice uncaught, which =classify_nf=
@@ -3025,7 +3746,8 @@ its entries there, and the test fails until they are removed.
   is left. Same family as B and C: the owed individual is not one site
   that compiler, strict phase, standing and classifier all read. Fix:
   represent it once, as an open site of the term; or decide that such a
-  statement is not an issue on its own.
+  statement is not an issue on its own. The choice is deferred by the
+  author 2026-11-26.
 - /H. =require_witnesses= owes a witness only at the issue./ It owes
   "a witness for ?a" for every =?= parameter of the issue's statement,
   and for a binder variable that shares its node (a site under a binder
@@ -3073,7 +3795,7 @@ Other findings of the same day:
   issues this way and skipped refusals, so no statement with referents
   was ever checked as an issue (59 targets). Wanted: a refusal that says
   the statement is not in the document, and a way to name a statement in
-  context.
+  context. Deferred by the author 2026-11-26.
 
 What would restore the correspondence, in order of reach: look labels up
 through weakening and refuse a site without a label (A); represent the
@@ -3081,7 +3803,61 @@ owed individual once, as an open site of the term (B, C, G); type every
 pair and cell from the enclosing =λ= (B); expose the pair under a binder
 (D); count =Sonc= as a statement occurrence (I); collect strict edges
 from the normal form, or settle the ex falso task (F); decision 1 (H);
-a decision for E.
+a decision for E (taken 2026-11-26). Scheduled 2026-11-26 in
+[[id:aida-referents-round-2026-11]]: A, B, C, D, E, I and decision 1;
+F and G deferred.
+
+*** Accessibility and identification, found 2026-11-25
+
+Checked by Claude in the discussion of the Tableau Machine comparison
+([[id:aida-referents-invariants]]); scratch scripts, this checkout's
+Fellowship.
+- /An individual introduced under a binder is exported/ (open). "Every
+  man has a dog. Peter is a man. It barks.": =every_man : [!d:iota]
+  (forall x:iota, man [x] -> (exists y:iota, dog [y])). elim x. elim h.
+  elim [!d]. by default.=, =peter_man : man [peter]. by default.=,
+  =it_barks : [?c:iota] exists x:iota, barks [x]. elim [?c]. by
+  default.=: =it_barks= resolves to =!d=, the dog from inside "every",
+  which the accessibility constraint of discourse representation theory
+  excludes, and =every_man='s own term =λx.λh.(!d, ...)= gives every man
+  the same dog. Written as a parametric argument (=[?x:iota, !d:iota]
+  (man [?x] -> (exists y:iota, dog [y]))=) its =!d= is not offered ("an
+  argument with parameters introduces none") and "it" is Peter; a
+  presumed negation introduces no =!= individual, so "it" is Peter there
+  too. The claim of 2026-11-18 (Claude) that the design reproduces the
+  accessibility constraint holds for parametric arguments only. Options:
+  visible only inside the binder's scope, like the binder variable;
+  exported (today); one per instance (Skolemised), the open question of
+  [[id:aida-referents-choice-under-parameter]]. Decided 2026-11-26 (the
+  author): as today, exported; "keep a note, may be reconsidered".
+  Recorded as a deliberate difference from the Tableau Machine's
+  accessibility rule in the difference tests
+  ([[id:aida-tm-difference-tests]]).
+- /An identification and its borrowers, again/ (open; I2). After "A man
+  walks. A man walks." identifies the second man with the first, a later
+  pronoun is still offered both =!a= and =!b=. With cataphora for
+  indefinites (patched into the candidate list in a script) the two
+  arguments swap: =first= takes =!b=, =second= takes =!a=; one labelling
+  accepts each, everything IN. Harmless for the labels, and decided to
+  be no problem ([[id:aida-referents-candidate-order]]), but it leaves
+  two names for one individual. Open: whether an identification merges
+  the candidates (the fix of I2).
+  The author, 2026-11-25: "this needs more discussion. How would that
+  work? Identification has to be applied globally, not only locally,
+  but evaluation knows no such mechanism, the only mechanism is via
+  order in the stack. So it could work in a brittle way (i.e. for the
+  'wrong' reason) if the order in every stack is the same." Under
+  discussion. Decided 2026-11-26 (the author): "We keep this as 'needs
+  design' for now, first I want to find out if empirically speaking the
+  property already holds 'by accident'": whether every scaffold that
+  borrows an identified =!= name takes the same individual because the
+  candidate order is the same in every stack. The check is
+  [[id:aida-referents-i2-measure]], after the candidate order is
+  implemented. Measured 2026-11-27: it does not hold by accident - over
+  38 documents with referents, 3 pronouns met an identification and all
+  3 took the indefinite's own name, not the individual it was identified
+  with ("Pedro is a farmer. A farmer whistles. He sings." twice; "A man
+  walks. A man walks. He whistles."). Details there; still needs design.
 
 ** DONE Check that graph and term agree beyond "IN => value"
 CLOSED: [2026-11-19 Thu]
@@ -3580,6 +4356,63 @@ in sorted order, IN < OUT < UNDEC); =witness_labelling(..., witness=N)=,
 =evaluate_witnesses= in core/comp/evaluate.py; CLI tokens N and =all=
 (credulous only). README and minicourse lesson 7 updated. Suite 981
 passed, 2 skipped, 4 xfailed, 2 xpassed.
+
+*** BACKLOG Design: evaluation without commitment, and answers chosen per scaffold
+:PROPERTIES:
+:ID:             aida-evaluation-answer-selection
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         4:00
+:DEFERRALS:      0
+:OUTCOME:        Evaluation takes =--force=, on by default (today's behaviour); off, it returns one normal form in which every scaffold with more than one IN supporter or attacker stays undecided, on the unfolded and the shared route alike; the normal form is classed as =classify_nf= classes it today. The open points below are deferred (2026-11-26) and decided as needed.
+:VERIFY:         On tests/discourse/anaphora.fspy evaluation with =--force= (and by default) gives the knight's reading as today, without it one normal form whose =he_whistles= scaffold holds the knight's and the plumber's readings; a document with two IN attackers at one site keeps both without =--force=; credulous witness selection by number ([[id:aida-witness-selection]]) is unchanged; the suite passes.
+:END:
+
+Raised by the author 2026-11-25 ([[id:aida-referents-candidate-order]]):
+"an ambiguous problem *does* stay undecided in the sense that all
+options end up in the scaffold and are viable candidates so long as they
+are not labelled OUT. It is only evaluation that aggressively decides
+for one of the viable options. [...] So if --force is off, all options
+would be returned." And, on the wider issue of manipulating debate
+terms: "what if I want the first three answers? Or only the seventh
+answer? In which scaffold, where in the term?"
+
+Today =resolve_scaffolds= (core/comp/evaluate.py) keeps one viable
+alternative per scaffold, the top one. The only enumeration is over
+witness labellings (=evaluate ARG credulous [SEMANTICS] N|all=,
+[[id:aida-witness-selection]]), and within each labelling every
+scaffold still commits. No =--force= exists, and no earlier discussion
+of it was found in tasks.org, the code or the session logs (searched
+2026-11-25).
+
+Decided by the author 2026-11-25: "--force: default is current
+behaviour, so on [...]. Off: just don't do that last evaluation step,
+not several normal forms. One normal form with undecided scaffolds for
+multiple IN supporters/attackers." Today's behaviour is "on" (checked
+2026-11-25): =resolve_scaffolds= decides every scaffold to one wing,
+outermost first; a supporter whose scion is IN is kept and the original
+wing, which holds the supporters below it, is dropped unread, so the
+top IN supporter wins. An IN attacker keeps its clash and the original
+inside it is decided further; what reaches the normal form when two
+attackers are IN was not checked.
+
+Open (2026-11-25), deferred by the author 2026-11-26 ("this can be
+decided as needed. Deferred for now."); until then an undecided scaffold
+shows as the scaffold itself and the class is what =classify_nf= gives:
+- how an undecided scaffold shows in the normal form, and how
+  =classify_nf= classes a normal form that holds one;
+- how a scaffold is addressed (by argument and choice, e.g.
+  =he_whistles:?c=, or by statement and position in the term) and how
+  its answers are numbered (the candidate order of
+  [[id:aida-referents-candidate-order]]);
+- how answer numbers relate to witness labelling numbers.
+Related: [[id:aida-referents-anaphora-export]] (only the kept reading
+counts) and the later dynamics of debates under [[id:aida-debate-objects]].
 
 *** DONE Decide a supporter's wing by its own derivation, not its target's label
 CLOSED: [2026-09-16 Wed]
@@ -5391,6 +6224,12 @@ quantifier steps to pronouns; tests/minicourse/test_first_order_course.py
 pins every quoted output. Lessons 6 and 7 describe the anaphora rules of
 [[id:aida-referents-anaphora]], still to be reviewed with
 [[id:aida-referents-review-lineup]].
+
+Revised 2026-11-27 ([[id:aida-minicourse-first-order-revision]]): now
+thirteen lessons; lessons 6 and 7 rewritten, lessons 8-12 new (the sigil
+of a parameter, instances and their bound, the strict phase, =force=,
+the Tableau Machine), the old lesson 8 is lesson 13. A review should
+start from the revised file.
 
 *** NEXT Review docs/minicourses/minicourse-sharing.org
 :PROPERTIES:
