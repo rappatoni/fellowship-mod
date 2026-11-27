@@ -414,8 +414,10 @@ class Unfolder:
             return ()
         stated = referents.mentioned(plain(getattr(edge.term, "prop", "") or ""))
         owner = self._referent_owner(edge)
+        # a stated ! referent is the argument's own individual too, scoped to
+        # it (aida-referents-param-sigils, implemented 2026-11-27)
         return tuple(referents.Entry(n, s, "witness", owner) for n, s in env
-                     if n not in stated and n not in inst)
+                     if (n not in stated or referents.is_presumed(n)) and n not in inst)
 
     def _referent_owner(self, edge) -> str:
         """The argument whose referent environment ``edge`` lives in: its own
@@ -509,9 +511,10 @@ class Unfolder:
     def _introduced(self, sort, owner=None) -> list:
         """The individuals introduced before ``owner``, (argument, name) in
         document order: the ``!`` open choices of sort ``sort`` of the
-        arguments registered before it, its antecedents.  An argument
-        with parameters introduces none: its open choice is one for all
-        its instances (tasks.org, aida-referents-choice-under-parameter)."""
+        arguments registered before it, its antecedents, and the ``!``
+        parameters their conclusions state.  An argument with ``?``
+        parameters introduces none: its open choice is one for all its
+        instances (tasks.org, aida-referents-choice-under-parameter)."""
         found = []
         conclusions = {e.name: plain(getattr(e.term, "prop", "") or "")
                        for e in self.graph.edges if e.term is not None}
@@ -521,7 +524,10 @@ class Unfolder:
             if name not in conclusions:
                 continue
             stated = referents.mentioned(conclusions[name])
-            if any(n in stated for n, _s in env):
+            # an argument with ? parameters introduces none (its choice is one
+            # for all its instances); a stated ! parameter is an antecedent
+            # (aida-referents-param-sigils, implemented 2026-11-27)
+            if any(n in stated and not referents.is_presumed(n) for n, _s in env):
                 continue
             found += [(name, n) for n, s in env
                       if referents.is_presumed(n) and s is not None and sort_text(s) == sort]
@@ -897,6 +903,9 @@ class Unfolder:
         taken = {e[0] for e in self._fo_here} | inst_vars
         for e in self._own_witnesses(edge, inst):
             name = e[0]
+            if any(f[0] == name and referents.is_witness(f) and getattr(f, "owner", None) == e.owner
+                   for f in self._fo_here):
+                continue                  # the same individual, already in scope here
             if name in taken:
                 n = 2
                 while f"{name}_{n}" in taken:

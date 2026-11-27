@@ -148,12 +148,17 @@ def rigid(name: str, owner) -> str:
 
 
 def entries(env, conclusion, owner) -> tuple:
-    """An argument's referent environment as context entries: a referent
-    its conclusion states is a parameter, one it does not state a witness
-    entry of ``owner``."""
+    """An argument's referent environment as context entries: a ``?``
+    referent its conclusion states is a parameter; any other is a witness
+    entry of ``owner`` - an open choice, or a ``!`` referent the conclusion
+    states, which names one individual presumed to exist and is scoped to
+    its argument, never instantiated (tasks.org aida-referents-param-sigils,
+    implemented 2026-11-27)."""
     stated = mentioned(str(conclusion or ""))
     return tuple(item if isinstance(item, Entry)
-                 else Entry(item[0], item[1], "param" if item[0] in stated else "witness", owner)
+                 else Entry(item[0], item[1],
+                            "param" if item[0] in stated and not is_presumed(item[0]) else "witness",
+                            owner)
                  for item in env)
 
 

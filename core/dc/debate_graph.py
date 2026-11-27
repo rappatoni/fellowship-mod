@@ -1668,17 +1668,21 @@ def require_witnesses(graph, issue) -> None:
         return
     scope = graph.contexts.get(key)
     if scope:
-        names = [(name, sort) for name, sort in scope]
+        names = [(e[0], e[1], getattr(e, "kind", None)) for e in scope]
     else:
         try:
-            names = [(n, None) for n in Prop.parse(graph.nodes.get(key, key)).referent_order()]
+            names = [(n, None, None) for n in Prop.parse(graph.nodes.get(key, key)).referent_order()]
         except PropError:
             return
-    if not names:
-        return
-    # a !x is an individual presumed to exist, owed by nobody; no sort
-    # node is presumed for it any more (aida-referents-no-sort-node)
-    names = [(name, sort) for name, sort in names if not referents.is_presumed(name)]
+    # Owed: a variable a binder introduced (it shares its node with a
+    # statement about a ? parameter) and an open choice nobody answered.  Not
+    # a !x, an individual presumed to exist (no sort node since
+    # aida-referents-no-sort-node), and not a ? parameter: a generic
+    # statement needs no individual, so a ? parameter as the issue is a
+    # value (decision 1 of aida-referents-param-sigils).
+    names = [(name, sort) for name, sort, kind in names
+             if not referents.is_presumed(name)
+             and not (kind == "param" or (kind is None and referents.is_referent(name)))]
     if not names:
         return
     owed = []

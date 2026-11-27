@@ -29,6 +29,16 @@ def _bound_in(term, bound) -> bool:
     return False
 
 
+def _owed_choice_in(t) -> bool:
+    """Whether the term mentions an argument's ``?`` open choice (rigid,
+    ``w#owner:?x``): a parameter never receives one, only constants, binder
+    variables, ``!`` individuals, other parameters and terms built from them
+    (decision 2 of tasks.org aida-referents-param-sigils, with invariant I4;
+    implemented 2026-11-27).  A question supplies no individual."""
+    names = t.free_vars() if hasattr(t, "free_vars") else ()
+    return any(n.startswith("w#") and n.rsplit(":", 1)[-1].startswith("?") for n in names)
+
+
 def match(pattern: Prop, target: Prop, variables) -> "dict | None":
     """The substitution of the ``variables`` of ``pattern`` that makes it
     ``target`` up to bound names, or None.  Both are taken with negation
@@ -42,7 +52,7 @@ def match(pattern: Prop, target: Prop, variables) -> "dict | None":
             if p.name in pb:
                 return isinstance(t, TSym) and tb.get(t.name) == pb[p.name]
             if p.name in variables:
-                if _bound_in(t, tb):
+                if _bound_in(t, tb) or _owed_choice_in(t):
                     return False
                 if p.name in sigma:
                     return sigma[p.name] == t

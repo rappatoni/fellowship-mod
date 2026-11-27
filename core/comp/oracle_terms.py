@@ -615,7 +615,17 @@ def classify_nf(v) -> str:
     # an uncaught !x is an individual presumed to exist (tasks.org,
     # aida-referents-individuals; no sort node since
     # aida-referents-no-sort-node); only ?x asks for one
-    uncaught = {r for r in uncaught_referents(v) if not r.startswith("!")}
+    # nor does a ? parameter, a referent the root's own statement states: a
+    # generic statement needs no individual (decision 1 of tasks.org
+    # aida-referents-param-sigils); only an open choice left uncaught asks
+    # for one
+    from core.ac import referents
+    root = getattr(v, "prop", None)
+    stated = set(referents.mentioned(str(root))) if root else set()
+    # a statement about an argument's open choice (a witness entry of its
+    # context) is no generic statement: mechanism G, deferred 2026-11-26
+    stated -= {e[0] for e in getattr(root, "scope", ()) or () if referents.is_witness(e)}
+    uncaught = {r for r in uncaught_referents(v) if not r.startswith("!") and r not in stated}
     if uncaught:
         # decision (c) of aida-discourse-referents: a caught referent is
         # substituted by the variable that caught it, so one left in the
