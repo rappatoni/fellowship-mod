@@ -3294,6 +3294,7 @@ to be recorded):
   mechanical either way. Merging them before IRIS's own merge would make
   registration behave alike on both branches (9e28d72 enriches before
   compiling). Default taken overnight: none brought.
+  The decision: [[id:aida-iris-shared-commits-decision]].
 
 *** DONE Measure whether an identification reaches borrowers by accident
 CLOSED: [2026-11-27 Fri]
@@ -3373,6 +3374,207 @@ Progress 2026-11-27 (Claude):
   not expanded; the older examples do not all show the full chain
   (document, logical form, graph and labels, unfolded term, normal form,
   reason) the OUTCOME asks for. Stays BACKLOG until that is done.
+
+*** NEXT Decide whether to bring IRIS's shared-code commits into discourse-referents
+:PROPERTIES:
+:ID:             aida-iris-shared-commits-decision
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            1
+:EFFORT:         0:15
+:DEFERRALS:      0
+:OUTCOME:        The author's decision on bringing 9e28d72, c41c05d and 24ea8db of =iris-experiment= into =discourse-referents= before IRIS merges is quoted here and in [[id:aida-referents-round-iris]].
+:VERIFY:         The decision is quoted with its date in both tasks; if yes, the commits are on =discourse-referents= and =make test= passes.
+:END:
+
+Open question of the round (2026-11-27). Facts for the decision are in
+[[id:aida-referents-round-iris]]: tests/iris and the paper examples are
+unchanged by the round either way; merging conflicts mechanically in
+=DebateGraph.merge= and the Makefile; 9e28d72 (enrich before compiling)
+would make registration behave alike on both branches. Default taken:
+none brought.
+
+*** NEXT Decide whether statements under a binder's entry are owed
+:PROPERTIES:
+:ID:             aida-referents-binder-entry-owed
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         0:30
+:DEFERRALS:      0
+:OUTCOME:        The author has decided whether a statement in the context of a binder entry (the drinker's =[y?:Pub] ⊢ ...=) still owes a witness, as today, or owes nothing like a =?= parameter since decision 1; the decision is recorded here and, if it changes behaviour, a task to implement it exists.
+:VERIFY:         The decision is quoted with its date; drinker_referent.fspy's adequacy entries (value but not IN) are either explained by it or scheduled for removal.
+:END:
+
+Open question of the round (2026-11-27). Decision 1 of
+[[id:aida-referents-param-sigils]] made a =?= parameter generic and
+owing nothing; a binder entry =y?= is a variable a binder introduced, not
+a parameter, so =require_witnesses= still owes it and
+drinker_referent.fspy keeps its adequacy entries (=value => IN= fails at
+those sites).
+
+*** NEXT Fix: an argument placed under binders that binds a binder's name is refused
+:PROPERTIES:
+:ID:             aida-referents-placed-binder-name-clash
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         2:00
+:DEFERRALS:      0
+:OUTCOME:        An argument placed under binders whose own bound variable has the name of one of them (=he : [?c] exists x, smiles [x]= under greeting's =λx=) gives an unfolded term Fellowship replays; the reading is the visitor, =(y,...)=.
+:VERIFY:         =test_a_placed_argument_binding_a_taken_name_replays= in tests/test_discourse_referents.py passes (its strict xfail removed); =make test= passes.
+:END:
+
+Found 2026-11-27 during Phase 7 of [[id:aida-referents-round-2026-11]];
+present on =cbfdf54= too, so older than the round. Fellowship refuses
+the term ("This is not trivial. Work some more."): the placed argument's
+=exists x= meets the enclosing =λx=; presumably a capture when the
+argument's body is placed under the binders without renaming. The
+candidate-order table's row uses =z= meanwhile. Whether to fix it in this
+round or later is the author's decision (open question 2026-11-27).
+
+*** BACKLOG Design: an identification that reaches the pronouns borrowing it (I2)
+:PROPERTIES:
+:ID:             aida-referents-i2-design
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            3
+:EFFORT:         3:00
+:DEFERRALS:      0
+:OUTCOME:        A design decided by the author for how a pronoun that borrows an identified =!= individual takes what the identification says (or a decision that it need not), recorded under the I2 finding of [[id:aida-referents-review-findings]].
+:VERIFY:         The decision is quoted; if implemented, tests/tm/i2_measure.py reports no counterexamples on its documents and the three counterexamples of 2026-11-27 are pinned as tests.
+:END:
+
+[[id:aida-referents-i2-measure]] (2026-11-27) found that the property
+does not hold by accident: 3 of 3 pronouns meeting an identification take
+the indefinite's own name ("Pedro is a farmer. A farmer whistles. He
+sings."; "A man walks. A man walks. He whistles."). Needs design (the
+author, 2026-11-26).
+
+*** BACKLOG Test force off with two IN attackers
+:PROPERTIES:
+:ID:             aida-evaluation-force-two-attackers
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      no
+:URGENT:         no
+:EISENHOWER:     Q4
+:ICK:            2
+:EFFORT:         1:00
+:DEFERRALS:      0
+:OUTCOME:        A document where two IN attackers of one statement both survive to the normal form exists as a fixture, and evaluation with =force off= keeps both in the one normal form.
+:VERIFY:         A test in tests/test_discourse_referents.py evaluates it with =force= on and off and pins both normal forms; =make test= passes.
+:END:
+
+Phase 8 of [[id:aida-referents-round-2026-11]] implemented the attacker
+branch of =resolve_scaffolds= (=_more_than_one_in=) but found no document
+where it is reached: when two attackers win, the statement is OUT and the
+normal form shows only the root. Without such a document the branch is
+untested; if none can exist, record why and drop the branch.
+
+*** BACKLOG Difference tests: compare a strictly anaphoric tableau too
+:PROPERTIES:
+:ID:             aida-tm-anaphoric-variant
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      no
+:URGENT:         no
+:EISENHOWER:     Q4
+:ICK:            2
+:EFFORT:         3:00
+:DEFERRALS:      0
+:OUTCOME:        The difference tests compare AIDA with a second tableau variant in which names, like witnesses, are candidates only from their first mention on, or the author has decided that the one variant suffices.
+:VERIFY:         =make test-tm= runs both variants with a ledger per variant, or the decision is quoted here.
+:END:
+
+Planned as "both modes" on 2026-11-26; [[id:aida-tm-difference-tests]]
+compares one variant only (sort facts of every name first; a witness from
+its indefinite on). GLIF's incremental machine picks a preferred model,
+which AIDA has no counterpart for, so it is not compared as it stands.
+
+*** BACKLOG Difference tests: knowledge with a premise
+:PROPERTIES:
+:ID:             aida-tm-knowledge-with-premise
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      no
+:URGENT:         no
+:EISENHOWER:     Q4
+:ICK:            3
+:EFFORT:         2:00
+:DEFERRALS:      0
+:OUTCOME:        tmlib.aida_document spells world knowledge with a premise ("no cat barks": =forall x, cat x -> ~barks x=) as an AIDA argument that uses the rule, and the corpus has cases with it, strict and presumed.
+:VERIFY:         Corpus cases with such knowledge pass =make test-tm= (agreeing with the tableau or in the ledger with a cause).
+:END:
+
+[[id:aida-tm-difference-tests]], 2026-11-27: the tactic sequence tried
+owed the counterargument's own conclusion instead of using the rule, so
+the corpus uses a strict denial of one reading, a presumed one and a
+strict general denial only.
+
+*** BACKLOG Find why an adequacy check failed under load
+:PROPERTIES:
+:ID:             aida-adequacy-transient-cyclic-undercut
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      no
+:URGENT:         no
+:EISENHOWER:     Q4
+:ICK:            2
+:EFFORT:         1:00
+:DEFERRALS:      0
+:OUTCOME:        It is known why =test_refusals_are_the_known_ones[rationality/cyclic_undercut.fspy]= once reported =TypeCheckRefused= and =AttributeError= for argA, argB and cQ, and the cause is fixed or recorded.
+:VERIFY:         Repeated runs of tests/test_adequacy.py under parallel load (e.g. two suites at once) pass, or the failure is reproduced and its cause recorded here.
+:END:
+
+Seen once, 2026-11-27, in the full suite after Phase 6 of
+[[id:aida-referents-round-2026-11]] while the IRIS tests ran on the
+machine in parallel; it passed alone and in a rerun of the file (385
+passed), and in every later full run. Possibly a timeout or a shared
+Fellowship process under load.
+
+*** BACKLOG Decide the commit layout of the round
+:PROPERTIES:
+:ID:             aida-referents-round-commits
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      no
+:URGENT:         no
+:EISENHOWER:     Q4
+:ICK:            1
+:EFFORT:         0:15
+:DEFERRALS:      0
+:OUTCOME:        The author has decided whether the round's commits (cd1bfe9..0d79fee) stay as they are or are rewritten so each phase commit carries its own tests, before =discourse-referents= is pushed or merged.
+:VERIFY:         The decision is quoted; if rewritten, every phase commit passes its focused tests.
+:END:
+
+The author asked on 2026-11-27 for intermediate commits per phase. The
+six phase commits (cd1bfe9..f894e2e) hold the source only - snapshots of
+the states measured after each phase - and the tests, fixtures, harness,
+minicourse and tasks.org follow in 042f7d2..0d79fee, so the tests fail
+at the phase commits. Rewriting needs the tests split by phase by hand.
+
 
 ** BACKLOG Review findings on part 2 of the referent branch (2026-11-17)
 :PROPERTIES:
