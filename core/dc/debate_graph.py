@@ -1005,7 +1005,7 @@ class DebateGraph:
 
     def to_dot(self, labels=None, legend: bool = True, labelling: Optional[str] = None,
                node_text=None, prose: bool = False, order: Optional[dict] = None,
-               order_source: str = "document") -> str:
+               order_source: str = "document", root: Optional[str] = None) -> str:
         """Graphviz source.  With ``labels``, nodes are filled by status;
         with ``legend``, a box explains the symbols the drawing uses, and
         ``labelling`` (which labelling ``labels`` is) heads its table.
@@ -1023,7 +1023,12 @@ class DebateGraph:
         arguments the user wrote, "3. duty": their place in the document,
         or, with ``order_source`` "debate", in the debate's course (the
         order of first utterance). Subarguments and declared axioms are not
-        in it and stay unnumbered."""
+        in it and stay unnumbered.
+
+        ``root`` (a node key), the issue of a focused graph, is drawn on
+        top, alone on its rank.  Graphviz ranks nodes by the direction of
+        the edges, so in a graph with a cycle it would otherwise reverse an
+        edge of its own choosing, and another node could end up on top."""
         fill = _DOT_FILL
         order = order or {}
 
@@ -1081,6 +1086,9 @@ class DebateGraph:
                     # Term side drives the fill; it is the proponent's status.
                     colour = f', fillcolor="{fill.get(decided[0], "white")}"'
             lines.append(f'  {ids[key]} [label="{label}{suffix}"{colour}];')
+        if root in ids:
+            # rankdir=BT: the sink rank is the top one.
+            lines.append(f"  {{rank=sink; {ids[root]}}}")
         # Hyperedges.  A single-source edge is one labelled arrow.  An edge
         # with several sources (or none: a strict edge) is drawn through a
         # junction box carrying its name, one unlabelled arrow per source

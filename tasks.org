@@ -13450,6 +13450,44 @@ eval/literature3/fo_t_exchange.fspy, which owes =exists y:D, R x y= with
 =x= bound by the argument (the first-order limitation above); it used
 to be dropped with a warning.
 
+** DONE Draw the issue of a focused graph on top
+CLOSED: [2026-11-27 Fri]
+:PROPERTIES:
+:ID:             aida-graph-root-on-top
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            1
+:EFFORT:         1:00
+:DEFERRALS:      0
+:OUTCOME:        In the drawing of a graph with a dedicated root (an argument's, an issue's or a debate's graph, a debate's whole scope included), the issue's node is on top, alone on its rank, whether or not the graph has a cycle; the document graph is drawn as before.
+:VERIFY:         tests/test_graph_root_on_top.py: on a cyclic fixture where Graphviz otherwise draws another node on top, every focused graph's root is the issue and is drawn strictly above every other node; the document graph has no root; the suite passes.
+:END:
+
+Reported by the author 2026-11-27: in graphs with cycles a node other
+than the issue was drawn on top. =to_dot= used =rankdir=BT= and nothing
+else, so Graphviz ranked by edge direction and, in a cycle, reversed an
+edge of its own choosing.
+
+Done: =GraphResult.root= (wrap/service.py) is the issue's node, or for a
+debate's whole scope the debate's issue; None for the document graph.
+=to_dot(root=...)= (core/dc/debate_graph.py) puts it in a
+={rank=sink; ...}= group, the top rank under =rankdir=BT=; =graph=
+passes it (wrap/cli.py).
+
+Evidence (branch graph-root-on-top): before the change, the issue was not
+on top in the IRIS graphs of =lit_corr_claim= (rq7-a, rq7-b, rq7-c: the
+denial =exists e:Ev, MetaNorm e - Passed e= was) nor in the debate
+=meta_c= (rq4-metanorm-dynamics, with and without =all=); after it, it
+is strictly on top in each, and the acyclic rq6-a is unchanged.
+tests/test_graph_root_on_top.py (fixture tests/graph_root_cycle.fspy):
+12 passed, including the check that without the root Graphviz draws
+another node on top of =a_claim='s graph. Suite (=pytest -n auto
+tests=): 2816 passed, 20 skipped, 5 xfailed.
+
 ** BACKLOG Remove the recursion-depth limit from term traversals
 :PROPERTIES:
 :ID:             aida-deep-term-recursion

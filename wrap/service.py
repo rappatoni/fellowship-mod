@@ -306,6 +306,9 @@ class GraphResult:
     #: document's order, or for a debate in the order of first utterance
     order: Dict[str, int] = field(default_factory=dict)
     order_source: str = "document"            # "document" or "debate"
+    #: the node of the issue a focused graph (an argument's, an issue's or a
+    #: debate's) is about, drawn on top; None for the document graph
+    root: Optional[str] = None
     diagnostics: List[Diagnostic] = field(default_factory=list)
 
 
@@ -1871,6 +1874,9 @@ class Service:
             result.order_source = "debate"
         else:
             result.order = {a: k for k, a in enumerate(s.arguments, 1)}
+        focus = issue if issue is not None else getattr(result.debate, "issue", None)
+        if focus is not None and focus[0] in result.graph.nodes:
+            result.root = focus[0]
         if labels:
             if mode == "credulous" and semantics != "grounded" and issue is None:
                 raise InvalidRequest("graph: credulous needs an issue to accept; "
