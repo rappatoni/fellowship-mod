@@ -103,7 +103,7 @@ def solver_answers_once():
         return answers[key]
 
     patch = pytest.MonkeyPatch()
-    patch.setattr(oracle, "subprocess", SimpleNamespace(run=run))
+    patch.setattr(oracle, "subprocess", SimpleNamespace(run=run, TimeoutExpired=subprocess.TimeoutExpired))
     yield
     patch.undo()
 

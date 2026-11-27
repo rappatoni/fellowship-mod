@@ -268,6 +268,28 @@ intermediate file, and reads the language's own files (an s(CASP) program) if
 the importer offers them under `acdc.importer_sources` (see *Registered
 debates*).
 
+### Hammers: arguments constructed by an external reasoner
+
+`hammer ISSUE with REASONER [presuming F1, F2].` hands the document's
+declarations to an external reasoner and registers the arguments it
+constructs for ISSUE and its contrary, with their debates, in the current
+document. Declared literals and implications of literals are its strict
+facts and rules; F1, F2 are formulas over the signature that may be
+presumed (a literal a premise, an implication a defeasible rule); every
+atomic proof and refutation may be presumed as well (assertion by success,
+negation by failure). Hammers are separate packages registered under the
+`acdc.hammers` entry point (see `wrap/hammers.py` for the contract); the
+ASPIC+ hammer is the `tweety-aida` package (TweetyProject's reasoner),
+reasoner `aspic`. A registration or move the document refuses is skipped
+and noted in the reply.
+
+```text
+declare Bird, Penguin, Flies : bool.
+declare bird : (Bird).
+declare penguins_dont_fly : (Penguin -> ~Flies).
+hammer Flies with aspic presuming Bird -> Flies.
+```
+
 ## Logging and environment variables
 
 ### CLI logging
@@ -461,7 +483,12 @@ environment variable for the whole session so a run leaves no files behind.
 
 - `FSP_ECHO_NOTES` (default `1`, i.e. on) — set to `0`/`false`/`no` to
   suppress echoing Fellowship's informational notes.
-- `ACDC_TIMEOUT` (default `5`) — seconds one Fellowship command may take.
+- `ACDC_TIMEOUT` (default `5`) — seconds one Fellowship command may take
+  before AIDA warns and waits `ACDC_GRACE` (default `300`) seconds more; a
+  command still unanswered then stops the prover, and the session refuses
+  every later call (no reply is read out of step).
+- `ADF_BDD_TIMEOUT` (default `120`) — seconds adf-bdd may take for one
+  labelling; beyond, the call fails with the error code `adf_bdd_timeout`.
 - `ACDC_TRANSPORT` (default `pipe`) — how AIDA talks to Fellowship: pipes,
   where commands of any length work; `pty` restores the old terminal, whose
   lines are limited to 1024 bytes on macOS.

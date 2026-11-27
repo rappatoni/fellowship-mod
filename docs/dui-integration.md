@@ -67,7 +67,10 @@ sessions). Each session holds one process and its pipes: bound the number
 of sessions and close idle ones.
 
 **Transport.** AIDA talks to Fellowship over pipes: commands of any length
-work. One command times out after `ACDC_TIMEOUT` seconds (default 5).
+work. A command slower than `ACDC_TIMEOUT` seconds (default 5) is waited
+for `ACDC_GRACE` seconds more (default 300) with a warning; if it still
+does not answer, the prover is stopped and the session refuses every later
+call. adf-bdd gets `ADF_BDD_TIMEOUT` seconds (default 120) per labelling.
 
 ## Checking a document
 
@@ -81,7 +84,7 @@ report = svc.check(text)
 `to_json(report, session)` (`wrap/serialize.py`) gives:
 
 ```json
-{"aida": "1.2", "kind": "report", "ok": false, "seconds": 0.09,
+{"aida": "1.3", "kind": "report", "ok": false, "seconds": 0.09,
  "entries": [
    {"span": {"line": 44, "col": 1, "end_line": 44, "end_col": 24},
     "text": "rebut photo penguin", "command": "move", "status": "refused",
@@ -155,9 +158,23 @@ A refusal raises an `AidaError`; `to_json(error)` is
 `{"kind": "error", "code", "stage", "message", "span", "cause",
 "diagnostics"}`. Codes: `not_found`, `invalid`, `refused`, `logic`,
 `unfold`, `typecheck`, `compile`, `evaluation`, `recursion`,
-`adf_bdd_missing`, `content`. `diagnostics` holds the warnings AIDA logged
+`adf_bdd_missing`, `adf_bdd_timeout` (since 1.3: adf-bdd found no
+labellings within `ADF_BDD_TIMEOUT` seconds, default 120), `content`.
+`diagnostics` holds the warnings AIDA logged
 during the call (on results too). The reference adapter answers 404 for
 `not_found`, 422 for any other refusal.
+
+## Hammers
+
+`svc.hammer(issue, reasoner="aspic", presumables=[...])` lets an external
+reasoner construct arguments for `issue` and its contrary from the
+document's declarations (wrap/hammers.py; the `tweety-aida` package
+provides `aspic`) and registers them and their debates in the current
+document. The result, `HammerReport`, names the arguments and debates
+registered and carries the hammer's notes and every refused registration
+or move; `to_json` gives `{"kind": "hammer", "issue", "reasoner",
+"arguments", "debates", "notes", "text", "diagnostics"}`. An unknown
+reasoner is `not_found`, an issue the hammer cannot use `invalid`.
 
 ## Importing from s(CASP)
 
@@ -183,11 +200,13 @@ each extracted argument's binders to the importer's source nodes.
 
 ## JSON formats
 
-Every object is a versioned envelope `{"aida": "1.2", "kind": ...}`,
+Every object is a versioned envelope `{"aida": "1.3", "kind": ...}`,
 described by `wrap/schemas/aida.schema.json` (JSON Schema 2020-12). The
 version follows semver: additions raise the minor version, changes the
 major one.
 
+- 1.3 (2026-11-27): the error code `adf_bdd_timeout` (a labeller timeout
+  was a raw exception before); the `hammer` result.
 - 1.2 (2026-10-30): registered debates (aida-registered-debates). A
   `debate` result - for `register_debate`, `import_debate`,
   `start_extension` and the close of an extension - carries the debate

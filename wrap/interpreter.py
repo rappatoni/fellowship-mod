@@ -229,6 +229,8 @@ class Interpreter:
         if c.kind == "register":
             return self._service(c, svc.register, c["name"], c["conclusion"], c["proof_term"],
                                  strict=c["strict"])
+        if c.kind == "hammer":
+            return self._service(c, svc.hammer, c["issue"], c["reasoner"], c["presumables"])
         if c.kind == "decorate":
             return self._service(c, svc.decorate, c["name"], c["template"])
         if c.kind == "adopt":
