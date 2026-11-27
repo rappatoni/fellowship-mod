@@ -21,7 +21,9 @@ introduces it. The courses are:
 - =minicourse-evaluation.org= - lessons 8a-13: unfolding and evaluation
   step by step;
 - =minicourse-sharing.org= - lessons 14-18: sub-debates shared by name;
-- =minicourse-api.org= and =minicourse-superdeduction.org=.
+- =minicourse-api.org= and =minicourse-superdeduction.org=;
+- =minicourse-first-order.org= - its own lessons 1-13: quantifiers,
+  discourse referents, witness scaffolds (cited "first-order lesson N").
 
 Words in /italics/ inside an entry have an entry of their own.
 
@@ -236,7 +238,9 @@ Words in /italics/ inside an entry have an entry of their own.
   strict and the other not is decided by strictness ("supporter strict",
   "attacker strict: defeat"); the rest is delayed for the labelling. It
   also contributes strict edges (=SelfAttack*=) for closed derivations the
-  graph missed. Lesson 10.
+  graph missed; at a witness scaffold, from every alternative that closes,
+  while the term keeps the top one (since 2026-11-27, first-order lesson
+  10). Lesson 10.
 
 - Sigma phase :: Phase 2: the remaining scaffolds are decided top-down:
   keep the supporter if it stands IN, the attacked term if the attacker
@@ -305,10 +309,10 @@ Words in /italics/ inside an entry have an entry of their own.
 
 * Discourse referents
 
-No lesson covers these yet; the decisions are recorded in =tasks.org=,
-=aida-discourse-referents= (2026-10-20) and the =aida-referents-*= tasks
-(2026-10-21/22), and the README, /Discourse referents/. Examples in
-=tests/discourse/=.
+=minicourse-first-order.org= teaches these; the decisions are recorded
+in =tasks.org=, =aida-discourse-referents= (2026-10-20) and the
+=aida-referents-*= tasks (2026-10-21 to 2026-11-27), and the README,
+/Discourse referents/. Examples in =tests/discourse/=.
 
 - Discourse referent :: A pseudo-constant =?x= or =!x= local to an
   argument. Fellowship holds it in the theorem's goal environment, never
@@ -319,9 +323,13 @@ No lesson covers these yet; the decisions are recorded in =tasks.org=,
   written before its conclusion: =argument sup : [?x:Pub] (Dr [?x] ->
   false).= Left out, it is collected from the conclusion.
 
-- Parameter :: A referent the argument's conclusion mentions. Whoever
-  uses the argument fixes it: the statement where the argument is placed
-  gives it a term.
+- Parameter :: A referent the argument's conclusion mentions. A =?x=
+  parameter is *generic*: the statement holds of every individual
+  supplied, it owes nothing, and the statements written that match it are
+  its instances. A =!x= parameter names one individual of its argument,
+  presumed to exist, never instantiated. A parameter receives constants,
+  binder variables, =!= individuals, parameters and terms built from them,
+  never an unanswered =?= choice (since 2026-11-27; first-order lesson 8).
 
 - Open choice :: A referent of the environment the conclusion does not
   mention, used where the argument names an individual (=elim [?x]=). It
@@ -344,14 +352,31 @@ No lesson covers these yet; the decisions are recorded in =tasks.org=,
   =beat conrad peter=, =beat ?a ?a= does not. Whatever derives or contests
   the generic statement bears on each instance; an attack on an instance
   on that instance only. =graph= draws an edge to the nearest instances.
+  Instances are written statements only (/no new targets/).
+
+- No new targets (I6) :: The bound on instantiation adopted 2026-11-26:
+  the graph's statements are those the document writes; a generic
+  argument placed at an instance adds its premises as sources only; while
+  unfolding, a statement no node holds is covered by generic arguments
+  only where it is a witness reading's own. No depth limit is needed.
+  First-order lesson 9.
 
 - Witness scaffold, alternative :: Where an argument names its own open
   choice, a support scaffold at the quantified statement: its root is the
   open choice, its alternatives the individuals tried for it - declared
-  constants, the =!= open choices of earlier arguments without
-  parameters, then the variables binders introduced in scope, the
-  innermost on top. A =?= choice is never an alternative: it supplies no
-  individual.
+  names of the sort, the =!= individuals of the other arguments (those
+  with =?= parameters offer none), and the variables binders introduced
+  in scope - in the /candidate order/. A =?= choice is never an
+  alternative: it supplies no individual.
+
+- Candidate order; mention, anaphor, cataphor :: The order of a witness
+  scaffold's alternatives (decided 2026-11-25), from the top: binder
+  variables, the innermost first; names and =!= individuals by
+  /mention/ (an occurrence in a statement an argument writes) - the
+  /anaphora/, mentioned in or before the choosing argument, the latest on
+  top, then the /cataphora/, mentioned only after it, the earliest on top;
+  last the declared names nothing mentions. It changes the reading
+  evaluation keeps, never a label. First-order lesson 7.
 
 - Indefinite, pronoun :: An open choice written =!w= is an indefinite ("a
   man"): it presumes an individual of its own, and an alternative wins
@@ -361,9 +386,16 @@ No lesson covers these yet; the decisions are recorded in =tasks.org=,
   claim holds of whoever answers. The scaffold keeps one alternative, so
   a pronoun resolves to one individual.
 
-- Sort node :: The statement =exists x:foo, true=, that the sort =foo= has
-  an individual. A declared constant proves it strictly; a =!x:foo=
-  anywhere presumes it for the whole document.
+- Sort node :: Removed 2026-11-27 (findings 4 and 5 of
+  =aida-referents-review-findings=): the statement =exists x:foo, true=
+  that a sort has an individual. A =!= choice now presumes its own
+  individual without it, and a scaffold reads the declared names from the
+  live declarations.
+
+- force :: The evaluation setting (=force on|off.=, the evaluate tokens
+  =force= / =noforce=; on by default): on, every scaffold keeps one wing;
+  off, a scaffold with more than one IN supporter or attacker stays
+  undecided in the normal form. First-order lesson 11.
 
 - Weakening edge :: A dotted grey edge from a statement to the same
   statement in a larger context: whatever supports or attacks the smaller

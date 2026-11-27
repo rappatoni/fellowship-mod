@@ -96,7 +96,10 @@ def test_lesson2_weakening(session):
 
 def test_lesson2_exercise2_without_the_counterargument(session):
     _prover, svc = session(fixture("weakening.fspy").split("\ncounterargument c :")[0])
-    assert evaluated(svc, "a") == ("value", "!IN:forall y:Pub,Use")
+    # a keeps its derivation (mechanism A fixed 2026-11-27: labels by weakening)
+    assert evaluated(svc, "a") == (
+        "value", "μa:forall y:Pub,Use.<λy:Pub.μth:Use.<r1:Eff->Use||μe:Eff.<r3:Rain->Eff||"
+                 "!IN:Rain*e:Eff>*th:Use>||a:forall y:Pub,Use>")
 
 
 # --- lesson 3 ----------------------------------------------------------
@@ -111,19 +114,21 @@ def test_lesson3_a_generic_argument_fills_a_site_under_a_binder(session):
     assert "μsup:Dr z->false.<λp:Dr z.μm:false.<p:Dr z||g:Dr z>||sup:Dr z->false>*g:Dr z>" in nf
 
 
-def test_lesson3_exercise1_the_sigil_does_not_matter_where_instantiated(session):
+def test_lesson3_exercise1_a_bang_parameter_is_never_instantiated(session):
+    # aida-referents-param-sigils, implemented 2026-11-27
     _prover, svc = session(fixture("peirce_fo.fspy"))
-    before = evaluated(svc, "a")
+    assert evaluated(svc, "a")[0] == "value"
     _prover, svc = session(fixture("peirce_fo.fspy").replace("?x", "!x"))
-    assert evaluated(svc, "a") == before
+    assert evaluated(svc, "a") == ("open", "?OUT:forall z:Pub,((Dr z->false)->Dr z)->Dr z")
 
 
-def test_lesson3_an_uninstantiated_parameter_owes_a_witness(session):
+def test_lesson3_a_generic_argument_as_its_own_issue_is_a_value(session):
+    # decision 1 of aida-referents-param-sigils, implemented 2026-11-27
     _prover, svc = session(fixture("counter_instance.fspy"))
     got = labels(svc, "gen")
-    assert ("a witness for ?z", "term", "OUT") in got
-    assert ("[?z:iota] ⊢ P ?z", "term", "OUT") in got
-    assert evaluated(svc, "gen") == ("open", "μx2:P ?z.<?OUT:P ?z||x2:P ?z>")
+    assert not any(row[0].startswith("a witness for") for row in got)
+    assert ("[?z:iota] ⊢ P ?z", "term", "IN") in got
+    assert evaluated(svc, "gen") == ("value", "μx2:P ?z.<!IN:P ?z||x2:P ?z>")
 
 
 # --- lesson 4 ----------------------------------------------------------
@@ -184,9 +189,10 @@ def test_lesson6_a_constant_answers_and_a_question_is_never_offered(session):
     assert evaluated(svc, "some_donkey") == ("open", "?OUT:exists y:Ind,donkey y")
 
 
-def test_lesson6_the_sort_node(session):
+def test_lesson6_no_sort_node(session):
+    # no sort node since 2026-11-27 (tasks.org, aida-referents-no-sort-node)
     _prover, svc = session(fixture("sort_node.fspy"))
-    assert ("exists x:iota,true", "term", "IN") in labels(svc, "some_farmer")
+    assert not any(row[0] == "exists x:iota,true" for row in labels(svc, "some_farmer"))
     cls, nf = evaluated(svc, "some_farmer")
     assert cls == "value" and "(!x,!IN:farmer !x)" in nf
 
@@ -224,11 +230,81 @@ def test_lesson7_exercises(session):
     assert "(!c,!IN:whistles !c)" in evaluated(svc, "he_whistles")[1]
 
 
-# --- lesson 8 ----------------------------------------------------------
+# --- lesson 13 (lesson 8 until 2026-11-27) ------------------------------
 
-def test_lesson8_a_label_and_the_term(session):
+def test_lesson13_a_label_and_the_term(session):
     _prover, svc = session(fixture("witness_import.fspy"))
     got = labels(svc, "a")
     assert ("forall y:Pub,Q y->(exists x:Pub,Q x)", "term", "IN") in got
     assert ("[y?:Pub] ⊢ exists x:Pub,Q x", "term", "OUT") in got
     assert evaluated(svc, "w") == ("open", "?OUT:exists x:Pub,Q x")
+
+
+# --- the revision of 2026-11-27 (tasks.org, aida-minicourse-first-order-revision)
+
+ORDER = ("lk.\npipeline unfolded.\ndeclare iota : type.\ndeclare pedro : iota.\n"
+         "declare man, walks, farmer, whistles : iota -> bool.\n")
+PM = "argument pm : man [pedro].\nby default.\ndixi.\n"
+A1 = ("argument a1 : [!a:iota] exists x:iota, man [x] - ~walks [x].\nelim [!a].\n"
+      "by default.\ndixi.\n")
+
+
+def test_lesson7_the_identification_rule(session):
+    _prover, svc = session(ORDER + PM + A1)
+    assert evaluated(svc, "a1")[1].startswith("μa1:exists x:iota,man x-~walks x.<(!a,!IN:man !a-~walks !a)")
+    _prover, svc = session(ORDER + "argument pm : man [pedro] - ~walks [pedro].\nby default.\ndixi.\n" + A1)
+    assert "(pedro,!IN:man pedro-~walks pedro)" in evaluated(svc, "a1")[1]
+
+
+def test_lesson7_an_identification_does_not_reach_a_borrower(session):
+    _prover, svc = session(ORDER + "argument pf : farmer [pedro].\nby default.\ndixi.\n"
+                           "argument a1 : [!a:iota] exists x:iota, farmer [x].\nelim [!a].\nby default.\ndixi.\n"
+                           "argument he : [?c:iota] exists x:iota, whistles [x].\nelim [?c].\nby default.\ndixi.\n")
+    assert "(pedro,!IN:farmer pedro)" in evaluated(svc, "a1")[1]
+    assert "(!a,!IN:whistles !a)" in evaluated(svc, "he")[1]
+
+
+def test_lesson8_three_bang_statements_are_three_nodes(session):
+    prover, _svc = session(ORDER + "argument fp : farmer [pedro].\nby default.\ndixi.\n"
+                           "argument a1 : farmer [!x].\nby default.\ndixi.\n"
+                           "argument a2 : farmer [!x].\nby default.\ndixi.\n"
+                           "counterargument c : farmer [!y].\nby default.\ndixi.\n")
+    about = {k for k in prover.graph.nodes if "farmer" in k and "w#" in k}
+    assert len(about) == 3
+    assert not [e for e in prover.graph.edges if e.generic is not None]
+
+
+def test_lesson9_no_chain_through_a_generic_argument(session):
+    heir = ("lk.\npipeline unfolded.\ndeclare person : type.\ndeclare conrad : person.\n"
+            "declare father : person -> person.\ndeclare Rich : person -> bool.\n"
+            "argument heir : Rich [?x].\ncut (Rich [father ?x]) h.\nnext.\nby default.\ndixi.\n"
+            "argument w : [?u:person] (exists x:person, Rich [x]).\nelim [?u].\nnext.\ndixi.\n")
+    prover, svc = session(heir)
+    assert evaluated(svc, "w") == ("open", "?OUT:exists x:person,Rich x")
+    assert max(t.count("father") for t in prover.graph.nodes.values()) <= 2
+
+
+def test_lesson10_the_strict_phase_takes_every_alternative(session):
+    text = fixture("peirce_fo_closed_counter.fspy")
+    _prover, svc = session(text)
+    assert evaluated(svc, "a") == ("open", "?OUT:forall z:Pub,((Dr z->false)->Dr z)->Dr z")
+    _prover, svc = session(text.split("\ncounterargument no :")[0])
+    assert evaluated(svc, "a")[0] == "value"
+
+
+def test_lesson11_force(session):
+    _prover, svc = session(fixture("anaphora.fspy"))
+    forced = evaluated(svc, "he_whistles")[1]
+    assert forced == ("μhe_whistles:exists x:iota,whistles x.<(!a_2,!IN:whistles !a_2)"
+                      "||he_whistles:exists x:iota,whistles x>")
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        free = pres_str(svc.evaluate(svc.target("he_whistles"), force=False).normal_form)
+    assert free.startswith("μhe_whistles:exists x:iota,whistles x.<μalt3:exists x:iota,whistles x."
+                           "<(!a,!IN:whistles !a)||")
+    assert "(!a_2,!IN:whistles !a_2)" in free
+    _prover, svc = session(fixture("anaphora_silent.fspy"))
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        assert "(!a,!IN:whistles !a)" in pres_str(
+            svc.evaluate(svc.target("he_whistles"), force=False).normal_form)

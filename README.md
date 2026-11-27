@@ -1085,10 +1085,11 @@ a classical principle.
   *parameter*: whoever uses the argument fixes it. A referent only the
   body uses, at `elim [?x]`, is the argument's *open choice* of an
   individual; it needs the explicit environment.
-- **Onus.** `?x` owes an individual, `!x` presumes one: `!x` of sort
-  `foo` presumes the *sort node* `exists x:foo, true` for the whole
-  document. A declared constant of the sort proves the sort node
-  strictly; a counterargument of it says the sort is empty.
+- **Onus.** `?x` owes an individual, `!x` presumes one exists. No
+  *sort node* `exists x:foo, true` is generated (since 2026-11-27,
+  tasks.org aida-referents-no-sort-node): the declared constants of a
+  sort are read from the declarations, and an argument that the sort is
+  empty is an ordinary attack on the existential, written by the critic.
 - **Contexts.** Every site exports its context: the variables binders
   introduced above it and its argument's referents. `Wings [x]` owed
   under `forall x` is `[x?:Animal] ⊢ Wings x?`; presumed, it reads
@@ -1126,7 +1127,7 @@ a classical principle.
   whistles.") `he_whistles` keeps the knight's reading alone; in
   `anaphora_silent.fspy` the knight's reading is contested and the
   pronoun falls back to the queen. A reading borrowed from another
-  argument rests on the sort node, as its owner's choice does. A
+  argument presumes its individual exists, as its owner's choice does. A
   resolution supports nothing outside the pronoun's own argument yet
   (tasks.org, aida-referents-anaphora-export).
 - **Knowledge against a reading.** A reading's statement is no node of
