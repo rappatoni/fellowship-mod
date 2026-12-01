@@ -13690,8 +13690,9 @@ the written form of co-negation (=A, as the author suggested).
 *** Working notes for the agent that takes this task (2026-12-01)
 
 Where it starts. Branch =superdeduction=, worktree
-=../fellowship-mod-superdeduction=, based on branch =mirror-fo= (not yet
-on main), which has what this task builds on:
+=../fellowship-mod-superdeduction=, branched from main at c297161 (the
+first-order duality, merged from =mirror-fo=), which has what this task
+builds on:
 - core/ac/duality.py: =dual_prop= (atoms self-dual; -> and -, true and
   false, forall and exists swap) and =dual_term= (a term becomes a
   context and back; all propositional and first-order constructors).
