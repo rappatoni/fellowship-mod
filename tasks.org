@@ -13606,7 +13606,8 @@ trivial"). Your examples: =λx:A.μa:A.<x||a>:A->A= and
 =P-(P-(Q-P)):<(<a||x>.Q:bμ.P:xλ)*a||f>.P:aμ.P-(Q-P):fλ=. Suite
 (=pytest -n auto tests=): 3854 passed, 20 skipped, 5 xfailed.
 
-** BACKLOG Replay terms with the constants _T_ and _F_ in every position
+** DONE Replay terms with the constants _T_ and _F_ in every position
+CLOSED: [2026-12-01 Tue]
 :PROPERTIES:
 :ID:             aida-replay-constants
 :AREA:           phd
@@ -13619,7 +13620,7 @@ trivial"). Your examples: =λx:A.μa:A.<x||a>:A->A= and
 :EFFORT:         2:00
 :DEFERRALS:      0
 :OUTCOME:        A term with true's constructor heading a stack (=_T_*x=) is read back as a proof term, and the tactic generator encodes =μ̃y:B.<n||y*_F_>= (a refutation of B through n : B -> false) so that Fellowship replays it.
-:VERIFY:         The two SYNTAX_ONLY proofs of tests/test_duality.py replay through Fellowship, the originals as theorems and their duals as antitheorems; the suite passes.
+:VERIFY:         The two proofs of tests/test_duality.py that were syntax-only replay through Fellowship, the originals as theorems and their duals as antitheorems; the suite passes.
 :END:
 
 Found 2026-12-01 with the dualizer ([[id:aida-mirror-rendering]]). The
@@ -13628,6 +13629,62 @@ reads as an undeclared first-order function =_T_= applied to =x=. For
 =μ̃y:B.<n||y*_F_>= the generator emits =cut (B -> false) y=, naming a
 cut on =B -> false= after =y : B=, and Fellowship refuses the original
 proof already.
+
+Corrected the same day: the generator is right (Fellowship's =cut X a=
+names the binder of the goal, and the tactics of that proof replay to
+the end by hand). The second failure was a consequence of the first:
+the =ResolutionError= is raised while the wrapper reads the term of a
+theorem Fellowship still holds open, and only a =ProverError= closed
+it, so the next replay was refused ("Finish the proof before issuing
+instructions!").
+
+Done (author's go-ahead 2026-12-01): =PROOF_CONSTANTS= in
+core/ac/resolve.py - =_T_= and =_F_= are never first-order terms; and
+=Argument.execute= (core/dc/argument.py) discards the open theorem when
+the term Fellowship returns cannot be read, whatever the exception.
+
+Evidence (branch replay-constants): tests/test_duality.py, the two
+proofs moved into PROOFS: each replays as a theorem and its dual as an
+antitheorem; 1032 passed. Suite (=pytest -n auto tests=): 3856 passed,
+20 skipped, 5 xfailed.
+
+** BACKLOG Negation as a derived connective of the wrapper, with its dual
+:PROPERTIES:
+:ID:             aida-derived-negation
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         6:00
+:DEFERRALS:      0
+:OUTCOME:        Fellowship never sees a primitive negation: the wrapper unfolds ~A to A -> false before anything reaches the prover, and keeps ~A and its dual, the co-negation =A := true - A, as derived connectives in its own proposition AST, the user's spelling preserved; the dualizer and the mirror rendering cover both.
+:VERIFY:         A fixture with ~ in declarations, conclusions and cut formulas replays with Fellowship's ~ unused; ~A and A -> false are one statement in the document graph; tests/test_duality.py covers ~ and =, Fellowship checking the duals; the special handling of primitive negation (the neg-elim shortcut, the self-closing falsum, is_primitive_negation_prop) is gone or justified; the suite passes.
+:END:
+
+Decided direction (author, 2026-12-01): defined connectives live in the
+wrapper, on the way to superdeduction (lesson S8 of
+docs/minicourses/minicourse-superdeduction.org; [[id:aida-tactic-registration]]).
+A first, simple version of the harness:
+- Prover side: ~A is A -> false throughout.
+- Wrapper side: a table of derived connectives with their definitions
+  and duals, ~A := A -> false and =A := true - A; canonical keys compare
+  them unfolded, and a proposition read back from Fellowship is folded
+  only where the user wrote the derived form.
+- Rules: those of the definiens, so no new proof-term nodes yet - λ
+  proves ~A and the stack t*_F_ refutes it; dually λ̄ refutes =A and the
+  subtraction introduction e*_T_ proves it. Super nodes, rules computed
+  by driving the kernel and a =rule= declaration are later steps (S8).
+- Duality: dual(~A) = =A*, dual(=A) = ~A*.
+- By-product: the derived rules "a refutation of C gives a proof of ~C,
+  and back" are the negation bridge (the BACKLOG task on implication
+  edges, transposal closure and the negation bridge).
+
+Open: whether derived connectives get a declaration syntax at once
+(S8's =rule ... :== ...=) or ~ and = are built in for the first version;
+the written form of co-negation (=A, as the author suggested).
 
 ** BACKLOG Extend the duality and the mirror syntax to negation and first-order logic
 :PROPERTIES:

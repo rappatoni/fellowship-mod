@@ -67,6 +67,11 @@ from core.ac.prop import (
 __all__ = ["ResolutionError", "resolve"]
 
 
+
+#: Fellowship's proof constants, true's constructor and false's eliminator
+#: (core.ml, True_constructor and False_eliminator): never first-order terms.
+PROOF_CONSTANTS = frozenset({"_T_", "_F_"})
+
 class ResolutionError(ValueError):
     """Raised when a construct cannot be classified from the declarations."""
 
@@ -190,7 +195,7 @@ class _Scope:
         """Whether ``name`` denotes a first-order term rather than a proof."""
         if name in self.fo:
             return True
-        if name in self.proof:
+        if name in self.proof or name in PROOF_CONSTANTS:
             return False
         if referents.is_referent(name):
             return True                 # a discourse referent ?x is a term

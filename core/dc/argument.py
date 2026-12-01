@@ -505,15 +505,25 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
                 self.conclusion = self.body.prop
         else:
             # Parse proof term returned by Fellowship.
-            grammar = Grammar()
-            parsed = grammar.parser.parse(self.proof_term)
-            transformer = ProofTermTransformer()
-            self.body = transformer.transform(parsed)
-            # The parser reads the two ambiguous constructors propositionally;
-            # the declarations decide which are first-order (\x:N. a
-            # LamdaFO, x*K2 a ConsFO; tasks.org, aida-fo-resolve-unwired).
-            from core.ac.resolve import resolve
-            self.body = resolve(self.body, getattr(self.prover, "declarations", None))
+            # Fellowship still holds the theorem open: if its term cannot be
+            # read, close it, or the next command is refused ("Finish the
+            # proof before issuing instructions!").
+            try:
+                grammar = Grammar()
+                parsed = grammar.parser.parse(self.proof_term)
+                transformer = ProofTermTransformer()
+                self.body = transformer.transform(parsed)
+                # The parser reads the two ambiguous constructors propositionally;
+                # the declarations decide which are first-order (\x:N. a
+                # LamdaFO, x*K2 a ConsFO; tasks.org, aida-fo-resolve-unwired).
+                from core.ac.resolve import resolve
+                self.body = resolve(self.body, getattr(self.prover, "declarations", None))
+            except Exception:
+                try:
+                    self.prover.send_command('discard theorem.')
+                except ProverError:
+                    pass
+                raise
             if isinstance(self.body, (Mu, Mutilde)) and getattr(self.body, "prop", None):
                 self.conclusion = self.body.prop
                 self._rename_outer_binder(self.body, self.name)

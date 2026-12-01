@@ -105,20 +105,11 @@ PROOFS = [
     ("(B-B)->false", "λp:B-B.μa:false.<p:B-B||λb:B.μ'y:B.<y:B||b:B>>"),
     ("false->A", "λp:false.μa:A.<p:false||_F_>"),
     ("((A->B)->C)->B->C", "λf:(A->B)->C.λb:B.μa:C.<f:(A->B)->C||(λx:A.b:B)*a:C>"),
-]
-
-#: Proofs whose replay through Fellowship fails for reasons of AIDA's
-#: tooling around the constants, not of duality (tasks.org,
-#: aida-replay-constants): they are checked for the involution and the
-#: mirror image only.
-#: - A->(A-false): the dual has the stack _T_*x, which the resolver reads
-#:   as an undeclared first-order function _T_ applied to x;
-#: - (B->false)->A->(A-B): for μ̃y:B.<n||y*_F_> the tactic generator emits
-#:   `cut (B -> false) y`, so the original proof fails already.
-SYNTAX_ONLY = [
+    # the constants in a stack: _T_*x in the dual (aida-replay-constants)
     ("A->(A-false)", "λx:A.(_F_*x:A)"),
     ("(B->false)->A->(A-B)", "λn:B->false.λx:A.((μ'y:B.<n:B->false||y:B*_F_>)*x:A)"),
 ]
+
 
 
 def _theorem(prop: str, proof: str):
@@ -144,7 +135,7 @@ def test_the_dual_of_a_proof_is_a_refutation_of_the_dual(prover, prop, proof):
     typecheck(prover, dual, "dual", dual_text(prop), True)
 
 
-@pytest.mark.parametrize("prop, proof", PROOFS + SYNTAX_ONLY)
+@pytest.mark.parametrize("prop, proof", PROOFS)
 def test_the_dual_of_a_term_is_an_involution(prop, proof):
     term = _theorem(prop, proof)
     assert node_tokens(dual_term(dual_term(term))) == node_tokens(term)
@@ -161,7 +152,7 @@ def test_the_examples_render_as_mirror_images():
         "P-(P-(Q-P)):<(<a||x>.Q:bμ.P:xλ)*a||f>.P:aμ.P-(Q-P):fλ"
 
 
-@pytest.mark.parametrize("prop, proof", PROOFS + SYNTAX_ONLY)
+@pytest.mark.parametrize("prop, proof", PROOFS)
 def test_a_proof_and_its_dual_are_mirror_images(prop, proof):
     for term, typed in ((parse_proof_term(proof, category="term"), prop), (_theorem(prop, proof), prop)):
         dual = dual_term(term)
