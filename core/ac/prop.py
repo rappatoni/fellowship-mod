@@ -386,6 +386,28 @@ class PNeg(Prop):
 
 
 @dataclass(frozen=True, eq=False)
+class PCoNeg(Prop):
+    """Co-negation ``-A``, the dual of negation: a derived connective of the
+    wrapper, ``-A := true - A`` (core/ac/derived.py), as ``~A`` is
+    ``A -> false``.  Fellowship never sees it; ``-`` written before an
+    operand is co-negation, between two operands subtraction."""
+
+    body: Prop
+
+    def _render(self, parent_priority: int = 0, assoc: bool = False, *, command: bool = False) -> str:
+        return f"-{self.body._render(_NEG_PRIORITY, command=command)}"
+
+    def free_vars(self) -> Set[str]:
+        return self.body.free_vars()
+
+    def subst(self, name: str, replacement: Term) -> Prop:
+        return PCoNeg(self.body.subst(name, replacement))
+
+    def _canonical(self, env, depth) -> str:
+        return f"C({self.body._canonical(env, depth)})"
+
+
+@dataclass(frozen=True, eq=False)
 class PBin(Prop):
     left: Prop
     op: BinOp

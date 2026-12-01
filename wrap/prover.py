@@ -12,7 +12,7 @@ from core.dc.debate_graph import (
 )
 from core.dc.share import ANON_PREFIX, SharedDebate, share
 from core.ac.ast import FirstOrderNotSupported
-from core.ac.derived import DERIVED_SYMBOLS, elaborate_command, written_propositions
+from core.ac.derived import elaborate_command, has_derived, written_propositions
 from core.ac.prop import Prop, PropError
 
 logger = logging.getLogger('fsp.wrapper')
@@ -384,7 +384,7 @@ TODO: Mechanism to declare a scenario of default assumptions.
         kept (``Document.written``), so the declaration Fellowship reports
         back elaborated is recorded as written."""
         elaborated = elaborate_command(command)
-        if any(symbol in elaborated for symbol in DERIVED_SYMBOLS):
+        if has_derived(elaborated):
             raise ProverError(
                 f"'{command.strip()}': a derived connective could not be elaborated "
                 f"(a proposition in it cannot be read); Fellowship never sees one.")

@@ -99,7 +99,7 @@ Four fixtures run through the lessons:
 
 : .venv/bin/acdc --script tests/minicourse/lesson14_sharing.fspy      # share, label, evaluate
 : .venv/bin/acdc --script tests/minicourse/lesson15_capture.fspy      # share, label
-: .venv/bin/acdc --script tests/minicourse/lesson16_spelling.fspy     # label, refused
+: .venv/bin/acdc --script tests/minicourse/lesson16_spelling.fspy     # label
 : .venv/bin/acdc --script tests/minicourse/lesson17_instances.fspy    # share, explain
 : .venv/bin/python -m pytest tests/minicourse/test_sharing_course.py -q
 
@@ -377,16 +377,22 @@ port the skeletons are stacked definitions, so the check replays the
 shape that is evaluated.
 
 *One statement, two spellings.* The graph identifies =~Q= with
-=Q -> false= (=canonical_prop=, lesson 2); Fellowship does not. When one
-argument needs =~Q= and another derives =Q -> false=, the unfolded term
-holds a proof of =Q -> false= where =~Q= is required, and the replay is
-refused when the scaffold throws back to its catch variable. No skeleton
-contains that join - the site is open there - so the per-definition check
-alone would accept a debate the whole-term replay refuses.
-=SharedDebate.spelling_clashes()= detects a statement spelled in more
-than one way among the arguments it reaches, and the CLI then replays the
-expanded term instead. The refusal is an old one, recorded as
-aida-negation-spelling-in-unfolding; the fallback keeps it as it was.
+=Q -> false= (=canonical_prop=, lesson 2), and so does Fellowship, which
+never sees =~Q=: negation is a derived connective of the wrapper, and
+every proposition it sends has =~Q= elaborated to =Q -> false= (README,
+"Negation and co-negation"). When one argument needs =~Q= and
+another derives =Q -> false=, the unfolded term holds a proof of
+=Q -> false= where =~Q= is required: one proposition for Fellowship, so
+the join replays. No skeleton contains that join - the site is open
+there - and none needs to: what goes into the site has the site's type,
+whichever way either argument spells it.
+
+Until negation became a derived connective (tasks.org,
+aida-derived-negation), Fellowship told the two spellings apart: the
+replay of the join was refused (aida-negation-spelling-in-unfolding), the
+per-definition check alone would have accepted it, and the CLI replayed
+the expanded term whenever a debate spelled a statement in two ways. That
+fallback went with its cause.
 
 ** Example
 
@@ -414,22 +420,28 @@ replayed. Five replays of 29, 17, 31, 17 and 17 instructions, where the
 unfolded term needs 185 (=typecheck expanded.=).
 
 tests/minicourse/lesson16_spelling.fspy: =p= needs =~Q=, =nq= derives
-=Q -> false=. =label p.=:
+=Q -> false=. =label p.= labels every statement IN, and =explain p.=
+shows the per-definition check:
 
-: typecheck: the expanded term is replayed, since the debate spells Q->false in more than one way
-: graph: refused: Fellowship rejected the unfolded term for 'p': This is not trivial. Work some more.
+: typecheck      replaying 'p_1' (theorem P) as 15 instruction(s)
+: typecheck      replaying 'p_2' (theorem Q->false) as 16 instruction(s)
+: typecheck      'p' - 2 definition(s) replayed, 1 already checked or bare
 
-(the first line at DEBUG). The skeletons alone would have passed.
+In the skeleton of P the open site is =?2:Q->false=, where =r= wrote
+=~Q=: one statement, shown in the spelling the graph met first (=nq='s).
+With =typecheck expanded.= the whole term is replayed instead, as 30
+instructions, and is accepted too.
 
 ** Exercises
 
 1. After =label a2_0.=, how many definitions does =label a1_0.= replay on
    the same document?
-2. Change =r= in the spelling fixture to =((Q -> false) -> P)=. Does
-   =label p.= go through now, and which route checked it?
-3. A captured variable in a skeleton is fine, but a two-spelling site is
-   not. Both are "something of the statement's type" standing in a hole.
-   What is the difference?
+2. Change =r= in the spelling fixture to =((Q -> false) -> P)=. What
+   changes in what =label p.= gives, and in what the type check replays?
+3. Before negation was a derived connective, a captured variable in a
+   skeleton was fine and a two-spelling site was not, though both are
+   "something of the statement's type" standing in a hole. What was the
+   difference, and why is there none now?
 
 * Lesson 17 - Instances: the issue graph and the strict phase without the term
 
@@ -747,14 +759,17 @@ route, which should go once the shared route has seen real documents.
    as its root and a0's presumption at the bottom. Its root, a1_0 on top
    of P1's stack, has the skeleton of P1's canonical debate up to the
    names of binders, which the memo does not see, so it is not replayed.
-2. Yes: both arguments now spell the statement =Q -> false=,
-   =spelling_clashes= is empty, and the per-definition check runs. P
-   labels IN.
+2. Nothing but the spelling of =r='s statement in the labelling,
+   =(Q->false)->P= for =~Q->P=: every statement is still IN, and the
+   per-definition check still replays the same two definitions. The
+   statements are the same, and so are the propositions Fellowship
+   receives.
 3. The type of a captured variable is the statement as the binder
    spells it, and the site it stands in was unfolded from the same
-   binder's scope, so the two spellings are one. Two arguments spell a
-   statement independently; the graph identifies the spellings and the
-   term carries both.
+   binder's scope, so the two spellings were one. Two arguments spell a
+   statement independently; the graph identified the spellings, and the
+   term carried both to Fellowship, which did not. Now Fellowship
+   receives both elaborated, as =Q -> false=, so for it too they are one.
 
 ** Lesson 17
 

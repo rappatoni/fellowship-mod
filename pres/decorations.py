@@ -6,6 +6,7 @@ import re
 from typing import Mapping
 
 from core.ac.prop import (
+    PCoNeg,
     PApp,
     PBin,
     PFalse,
@@ -125,7 +126,7 @@ def _declaration_template_args(
 
     if isinstance(ast, PBin):
         return [render(ast.left), render(ast.right)]
-    if isinstance(ast, PNeg):
+    if isinstance(ast, (PNeg, PCoNeg)):
         return [render(ast.body)]
     if isinstance(ast, PQuant):
         return [render(ast.body)]
@@ -198,6 +199,13 @@ def _render_ast(
         if "~" in connective_templates:
             return _apply_named_template(connective_templates["~"], {"body": body, "arg": body})
         return f"not {body}"
+
+    if isinstance(ast, PCoNeg):
+        # co-negation, true - A: a template under "-~", else as written
+        body = render_operand(ast.body)
+        if "-~" in connective_templates:
+            return _apply_named_template(connective_templates["-~"], {"body": body, "arg": body})
+        return f"-{body}"
 
     if isinstance(ast, PQuant):
         body = render(ast.body)

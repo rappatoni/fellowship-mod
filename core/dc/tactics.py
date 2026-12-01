@@ -1,7 +1,8 @@
 """The wrapper's own tactics: ``tactic NAME [ARGS].`` inside an argument.
 
 Each derived connective (core/ac/derived.py) comes with its tactic, the only
-rule that decomposes it where the user wrote it (tasks.org,
+rule that decomposes it where the user wrote it: ``tactic neg`` for
+negation, ``tactic coneg`` for co-negation (see ``_coneg``) (tasks.org,
 aida-derived-negation; aida-tactic-registration for the design question it
 answers in part).  A tactic is *elaborated* into Fellowship commands: it
 drives the prover step by step, reading the goals after each, so the proof
@@ -30,7 +31,7 @@ from __future__ import annotations
 import re
 from typing import Callable, Dict, List, Optional
 
-from core.ac.prop import BinOp, PBin, PFalse, Prop, PropError
+from core.ac.prop import BinOp, PBin, PFalse, PTrue, Prop, PropError
 
 __all__ = ["TacticRefused", "TACTICS", "parse_tactic", "run_tactic", "focused_goal"]
 
@@ -199,8 +200,64 @@ def _refocus(send: Send, state: dict, meta) -> dict:
     return state
 
 
+def _co_negated(goal) -> Prop:
+    """A of the focused goal's ``true - A``, or TacticRefused."""
+    try:
+        prop = Prop.parse(goal["prop"])
+    except (PropError, TypeError):
+        prop = None
+    if not (isinstance(prop, PBin) and prop.op is BinOp.MINUS and isinstance(prop.left, PTrue)):
+        raise TacticRefused(f"`tactic coneg` needs a co-negation at the focused goal; "
+                            f"the goal is {goal['prop']}")
+    return prop.right
+
+
+def _coneg(send: Send, state: dict, args: List[str], *, minimal: bool, declared=()) -> dict:
+    """Co-negation, ``-A := true - A``, the dual of ``tactic neg``.
+
+    - proving ``-A`` (the focused goal on the right): ``e*_T_``, leaving
+      the refutation ``e`` of ``A`` as the goal: ``elim.``, then the
+      ``true`` it leaves is proved by its constructor (``next. idtac.
+      elim.``) and the focus goes back - the dual of refuting ``~A``;
+    - refuting ``-A`` (on the left): ``λ̄x:A.μ̃z:true.<t||x>``, leaving the
+      proof ``t`` of ``A`` as the goal: ``elim x. idtac. cut (A) z. next.
+      idtac. axiom x.`` and the focus back - the dual of proving ``~A``.
+      ``tactic coneg x.`` names the conclusion ``x``.
+
+    The goals are left as one Fellowship tactic would leave them: in the
+    place of the focused goal, the goals before it reversed (see
+    ``_neg``); the ``idtac`` steps make up for the extra tactics.  The
+    rules are the same in every logic: neither uses the falsum."""
+    goal = focused_goal(state)
+    if goal is None:
+        raise TacticRefused("`tactic coneg`: no open goal")
+    body = _co_negated(goal)
+    taken = set(goal["names"]) | set(declared)
+    if len(args) > 1:
+        raise TacticRefused("`tactic coneg` takes at most one name: `tactic coneg x.`")
+    if goal["side"] == "rhs":
+        if args:
+            raise TacticRefused("`tactic coneg` takes no name when it proves a co-negation")
+        state = send("elim.")
+        refutation = (focused_goal(state) or {}).get("meta")   # the refutation of A
+        send("next.")
+        send("idtac.")
+        state = send("elim.")                                   # true, by its constructor
+        return _refocus(send, state, refutation)
+    x = args[0] if args else _fresh(taken, 1)[0]
+    (z,) = _fresh(taken | {x}, 1)
+    send(f"elim {x}.")
+    send("idtac.")
+    state = send(f"cut ({body.to_command()}) {z}.")
+    proof = (focused_goal(state) or {}).get("meta")             # the proof of A
+    send("next.")
+    send("idtac.")
+    state = send(f"axiom {x}.")
+    return _refocus(send, state, proof)
+
+
 #: name -> procedure(send, state, args, minimal=..., declared=...) -> state
-TACTICS: Dict[str, Callable] = {"neg": _neg}
+TACTICS: Dict[str, Callable] = {"neg": _neg, "coneg": _coneg}
 
 
 def run_tactic(instr: str, send: Send, state: dict, *, minimal: bool, declared=()) -> dict:

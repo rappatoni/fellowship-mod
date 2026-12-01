@@ -10,6 +10,11 @@ quantifiers swap:
     (A -> B)* = B* - A*              (A - B)* = B* -> A*
     true*     = false                false*   = true
     (forall x:S, A)* = exists x:S, A*  (exists x:S, A)* = forall x:S, A*
+    (~A)*     = -(A*)                (-A)*    = ~(A*)
+
+Negation ``~A := A -> false`` and co-negation ``-A := true - A`` are the
+wrapper's derived connectives (core/ac/derived.py); each is the dual of the
+other, as their definitions are: (A -> false)* = true - A*.
 
 so "((P->Q)->P)->P" has the dual "P-(P-(Q-P))".  Classically A* is
 equivalent to the negation of A with every atom negated,
@@ -32,9 +37,9 @@ keeps its name and changes its kind:
     (w,t)    (exists intro)  <->  w*t* (forall elim)
 
 A first-order variable, sort and term are not proof terms and stay as
-they are.  Negation is not covered: it is to become a derived connective
-of the wrapper (tasks.org, aida-derived-negation), and
-``DualityNotSupported`` refuses it until then.
+they are.  A proof term holds only Fellowship's constructors - a derived
+connective has no constructor of its own (tasks.org, aida-derived-negation)
+- so the derived connectives appear only in its propositions.
 """
 
 from __future__ import annotations
@@ -61,6 +66,8 @@ from core.ac.ast import (
     TermsPairFO,
 )
 from core.ac.prop import (
+    PCoNeg,
+    PNeg,
     BinOp,
     PApp,
     PBin,
@@ -94,6 +101,10 @@ def dual_prop(prop: Prop) -> Prop:
     if isinstance(prop, PQuant):
         flipped = Quantifier.EXISTS if prop.quantifier is Quantifier.FORALL else Quantifier.FORALL
         return PQuant(flipped, prop.names, prop.sort, dual_prop(prop.body))
+    if isinstance(prop, PNeg):
+        return PCoNeg(dual_prop(prop.body))
+    if isinstance(prop, PCoNeg):
+        return PNeg(dual_prop(prop.body))
     raise DualityNotSupported(f"no dual for {type(prop).__name__} ({prop})")
 
 

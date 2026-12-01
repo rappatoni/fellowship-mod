@@ -49,7 +49,7 @@ from core.ac.ast import (
     Sonc,
     TermsPairFO,
 )
-from core.ac.prop import PNeg, PQuant, Prop
+from core.ac.prop import PQuant, Prop
 
 
 class PropToken(str):
@@ -94,8 +94,6 @@ def mirror_tokens(tokens: Tokens) -> Tokens:
 
 def _prop(text) -> PropToken:
     prop = text if isinstance(text, Prop) else Prop.parse(text)
-    if _has_negation(prop):
-        raise MirrorNotSupported(f"negation is not covered yet ({prop}); see aida-derived-negation")
     return PropToken(str(prop))
 
 
@@ -108,13 +106,6 @@ def _annotation(text) -> Tokens:
     if isinstance(Prop.parse(token), PQuant):
         return ["(", token, ")"]
     return [token]
-
-
-def _has_negation(prop: Prop) -> bool:
-    if isinstance(prop, PNeg):
-        return True
-    return any(_has_negation(part) for part in (getattr(prop, "left", None), getattr(prop, "right", None),
-                                                 getattr(prop, "body", None)) if part is not None)
 
 
 # -- proof terms ---------------------------------------------------------------

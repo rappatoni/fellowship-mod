@@ -25,10 +25,10 @@ def _cell_from_command(node) -> None:
     for cell, other in ((node.context, node.term), (node.term, node.context)):
         untyped = cell.prop is None if isinstance(cell, (Cons, Sonc, ConsFO, TermsPairFO, LamdaFO)) else False
         if (isinstance(cell, (Cons, Sonc, ConsFO, TermsPairFO, LamdaFO))
-                and (untyped or getattr(cell, "falsum_typed", False))
+                and (untyped or getattr(cell, "unit_typed", False))
                 and getattr(other, "prop", None)):
             cell.prop = other.prop
-            cell.falsum_typed = False
+            cell.unit_typed = False
             logger.debug("Enriching cell with type %s from its command", cell.prop)
         _nested_from_quantifier(cell)
         _first_order_cells_along_spine(cell)
@@ -433,13 +433,20 @@ class PropEnrichmentVisitor(ProofTermVisitor):
             # it is cut against a command, that command's spelling (~A, as
             # written) replaces this one (_cell_from_command).
             node.prop = self._mk_imp(node.term.prop, "false")
-            node.falsum_typed = True
+            node.unit_typed = True
         return node
 
     def visit_Sonc(self, node: Sonc):
         node = super().visit_Sonc(node)
         if node.prop is None and node.term.prop and node.context.prop:
             node.prop = self._mk_minus(node.term.prop, node.context.prop)
+        elif (node.prop is None and node.context.prop
+              and getattr(node.term, "flag", None) == "Truth"):
+            # e*_T_ proves true - A (Fellowship's Right Minus with true proved
+            # by its constructor, what `tactic coneg` builds to prove -A); the
+            # dual of t*_F_ (visit_Cons).
+            node.prop = self._mk_minus("true", node.context.prop)
+            node.unit_typed = True
         return node
 
     # -- first-order nodes -------------------------------------------------

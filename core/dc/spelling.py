@@ -30,8 +30,8 @@ from core.ac.ast import (
     Admal, Cons, DI, Deleg, DestructTermsPairFO, Geled, Goal, ID, Lamda, LamdaFO, Laog,
     ConsFO, Mu, Mutilde, Sonc, TermsPairFO,
 )
-from core.ac.derived import DERIVED_SYMBOLS, elaborate
-from core.ac.prop import BinOp, PBin, PFalse, PNeg, PQuant, Prop, PropError, TSym
+from core.ac.derived import elaborate, has_derived
+from core.ac.prop import BinOp, PBin, PCoNeg, PFalse, PNeg, PQuant, PTrue, Prop, PropError, TSym
 
 __all__ = ["SpellingWalk", "written_cuts", "spelled_goals", "fold_spelling"]
 
@@ -76,6 +76,9 @@ def _split_imp(p: Optional[Prop]):
 
 
 def _split_minus(p: Optional[Prop]):
+    """(A, B) of a spelled A - B, or of -B read as true - B."""
+    if isinstance(p, PCoNeg):
+        return PTrue(), p.body
     if isinstance(p, PBin) and p.op is BinOp.MINUS:
         return p.left, p.right
     return None, None
@@ -110,7 +113,7 @@ class SpellingWalk:
         if getattr(owner, "prop", None) is None and not isinstance(owner, (Cons, Sonc)):
             return                      # a cell has no annotation of its own to replace
         text = str(here)
-        if any(symbol in text for symbol in DERIVED_SYMBOLS):
+        if has_derived(text):
             owner.prop = text
 
     # -- what a node stands for ---------------------------------------------

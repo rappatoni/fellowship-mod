@@ -28,7 +28,7 @@ from core.ac.ast import (
 )
 from core.ac.prop import (
     BinOp,
-    PropError, PApp, PBin, PFalse, PNeg, PQuant, PSym, PTrue, Quantifier,
+    PropError, PApp, PBin, PCoNeg, PFalse, PNeg, PQuant, PSym, PTrue, Quantifier,
     SArr, SProp, SSet, SSym, TApp, TSym,
 )
 
@@ -56,6 +56,7 @@ GRAMMAR = r"""
 ?imp:       neg
           | neg _ARROW imp                      -> p_imp
 ?neg:       _NEG neg                            -> p_neg
+          | _MINUS neg                          -> p_coneg
           | papp
 ?papp:      patom
           | papp fatom                          -> p_app
@@ -235,6 +236,9 @@ class _Build(Transformer):
 
     def p_neg(self, body):
         return PNeg(body)
+
+    def p_coneg(self, body):
+        return PCoNeg(body)
 
     def p_forall(self, names, sort, body):
         return PQuant(Quantifier.FORALL, names, sort, body)

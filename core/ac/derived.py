@@ -3,7 +3,8 @@
 A derived connective is defined by a proposition over Fellowship's
 connectives (tasks.org, aida-derived-negation):
 
-- negation, ``~A := A -> false``.
+- negation, ``~A := A -> false``;
+- co-negation, its dual, ``-A := true - A`` (a ``-`` with no left operand).
 
 The wrapper keeps the derived form in its own proposition AST, where the
 user wrote it, and *elaborates* it - replaces it by its definition - in
@@ -18,19 +19,40 @@ from __future__ import annotations
 
 import re
 
-from core.ac.prop import BinOp, PApp, PBin, PFalse, PNeg, PQuant, Prop
+from core.ac.prop import BinOp, PApp, PBin, PCoNeg, PFalse, PNeg, PQuant, PTrue, Prop
 
-__all__ = ["elaborate", "elaborate_command", "written_propositions", "DERIVED_SYMBOLS"]
+__all__ = ["elaborate", "elaborate_command", "written_propositions", "has_derived",
+           "DERIVED_SYMBOLS"]
 
-#: The characters that can only stand for a derived connective in a
-#: Fellowship command; a command without any of them needs no elaboration.
+#: The characters that can only stand for negation; co-negation is a ``-``
+#: with no left operand (``has_derived``).
 DERIVED_SYMBOLS = ("~", "¬")
+
+#: What can end a left operand: a name or a first-order term, a closing
+#: bracket, a referent; after one of these a ``-`` is subtraction.
+_OPERAND_END = re.compile(r"[A-Za-z0-9_')\]]")
+
+
+def has_derived(text) -> bool:
+    """Whether ``text`` may hold a derived connective: a negation sign, or
+    a ``-`` that is not an arrow and has no left operand (co-negation).
+    Text in double quotes is not looked at."""
+    text = re.sub(r'"[^"]*"', '""', str(text or ""))
+    if any(symbol in text for symbol in DERIVED_SYMBOLS):
+        return True
+    for match in re.finditer(r"-(?!>)", text):
+        before = text[:match.start()].rstrip()
+        if not before or not _OPERAND_END.match(before[-1]):
+            return True
+    return False
 
 
 def elaborate(p: Prop) -> Prop:
     """``p`` with every derived connective replaced by its definition."""
     if isinstance(p, PNeg):
         return PBin(elaborate(p.body), BinOp.IMP, PFalse())
+    if isinstance(p, PCoNeg):
+        return PBin(PTrue(), BinOp.MINUS, elaborate(p.body))
     if isinstance(p, PBin):
         return PBin(elaborate(p.left), p.op, elaborate(p.right))
     if isinstance(p, PApp):
@@ -52,7 +74,7 @@ def elaborate_command(command: str) -> str:
     brackets, is a proposition.  A group the proposition parser cannot read
     is left as it is, and Fellowship refuses it.
     """
-    if not any(symbol in command for symbol in DERIVED_SYMBOLS):
+    if not has_derived(command):
         return command
     out = []
     i, n = 0, len(command)
@@ -124,7 +146,7 @@ def _matching_paren(text: str, start: int):
 
 
 def _elaborate_group(group: str) -> str:
-    if not any(symbol in group for symbol in DERIVED_SYMBOLS):
+    if not has_derived(group):
         return group
     from core.ac.prop import PropError
     try:

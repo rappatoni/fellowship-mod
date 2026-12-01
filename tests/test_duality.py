@@ -4,6 +4,9 @@
 1. Propositions.  A* is classically equivalent to the negation of A with
    every atom negated (checked by truth tables on random propositions), so
    A is valid exactly when A* is contradictory; and * is an involution.
+   Negation ~A (A -> false) and co-negation -A (true - A), the wrapper's
+   derived connectives, are each other's duals (tasks.org,
+   aida-derived-negation); Fellowship checks their proofs elaborated.
 2. Proof terms.  The dual of a proof of A is a refutation of A*: each proof
    below replays through Fellowship as a theorem of A, and its dual as an
    antitheorem of A* (the type oracle, core/dc/typecheck.py).
@@ -42,7 +45,9 @@ from core.ac.prop import (
     BinOp,
     PApp,
     PBin,
+    PCoNeg,
     PFalse,
+    PNeg,
     PQuant,
     Prop,
     PSym,
@@ -74,6 +79,25 @@ def _random_prop(rng: random.Random, depth: int) -> Prop:
     return PBin(_random_prop(rng, depth - 1), op, _random_prop(rng, depth - 1))
 
 
+def _random_derived_prop(rng: random.Random, depth: int) -> Prop:
+    """Like _random_prop, with negation and co-negation among the
+    connectives."""
+    if depth == 0 or rng.random() < 0.25:
+        choice = rng.random()
+        if choice < 0.1:
+            return PTrue()
+        if choice < 0.2:
+            return PFalse()
+        return PSym(rng.choice(ATOMS))
+    choice = rng.random()
+    if choice < 0.2:
+        return PNeg(_random_derived_prop(rng, depth - 1))
+    if choice < 0.4:
+        return PCoNeg(_random_derived_prop(rng, depth - 1))
+    op = rng.choice((BinOp.IMP, BinOp.MINUS))
+    return PBin(_random_derived_prop(rng, depth - 1), op, _random_derived_prop(rng, depth - 1))
+
+
 def _value(prop: Prop, valuation: dict) -> bool:
     if isinstance(prop, PTrue):
         return True
@@ -81,20 +105,33 @@ def _value(prop: Prop, valuation: dict) -> bool:
         return False
     if isinstance(prop, PSym):
         return valuation[prop.name]
+    if isinstance(prop, PNeg):                       # A -> false
+        return not _value(prop.body, valuation)
+    if isinstance(prop, PCoNeg):                     # true - A
+        return not _value(prop.body, valuation)
     left, right = _value(prop.left, valuation), _value(prop.right, valuation)
     return (not left or right) if prop.op is BinOp.IMP else (left and not right)
 
 
 RANDOM_PROPS = [_random_prop(random.Random(seed), 4) for seed in range(300)]
+RANDOM_DERIVED_PROPS = [_random_derived_prop(random.Random(seed), 4) for seed in range(300, 450)]
 
 
 def test_the_examples():
     assert str(dual_prop(Prop.parse("A->A"))) == "A-A"
     assert str(dual_prop(Prop.parse("((P->Q)->P)->P"))) == "P-(P-(Q-P))"
     assert str(dual_prop(Prop.parse("A-B->C"))) == "(C-B)->A"   # A-(B->C) in AIDA's precedence
+    assert str(dual_prop(Prop.parse("~A"))) == "-A"
+    assert str(dual_prop(Prop.parse("-A"))) == "~A"
+    assert str(dual_prop(Prop.parse("~A->B"))) == "B--A"         # B - (-A)
+    # the dual of a derived connective is the dual of its definition, elaborated
+    from core.ac.derived import elaborate
+    for text in ("~A", "-A", "~(A-B)", "-~A"):
+        prop = Prop.parse(text)
+        assert elaborate(dual_prop(prop)) == dual_prop(elaborate(prop))
 
 
-@pytest.mark.parametrize("prop", RANDOM_PROPS, ids=str)
+@pytest.mark.parametrize("prop", RANDOM_PROPS + RANDOM_DERIVED_PROPS, ids=str)
 def test_the_dual_is_the_negation_with_negated_atoms(prop):
     """A* <-> ~A[p := ~p] under every valuation: A is valid iff A* is
     contradictory, so a proof of A and a refutation of A* exist together."""
@@ -105,9 +142,17 @@ def test_the_dual_is_the_negation_with_negated_atoms(prop):
         assert _value(dual, valuation) == (not _value(prop, negated))
 
 
-@pytest.mark.parametrize("prop", RANDOM_PROPS, ids=str)
+@pytest.mark.parametrize("prop", RANDOM_PROPS + RANDOM_DERIVED_PROPS, ids=str)
 def test_the_dual_is_an_involution(prop):
     assert str(dual_prop(dual_prop(prop))) == str(prop)
+
+
+@pytest.mark.parametrize("prop", RANDOM_DERIVED_PROPS, ids=str)
+def test_the_dual_commutes_with_elaboration(prop):
+    """(A*) elaborated is (A elaborated)*: ~A and -A are duals because
+    their definitions A -> false and true - A are."""
+    from core.ac.derived import elaborate
+    assert elaborate(dual_prop(prop)) == dual_prop(elaborate(prop))
 
 
 # -- 2. proof terms ----------------------------------------------------------------
@@ -125,6 +170,14 @@ PROOFS = [
     # the constants in a stack: _T_*x in the dual (aida-replay-constants)
     ("A->(A-false)", "λx:A.(_F_*x:A)"),
     ("(B->false)->A->(A-B)", "λn:B->false.λx:A.((μ'y:B.<n:B->false||y:B*_F_>)*x:A)"),
+    # negation and co-negation, the wrapper's derived connectives: their
+    # proofs are those of their definitions, A -> false and true - A, in the
+    # shapes `tactic neg` and `tactic coneg` build
+    ("A->~~A", "λx:A.λf:~A.μz:false.<f:~A||x:A*_F_>"),
+    ("~~A->A", "λf:~~A.μa:A.<f:~~A||(λx:A.μz:false.<x:A||a:A>)*_F_>"),
+    ("~A->-A", "λn:~A.((μ'y:A.<n:~A||y:A*_F_>)*_T_)"),
+    ("-A->~A", "λp:-A.λx:A.μz:false.<p:-A||λb:A.μ'w:true.<x:A||b:A>>"),
+    ("~(A-A)", "λp:A-A.μz:false.<p:A-A||λb:A.μ'y:A.<y:A||b:A>>"),
 ]
 
 
@@ -177,13 +230,13 @@ def test_a_proof_and_its_dual_are_mirror_images(prop, proof):
         assert mirror_tokens(typed_tokens(dual, dual_text(typed))) == typed_tokens(term, typed)
 
 
-def _random_node(rng: random.Random, depth: int, context: bool):
+def _random_node(rng: random.Random, depth: int, context: bool, derived: bool = False):
     """A random syntax tree of the given kind - not necessarily well
     typed: the mirror image does not depend on typing."""
     names = ("x", "y", "a", "b")
 
     def prop():
-        return str(_random_prop(rng, 2))
+        return str((_random_derived_prop if derived else _random_prop)(rng, 2))
 
     if depth == 0 or rng.random() < 0.2:
         leaf = rng.randrange(4)
@@ -193,23 +246,31 @@ def _random_node(rng: random.Random, depth: int, context: bool):
     kind = rng.randrange(3)
     if context:
         if kind == 0:
-            return Admal(Pyh(ID(rng.choice(names)), prop()), _random_node(rng, depth - 1, True))
+            return Admal(Pyh(ID(rng.choice(names)), prop()), _random_node(rng, depth - 1, True, derived))
         if kind == 1:
-            return Mutilde(DI(rng.choice(names)), prop(), _random_node(rng, depth - 1, False),
-                           _random_node(rng, depth - 1, True))
-        return Cons(_random_node(rng, depth - 1, False), _random_node(rng, depth - 1, True))
+            return Mutilde(DI(rng.choice(names)), prop(), _random_node(rng, depth - 1, False, derived),
+                           _random_node(rng, depth - 1, True, derived))
+        return Cons(_random_node(rng, depth - 1, False, derived), _random_node(rng, depth - 1, True, derived))
     if kind == 0:
-        return Lamda(Hyp(DI(rng.choice(names)), prop()), _random_node(rng, depth - 1, False))
+        return Lamda(Hyp(DI(rng.choice(names)), prop()), _random_node(rng, depth - 1, False, derived))
     if kind == 1:
-        return Mu(ID(rng.choice(names)), prop(), _random_node(rng, depth - 1, False),
-                  _random_node(rng, depth - 1, True))
-    return Sonc(_random_node(rng, depth - 1, True), _random_node(rng, depth - 1, False))
+        return Mu(ID(rng.choice(names)), prop(), _random_node(rng, depth - 1, False, derived),
+                  _random_node(rng, depth - 1, True, derived))
+    return Sonc(_random_node(rng, depth - 1, True, derived), _random_node(rng, depth - 1, False, derived))
 
 
 @pytest.mark.parametrize("seed", range(400))
 def test_random_trees_and_their_duals_are_mirror_images(seed):
     rng = random.Random(seed)
     node = _random_node(rng, 5, context=bool(seed % 2))
+    assert mirror_tokens(node_tokens(node)) == node_tokens(dual_term(node))
+
+
+@pytest.mark.parametrize("seed", range(400, 550))
+def test_random_trees_with_derived_connectives_are_mirror_images(seed):
+    """As above, with ~ and - in the binders' propositions."""
+    rng = random.Random(seed)
+    node = _random_node(rng, 5, context=bool(seed % 2), derived=True)
     assert mirror_tokens(node_tokens(node)) == node_tokens(dual_term(node))
 
 
@@ -233,11 +294,30 @@ def _random_fo_prop(rng: random.Random, depth: int, bound: tuple) -> Prop:
                 _random_fo_prop(rng, depth - 1, bound))
 
 
+def _random_fo_derived_prop(rng: random.Random, depth: int, bound: tuple) -> Prop:
+    """Like _random_fo_prop, with negation and co-negation."""
+    if depth > 0 and rng.random() < 0.3:
+        cls = rng.choice((PNeg, PCoNeg))
+        return cls(_random_fo_derived_prop(rng, depth - 1, bound))
+    if depth == 0 or rng.random() < 0.2:
+        if rng.random() < 0.1:
+            return rng.choice((PTrue(), PFalse()))
+        return PApp(PSym(rng.choice(("P", "Q"))), TSym(rng.choice(bound + ("c",))))
+    if rng.random() < 0.35:
+        name = f"x{len(bound)}"
+        return PQuant(rng.choice((Quantifier.FORALL, Quantifier.EXISTS)), (name,), SSym("S"),
+                      _random_fo_derived_prop(rng, depth - 1, bound + (name,)))
+    return PBin(_random_fo_derived_prop(rng, depth - 1, bound), rng.choice((BinOp.IMP, BinOp.MINUS)),
+                _random_fo_derived_prop(rng, depth - 1, bound))
+
+
 def _fo_value(prop: Prop, domain, model: dict, env: dict) -> bool:
     if isinstance(prop, PTrue):
         return True
     if isinstance(prop, PFalse):
         return False
+    if isinstance(prop, (PNeg, PCoNeg)):            # A -> false, true - A
+        return not _fo_value(prop.body, domain, model, env)
     if isinstance(prop, PApp):
         name = str(prop.arg)
         return (prop.pred.name, env.get(name, model["c"])) in model["true"]
@@ -262,9 +342,11 @@ def _models():
 
 MODELS = list(_models())
 RANDOM_FO_PROPS = [_random_fo_prop(random.Random(1000 + seed), 4, ()) for seed in range(150)]
+RANDOM_FO_DERIVED_PROPS = [_random_fo_derived_prop(random.Random(2000 + seed), 4, ())
+                           for seed in range(100)]
 
 
-@pytest.mark.parametrize("prop", RANDOM_FO_PROPS, ids=str)
+@pytest.mark.parametrize("prop", RANDOM_FO_PROPS + RANDOM_FO_DERIVED_PROPS, ids=str)
 def test_the_first_order_dual_is_the_negation_with_negated_atoms(prop):
     """A* <-> ~A[p := ~p] in every model over domains of one and two
     elements (negating an atom: complementing its extension)."""

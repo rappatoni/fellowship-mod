@@ -220,3 +220,88 @@ def test_the_migration_tool_rewrites_elim_on_a_negation(prover, tmp_path):
     assert [(old, new) for _span, old, new in changes] == [("elim", "tactic neg")] * 3
     migrated = migrate_negation.rewrite(text, changes)
     assert refusals(check(prover, migrated)) == []
+
+
+# -- co-negation, -A := true - A --------------------------------------------
+
+from core.ac.derived import has_derived              # noqa: E402
+from core.ac.prop import PCoNeg                       # noqa: E402
+from core.dc.tactics import _goal_list, focused_goal, run_tactic   # noqa: E402
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("-A", "true-A"),
+    ("A - -B", "A-(true-B)"),
+    ("-A -> B", "(true-A) -> B"),
+    ("-~A", "true-A -> false"),           # - binds more loosely than ->
+    ("A - B", "A-B"),
+])
+def test_co_negation_is_elaborated(text, expected):
+    assert elaborate(Prop.parse(text)).to_command() == expected
+
+
+def test_a_minus_without_left_operand_is_co_negation():
+    assert isinstance(Prop.parse("-A"), PCoNeg)
+    assert canonical_prop("-A") == canonical_prop("true - A")
+    for text, derived in (("A - B", False), ("cut (-A) x.", True), ("declare f : N -> N.", False),
+                          ("(A - -B)", True), ("P[x]-Q", False), ('"-A"', False)):
+        assert has_derived(text) is derived, text
+    assert elaborate_command("cut (-A) x.") == "cut (true-A) x."
+
+
+def test_tactic_coneg_proves_and_refutes_a_co_negation(prover):
+    report = check(prover, "lk.\n" + HEAD + "argument ca : (-A).\ntactic coneg.\nby default.\ndixi.\n"
+                   "counterargument r : (-A).\ntactic coneg x.\naxiom a.\ndixi.\n")
+    assert refusals(report) == []
+    assert prover.get_argument("ca").conclusion == "-A"
+    assert "*_T_" in term_of(prover, "ca")                     # e*_T_
+    assert "λx:A.μ'H1:true.<a:A||x:A>" in term_of(prover, "r")  # λ̄x:A.μ̃z:true.<a||x>
+
+
+def test_elim_on_a_co_negation_is_refused(prover):
+    report = check(prover, "lk.\n" + HEAD + "argument ca : (-A).\nelim.\ndixi.\n")
+    (_text, message), = refusals(report)
+    assert "`tactic coneg` proves it" in message
+
+
+def _metas(state):
+    return [focused_goal({"goals": [g], "current-goal-index": 1})["meta"] for g in _goal_list(state)]
+
+
+@pytest.mark.parametrize("tactic, written, elaborated", [
+    ("tactic neg", "~A", "A->false"), ("tactic coneg", "-A", "true-A")])
+@pytest.mark.parametrize("side", ["rhs", "lhs"])
+@pytest.mark.parametrize("cuts", [
+    ["cut (B) w.", "next.", "cut (C) v.", "next.", "cut ({p}) x."],
+    ["cut ({p}) x.", "next.", "cut (B) w.", "next.", "cut (C) v."],
+    ["cut (B) w.", "next.", "cut ({p}) x.", "next.", "cut (C) v."],
+    ["cut (B) w.", "cut ({p}) x."],
+    ["cut (B) w.", "next.", "cut (C) v.", "cut (D) u.", "cut ({p}) x."],
+])
+def test_a_wrapper_tactic_leaves_the_goals_as_one_fellowship_tactic(prover, tactic, written,
+                                                                   elaborated, side, cuts):
+    """Fellowship reverses the goals before the focused one at every tactic
+    (tactics.ml, split_list).  A wrapper tactic is several Fellowship steps,
+    and leaves the goals as one would: its goals in place of the focused
+    one, the goals before it reversed, the goals after it as they were."""
+    prover.send_command("declare A, B, C, D, E : bool.")
+    state = prover.send_command("theorem t : (E).")
+    for command in cuts:
+        state = prover.send_command(command.format(p=written))
+    for _ in range(len(_goal_list(state))):
+        goal = focused_goal(state)
+        if goal["prop"] == elaborated and goal["side"] == side:
+            break
+        state = prover.send_command("next.")
+    else:
+        prover.send_command("discard theorem.")
+        pytest.skip("no such goal in this shape")
+    before = _metas(state)
+    k = int(state["current-goal-index"])
+    target, goals_before, goals_after = before[k - 1], before[:k - 1], before[k:]
+    state = run_tactic(tactic, lambda c: prover.send_command(c), state, minimal=False)
+    after = _metas(state)
+    new = [m for m in after if m.startswith(target + ".")]
+    prover.send_command("discard theorem.")
+    assert after == list(reversed(goals_before)) + new + goals_after
+    assert after[int(state["current-goal-index"]) - 1] in new        # focused on what it leaves

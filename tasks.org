@@ -13660,7 +13660,7 @@ antitheorem; 1032 passed. Suite (=pytest -n auto tests=): 3856 passed,
 :ICK:            2
 :EFFORT:         6:00
 :DEFERRALS:      0
-:OUTCOME:        Fellowship never sees a primitive negation: the wrapper unfolds ~A to A -> false before anything reaches the prover, and keeps ~A and its dual, the co-negation =A := true - A, as derived connectives in its own proposition AST, the user's spelling preserved; the dualizer and the mirror rendering cover both.
+:OUTCOME:        Fellowship never sees a primitive negation: the wrapper elaborates ~A to A -> false before anything reaches the prover, and keeps ~A and its dual, the co-negation -A := true - A, as derived connectives in its own proposition AST, the user's spelling preserved; the dualizer and the mirror rendering cover both.
 :VERIFY:         A fixture with ~ in declarations, conclusions and cut formulas replays with Fellowship's ~ unused; ~A and A -> false are one statement in the document graph; tests/test_duality.py covers ~ and =, Fellowship checking the duals; the special handling of primitive negation (the neg-elim shortcut, the self-closing falsum, is_primitive_negation_prop) is gone or justified; the suite passes.
 :END:
 
@@ -13780,9 +13780,9 @@ Working environment:
   decided per goal, from the user's spelling.
 - =~= and the co-negation are built in for now; a declaration syntax
   waits for the module system ([[id:aida-module-system]]).
-- The written form of co-negation is open to a better proposal than ~=A~
-  (proposed: =-A=, i.e. =true - A= with =true= left out, as =~A= is
-  =A -> false= with =false= left out; not yet implemented).
+- The written form of co-negation is =-A= (proposed in place of ~=A~ and
+  accepted 2026-12-01): =true - A= with =true= left out, as =~A= is
+  =A -> false= with =false= left out; a =-= with no left operand.
 - User text that writes =A -> false= keeps that spelling; it is not
   displayed as =~A=.
 - Tests that pin terms and renderings stay broken until they are fixed
@@ -13793,7 +13793,8 @@ Working environment:
 
 *** Progress (2026-12-01, branch superdeduction)
 
-Steps 1-4 of the working notes, step 5 (co-negation) and 6 not started.
+Steps 1-5 of the working notes (step 5 below, "Co-negation"); step 6
+not started.
 - Elaboration: core/ac/derived.py (the table; =elaborate=,
   =elaborate_command=, =written_propositions=); both write points of
   wrap/prover.py elaborate every command, and a command still holding a
@@ -13850,6 +13851,54 @@ its sub-tactics); seven tw2fspy fixtures no longer match their generator;
 the tweety-aida and scasp-aida packages generate =elim= on =~= and need
 the same migration; lesson 16 of docs/minicourses/minicourse-sharing.org
 teaches the two-spellings fallback, which is gone.
+
+Corrections and follow-ups (2026-12-01, later):
+- The finding about tweety-aida and scasp-aida above was wrong: neither
+  writes tactic steps.  scasp-aida writes proof terms, tweety-aida
+  registers arguments by their terms; both write =~= in propositions,
+  which the wrapper elaborates.  But tweety-aida's hammer applied a strict
+  rule concluding =~X= in the shape of Fellowship's former negation rule,
+  =μ'y:X.<μth:~X.<r||...*th>||μ'h:~X.<h||y*_F_>>=, and so did not hold
+  "no producer writes the old shape" (Retired, above): with the
+  discipline's exemption gone the hammer's counterargument was refused
+  (tests/test_aspic.py, test_hammer_on_the_penguin).  Fixed on the
+  tweety-aida branch =derived-negation=: the short shape
+  =μ'y:X.<r||...*y*_F_>= for =~X= as for =X -> false=.  That branch goes
+  with this one: master still needs AIDA's main.
+- Test suites against this branch (PYTHONPATH and ACDC_FSP at it):
+  scasp-aida fails the same 7 tests as against AIDA's main (its minicourse,
+  lessons 3, 5, 6; not looked into), 107 pass; tweety-aida, branch
+  =derived-negation=, 37 passed (against AIDA's main, master: 37 passed).
+- Lesson 16 of docs/minicourses/minicourse-sharing.org rewritten for the
+  derived negation: the two spellings are one proposition for Fellowship,
+  the fallback and why it went; exercises 2 and 3 and their solutions
+  updated (checked: with =r= written =(Q -> false) -> P= the labels and
+  the two replays are as before).
+
+*** Co-negation (2026-12-01, branch superdeduction)
+
+- =-A := true - A=: =PCoNeg= in core/ac/prop.py, a =-= with no left
+  operand in core/ac/syntax.py, elaborated by core/ac/derived.py
+  (=has_derived= finds it in a command); =dual_prop=: (~A)* = -(A*),
+  (-A)* = ~(A*); the mirror rendering covers both; prose renders =-A=
+  (template key =-~=).
+- =tactic coneg=, the dual of =tactic neg=: proving =-A= builds =e*_T_=
+  (=elim. next. idtac. elim.=), refuting it =λ̄x:A.μ̃z:true.<t||x>= (=elim
+  x. idtac. cut (A) z. next. idtac. axiom x.=); the same in every logic.
+  =elim= on a goal written =-A= is refused.  Enrichment types an =e*_T_=
+  in no command =true - A=.
+- Both tactics leave the goals as one Fellowship tactic would (its goals
+  in place of the focused one, the goals before it reversed): checked for
+  both sides and five goal shapes.
+
+Evidence: tests/test_duality.py extended (2207 passed): 150 random
+propositions and 100 random first-order ones with ~ and - checked by
+truth tables and models, the dual commuting with elaboration; five proofs
+with ~ and - (in the shapes the two tactics build) replayed through
+Fellowship, each as a theorem and its dual as an antitheorem; 150 random
+trees with ~ and - and their duals mirror images.
+tests/test_derived_connectives.py: elaboration, both tactics, the
+refusals, the goal order.
 
 ** DONE Extend the duality and the mirror syntax to negation and first-order logic
 CLOSED: [2026-12-01 Tue]

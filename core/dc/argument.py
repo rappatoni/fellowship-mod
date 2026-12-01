@@ -645,9 +645,9 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
     def _uses_derived(self, instructions) -> bool:
         """Whether this argument can meet a derived connective the user
         wrote: in its conclusion, its steps, or the declarations."""
-        from core.ac.derived import DERIVED_SYMBOLS
+        from core.ac.derived import has_derived
         texts = [str(self.conclusion or "")] + [str(i) for i in instructions or ()]
-        if any(symbol in text for text in texts for symbol in DERIVED_SYMBOLS):
+        if any(has_derived(text) for text in texts):
             return True
         doc = getattr(self.prover, "doc", None)
         return bool(getattr(doc, "written", None))
@@ -656,6 +656,7 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
         """Give the term Fellowship returned, and its open sites, the
         user's spelling back: ``~A`` where the user wrote it, which
         Fellowship sees and prints as ``A -> false`` (core/dc/spelling.py)."""
+        from core.ac.derived import has_derived
         from core.dc.spelling import fold_spelling
         goals = fold_spelling(self.body, self.conclusion,
                               getattr(self.prover, "declarations", {}), instructions)
@@ -664,7 +665,7 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
                 spelled = goals.get(str(meta))
                 if spelled is not None and isinstance(info, dict):
                     text = str(spelled)
-                    if text != info.get("prop") and any(c in text for c in "~¬"):
+                    if text != info.get("prop") and has_derived(text):
                         info["prop"] = text
 
     def run_tactic(self, state, instr: str, send=None):
@@ -684,15 +685,16 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
         """RuleRefused if the focused goal of ``state`` is a derived
         connective as the user wrote it: ``elim`` decomposes Fellowship's
         connectives, a derived one has its own tactic."""
-        from core.ac.prop import PNeg
+        from core.ac.prop import PCoNeg, PNeg
         from core.dc.spelling import spelled_goals
         from core.dc.tactics import focused_goal
         goal = focused_goal(state)
         text = state.get("proof-term") if isinstance(state, dict) else None
         if goal is None or not text:
             return
-        if "false" not in str(goal.get("prop") or ""):
-            return                              # no negation, elaborated or not, at the goal
+        reported = str(goal.get("prop") or "")
+        if "false" not in reported and "true" not in reported:
+            return                              # no derived connective, elaborated, at the goal
         try:
             from core.ac.resolve import resolve
             body = ProofTermTransformer().transform(
@@ -702,21 +704,23 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
             return                              # an unreadable term decides nothing here
         spelled = spelled_goals(body, self.conclusion, getattr(self.prover, "declarations", {}),
                                 instructions).get(str(goal["meta"]))
-        if isinstance(spelled, PNeg):
+        if isinstance(spelled, (PNeg, PCoNeg)):
             side = "proves" if goal["side"] == "rhs" else "refutes"
+            what, tactic = (("a negation", "neg") if isinstance(spelled, PNeg)
+                            else ("a co-negation", "coneg"))
             raise RuleRefused(
-                f"`{instr}`: the goal is {spelled}, a negation, and `tactic neg` {side} it; "
+                f"`{instr}`: the goal is {spelled}, {what}, and `tactic {tactic}` {side} it; "
                 f"`elim` applies to Fellowship's connectives only")
 
     def _as_written(self, reported: str) -> str:
         """The conclusion Fellowship reports, or the conclusion as written
         where the two are the same statement: Fellowship reports a derived
         connective elaborated (core/ac/derived.py)."""
-        from core.ac.derived import DERIVED_SYMBOLS
+        from core.ac.derived import has_derived
         from core.ac.prop import Prop
         from core.dc.debate_graph import canonical_prop
         written = self.conclusion
-        if not written or not any(symbol in written for symbol in DERIVED_SYMBOLS):
+        if not written or not has_derived(written):
             return reported
         try:
             if canonical_prop(written) == canonical_prop(reported):
