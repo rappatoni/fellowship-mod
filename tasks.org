@@ -13680,11 +13680,95 @@ A first, simple version of the harness:
 - Duality: dual(~A) = =A*, dual(=A) = ~A*.
 - By-product: the derived rules "a refutation of C gives a proof of ~C,
   and back" are the negation bridge (the BACKLOG task on implication
-  edges, transposal closure and the negation bridge).
+  edges, transposal closure and the negation bridge,
+  [[id:aida-strict-layer]]).
 
 Open: whether derived connectives get a declaration syntax at once
-(S8's =rule ... :== ...=) or ~ and = are built in for the first version;
+(S8's =rule r : P := φ=) or ~ and = are built in for the first version;
 the written form of co-negation (=A, as the author suggested).
+
+*** Working notes for the agent that takes this task (2026-12-01)
+
+Where it starts. Branch =superdeduction=, worktree
+=../fellowship-mod-superdeduction=, based on branch =mirror-fo= (not yet
+on main), which has what this task builds on:
+- core/ac/duality.py: =dual_prop= (atoms self-dual; -> and -, true and
+  false, forall and exists swap) and =dual_term= (a term becomes a
+  context and back; all propositional and first-order constructors).
+  =DualityNotSupported= refuses =PNeg= today.
+- pres/mirror.py: =render X mirror=; contexts read right to left; a
+  proposition is one token (=PropToken=) whose mirror image is its dual;
+  =MirrorNotSupported= refuses negation today.
+- tests/test_duality.py (1492 tests): the three checks this task must
+  extend to ~ and = - (1) semantics: A* against ~A[p := ~p] by truth
+  tables and finite models; (2) Fellowship: each proof replays as a
+  theorem and its dual as an antitheorem (core/dc/typecheck.py,
+  =typecheck=); (3) the mirror certificate on proofs and random trees.
+  [[id:aida-mirror-rendering]], [[id:aida-mirror-negation-fo]],
+  [[id:aida-replay-constants]] record how they came about.
+
+Where negation lives today (2026-12-01; check again before relying on
+it):
+- The proposition AST: =PNeg= in core/ac/prop.py, read by
+  core/ac/syntax.py, core/ac/resolve.py, core/dc/matching.py,
+  core/dc/debate_graph.py (=canonical_prop= at the top: the graph's node
+  identity), pres/decorations.py, pres/mirror.py. What goes to
+  Fellowship is printed by core/ac/prop_render.py (=prop_to_command=).
+- The special handling of Fellowship's primitive ~, which should go or
+  be justified once ~ never reaches the prover:
+  core/ac/instructions.py - =is_primitive_negation_prop=,
+  =is_falsum_prop=, =_collect_autoclosed_falsum= (a falsum that ~-elim
+  discharges), the neg-elim scaffold shortcut in =visit_Mu=,
+  =_is_negation_elim_wrapper=; core/dc/discipline.py (the argument
+  discipline exempts the neg-elim wrapper); core/dc/debate_graph.py
+  around =is_primitive_negation_prop= (the negation cell). Their history:
+  [[id:aida-replay-neg-elim-shortcut]], [[id:aida-negation-cell-horn]],
+  [[id:aida-unfold-negation-binder-capture]].
+- 48 scripts under tests/ use ~; eval/ and lib/ have more. Their
+  verdicts must not change.
+
+Superdeduction background: lesson S8 of
+docs/minicourses/minicourse-superdeduction.org (AI-drafted, awaiting the
+author's review; its AC/DC connections are proposals, not decisions) and
+[[id:aida-tactic-registration]] (the open design of wrapper-side proof
+steps). This task is the first, simplest step towards both: fixed
+definitions, no computed super rules.
+
+A possible order, each step verified before the next:
+1. Unfolding on the way to Fellowship (=prop_to_command= and wherever
+   propositions are sent): ~A as A -> false. Run the suite; any verdict
+   or term that changes is a finding to report, not to paper over.
+2. One statement in the graph: =canonical_prop= compares ~A and
+   A -> false unfolded. Check that the 48 scripts' graphs and verdicts
+   are unchanged or the change is explained.
+3. Reading back: Fellowship's terms carry A -> false; fold to ~A only
+   where the user wrote ~ (the argument's own text, the declarations).
+4. Retire or justify the primitive-negation special cases above.
+5. Co-negation =A := true - A in the AST, parser and printer; =dual_prop=
+   (~A)* = =A*, (=A)* = ~A*; the mirror rendering; the three checks of
+   tests/test_duality.py for both.
+6. The negation bridge as derived rules: only after the author has
+   agreed how it relates to [[id:aida-strict-layer]].
+
+Ask the author before deciding (do not guess): the declaration syntax
+question above; the written form of co-negation; whether user text that
+writes A -> false should display as ~A; and any verdict that changes.
+
+Working environment:
+- The shell's =ACDC_FSP= points at the main checkout's Fellowship. Run
+  everything here with =ACDC_FSP=$PWD/wrap/fellowship/fsp=, or the
+  tests use another checkout's prover.
+- The venv is set up (=.venv=, uv, Python 3.12). Suite:
+  =ACDC_FSP=$PWD/wrap/fellowship/fsp .venv/bin/pytest -q -n auto tests=
+  (4316 passed, 20 skipped, 5 xfailed at the start). After an OCaml
+  change: =make -C wrap/fellowship=, then the suite.
+- AGENTS.md and CLAUDE.md apply, in particular: AIDA's own design, not
+  ASPIC+ or another framework, as reason or yardstick; preserve unrelated
+  changes; no push, merge or change to main without the author's
+  approval; record evidence before marking anything DONE.
+- Other work goes on at the same time in =../fellowship-mod-graph-root=
+  (renderings, off main) and =../fellowship-mod-iris= (the IRIS
+  experiment). Do not touch those worktrees or the main checkout.
 
 ** DONE Extend the duality and the mirror syntax to negation and first-order logic
 CLOSED: [2026-12-01 Tue]
