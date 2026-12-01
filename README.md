@@ -32,7 +32,7 @@ The current codebase supports:
   skeptical or credulous, call-by-name or call-by-value
 - natural-language rendering styles: `argumentation`, `dialectical`,
   `intuitionistic`, `vanilla`, `pruefschema` (German check list) and
-  `checklist` (its English counterpart)
+  `checklist` (its English counterpart), and the `mirror` syntax
 - acceptance-tree export through Graphviz (with DOT fallback), coloured by
   the grounded labels
 - sessions and documents, a service layer for programs, whole-document
@@ -1324,6 +1324,14 @@ a classical principle.
 - `vanilla`
 - `pruefschema`: a German check list (*Prüfschema*)
 - `checklist`: the same check list in English
+- `mirror`: the proof term with its contexts mirrored, read right to left
+  (`pres/mirror.py`): `λx:A.μα:A.<x||α>` proves `A->A`, its dual
+  `<α||x>.A:αμ.A:xλ` refutes `A-A`, and the two are mirror images, so the
+  direction of reading tells a μ from a μ̃ and a λ from a λ̄.
+  Propositions are written with `->` and `-` at one precedence. The
+  duality behind it is `core/ac/duality.py`, which `tests/test_duality.py`
+  checks against Fellowship. Propositional constructors only, without
+  negation, for now.
 
 The two check-list styles phrase an owed site by its label once the term
 is evaluated: `not established:` / `Prüfung fehlgeschlagen:` (OUT),

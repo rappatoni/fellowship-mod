@@ -152,7 +152,7 @@ REFINE_VERBS = ("refine", "prove", "argue", "refute", "dispute")
 VERBS = ("attack", "rebut", "undermine", "undercut", "support", "buttress", "reinforce", "undergird")
 TERM_SELECTORS = ("registered", "enriched", "unfolded", "normal", "evaluated")
 RENDER_STYLES = ("argumentation", "dialectical", "intuitionistic", "vanilla", "pruefschema",
-                 "checklist")
+                 "checklist", "mirror")
 PROJECTIONS = ("out", "tou", "sub", "bus", "attacker", "regatta")
 
 _NAME = r"[^\s:()]+"

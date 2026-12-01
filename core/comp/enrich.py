@@ -412,7 +412,10 @@ class PropEnrichmentVisitor(ProofTermVisitor):
         with self._bound(node.id.id.name, node.id.prop):
             node = super().visit_Admal(node)
         if node.prop is None and node.id.prop and node.context.prop:
-            node.prop = self._mk_minus(node.id.prop, node.context.prop)
+            # λ̄α:B.e refutes A - B, e refuting A (Fellowship's Left Minus,
+            # tactics.ml: Lambda' (x, b, ...) on BProp (a, Minus, b)): the
+            # body's statement minus the binder's.
+            node.prop = self._mk_minus(node.context.prop, node.id.prop)
         return node
 
     def visit_Cons(self, node: Cons):

@@ -13556,6 +13556,104 @@ Evidence (branch render-double-and): the new test passes (2 cases) and
 fails with the old pres/nl.py. Suite (=pytest -n auto tests=): 2824
 passed, 20 skipped, 5 xfailed.
 
+** DONE Reinstate the mirror rendering, certified by a dualizer
+CLOSED: [2026-12-01 Tue]
+:PROPERTIES:
+:ID:             aida-mirror-rendering
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         4:00
+:DEFERRALS:      0
+:OUTCOME:        =render X mirror= writes a proof term with its contexts mirrored (read right to left, binders on the right), so that the rendering of a context is exactly the mirror image of the rendering of its dual term up to the orientation of the symbols; a dualizer for propositions and proof terms (core/ac/duality.py) is the reference.
+:VERIFY:         tests/test_duality.py: the dual of a proposition is classically the negation with negated atoms (truth tables, 300 random propositions) and an involution; the dual of each proof replays through Fellowship as an antitheorem of the dual proposition, the proof itself as a theorem; a term and its dual are mirror images for the proofs, their duals and 400 random syntax trees; the suite passes.
+:END:
+
+Asked by the author 2026-12-01, to tie down the semantics of a
+symmetrical natural-language rendering: the refutation side read right
+to left with the dual verbs. The old mirror renderer (pres/mirror.py,
+styles =mirror= and =mirror-tree=) was removed on 2026-08-13 (485bcb9)
+because its test had been red since a9486a2, an unfinished layout
+change; its last green state is 30c92ee. It was rewritten, without the
+tree layout.
+
+Done:
+- core/ac/duality.py: =dual_prop= (atoms self-dual, =(A->B)* = B*-A*=,
+  =(A-B)* = B*->A*=, =true= and =false= swapped) and =dual_term= (a
+  term becomes a context and back, a variable keeping its name:
+  =λx:A.t= and =λ̄x:A*.t*=, =μα:A.<t||e>= and =μ̃α:A*.<e*||t*>=, the stack
+  and the subtraction introduction, the sites and delegations).
+- pres/mirror.py: each constructor rendered by a rule of its own, not
+  by the dualizer; contexts carry their binders on the right. ->
+  and - stand at one precedence (-> to the right, - to the left), since
+  AIDA's precedence (- looser) is not mirror symmetric: =A-B->C=
+  would mirror to =C-(B->A)=. =render X mirror= (wrap/service.py), with
+  a refusal for =render ... shared mirror=.
+- The dualizer found a bug in the enrichment: a co-abstraction
+  =λ̄α:B.e= was typed =B - A= instead of =A - B= (core/comp/enrich.py,
+  Fellowship's Left Minus). Terms from Fellowship carry their
+  propositions, so it showed only on terms built without them.
+
+Evidence (branch mirror-renderer): tests/test_duality.py, 1030 passed;
+before the enrichment fix the duals of Peirce's law and of
+=((A->B)->C)->B->C= were refused by Fellowship ("This is not
+trivial"). Your examples: =λx:A.μa:A.<x||a>:A->A= and
+=A-A:<a||x>.A:aμ.A:xλ=; Peirce's law and
+=P-(P-(Q-P)):<(<a||x>.Q:bμ.P:xλ)*a||f>.P:aμ.P-(Q-P):fλ=. Suite
+(=pytest -n auto tests=): 3854 passed, 20 skipped, 5 xfailed.
+
+** BACKLOG Replay terms with the constants _T_ and _F_ in every position
+:PROPERTIES:
+:ID:             aida-replay-constants
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      no
+:URGENT:         no
+:EISENHOWER:     Q4
+:ICK:            2
+:EFFORT:         2:00
+:DEFERRALS:      0
+:OUTCOME:        A term with true's constructor heading a stack (=_T_*x=) is read back as a proof term, and the tactic generator encodes =μ̃y:B.<n||y*_F_>= (a refutation of B through n : B -> false) so that Fellowship replays it.
+:VERIFY:         The two SYNTAX_ONLY proofs of tests/test_duality.py replay through Fellowship, the originals as theorems and their duals as antitheorems; the suite passes.
+:END:
+
+Found 2026-12-01 with the dualizer ([[id:aida-mirror-rendering]]). The
+dual of =λx:A.(_F_*x)= has the stack =_T_*x=, which core/ac/resolve.py
+reads as an undeclared first-order function =_T_= applied to =x=. For
+=μ̃y:B.<n||y*_F_>= the generator emits =cut (B -> false) y=, naming a
+cut on =B -> false= after =y : B=, and Fellowship refuses the original
+proof already.
+
+** BACKLOG Extend the duality and the mirror syntax to negation and first-order logic
+:PROPERTIES:
+:ID:             aida-mirror-negation-fo
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            3
+:EFFORT:         4:00
+:DEFERRALS:      0
+:OUTCOME:        A design, agreed with the author, of the dual of ~A and of the quantifiers with their proof-term constructors, and of their mirror syntax, implemented with the certificate of [[id:aida-mirror-rendering]].
+:VERIFY:         tests/test_duality.py covers negation and the quantifiers with the same three checks.
+:END:
+
+Open questions (2026-12-01): Fellowship proves ~A with a lambda and
+refutes it with a stack ending in =_F_=, so the dual of a proof of ~A is
+a co-abstraction refuting =true - A*=, not a refutation of =~A*=: either
+~A is read as =A -> false= throughout, or the dual needs a connective of
+its own. For the quantifiers, =forall x:S, P= has no mirror image in
+AIDA's syntax (=P ,S:x forall=); the dual pairs are clear (the forall
+introduction and the exists elimination, the exists introduction and
+the forall elimination), the written form is not.
+
 ** BACKLOG Remove the recursion-depth limit from term traversals
 :PROPERTIES:
 :ID:             aida-deep-term-recursion

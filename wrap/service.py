@@ -507,14 +507,22 @@ class HammerReport:
 #: (aida-unfold-entrypoints).
 TERM_SELECTORS = ("registered", "enriched", "unfolded", "normal", "evaluated")
 RENDER_STYLES = ("argumentation", "dialectical", "intuitionistic", "vanilla", "pruefschema",
-                 "checklist")
+                 "checklist", "mirror")
 MODES = ("skeptical", "credulous")
 SEMANTICS = ("grounded", "complete", "preferred", "stable")
 BASES = ("cbn", "cbv")
 
 
 def render_term(term, style: str, declarations=None, decorations=None) -> str:
-    """A term in one of the natural-language styles (pres/nl.py)."""
+    """A term in one of the natural-language styles (pres/nl.py), or in the
+    mirror syntax (pres/mirror.py: contexts read right to left)."""
+    if style.strip().lower() == "mirror":
+        from pres.mirror import MirrorNotSupported, render
+        try:
+            return render(term)
+        except MirrorNotSupported as e:
+            raise InvalidRequest(f"render mirror: {e}; the mirror syntax covers the "
+                                 f"propositional constructors only, without negation.")
     from pres.nl import pretty_natural
     sem = render_semantics(style)
     return pretty_natural(term, sem, declarations=declarations or {}, decorations=decorations or {})
@@ -2179,6 +2187,9 @@ class Service:
             raise UnfoldRefused(str(e), stage="debate", cause=e)
         if style is None:
             return Rendering(target, "shared", None, "the shared debate", shared.to_text(tree=True))
+        if style.strip().lower() == "mirror":
+            raise InvalidRequest("render ... shared mirror: the shared form has no mirror rendering "
+                                 "yet; render the argument itself in the mirror syntax.")
         sem = render_semantics(style)
         context = {"declarations": s.declarations, "decorations": s.decorations}
         lines = [pretty_natural(root, sem, **context)]
