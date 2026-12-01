@@ -1152,7 +1152,7 @@ declare conrad : person.
 declare father : person -> person.
 declare rich, happy : person -> bool.
 """
-    h = ("argument h : rich [father conrad] - ~happy [father conrad].\nelim.\nelim.\n"
+    h = ("argument h : rich [father conrad] - ~happy [father conrad].\nelim.\ntactic neg.\n"
          "by default.\nnext.\ndixi.\n")
     for gen, expected in (("argument gen : rich [?x].\nby default.\ndixi.\n", "value"), ("", "open")):
         prover, svc, report = session(head + gen + h)

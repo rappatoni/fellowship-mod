@@ -28,7 +28,7 @@ by default.
 next.
 elim.
 axiom layseggs.
-elim.
+tactic neg.
 axiom.
 dixi.
 counterargument r4 : (Mammal).
@@ -37,6 +37,6 @@ by default.
 next.
 elim.
 axiom hasbill.
-elim.
+tactic neg.
 axiom.
 dixi.

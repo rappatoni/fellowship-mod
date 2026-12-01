@@ -14,11 +14,11 @@ argument a_farmer_has_a_donkey : [!a:iota, !b:iota] exists x:iota, exists y:iota
 elim [!a].
 elim [!b].
 elim.
-elim.
+tactic neg.
 by default.
 next.
 elim.
-elim.
+tactic neg.
 by default.
 next.
 by default.
@@ -32,11 +32,11 @@ argument he_bites_it : [?c:iota, ?d:iota] exists x:iota, exists y:iota, farmer [
 elim [?c].
 elim [?d].
 elim.
-elim.
+tactic neg.
 by default.
 next.
 elim.
-elim.
+tactic neg.
 next.
 next.
 dixi.

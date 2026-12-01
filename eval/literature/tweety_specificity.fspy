@@ -28,6 +28,6 @@ by default.
 next.
 elim.
 axiom penguin.
-elim.
+tactic neg.
 axiom.
 dixi.

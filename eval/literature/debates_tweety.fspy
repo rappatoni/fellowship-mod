@@ -24,7 +24,7 @@ by default.
 next.
 elim.
 axiom penguin.
-elim.
+tactic neg.
 axiom.
 dixi.
 # exception: the rule "birds fly" does not apply to a penguin.
@@ -35,7 +35,7 @@ axiom penguin_exception.
 elim.
 axiom penguin.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.
 # A closed debate that hears only the rebuttal: the contest stays open.

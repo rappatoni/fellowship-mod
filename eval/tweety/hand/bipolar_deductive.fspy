@@ -46,6 +46,6 @@ axiom att_x_c_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.

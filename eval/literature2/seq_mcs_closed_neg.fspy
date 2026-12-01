@@ -37,7 +37,7 @@ next.
 elim.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.
 counterargument att_p : (P).
@@ -45,12 +45,12 @@ cut (P -> ~Q) th.
 next.
 elim.
 axiom th.
-elim.
+tactic neg.
 next.
 dixi.
 counterargument att_r : (P -> ~Q).
 elim.
 next.
-elim.
+tactic neg.
 next.
 dixi.

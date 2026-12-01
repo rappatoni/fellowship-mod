@@ -22,6 +22,6 @@ axiom heavy_defeats.
 elim.
 axiom heavy.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.

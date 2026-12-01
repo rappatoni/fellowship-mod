@@ -61,7 +61,7 @@ axiom r4_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # r5 (strict): Broken_r -> ~Usable_r
@@ -72,7 +72,7 @@ axiom r5_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # r6 (strict): (Broken_l -> false) -> Broken_r

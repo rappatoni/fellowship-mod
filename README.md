@@ -353,9 +353,9 @@ paths through the document graph.
    time: each statement's debate is replayed once, with the sub-debates it
    cites left as open sites, and not again in the same document. That is as
    strong as replaying the whole term - what goes into a site has the site's
-   type - unless the debate spells a statement in two ways (`~A` and
-   `A -> false` are one statement but two propositions for Fellowship); then
-   the whole term is replayed. `typecheck expanded` always replays the whole
+   type. (`~A` and `A -> false` are one statement, and one proposition for
+   Fellowship too, which only ever sees the second; see *Negation, a derived
+   connective*.) `typecheck expanded` always replays the whole
    term, whose size grows with the number of paths through the graph. An
    exposed node whose statement is engaged is a sub-debate like a site's,
    so its debate is replayed once too.
@@ -581,8 +581,12 @@ interpreter (`wrap/interpreter.py`):
   `dixi.` (registered either way); a debate, `debate ... : ISSUE.`, its
   moves, `cedat tempus.` (or `ct.`).
 - **Fellowship's own commands and tactics** (`declare`, `deny`, `cut`,
-  `axiom`, `elim`, `by default`, ...) pass through unchanged: Fellowship's
+  `axiom`, `elim`, `by default`, ...) pass through unchanged, but for the
+  derived connectives in their propositions, which are elaborated (`~A` is
+  sent as `A -> false`; see *Negation, a derived connective*): Fellowship's
   parser stays their only grammar.
+- **The wrapper's own tactics:** `tactic NAME [ARGS].` inside an argument
+  (`core/dc/tactics.py`); for now only `tactic neg`.
 - Lines starting with `#` are narration (shown), with `%` silent; `%stop`
   ends a script.
 - Forms of the earlier syntax are refused with their replacement;
@@ -617,7 +621,7 @@ only the message.
     whose halves share a variable). Otherwise `dixi` is refused with the
     variable named and nothing is registered. Peirce's law is refused as an
     argument; a refutation through a proved negation (`cut (~A) x. ...
-    elim. axiom.`) passes; debates stay classical (`adopt` brings a
+    tactic neg. axiom.`) passes; debates stay classical (`adopt` brings a
     classical strict edge in as a theorem)
 - `theorem NAME : (PROP).`, also `lemma`, `proposition`, `claim`, and
   `antitheorem`, `antilemma`, `antiproposition`, `anticlaim`
@@ -1161,6 +1165,34 @@ Conjunction and disjunction are part of Fellowship but **not** of AIDA's
 fragment: there are no proof-term constructors for them here, so a proposition
 using them can be declared but not argued about.
 
+### Negation, a derived connective
+
+`~A` is the wrapper's own connective, defined as `A -> false`; Fellowship
+never sees it (`core/ac/derived.py`). Everything the wrapper sends - a
+declaration, a theorem, a cut formula - has `~A` elaborated to
+`A -> false`, and a command in which a `~` cannot be elaborated is refused
+before it is sent. The wrapper keeps the user's spelling: a declaration, a
+conclusion and the propositions of a term read back from Fellowship say
+`~A` where the user wrote it (`core/dc/spelling.py`). In the document graph
+`~A` and `A -> false` are one statement.
+
+A negation the user wrote is decomposed by its own tactic, `tactic neg`,
+not by `elim`, which is refused there:
+
+- proving `~A`: `tactic neg.` (or `tactic neg h.`, naming the hypothesis
+  `A`) leaves the refutation of `A` to do, and builds
+  `λh:A.μz:false.<h||e>`;
+- refuting `~A`: `tactic neg.` leaves the proof `t` of `A` to do, and
+  builds `t*_F_`.
+
+These are the rules of `A -> false`: the term holds only Fellowship's own
+constructors, and the goals are left as Fellowship's former rule for `~`
+left them, so a later `next.` reaches the same goal. In minimal logic, with
+no falsum eliminator, `tactic neg` is `elim y.` on the right and `elim.` on
+the left. A proposition written `A -> false` is Fellowship's and is
+decomposed by `elim`. `tools/migrate_negation.py` rewrites scripts written
+for Fellowship's former `~`.
+
 ### Working with quantifiers
 
 `elim` introduces a quantified goal and names the fresh variable; `elim [t]`
@@ -1332,7 +1364,8 @@ a classical principle.
   as its dual (`A->A`, `A-A`). The duality behind it is
   `core/ac/duality.py`, which `tests/test_duality.py` checks against
   Fellowship. Propositional and first-order constructors; negation not
-  yet (it is to become a derived connective).
+  yet (it is now a derived connective, and its dual, co-negation, is to
+  come; tasks.org, aida-derived-negation).
 
 The two check-list styles phrase an owed site by its label once the term
 is evaluated: `not established:` / `Prüfung fehlgeschlagen:` (OUT),

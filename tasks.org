@@ -13771,6 +13771,86 @@ Working environment:
   (renderings, off main) and =../fellowship-mod-iris= (the IRIS
   experiment). Do not touch those worktrees or the main checkout.
 
+*** Decided by the author (2026-12-01)
+
+- Every derived connective comes with its left and right tactics: the
+  wrapper refuses =elim= on a goal the user wrote as =~A= and accepts only
+  the connective's own tactic, =tactic neg= (=tactic= a generic keyword),
+  which elaborates into Fellowship commands.  Whether a goal is =~A= is
+  decided per goal, from the user's spelling.
+- =~= and the co-negation are built in for now; a declaration syntax
+  waits for the module system ([[id:aida-module-system]]).
+- The written form of co-negation is open to a better proposal than ~=A~
+  (proposed: =-A=, i.e. =true - A= with =true= left out, as =~A= is
+  =A -> false= with =false= left out; not yet implemented).
+- User text that writes =A -> false= keeps that spelling; it is not
+  displayed as =~A=.
+- Tests that pin terms and renderings stay broken until they are fixed
+  on the branch that works on renderings.
+- Vocabulary: "elaborate" (a derived connective into its definition, a
+  wrapper tactic into Fellowship commands), not "unfold", which is the
+  debate unfolder's.
+
+*** Progress (2026-12-01, branch superdeduction)
+
+Steps 1-4 of the working notes, step 5 (co-negation) and 6 not started.
+- Elaboration: core/ac/derived.py (the table; =elaborate=,
+  =elaborate_command=, =written_propositions=); both write points of
+  wrap/prover.py elaborate every command, and a command still holding a
+  derived connective is refused there, so Fellowship never sees one.
+- Spelling: core/dc/spelling.py reads a term from its root down with the
+  user's spelling (conclusion, declarations, written cut formulas); it
+  decides whether a goal is =~A= and writes =~A= back into the terms read
+  from Fellowship.  Declarations (=Document.written=) and conclusions keep
+  the user's spelling.
+- =tactic neg=: core/dc/tactics.py, run at =dixi= (core/dc/argument.py) and
+  live (wrap/interpreter.py).  Right: =elim y. cut (A) z. axiom y.=
+  (=λy:A.μz:false.<y||e>=); left: =elim. next. idtac. elim.= and back to
+  the proof of A (=t*_F_=); minimal: =elim y.= / =elim.=.  Fellowship
+  reverses the goals before the focused one at every tactic (tactics.ml,
+  =split_list=); the =idtac= compensates, so the goals stand as
+  Fellowship's former negation rule left them and a later =next= reaches
+  the same goal.  Unnamed, the hypothesis gets the name that rule gave it.
+- Fellowship: =idtac= answered with no goals, read as the goal closed while
+  the term kept its meta, and the next payload crashed the prover; it now
+  leaves the goal (tactics.ml, =id_tac=).
+- Retired: the neg-elim shortcut, the self-closing falsum and the
+  negation-elimination wrapper of core/ac/instructions.py
+  (=is_primitive_negation_prop=, =is_falsum_prop=); the discipline's
+  exemption of that wrapper (core/dc/discipline.py); the graph's wrapper
+  horn and =_is_negation_introduction= (core/dc/debate_graph.py); the
+  two-spellings fallback of the type check (=spelling_clashes=).  No
+  fixture registers or imports a term of the old shape, and with terms
+  spelled =~A= again the old tests would have taken a user's own cut on
+  =~A= for the prover's wrapper.
+- A refutation of =~A= is now the cell =t*_F_=: enrichment types it
+  =A -> false= where it is in no command (core/comp/enrich.py), and a
+  =Cons= carries its statement's label (core/comp/labelled.py).  Both
+  were broken at the start for refutations written =A -> false= (an
+  issue refuted that way could not be evaluated: "No label for scaffold
+  issue").
+- Migration: tools/migrate_negation.py ran on every script (944 steps in
+  164 files, past =%stop= too); eval/tweety/tw2fspy.py and eval/dung.py
+  write =tactic neg=.  The 24 tw2fspy fixtures that regenerate faithfully
+  are identical to their migration; aspic_random_03..09 no longer
+  regenerate faithfully (older generator), and differ from regeneration
+  exactly as before.
+
+Evidence: tests/test_derived_connectives.py.  Verdicts (graph,
+labellings, evaluations, registrations of every script under tests/, lib/
+and eval/, =%stop= ignored) against 1dc24e3: equal but for
+tests/minicourse/lesson16_spelling.fspy (=label p= refused before, now
+one labelling, all IN: the two spellings are one proposition for
+Fellowship) and tests/negation_edge_name.fspy with its eval copy (a site
+renumbered, the prover's binder H1 gone from a scope).
+
+Findings, not addressed here: Fellowship's tacticals are broken
+(=elim; [idtac | elim]= crashed the prover; =thens= drops the terms of
+its sub-tactics); seven tw2fspy fixtures no longer match their generator;
+the tweety-aida and scasp-aida packages generate =elim= on =~= and need
+the same migration; lesson 16 of docs/minicourses/minicourse-sharing.org
+teaches the two-spellings fallback, which is gone.
+
 ** DONE Extend the duality and the mirror syntax to negation and first-order logic
 CLOSED: [2026-12-01 Tue]
 :PROPERTIES:

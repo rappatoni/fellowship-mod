@@ -45,7 +45,7 @@ axiom s1_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # s2 (strict): Bachelor -> ~Married
@@ -56,6 +56,6 @@ axiom s2_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.

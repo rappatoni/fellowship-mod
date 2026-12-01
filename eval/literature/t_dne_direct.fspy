@@ -11,10 +11,10 @@ dixi.
 argument p2 : (A).
 cut (~~A) g.
 next.
-elim.
+tactic neg.
 next.
 dixi.
 argument p3 : (~A).
-elim h.
+tactic neg.
 next.
 dixi.

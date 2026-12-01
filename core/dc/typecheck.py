@@ -148,6 +148,9 @@ def typecheck(prover, term: ProofTerm, name: str, conclusion: str, is_anti: bool
             logger.log(TRACE, "  typecheck: [%d] %s", i, instruction)
     check = Argument(prover, f"typecheck_{name}", conclusion, instructions, is_anti=is_anti,
                      referents=referents)
+    # the steps encode a term: Fellowship's rules as the term applies them,
+    # not the user's steps the derived connectives' tactics govern
+    check.steps_from_term = True
     levels = [lg.level for lg in quiet]
     for lg in quiet:
         lg.setLevel(logging.WARNING)
@@ -208,11 +211,9 @@ def typecheck_shared(prover, shared, name: str, checked=None) -> int:
     well-typed, every expansion is.  The cost is the size of the document
     graph, not of the unfolded term.
 
-    Precondition: no statement of the debate is spelled in two ways
-    (``shared.spelling_clashes()`` is empty).  The graph identifies ``~A``
-    with ``A -> false``, Fellowship does not, and the join of two spellings
-    at a citation is in no skeleton; the caller replays the expanded term
-    in that case.
+    That holds whatever the spelling: the graph identifies ``~A`` with
+    ``A -> false``, and so does Fellowship, which only ever sees the
+    latter (tasks.org, aida-derived-negation).
 
     ``checked``, if a dict, maps the skeletons that already replayed in
     this document to the term Fellowship rebuilt for them, and is updated:

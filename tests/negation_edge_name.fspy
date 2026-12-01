@@ -4,7 +4,7 @@
 lk.
 declare A : bool.
 argument negA : (~A).
-elim h.
+tactic neg.
 next.
 dixi.
 graph document.

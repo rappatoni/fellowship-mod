@@ -6,10 +6,11 @@ aida-negation-cell-horn; the literature evaluation's bug 1).
 ``mu'H1:~A.< H1 || ?:A * _F_ >``.  The cell had no proposition (falsum is
 flagged, not typed), so the compiler refused it and registration dropped
 the argument from the document graph.  Now the cell takes the type of the
-command it is cut against (core/comp/enrich.py), and off the spine the
-wrapper, not the bare cell, is the horn (core/dc/debate_graph.py): the
-bare cell is no refutation Fellowship can rebuild.  Fixture: a copy of
-eval/literature/bug_falsum_cell.fspy."""
+command it is cut against (core/comp/enrich.py).  Since Fellowship sees
+~A as A -> false (tasks.org, aida-derived-negation), `tactic neg` refutes
+~A with the bare cell, which Fellowship rebuilds, and off the spine the cell
+is the horn; a cell in no command is typed A -> false.  Fixture: a copy of
+eval/literature/bug_falsum_cell.fspy, with `tactic neg` for `elim`."""
 
 import warnings
 from pathlib import Path
@@ -44,7 +45,7 @@ def test_both_arguments_join_the_document_graph(session):
         assert (prover.graph.nodes[edge.target_key], edge.target_side) == ("~A", "context")
         assert [(s.side, s.kind) for s in edge.sources] == [("term", "obligation")]
         assert prover.graph.nodes[edge.sources[0].key] == "A"
-        assert type(edge.term).__name__ == "Mutilde"          # the wrapper, not the bare cell
+        assert type(edge.term).__name__ == "Cons"             # the cell: no wrapper around it
 
 
 @pytest.mark.parametrize("typecheck", ["on", "expanded"])

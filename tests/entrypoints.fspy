@@ -55,14 +55,14 @@ dixi.
 counterargument c1 : (F).
 cut (~F) x.
 axiom n1.
-elim.
+tactic neg.
 axiom.
 dixi.
 
 counterargument c2 : (F).
 cut (~F) x.
 axiom n2.
-elim.
+tactic neg.
 axiom.
 dixi.
 

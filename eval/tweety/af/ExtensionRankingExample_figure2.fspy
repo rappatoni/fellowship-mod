@@ -31,7 +31,7 @@ axiom att_a_1_a_2.
 elim.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.
 counterargument a_2_on_a_3 : (A_3).
@@ -41,7 +41,7 @@ axiom att_a_2_a_3.
 elim.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.
 counterargument a_3_on_a_4 : (A_4).
@@ -51,7 +51,7 @@ axiom att_a_3_a_4.
 elim.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.
 counterargument a_4_on_a_5 : (A_5).
@@ -61,7 +61,7 @@ axiom att_a_4_a_5.
 elim.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.
 counterargument a_5_on_a_6 : (A_6).
@@ -71,6 +71,6 @@ axiom att_a_5_a_6.
 elim.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.

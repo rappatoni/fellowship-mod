@@ -42,7 +42,7 @@ axiom r2_tweety_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # r3 (strict): Chicken_tina
@@ -84,7 +84,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # r8_tina (defeasible): Chicken_tina -> Scared_tina -> Flies_tina

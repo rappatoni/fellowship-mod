@@ -27,7 +27,7 @@ elim.
 by default.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.
 counterargument nr : (R).
@@ -38,7 +38,7 @@ elim.
 by default.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.
 counterargument ns : (S).
@@ -49,6 +49,6 @@ elim.
 by default.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.

@@ -35,7 +35,7 @@ by default.
 next.
 elim.
 axiom layseggs.
-elim.
+tactic neg.
 axiom.
 dixi.
 counterargument r4 : (Mammal).
@@ -44,7 +44,7 @@ by default.
 next.
 elim.
 axiom hasbill.
-elim.
+tactic neg.
 axiom.
 dixi.
 counterargument sup13 : (LaysEggs -> ~Mammal).
@@ -54,7 +54,7 @@ axiom r1_over_r3.
 elim.
 axiom monotreme.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.
 counterargument sup24 : (HasBill -> ~Mammal).
@@ -64,6 +64,6 @@ axiom r2_over_r4.
 elim.
 axiom hasfur.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.

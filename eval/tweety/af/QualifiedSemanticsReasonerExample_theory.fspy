@@ -28,7 +28,7 @@ axiom att_h_j.
 elim.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.
 counterargument i_on_h : (H).
@@ -38,7 +38,7 @@ axiom att_i_h.
 elim.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.
 counterargument j_on_i : (I).
@@ -48,7 +48,7 @@ axiom att_j_i.
 elim.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.
 counterargument j_on_k : (K).
@@ -58,7 +58,7 @@ axiom att_j_k.
 elim.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.
 counterargument k_on_l : (L).
@@ -68,6 +68,6 @@ axiom att_k_l.
 elim.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.

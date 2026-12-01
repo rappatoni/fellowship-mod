@@ -29,7 +29,7 @@ axiom r1_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # r2 (strict): B

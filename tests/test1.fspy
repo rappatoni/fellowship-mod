@@ -32,6 +32,6 @@ cut (EfficientMetro) th.
 axiom a1.
 cut (~EfficientMetro) th2.
 axiom arg2.
-elim.
+tactic neg.
 axiom.
 qed.

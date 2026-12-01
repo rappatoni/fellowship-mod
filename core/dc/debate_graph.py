@@ -34,24 +34,11 @@ from core.ac import referents
 from core.ac.prop import (
     Prop, PTrue, PFalse, PSym, PApp, PNeg, PBin, PQuant, BinOp, PropError, TSym,
 )
+from core.ac.derived import elaborate
 from core.logging_util import TRACE, artifact
-from core.dc.discipline import free_variables, _is_negation_wrapper, _occurrences
+from core.dc.discipline import free_variables, _occurrences
 
 logger = logging.getLogger(__name__)
-
-
-def _unfold_neg(p: Prop) -> Prop:
-    """Structurally rewrite every ``PNeg(b)`` into ``b -> false``."""
-    if isinstance(p, PNeg):
-        return PBin(_unfold_neg(p.body), BinOp.IMP, PFalse())
-    if isinstance(p, PBin):
-        return PBin(_unfold_neg(p.left), p.op, _unfold_neg(p.right))
-    if isinstance(p, PApp):
-        return PApp(_unfold_neg(p.pred), p.arg)
-    if isinstance(p, PQuant):
-        return PQuant(p.quantifier, p.names, p.sort, _unfold_neg(p.body))
-    # PTrue, PFalse, PSym carry no subpropositions.
-    return p
 
 
 def canonical_prop(text: str) -> str:
@@ -59,7 +46,8 @@ def canonical_prop(text: str) -> str:
     proposition in context (``referents.InContext``) the statement in
     that context (``context_key``).
 
-    Parse (Fellowship's printed syntax), unfold negation, and take the
+    Parse (Fellowship's printed syntax), elaborate the derived connectives
+    (core/ac/derived.py), and take the
     alpha-invariant canonical rendering.  Whitespace and parenthesisation
     differences, bound-variable names, and the ``~A`` / ``A -> false``
     spelling all map to one key; genuinely different propositions (e.g.
@@ -81,7 +69,7 @@ def canonical_prop(text: str) -> str:
 
 @lru_cache(maxsize=None)
 def _canonical_text(text: str) -> str:
-    return _unfold_neg(Prop.parse(text)).canonical()
+    return elaborate(Prop.parse(text)).canonical()
 
 
 #: A context key: the sorts of the context entries the statement does not
@@ -102,7 +90,7 @@ def context_key(text: str, scope: tuple) -> str:
     one argument's open choice is never another's; one it does not
     mention is no part of the statement.  An empty context, or one the
     statement mentions entirely, gives the plain key."""
-    parsed = _unfold_neg(Prop.parse(text))
+    parsed = elaborate(Prop.parse(text))
     free = parsed.free_vars()
     unmentioned = []
     for item in scope:
@@ -1529,8 +1517,7 @@ def _host_name(body, fallback: str) -> str:
     node = body
     while True:
         if isinstance(node, Mu) and isinstance(node.context, ID) and node.context.name == node.id.name:
-            if not _is_negation_introduction(node):
-                names.append(binder_origin(node))
+            names.append(binder_origin(node))
             node = node.term
         elif isinstance(node, Mutilde) and isinstance(node.term, DI) and node.term.name == node.di.name:
             names.append(binder_origin(node))
@@ -1541,15 +1528,6 @@ def _host_name(body, fallback: str) -> str:
         if not candidate.startswith(SYNTHETIC_PREFIX):
             return candidate
     return fallback
-
-
-def _is_negation_introduction(node) -> bool:
-    """Fellowship's wrapper for ``elim h.`` on a goal ~A,
-    ``mu H1:~A.< lambda h:A. ... || H1 >``: its binder (H1) is the prover's,
-    not the argument's, and names no subargument (tasks.org,
-    aida-negation-edge-provenance)."""
-    from core.ac.instructions import is_primitive_negation_prop
-    return isinstance(node.term, Lamda) and is_primitive_negation_prop(getattr(node, "prop", None))
 
 
 def binder_statements(node) -> dict:
@@ -2071,15 +2049,6 @@ class _Compiler:
                                         getattr(node, "label", None), prop=prop),))
             if isinstance(node, (ID, DI)):
                 return variable(node, env, scope)
-            if _is_negation_wrapper(node):
-                if rest or node is content or on_spine(node.context, spine) or is_open(node):
-                    return visit(node.context, env, spine, scope, rest=rest)
-                # Off the spine, the wrapper is the horn, not the bare cell
-                # inside it: ``?:A * _F_`` alone is no refutation of ~A
-                # Fellowship can rebuild, the wrapper is (tasks.org,
-                # aida-negation-cell-horn).  The cell is then the wrapper's
-                # own exposure and is inlined there.
-                return sub_edge(node, f"{name}.c{next(self._fresh)}", env)
             match = _match_scaffold(node, self.strict_names)
             if match is not None:
                 srole, site_side, sprop, orig, scion_raw, alt, scion_kind = match

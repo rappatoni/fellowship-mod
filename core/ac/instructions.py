@@ -26,35 +26,9 @@ def to_ascii_logic(s: str) -> str:
 def fn(negated_prop: str):
     return negated_prop.replace("¬", "~")
 
-#: Falsum reaches this module under three spellings: `false` is what the
-#: prover prints and what a parsed proposition renders back to, `⊥` is what
-#: `Argument._normalize_pt_to_unicode` rewrites it to, and `_F_` is the name
-#: of the eliminator leaf.
-_FALSUM_SPELLINGS = ('⊥', 'false', '_F_')
-
-
-def is_falsum_prop(p: str) -> bool:
-    if not isinstance(p, str):
-        return False
-    return p.strip() in _FALSUM_SPELLINGS
-
-def is_primitive_negation_prop(p: str) -> bool:
-    """Whether p is a primitive negation, as opposed to an arrow into falsum.
-
-    Fellowship treats the two differently: eliminating ¬A consumes the falsum
-    in the same step, while eliminating A->false leaves the falsum as an open
-    goal.  A test that accepts both shapes cannot decide whether a falsum
-    still needs discharging.
-    """
-    if not isinstance(p, str):
-        return False
-    ps = p.replace(" ", "")
-    return ps.startswith("¬") or ps.startswith("~")
-
 class InstructionsGenerationVisitor(ProofTermVisitor):  # TODO: make purely functional later
     def __init__(self):
         self.instructions = collections.deque('')
-        self._autoclosed_falsum = set()  # id()s of ⊥ leaves already discharged by ¬-elim
         self._wrapper = None             # the root, when `theorem` itself builds it
 
     @staticmethod
@@ -70,24 +44,6 @@ class InstructionsGenerationVisitor(ProofTermVisitor):  # TODO: make purely func
             return not _var_occurs(node.di.name, node.context)
         return False
 
-    def _collect_autoclosed_falsum(self, node: ProofTerm):
-        # A ⊥ leaf closing an application chain normally needs its own elim to
-        # discharge it.  The exception is negation elimination: eliminating a
-        # primitive ¬A consumes the falsum in the same step, so emitting a
-        # command for that ⊥ would leave the replay one elim ahead of the
-        # prover.  Record those leaves so instruction generation skips them.
-        if isinstance(node, (Mu, Mutilde)) and isinstance(getattr(node, "context", None), Cons):
-            tail = node.context
-            while isinstance(tail, Cons):
-                tail = tail.context
-            if isinstance(tail, (ID, DI)) and getattr(tail, "name", None) == "_F_":
-                head = getattr(node, "term", None)
-                if is_primitive_negation_prop(getattr(head, "prop", None)):
-                    self._autoclosed_falsum.add(id(tail))
-        for child in (getattr(node, 'term', None), getattr(node, 'context', None)):
-            if child is not None:
-                self._collect_autoclosed_falsum(child)
-
     def _node_pres(self, n: ProofTerm) -> str:
         c = deepcopy(n)
         c = ProofTermGenerationVisitor().visit(c)
@@ -95,9 +51,6 @@ class InstructionsGenerationVisitor(ProofTermVisitor):  # TODO: make purely func
 
     def return_instructions(self, proofterm):
         self.instructions.clear()
-        # Pre-scan to find ⊥ leaves that ¬-elim already discharged
-        self._autoclosed_falsum.clear()
-        self._collect_autoclosed_falsum(proofterm)
         self._wrapper = proofterm if self._is_root_wrapper(proofterm) else None
         self.visit(proofterm)
         # Ensure ASCII-only syntax and no trailing dot (execute() appends '.')
@@ -120,30 +73,6 @@ class InstructionsGenerationVisitor(ProofTermVisitor):  # TODO: make purely func
         return self.instructions
 
     def visit_Mu(self, node: Mu):
-        # Exact neg-elim scaffold on the right:
-        # μ H1:¬A . < λ H2:A . μ H3:⊥ . < H2 || X > || H1 >
-        # This is what `elim H1` builds for a primitive negation only (for
-        # A->false it builds λH2:A.?:⊥), and only with H1 itself on the
-        # right: a scaffold whose original is such a lambda has its wiring
-        # there, which the shortcut would drop (tasks.org,
-        # aida-replay-neg-elim-shortcut).
-        context = getattr(node, "context", None)
-        if (isinstance(getattr(node, "term", None), Lamda)
-                and is_primitive_negation_prop(getattr(node, "prop", None))
-                and isinstance(context, ID) and context.name == node.id.name):
-            lam = node.term
-            h2_name = getattr(getattr(lam, "di", None), "di", None)
-            h2_name = getattr(h2_name, "name", None)
-            inner = getattr(lam, "term", None)
-            if h2_name and isinstance(inner, Mu) and is_falsum_prop(getattr(inner, "prop", "")):
-                left = getattr(inner, "term", None)
-                if isinstance(left, (ID, DI)) and getattr(left, "name", None) == h2_name:
-                    # Pattern matched: visit X first, then place elim at the front
-                    x = getattr(inner, "context", None)
-                    if x is not None:
-                        self.visit(x)
-                    self.instructions.appendleft(f"elim {node.id.name}")
-                    return node
         if node is self._wrapper:
             self.visit(node.term)
             return node
@@ -154,30 +83,8 @@ class InstructionsGenerationVisitor(ProofTermVisitor):  # TODO: make purely func
             return node
         raise Exception(f"Could not identify cut proposition for Mu node {self._node_pres(node)}")
 
-    def _is_negation_elim_wrapper(self, node: Mutilde) -> bool:
-        # Fellowship encodes context-side negation elimination as
-        #   μ′ H:¬A . < H || chain*_F_ >
-        # The wrapper is representation rather than a cut anyone performed.
-        left = getattr(node, "term", None)
-        right = getattr(node, "context", None)
-        if not isinstance(left, (ID, DI)) or getattr(left, "name", None) != node.di.name:
-            return False
-        if not isinstance(right, Cons):
-            return False
-        if not is_primitive_negation_prop(getattr(node, "prop", None)):
-            return False
-        tail = right
-        while isinstance(tail, Cons):
-            tail = tail.context
-        return isinstance(tail, (ID, DI)) and getattr(tail, "name", None) == "_F_"
-
     def visit_Mutilde(self, node: Mutilde):
         if node is self._wrapper:
-            self.visit(node.context)
-            return node
-        if self._is_negation_elim_wrapper(node):
-            # The chain already supplies the elim; emit nothing for the
-            # wrapper and skip its self-reference.
             self.visit(node.context)
             return node
         node = super().visit_Mutilde(node)
@@ -279,12 +186,9 @@ class InstructionsGenerationVisitor(ProofTermVisitor):  # TODO: make purely func
         # append: instructions are built right-to-left, and visit_Cons reaches
         # the context before the term, so this lands immediately after the
         # chain's own commands rather than at the end of the whole replay.
-        #
-        # Only ⊥ has an exception: eliminating a primitive ¬A consumes it in
-        # the same step.  There is no primitive co-negation — Neg is the only
-        # unary connective — so every ⊤ needs its elim.
-        if getattr(node, "flag", None) == "Falsum" and id(node) in self._autoclosed_falsum:
-            return
+        # Every one needs its elim: Fellowship never sees a primitive
+        # negation, whose elimination used to consume the falsum in the same
+        # step (tasks.org, aida-derived-negation).
         self.instructions.appendleft('elim.')
 
     def visit_ID(self, node: ID):

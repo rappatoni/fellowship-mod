@@ -173,11 +173,10 @@ KNOWN["bare root"] |= {(fixture, text, where)
 
 # -- refused ------------------------------------------------------------------
 
-#: tests/minicourse/lesson16_spelling.fspy: the expanded replay of a
-#: statement spelled two ways is refused, which is the lesson's point
-#: (tasks.org, aida-negation-spelling-in-unfolding).
-KNOWN["refused"] |= {("lesson16_spelling.fspy", text, "TypeCheckRefused")
-                     for text in ("p", "issue :P")}
+#: (tests/minicourse/lesson16_spelling.fspy, a statement spelled ~Q and
+#: Q -> false, left on 2026-12-01: Fellowship sees ~Q as Q -> false, so the
+#: expanded replay that joins the spellings is no longer refused; tasks.org,
+#: aida-derived-negation.)
 #: Mechanism I (fixed 2026-11-27: Sonc counts as a statement occurrence)
 #: left no refusal.
 

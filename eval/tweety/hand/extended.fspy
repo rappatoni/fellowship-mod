@@ -32,7 +32,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # att_b_a (defeasible): B -> ~A
@@ -44,7 +44,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # att_c_d (defeasible): C -> ~D
@@ -56,7 +56,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # att_d_c (defeasible): D -> ~C
@@ -68,7 +68,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # u_c_ba (defeasible): C -> ~(B -> ~A)
@@ -80,7 +80,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # u_d_ab (defeasible): D -> ~(A -> ~B)
@@ -92,7 +92,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # u_e_cd (defeasible): E -> ~(C -> ~D)
@@ -104,6 +104,6 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.

@@ -26,6 +26,6 @@ axiom perm_excludes.
 elim.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.

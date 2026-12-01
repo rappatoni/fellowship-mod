@@ -36,7 +36,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # r2_acme_steel (defeasible): In_fusion_acme_steel -> Risky_company_acme
@@ -59,7 +59,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # r5 (strict): Good_price_acme

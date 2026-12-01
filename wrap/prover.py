@@ -12,6 +12,8 @@ from core.dc.debate_graph import (
 )
 from core.dc.share import ANON_PREFIX, SharedDebate, share
 from core.ac.ast import FirstOrderNotSupported
+from core.ac.derived import DERIVED_SYMBOLS, elaborate_command, written_propositions
+from core.ac.prop import Prop, PropError
 
 logger = logging.getLogger('fsp.wrapper')
 
@@ -35,6 +37,13 @@ class NameClash(ProverError):
 class CitationRefused(ProverError):
     """`axiom NAME` cited a registered argument that does not fit the goal:
     the wrong side or the wrong proposition."""
+
+
+class RuleRefused(ProverError):
+    """A step that decomposes a derived connective the user wrote (``~A``)
+    by another rule than its tactic (``elim`` instead of ``tactic neg``),
+    or a ``tactic`` step that cannot run at the focused goal (tasks.org,
+    aida-derived-negation; core/dc/tactics.py)."""
 
 
 class StepOutsideArgument(ProverError):
@@ -367,7 +376,37 @@ TODO: Mechanism to declare a scenario of default assumptions.
         after = after if isinstance(after, str) else ""
         return self.prover.before + after[: after.rfind("fsp <")] if after else self.prover.before
 
+    def _elaborated(self, command: str) -> str:
+        """``command`` as Fellowship receives it: with the derived
+        connectives elaborated (core/ac/derived.py).  Fellowship never sees
+        one, so a command still holding one after elaboration is refused
+        here rather than sent.  What a ``declare`` or ``theorem`` wrote is
+        kept (``Document.written``), so the declaration Fellowship reports
+        back elaborated is recorded as written."""
+        elaborated = elaborate_command(command)
+        if any(symbol in elaborated for symbol in DERIVED_SYMBOLS):
+            raise ProverError(
+                f"'{command.strip()}': a derived connective could not be elaborated "
+                f"(a proposition in it cannot be read); Fellowship never sees one.")
+        if elaborated != command:
+            self.doc.written.update(written_propositions(command))
+        return elaborated
+
+    def _as_written(self, name: str, reported: str) -> str:
+        """The proposition Fellowship reports for ``name``, as the user
+        wrote it where the two are the same statement."""
+        written = self.doc.written.get(name)
+        if written is None:
+            return reported
+        try:
+            if canonical_prop(written) == canonical_prop(reported):
+                return str(Prop.parse(written))
+        except PropError:
+            pass
+        return reported
+
     def _send(self, command: str, silent: int = 1, *, include_ui: bool = False, allow_incomplete: bool = False) -> Dict[str, Any]:
+        command = self._elaborated(command)
         stripped = command.strip()
         logger.log(5, ">> %s", stripped)
         if self.lost:
@@ -430,6 +469,7 @@ TODO: Mechanism to declare a scenario of default assumptions.
             return self._send_batch(cleaned, silent=silent, include_ui=include_ui)
 
     def _send_batch(self, cleaned: List[str], *, silent: int = 1, include_ui: bool = False) -> Dict[str, Any]:
+        cleaned = [self._elaborated(c) for c in cleaned]
         block = "\n".join(cleaned)
         logger.log(5, ">> batch(%d)\n%s", len(cleaned), block)
         outputs: List[str] = []
@@ -738,7 +778,7 @@ TODO: Mechanism to declare a scenario of default assumptions.
                     # We store the proposition string for axioms/theorems.
                     pr = entry.get('prop')
                     if isinstance(pr, str):
-                        pr = self._unquote(pr)
+                        pr = self._as_written(nm, self._unquote(pr))
                     self.declarations[nm] = tagged(pr, 'prop')
                     self.bump_revision()
                     logger.info("'%s' : '%s'  declared.", nm, pr)

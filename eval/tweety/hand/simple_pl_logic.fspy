@@ -47,7 +47,7 @@ axiom r_na_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # r_nc (strict): D -> ~C
@@ -58,6 +58,6 @@ axiom r_nc_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.

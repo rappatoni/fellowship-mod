@@ -1,11 +1,12 @@
 # Law of non-contradiction as ~(P - P) (P - P reads "P and not P").
-# One spelling throughout: a debate that writes ~X and X->false both is
-# refused by the replay (tasks.org, the two-spellings task).
+# One spelling throughout.  (A debate that wrote ~X and X->false both used
+# to be refused by the replay; since 2026-12-01 Fellowship sees ~X as
+# X->false and it is not: tasks.org, aida-derived-negation.)
 lk.
 declare P : bool.
 # Outright, as a strict argument.
 argument lnc : (~(P - P)).
-elim h.
+tactic neg.
 elim h.
 cut (P) k.
 axiom.

@@ -336,18 +336,19 @@ class TestLesson16TypeCheck:
         a1_0 = fresh.get_argument("a1_0")
         assert typecheck_shared(fresh, fresh.shared_debate(fresh.issue_of(a1_0), a1_0), "a1_0", checked) == 2
 
-    def test_two_spellings_fall_back_to_the_expanded_term(self, fresh):
+    def test_two_spellings_are_one_proposition_for_fellowship(self, fresh):
+        # Fellowship sees ~Q as Q -> false (tasks.org, aida-derived-negation),
+        # so the expanded term, which joins the two spellings, replays too,
+        # and `label p` is answered; it used to be refused.
         out = run(fresh, HERE / "lesson16_spelling.fspy")
-        assert "graph: refused: Fellowship rejected the unfolded term for 'p'" in out
+        assert "refused" not in out
         doc = fresh.graph
         issue = (K("P"), "term")
         shared = fresh.shared_debate(issue)
-        assert list(shared.spelling_clashes()) == ["Q->false"]
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            assert typecheck_shared(fresh, shared, "p") == 2         # the skeletons alone pass
-            with pytest.raises(TypeCheckFailed):
-                typecheck(fresh, unfold(doc, issue), "p", "P", False)
+            assert typecheck_shared(fresh, shared, "p") == 2
+            typecheck(fresh, unfold(doc, issue), "p", "P", False)
 
 
 # -- Lesson 17 ----------------------------------------------------------------------

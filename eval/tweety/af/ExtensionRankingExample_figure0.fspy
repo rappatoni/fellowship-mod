@@ -19,7 +19,7 @@ axiom att_a_1_a_2.
 elim.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.
 counterargument a_2_on_a_3 : (A_3).
@@ -29,6 +29,6 @@ axiom att_a_2_a_3.
 elim.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.

@@ -41,7 +41,7 @@ from functools import lru_cache
 
 from core.ac.ast import (
     ProofTerm, Mu, Mutilde, Lamda, Admal, Goal, Laog, Deleg, Geled, ID, DI,
-    LamdaFO, ConsFO, TermsPairFO, DestructTermsPairFO, Sonc,
+    LamdaFO, ConsFO, TermsPairFO, DestructTermsPairFO, Sonc, Cons,
 )
 from core.dc.debate_graph import (
     canonical_prop, _is_affine_binder, DebateCompileError, split_context_key, sub_multiset,
@@ -49,9 +49,12 @@ from core.dc.debate_graph import (
 
 
 #: Sonc, a proof of a subtraction H - C, is the statement H - C on the term
-#: side (mechanism I, tasks.org aida-referents-review-findings)
+#: side (mechanism I, tasks.org aida-referents-review-findings); dually Cons,
+#: a refutation of an implication A -> B, is A -> B on the context side.  A
+#: refutation of ~A is the cell t*_F_ itself since Fellowship sees A -> false
+#: (tasks.org, aida-derived-negation), and an off-spine cell is a horn.
 _TERM_SORTED = (Mu, Goal, Deleg, DI, Lamda, LamdaFO, TermsPairFO, Sonc)
-_CONTEXT_SORTED = (Mutilde, Laog, Geled, ID, Admal, ConsFO, DestructTermsPairFO)
+_CONTEXT_SORTED = (Mutilde, Laog, Geled, ID, Admal, Cons, ConsFO, DestructTermsPairFO)
 _SITES = (Goal, Laog, Deleg, Geled)
 
 

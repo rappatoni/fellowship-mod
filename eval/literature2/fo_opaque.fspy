@@ -29,6 +29,6 @@ axiom counter_d.
 elim.
 axiom not_pd.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.

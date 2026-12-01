@@ -38,21 +38,21 @@ dixi.
 counterargument init_unloaded : (Loaded_0).
 cut (~Loaded_0) x.
 axiom init_unloaded_rule.
-elim.
+tactic neg.
 axiom.
 dixi.
 # init_t1 (strict): ~Target_t1_0
 counterargument init_t1 : (Target_t1_0).
 cut (~Target_t1_0) x.
 axiom init_t1_rule.
-elim.
+tactic neg.
 axiom.
 dixi.
 # init_t2 (strict): ~Target_t2_0
 counterargument init_t2 : (Target_t2_0).
 cut (~Target_t2_0) x.
 axiom init_t2_rule.
-elim.
+tactic neg.
 axiom.
 dixi.
 # do_load (strict): Load_0
@@ -94,7 +94,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # inertia_not_Target_t1_0 (defeasible): ~Target_t1_0 -> ~Target_t1_1
@@ -106,7 +106,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # inertia_not_Target_t2_0 (defeasible): ~Target_t2_0 -> ~Target_t2_1
@@ -118,7 +118,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # inertia_Alive_t1_1 (defeasible): Alive_t1_1 -> Alive_t1_2
@@ -157,7 +157,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # inertia_not_Target_t1_1 (defeasible): ~Target_t1_1 -> ~Target_t1_2
@@ -169,7 +169,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # inertia_not_Target_t2_1 (defeasible): ~Target_t2_1 -> ~Target_t2_2
@@ -181,7 +181,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # inertia_Alive_t1_2 (defeasible): Alive_t1_2 -> Alive_t1_3
@@ -220,7 +220,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # inertia_Target_t1_2 (defeasible): Target_t1_2 -> Target_t1_3
@@ -241,7 +241,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # inertia_not_Target_t2_2 (defeasible): ~Target_t2_2 -> ~Target_t2_3
@@ -253,7 +253,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # one_target_2 (strict): Target_t1_2 -> ~Target_t2_2
@@ -264,7 +264,7 @@ axiom one_target_2_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # one_target_3 (strict): Target_t1_3 -> ~Target_t2_3
@@ -275,7 +275,7 @@ axiom one_target_3_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # load_loads (strict): Load_0 -> Loaded_1
@@ -294,7 +294,7 @@ axiom load_untargets_t1_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # load_untargets_t2 (strict): Load_0 -> ~Target_t2_1
@@ -305,7 +305,7 @@ axiom load_untargets_t2_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # aim_targets (strict): Aim_t1_1 -> Target_t1_2
@@ -326,7 +326,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # shoot_unloads (strict): Shoot_2 -> ~Loaded_3
@@ -337,6 +337,6 @@ axiom shoot_unloads_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.

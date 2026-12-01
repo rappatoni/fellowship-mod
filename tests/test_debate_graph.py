@@ -185,24 +185,20 @@ class TestSingleArgumentEdge:
             compile_debate(body, "a", strict_names=STRICT)
 
     def test_falsum_eliminator_leaf_is_a_builtin_axiom(self):
-        """Fellowship encodes negation elimination as
-        mu' H:~A.< H || a * _F_ >; the tail _F_ is the canonical
-        refutation of false, a strict axiom of the base category, not a
-        free variable (the demo fixtures were refused on it before
+        """A negation is eliminated by a * _F_ (Fellowship sees ~A as
+        A -> false; tasks.org, aida-derived-negation); the tail _F_ is the
+        canonical refutation of false, a strict axiom of the base category,
+        not a free variable (the demo fixtures were refused on it before
         2026-09-16)."""
-        neg_elim = Mutilde(DI("H", "~A"), "~A", DI("H", "~A"),
-                           Cons(Goal("1", "A"), ID("_F_", "false")))
         # a counterargument to A: apply the declared nA to the hypothesis
         body = Mutilde(DI("x", "A"), "A", DI("nA", "~A"),
-                       Mutilde(DI("H", "~A"), "~A", DI("H", "~A"),
-                               Cons(DI("x", "A"), ID("_F_", "false"))))
+                       Cons(DI("x", "A"), ID("_F_", "false")))
         g = compile_debate(body, "c", strict_names={"nA"})
         c = next(e for e in g.edges if e.name == "c")
         assert [(s.key, s.side, s.kind) for s in c.sources] == [
             (canonical_prop("~A"), "term", "subargument")
         ]
         assert not any(k.endswith("_F_") for k in g.nodes)
-        assert neg_elim.prop == "~A"                 # the wrapper itself is transparent
 
     def test_falsum_leaf_on_the_wrong_side_is_refused(self):
         body = eta_term("a", "false", DI("_F_", "false"))

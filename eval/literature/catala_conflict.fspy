@@ -37,7 +37,7 @@ axiom excl_10_15.
 elim.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.
 counterargument not10 : (Rate10).
@@ -47,7 +47,7 @@ axiom excl_15_10.
 elim.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.
 counterargument not20 : (Rate20).
@@ -57,6 +57,6 @@ axiom excl_15_20.
 elim.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.

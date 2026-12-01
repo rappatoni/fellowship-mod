@@ -67,7 +67,7 @@ axiom att_pa_pb_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # att_pb_pa (strict): Pb -> ~Pa
@@ -78,7 +78,7 @@ axiom att_pb_pa_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # att_pc_pd (strict): Pc -> ~Pd
@@ -89,7 +89,7 @@ axiom att_pc_pd_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # att_pd_pc (strict): Pd -> ~Pc
@@ -100,6 +100,6 @@ axiom att_pd_pc_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.

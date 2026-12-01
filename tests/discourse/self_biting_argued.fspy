@@ -24,6 +24,6 @@ counterargument self_biting_is_odd : bites [?z] [?z].
 cut (~bites [?z] [?z]) n.
 by default.
 next.
-elim n.
+tactic neg.
 axiom.
 dixi.

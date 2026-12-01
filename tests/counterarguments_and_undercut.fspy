@@ -28,7 +28,7 @@ axiom r2.
 elim.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.
 #
@@ -55,7 +55,7 @@ axiom r3.
 elim.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.
 #
@@ -79,7 +79,7 @@ axiom r4.
 elim.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.
 #

@@ -15,13 +15,13 @@ argument interpretation1 : [?u:iota,?v:iota](exists x:iota, exists y:iota, farme
 elim [?u].
 elim [?v].
 elim.
-elim.
+tactic neg.
 next.
 elim.
-elim.
+tactic neg.
 next.
 elim.
-elim.
+tactic neg.
 next.
 dixi.
 
@@ -36,10 +36,10 @@ cut (exists x:iota, exists y:iota, farmer [x] - ~donkey [y] - ~bite [x] [y]) sth
 elim [?x].
 elim [?y].
 elim.
-elim.
+tactic neg.
 axiom.
 elim.
-elim.
+tactic neg.
 by default.
 next.
 by default.

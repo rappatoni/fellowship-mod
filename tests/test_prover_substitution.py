@@ -13,6 +13,7 @@ A renamed binder gets the name AIDA's own substitution gives it
 
 import pytest
 
+from core.ac.derived import elaborate
 from core.ac.prop import Prop
 from wrap.cli import setup_prover
 from wrap.prover import ProverError
@@ -64,7 +65,8 @@ def test_a_quantifier_the_substitution_does_not_reach_keeps_its_name(prover):
     (tests/first_order/hypothesis_horn.fspy, drinker_referent.fspy)."""
     prover.send_command("theorem t : (forall y:iota, exists x:iota, R [x] [x] - ~(forall y:iota, R [y] [y])).")
     prover.send_command("elim y.")
-    assert active(prover.send_command("elim [y].")) == "R y y-~(forall y:iota,R y y)"
+    # Fellowship sees ~P as P -> false (tasks.org, aida-derived-negation)
+    assert active(prover.send_command("elim [y].")) == "R y y-(forall y:iota,R y y)->false"
 
 
 def test_a_renaming_past_a_taken_name_agrees_with_aida(prover):
@@ -74,4 +76,4 @@ def test_a_renaming_past_a_taken_name_agrees_with_aida(prover):
     got = active(prover.send_command("elim [y]."))
     expected = Prop.parse(stated.replace("[", "").replace("]", "")).instantiate(
         Prop.parse("R y y").arg)
-    assert got == str(expected)
+    assert got == str(elaborate(expected))      # what Fellowship was sent: ~P as P -> false

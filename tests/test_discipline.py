@@ -13,7 +13,7 @@ import pytest
 from conftest import DEFAULT_SCRIPTS
 from core.ac.ast import Mu, Mutilde, Lamda, Hyp, Cons, Goal, Laog, Deleg, Geled, ID, DI
 from core.dc.debate_graph import DebateGraph, canonical_prop as K
-from core.dc.discipline import violations, without_negation_wrappers
+from core.dc.discipline import violations
 from core.dc.unfold import Unfolder
 from wrap.cli import setup_prover
 from wrap.service import Service
@@ -122,8 +122,9 @@ def test_the_four_scaffold_shapes_are_refused_on_both_sides():
 # -- accepted -----------------------------------------------------------------
 
 def test_refutations_through_a_proved_negation_are_dual_linear():
-    """Lesson 9's con and killC: one hypothesis each once the negation
-    wrapper is seen through."""
+    """Lesson 9's con and killC: one hypothesis each.  Fellowship sees ~A as
+    A -> false, so a refutation of ~A is the cell t*_F_ with no wrapper of
+    the prover's around it (tasks.org, aida-derived-negation)."""
     text = (TESTS / "minicourse" / "lesson8a_attackrule.fspy").read_text()
     found, registered = refusals(text)
     assert found == []
@@ -131,7 +132,7 @@ def test_refutations_through_a_proved_negation_are_dual_linear():
     con = registered["con"].body
     assert violations(con, True) == []
     from pres.gen import pres_str
-    assert "H1" in pres_str(con) and "H1" not in pres_str(without_negation_wrappers(con))
+    assert "H1" not in pres_str(con)
 
 
 def test_a_contraction_refutation_is_refused():

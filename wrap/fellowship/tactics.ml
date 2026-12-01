@@ -659,9 +659,12 @@ let by_default args (id,g,context,thms,pt) =
         RSuccess ([id,g'], pt')
     | _ -> RException (new tactic_msg No_args)
 
-let id_tac args (_id,_g,_context,_thms,pt) =
+(* idtac leaves the goal as it is.  It used to answer with no goals, which
+   apply__tac reads as the goal closed while the proof term still holds its
+   meta, and the next payload crashed the prover. *)
+let id_tac args (id,g,_context,_thms,pt) =
   match args with
-  | [] -> RSuccess ([], pt)
+  | [] -> RSuccess ([id,g], pt)
   | _ -> RException (new tactic_msg No_args)
 
 let then_ (tac1, _pos1) (tac2, _pos2) details =

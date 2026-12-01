@@ -1,11 +1,11 @@
-"""The negation-elimination shortcut of the instruction generator.
+"""Replaying the introduction of a negation.
 
-``InstructionsGenerationVisitor.visit_Mu`` replays
-μH1:¬A.<λH2:A.μH3:⊥.<H2||X>||H1> as the single command ``elim H1``.  It
-used to check only the left half, so a scaffold whose original is such a
-lambda (a lower supporter of a negation in a stack of the unfolded term)
-lost its wiring and the rest of the replay was one binder off (tasks.org,
-aida-replay-neg-elim-shortcut).
+``InstructionsGenerationVisitor.visit_Mu`` used to replay
+μH1:¬A.<λH2:A.μH3:⊥.<H2||X>||H1>, what Fellowship's own negation rule built,
+as the single command ``elim H1``, and a scaffold whose original is such a
+lambda lost its wiring (tasks.org, aida-replay-neg-elim-shortcut).
+Fellowship never sees a negation now (tasks.org, aida-derived-negation): a
+negation is replayed as its definition, an arrow into falsum.
 """
 import io
 import warnings
@@ -20,7 +20,7 @@ from core.dc.typecheck import typecheck
 from core.dc.unfold import argument_edge, unfold, unfold_argument
 from wrap.cli import setup_prover, execute_script
 
-#: What `elim n` builds for the goal ~Q.
+#: What Fellowship's negation rule built for the goal ~Q.
 NEGATION = "μn:~Q.<λh:Q.μa:false.<h:Q||1:Q?>||n:~Q>"
 #: The same with Q->false: `elim n` builds λn:Q.?:false there instead.
 ARROW = "μn:Q->false.<λh:Q.μa:false.<h:Q||1:Q?>||n:Q->false>"
@@ -37,8 +37,8 @@ def _quiet_instructions(term):
         return list(InstructionsGenerationVisitor().return_instructions(body))
 
 
-def test_the_negation_shape_is_one_elim():
-    assert _quiet_instructions(NEGATION) == ["elim n"]
+def test_a_negation_is_replayed_as_its_definition():
+    assert _quiet_instructions(NEGATION) == _quiet_instructions(ARROW)
 
 
 def test_an_arrow_into_falsum_at_the_root_is_the_lambda():

@@ -15,7 +15,7 @@ dixi.
 counterargument r1 : (A).
 cut (~A) x.
 axiom r1_rule.
-elim.
+tactic neg.
 axiom.
 dixi.
 # r2 (strict): B -> A

@@ -32,7 +32,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # r2_nixon (defeasible): Quaker_nixon -> Pacifist_nixon
@@ -53,7 +53,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # r4 (strict): Lives_in_chicago_nixon

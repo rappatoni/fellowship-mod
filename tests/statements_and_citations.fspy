@@ -37,6 +37,6 @@ theorem clash: (false).
 prove clash.
 cut (~EfficientMetro) th.
 axiom metro_down.
-elim.
+tactic neg.
 by default.
 qed.

@@ -37,6 +37,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, List, Optional
 
 from core.dc.cite import CitationError, citation_target, is_strict_citation
+from core.dc.tactics import TacticRefused, parse_tactic
 from core.dc.debate import DebateError
 from wrap.prover import MachinePayloadError, ProverError, StepOutsideArgument
 from wrap.service import AidaError, Service
@@ -515,7 +516,7 @@ class Interpreter:
         the site open and moves on.  A cited site is closed as far as the
         author is concerned, so no later step may land on it: the focus is
         moved off first, and a step with only cited sites left is refused."""
-        from core.dc.argument import Argument
+        from core.dc.argument import Argument, _is_elim
         s = current.get("_session", self.session)
         probe = Argument(s, name=current["name"], conclusion=current["conclusion"])
         state = current.get("_state")
@@ -546,6 +547,17 @@ class Interpreter:
                         if set(metas(state)) <= cited_sites:
                             return "refused", "every open goal is a cited site; no step can land on one"
                         state = s.send_command("next.", include_ui=True)
+                if parse_tactic(command) is not None:
+                    output = probe.run_tactic(
+                        state, command, send=lambda c: s.send_command(c, include_ui=True))
+                    self.show_ui(output)
+                    if isinstance(output, dict):
+                        current["_state"] = output
+                    if record:
+                        current["instructions"].append(command)
+                    return "ok", ""
+                if _is_elim(command) and probe._uses_derived(current["instructions"]):
+                    probe.refuse_elim_on_derived(state, command, current["instructions"])
                 output = s.send_command(command + ".", include_ui=True, allow_incomplete=True)
                 self.show_ui(output)
                 while isinstance(output, dict) and output.get("_need_more_input") and self.read_more:
@@ -557,7 +569,7 @@ class Interpreter:
             raise
         except ProverError as e:
             return "refused", e.ui or str(e)
-        except CitationError as e:
+        except (CitationError, TacticRefused) as e:
             return "refused", str(e)
         if isinstance(output, dict):
             current["_state"] = output

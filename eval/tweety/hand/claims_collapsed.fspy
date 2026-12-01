@@ -22,7 +22,7 @@ axiom att_c1_c2_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # att_c2_c1 (strict): C2 -> ~C1
@@ -33,6 +33,6 @@ axiom att_c2_c1_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.

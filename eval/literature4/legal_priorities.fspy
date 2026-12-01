@@ -28,7 +28,7 @@ by default.
 next.
 elim.
 axiom owner.
-elim.
+tactic neg.
 axiom.
 dixi.
 # lex specialis: r1 special w.r.t. r2, so r2 does not apply.
@@ -38,7 +38,7 @@ by default.
 next.
 elim.
 axiom special12.
-elim.
+tactic neg.
 axiom.
 dixi.
 # lex posterior: r2 newer than r1, so r1 does not apply.
@@ -48,7 +48,7 @@ by default.
 next.
 elim.
 axiom newer21.
-elim.
+tactic neg.
 axiom.
 dixi.
 # meta: lex specialis prevails over lex posterior, so lex posterior does
@@ -59,6 +59,6 @@ by default.
 next.
 elim.
 axiom meta.
-elim.
+tactic neg.
 axiom.
 dixi.

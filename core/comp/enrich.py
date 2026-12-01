@@ -23,9 +23,12 @@ def _cell_from_command(node) -> None:
     ``visit_ConsFO``): they are the rule or the existential they are cut
     against (aida-first-order-reduction)."""
     for cell, other in ((node.context, node.term), (node.term, node.context)):
-        if (isinstance(cell, (Cons, Sonc, ConsFO, TermsPairFO, LamdaFO)) and cell.prop is None
+        untyped = cell.prop is None if isinstance(cell, (Cons, Sonc, ConsFO, TermsPairFO, LamdaFO)) else False
+        if (isinstance(cell, (Cons, Sonc, ConsFO, TermsPairFO, LamdaFO))
+                and (untyped or getattr(cell, "falsum_typed", False))
                 and getattr(other, "prop", None)):
             cell.prop = other.prop
+            cell.falsum_typed = False
             logger.debug("Enriching cell with type %s from its command", cell.prop)
         _nested_from_quantifier(cell)
         _first_order_cells_along_spine(cell)
@@ -423,6 +426,14 @@ class PropEnrichmentVisitor(ProofTermVisitor):
         # Similarly, if node.term.prop and node.context.prop => node.prop = ...
         if node.prop is None and node.term.prop and node.context.prop:
             node.prop = self._mk_imp(node.term.prop, node.context.prop)
+        elif (node.prop is None and node.term.prop
+              and getattr(node.context, "flag", None) == "Falsum"):
+            # t*_F_ refutes A -> false (Fellowship's Left Impl closed by the
+            # falsum eliminator, what `tactic neg` builds to refute ~A).  Where
+            # it is cut against a command, that command's spelling (~A, as
+            # written) replaces this one (_cell_from_command).
+            node.prop = self._mk_imp(node.term.prop, "false")
+            node.falsum_typed = True
         return node
 
     def visit_Sonc(self, node: Sonc):

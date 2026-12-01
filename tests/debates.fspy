@@ -21,7 +21,7 @@ axiom penguins_dont_fly.
 elim.
 by default.
 next.
-elim.
+tactic neg.
 axiom.
 dixi.
 # photo: it is not a penguin - a photo shows it, presumed.
@@ -31,7 +31,7 @@ axiom photos_show.
 elim.
 by default.
 next.
-elim.
+tactic neg.
 axiom.
 dixi.
 # Something unrelated.

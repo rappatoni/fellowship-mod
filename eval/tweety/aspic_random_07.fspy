@@ -119,14 +119,14 @@ counterargument p1 : (A22).
 cut (~A22) x.
 by default.
 next.
-elim.
+tactic neg.
 axiom.
 dixi.
 # k3 (strict): ~A10
 counterargument k3 : (A10).
 cut (~A10) x.
 axiom k3_rule.
-elim.
+tactic neg.
 axiom.
 dixi.
 # p5 (defeasible): A30 -> ~A26
@@ -138,7 +138,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # p6 (defeasible): A6
@@ -149,7 +149,7 @@ dixi.
 counterargument k7 : (A26).
 cut (~A26) x.
 axiom k7_rule.
-elim.
+tactic neg.
 axiom.
 dixi.
 # p8 (defeasible): ~A14
@@ -157,7 +157,7 @@ counterargument p8 : (A14).
 cut (~A14) x.
 by default.
 next.
-elim.
+tactic neg.
 axiom.
 dixi.
 # p9 (defeasible): A24
@@ -177,7 +177,7 @@ counterargument p13 : (A4).
 cut (~A4) x.
 by default.
 next.
-elim.
+tactic neg.
 axiom.
 dixi.
 # p15 (defeasible): ~A0
@@ -185,7 +185,7 @@ counterargument p15 : (A0).
 cut (~A0) x.
 by default.
 next.
-elim.
+tactic neg.
 axiom.
 dixi.
 # p16 (defeasible): A26 -> ~A1
@@ -197,7 +197,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # p18 (defeasible): A17 -> A21
@@ -214,7 +214,7 @@ counterargument p21 : (A11).
 cut (~A11) x.
 by default.
 next.
-elim.
+tactic neg.
 axiom.
 dixi.
 # p23 (defeasible): ~A9
@@ -222,7 +222,7 @@ counterargument p23 : (A9).
 cut (~A9) x.
 by default.
 next.
-elim.
+tactic neg.
 axiom.
 dixi.
 # k24 (strict): A25
@@ -234,7 +234,7 @@ counterargument p25 : (A5).
 cut (~A5) x.
 by default.
 next.
-elim.
+tactic neg.
 axiom.
 dixi.
 # p27 (defeasible): ~A19
@@ -242,7 +242,7 @@ counterargument p27 : (A19).
 cut (~A19) x.
 by default.
 next.
-elim.
+tactic neg.
 axiom.
 dixi.
 # p28 (defeasible): A29
@@ -261,7 +261,7 @@ axiom k30_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # p31 (defeasible): ~A1
@@ -269,14 +269,14 @@ counterargument p31 : (A1).
 cut (~A1) x.
 by default.
 next.
-elim.
+tactic neg.
 axiom.
 dixi.
 # k32 (strict): ~A1
 counterargument k32 : (A1).
 cut (~A1) x.
 axiom k32_rule.
-elim.
+tactic neg.
 axiom.
 dixi.
 # p33 (defeasible): A26 -> A8
@@ -314,7 +314,7 @@ axiom k37_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # k38 (strict): A21 -> A0
@@ -334,7 +334,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # p41 (defeasible): ~A1 -> A18
@@ -355,7 +355,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # k47 (strict): A10
@@ -367,7 +367,7 @@ counterargument p48 : (A32).
 cut (~A32) x.
 by default.
 next.
-elim.
+tactic neg.
 axiom.
 dixi.
 # p49 (defeasible): A34
@@ -383,7 +383,7 @@ counterargument p51 : (A12).
 cut (~A12) x.
 by default.
 next.
-elim.
+tactic neg.
 axiom.
 dixi.
 # p53 (defeasible): A14
@@ -408,7 +408,7 @@ counterargument p56 : (A28).
 cut (~A28) x.
 by default.
 next.
-elim.
+tactic neg.
 axiom.
 dixi.
 # k57 (strict): A26
@@ -429,7 +429,7 @@ counterargument p59 : (A16).
 cut (~A16) x.
 by default.
 next.
-elim.
+tactic neg.
 axiom.
 dixi.
 # p60 (defeasible): A6 -> A32
@@ -453,7 +453,7 @@ dixi.
 counterargument k63 : (A2).
 cut (~A2) x.
 axiom k63_rule.
-elim.
+tactic neg.
 axiom.
 dixi.
 # p65 (defeasible): ~A2
@@ -461,7 +461,7 @@ counterargument p65 : (A2).
 cut (~A2) x.
 by default.
 next.
-elim.
+tactic neg.
 axiom.
 dixi.
 # p68 (defeasible): ~A29 -> A25
@@ -486,7 +486,7 @@ counterargument p70 : (A21).
 cut (~A21) x.
 by default.
 next.
-elim.
+tactic neg.
 axiom.
 dixi.
 # k71 (strict): A23
@@ -498,14 +498,14 @@ counterargument p72 : (A13).
 cut (~A13) x.
 by default.
 next.
-elim.
+tactic neg.
 axiom.
 dixi.
 # k73 (strict): ~A13
 counterargument k73 : (A13).
 cut (~A13) x.
 axiom k73_rule.
-elim.
+tactic neg.
 axiom.
 dixi.
 # k74 (strict): A9
@@ -520,7 +520,7 @@ dixi.
 counterargument k78 : (A3).
 cut (~A3) x.
 axiom k78_rule.
-elim.
+tactic neg.
 axiom.
 dixi.
 # p79 (defeasible): ~A29
@@ -528,7 +528,7 @@ counterargument p79 : (A29).
 cut (~A29) x.
 by default.
 next.
-elim.
+tactic neg.
 axiom.
 dixi.
 # k81 (strict): ~A1 -> ~A30
@@ -539,7 +539,7 @@ axiom k81_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # k82 (strict): A19
@@ -555,7 +555,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # k86 (strict): A17 -> ~A14
@@ -566,7 +566,7 @@ axiom k86_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # p87 (defeasible): A24 -> ~A33
@@ -578,7 +578,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # p88 (defeasible): ~A22 -> A30

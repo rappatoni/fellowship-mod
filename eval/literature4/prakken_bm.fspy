@@ -20,7 +20,7 @@ axiom bm.
 elim.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.
 counterargument not_b : (B).
@@ -30,6 +30,6 @@ axiom mb.
 elim.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.

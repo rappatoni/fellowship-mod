@@ -20,7 +20,7 @@ axiom att_a_b.
 elim.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.
 counterargument b_on_a : (A).
@@ -30,7 +30,7 @@ axiom att_b_a.
 elim.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.
 counterargument c_on_b : (B).
@@ -40,6 +40,6 @@ axiom att_c_b.
 elim.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.

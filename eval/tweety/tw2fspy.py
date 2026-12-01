@@ -206,7 +206,9 @@ def emit(th, header=""):
                     # context side X[c]), so that a counterargument on X meets it;
                     # an obligation on the node ~X[t] would be met only by an
                     # argument for ~X, which no derivation of X contests
-                    body += ["elim.", f"elim h{i}.", f"cut ({formula(('+', x[1]), stmts)}) k{i}.", "axiom.", "next."]
+                    # (~X is proved with `tactic neg`, the rule of the
+                    # derived connective; tasks.org, aida-derived-negation)
+                    body += ["elim.", "tactic neg.", f"cut ({formula(('+', x[1]), stmts)}) k{i}.", "axiom.", "next."]
                 elif x[0] in ("n", "n-"):   # default negation: the presumed refutation of the literal
                     body += ["elim.", f"elim h{i}.", f"cut ({formula(('+' if x[0] == 'n' else '-', x[1]), stmts)}) k{i}.", f"axiom h{i}.", "by default.", "next."]
                 else:
@@ -219,7 +221,7 @@ def emit(th, header=""):
             # presumption of X (derived, it would win the contest outright)
             args += [f"# {n} ({k}): {s}", f"counterargument {name} : ({target}).", "by default.", "dixi."]
         elif neg:
-            args += [f"# {n} ({k}): {s}", f"counterargument {name} : ({target}).", f"cut (~{target}) x."] + body + ["elim.", "axiom.", "dixi."]
+            args += [f"# {n} ({k}): {s}", f"counterargument {name} : ({target}).", f"cut (~{target}) x."] + body + ["tactic neg.", "axiom.", "dixi."]
         else:
             args += [f"# {n} ({k}): {s}", f"argument {name} : ({target})."] + body + ["dixi."]
     return "\n".join(out + decls + args) + "\n"

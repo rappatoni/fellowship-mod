@@ -25,7 +25,7 @@ by default.
 next.
 elim.
 axiom republican.
-elim.
+tactic neg.
 axiom.
 dixi.
 counterargument r3 : (HasGun).
@@ -34,7 +34,7 @@ by default.
 next.
 elim.
 next.
-elim.
+tactic neg.
 axiom.
 dixi.
 argument r4 : (HasGun).

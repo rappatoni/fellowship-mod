@@ -29,7 +29,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # r2_hobbes (defeasible): Pet_hobbes -> ~Dangerous_hobbes
@@ -41,7 +41,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # r3 (strict): Tiger_hobbes

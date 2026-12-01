@@ -34,6 +34,6 @@ elim.
 by default.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.

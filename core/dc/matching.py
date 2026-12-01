@@ -41,9 +41,10 @@ def _owed_choice_in(t) -> bool:
 
 def match(pattern: Prop, target: Prop, variables) -> "dict | None":
     """The substitution of the ``variables`` of ``pattern`` that makes it
-    ``target`` up to bound names, or None.  Both are taken with negation
-    unfolded (``~A`` is ``A -> false``, as statement keys take it)."""
-    from core.dc.debate_graph import _unfold_neg
+    ``target`` up to bound names, or None.  Both are taken with the
+    derived connectives elaborated (``~A`` is ``A -> false``, as statement
+    keys take it; core/ac/derived.py)."""
+    from core.ac.derived import elaborate
     variables = frozenset(variables)
     sigma = {}
 
@@ -89,7 +90,7 @@ def match(pattern: Prop, target: Prop, variables) -> "dict | None":
             return prop(p.body, t.body, pb2, tb2, depth + len(p.names))
         return False
 
-    if prop(_unfold_neg(pattern), _unfold_neg(target), {}, {}, 0):
+    if prop(elaborate(pattern), elaborate(target), {}, {}, 0):
         return sigma
     return None
 

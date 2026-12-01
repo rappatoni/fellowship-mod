@@ -31,7 +31,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # d0_bob (defeasible): AccessDenied_bob -> ~AccessAllowed_bob
@@ -43,7 +43,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # d1_alice (defeasible): Snores_alice -> Misbehaves_alice

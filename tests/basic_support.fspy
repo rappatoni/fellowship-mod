@@ -45,7 +45,7 @@ axiom r3.
 elim.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.
 #

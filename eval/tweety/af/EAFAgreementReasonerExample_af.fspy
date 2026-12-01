@@ -16,7 +16,7 @@ axiom att_a_r.
 elim.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.
 counterargument r_on_a : (A).
@@ -26,6 +26,6 @@ axiom att_r_a.
 elim.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.

@@ -540,8 +540,11 @@ def _p_hammer(words, rest, text):
 
 
 def _p_tactic(words, rest, text):
-    raise SyntaxRefused("`tactic` is gone: the wrapper has no tactics of its own "
-                        "(tasks.org, aida-tactic-registration).")
+    """``tactic NAME [ARGS]``: a step of the wrapper's own, run inside an
+    argument like a Fellowship tactic (core/dc/tactics.py)."""
+    if not words:
+        raise SyntaxRefused("`tactic` needs a name: `tactic neg.`")
+    return None
 
 
 def _p_old(replacement):

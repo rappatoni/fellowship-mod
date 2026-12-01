@@ -33,6 +33,10 @@ class Document:
         self.head = True
         #: Strict names Fellowship holds: sorts, axioms, theorems, moxias.
         self.declarations: Dict[str, Any] = {}
+        #: {name: proposition as the user wrote it} for the declarations
+        #: and theorems whose propositions held a derived connective, which
+        #: Fellowship reports back elaborated (core/ac/derived.py).
+        self.written: Dict[str, str] = {}
         #: Natural-language decorations of names (pres/decorations.py).
         self.decorations: Dict[str, str] = {}
         #: Every name taken in the document, with what took it.

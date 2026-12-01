@@ -44,6 +44,6 @@ axiom contrary_a.
 elim.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.

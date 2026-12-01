@@ -81,7 +81,7 @@ def test_commands(text, kind, args):
     ("evaluate a 2", "requires credulous"),
     ("graph a preferd", "a file name is double-quoted"),
     ("graph a preferred stable", "one semantics"),
-    ("tactic pop", "`tactic` is gone"),
+    ("tactic", "`tactic` needs a name"),
 ])
 def test_old_and_wrong_forms_name_their_fix(text, hint):
     with pytest.raises(SyntaxRefused, match=None) as e:

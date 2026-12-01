@@ -8,12 +8,12 @@ declare na : (~A).
 argument x1 : (B).
 cut (~A) g.
 next.
-elim.
+tactic neg.
 next.
 dixi.
 argument x2 : (B).
 cut (~A) g.
 axiom na.
-elim.
+tactic neg.
 next.
 dixi.

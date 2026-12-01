@@ -46,6 +46,6 @@ next.
 elim.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.

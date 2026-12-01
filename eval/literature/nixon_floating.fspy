@@ -23,7 +23,7 @@ by default.
 next.
 elim.
 axiom republican.
-elim.
+tactic neg.
 axiom.
 dixi.
 # pol1: Political, from Dove (owed).

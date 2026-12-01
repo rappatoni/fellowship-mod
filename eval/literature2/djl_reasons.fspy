@@ -46,6 +46,6 @@ axiom absent_undercuts_shared.
 elim.
 axiom absent1.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.

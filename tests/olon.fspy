@@ -61,7 +61,7 @@ register olonMaker2 : C := "μ'test:C.<test:C||μ'rule:C.<rule4:A->C->false||!1.
 # register test : C := μ'olon_maker:C.<olon_maker:C||μ'rule:C.<rule4:A->C->false||1.2.1:A!*rule:C*_F_>>
 
 counterargument neg_tester : (~A).
-elim.
+tactic neg.
 dixi.
 
 deny elur1: (true - A - B).

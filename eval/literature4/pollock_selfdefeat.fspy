@@ -21,6 +21,6 @@ next.
 elim.
 axiom says.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.

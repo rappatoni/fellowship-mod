@@ -30,6 +30,6 @@ by default.
 next.
 elim.
 axiom professor.
-elim.
+tactic neg.
 axiom.
 dixi.

@@ -428,14 +428,11 @@ def outcome(check):
 
 
 def both_checks(prover, doc, statement):
-    """(expanded, per definition) verdicts, the second as the CLI runs it:
-    falling back to the expanded term where a statement is spelled twice."""
+    """(expanded, per definition) verdicts, the second as the CLI runs it."""
     prop, anti = doc.nodes[statement[0]], statement[1] == "context"
     term = unfold(doc, statement)
     shared = share(doc, statement)
     expanded = outcome(lambda: typecheck(prover, term, "x", prop, anti))
-    if shared.spelling_clashes():
-        return expanded, outcome(lambda: typecheck(prover, term, "y", prop, anti))
     return expanded, outcome(lambda: typecheck_shared(prover, shared, "y"))
 
 
@@ -482,30 +479,22 @@ class TestTypeCheckPerDefinition:
             with pytest.raises(TypeCheckFailed, match=r"in the debate about P0->P1\[t\]"):
                 typecheck_shared(fresh, share(doc, issue), "a2_0")
 
-    def test_two_spellings_of_a_statement_fall_back_to_the_expanded_check(self, fresh, tmp_path, capsys):
-        # ~Q and Q -> false are one statement for the graph and two
-        # propositions for Fellowship.  The join is in no skeleton, so the
-        # per-definition check alone would accept what the replay of the
-        # expanded term refuses; spelling_clashes makes the CLI replay that.
+    def test_two_spellings_of_a_statement_are_one_proposition_for_fellowship(self, fresh, tmp_path, capsys):
+        # ~Q and Q -> false are one statement for the graph, and since
+        # Fellowship sees ~Q as Q -> false (tasks.org, aida-derived-negation)
+        # one proposition for it too: the join of the two spellings at a
+        # citation replays, and both checks accept the debate.  It used to be
+        # refused, and the per-definition check fell back to the expanded one.
         script = tmp_path / "spellings.fspy"
         script.write_text(SPELLINGS + "label p.\n")
         run(fresh, script)
         out = capsys.readouterr().out
         doc = fresh.graph
         issue = (K("P"), "term")
-        shared = share(doc, issue)
-        assert list(shared.spelling_clashes()) == ["Q->false"]
-        term = unfold(doc, issue)
-        assert outcome(lambda: typecheck_shared(fresh, shared, "y"))            # the gap
-        assert not outcome(lambda: typecheck(fresh, term, "x", "P", False))    # the reference
-        assert both_checks(fresh, doc, issue) == (False, False)
-        assert "graph: refused" in out                                         # and so the CLI
-
-    def test_the_naf_fixture_spells_each_statement_once(self, fresh, capsys):
-        run(fresh, "tests/naf_olon.fspy", stop_marker=False)
-        doc = fresh.graph
-        for statement in doc.statements():
-            assert share(doc, statement).spelling_clashes() == {}
+        assert outcome(lambda: typecheck_shared(fresh, share(doc, issue), "y"))
+        assert outcome(lambda: typecheck(fresh, unfold(doc, issue), "x", "P", False))
+        assert both_checks(fresh, doc, issue) == (True, True)
+        assert "graph: refused" not in out
 
     def test_the_typecheck_command_selects_the_mode(self, fresh, tmp_path, capsys):
         script = tmp_path / "modes.fspy"
@@ -1015,8 +1004,6 @@ def test_both_type_checks_agree_on_argument_terms(fresh, script, capsys):
     for edge in argument_edges(fresh):
         issue = (edge.target_key, edge.target_side)
         shared = share(doc, issue, top=edge)
-        if shared.spelling_clashes():
-            continue                                    # the CLI replays the term then
         prop, anti = doc.nodes[edge.target_key], edge.target_side == "context"
         expanded = outcome(lambda: typecheck(fresh, unfold_argument(doc, edge), "x", prop, anti))
         per_definition = outcome(lambda: typecheck_shared(fresh, shared, "y"))

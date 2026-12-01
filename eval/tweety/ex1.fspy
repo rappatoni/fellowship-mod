@@ -44,7 +44,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # d4 (defeasible): U -> V
@@ -67,7 +67,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # d6 (defeasible): S -> ~P
@@ -79,7 +79,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # s1 (strict): P -> Q -> R
@@ -100,7 +100,7 @@ axiom s2_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # k8 (strict): P

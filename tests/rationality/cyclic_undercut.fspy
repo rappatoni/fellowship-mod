@@ -55,7 +55,7 @@ cut (B->~Q) th.
 axiom bnq.
 elim.
 next.
-elim.
+tactic neg.
 axiom.
 dixi.
 
@@ -66,7 +66,7 @@ axiom anr.
 elim.
 by default.
 next.
-elim.
+tactic neg.
 axiom.
 dixi.
 

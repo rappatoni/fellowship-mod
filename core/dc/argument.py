@@ -26,12 +26,19 @@ from pres.nl import (
     checklist_rendering,
 )
 from core.ac import referents
-from wrap.prover import ProverError, StrictnessRefused, CitationRefused, ReferentRefused
+from wrap.prover import ProverError, StrictnessRefused, CitationRefused, ReferentRefused, RuleRefused
+from core.dc.tactics import TacticRefused, parse_tactic, run_tactic
 from core.dc.cite import (
     CitationError, citation_target, is_strict_citation, cite_at_site, mark_citations,
 )
 
 logger = logging.getLogger(__name__)
+
+
+def _is_elim(instr: str) -> bool:
+    """Whether a step is Fellowship's ``elim`` (with or without arguments)."""
+    words = str(instr).split()
+    return bool(words) and words[0].rstrip(".") == "elim" and words[1:2] != ["in"]
 
 
 class Argument:
@@ -375,6 +382,10 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
         if self.executed:
             logger.warning("Argument '%s' has already been executed.", self.name)
             return
+        # Steps generated from a term apply Fellowship's rules as the term
+        # has them; only the user's own steps are held to the derived
+        # connectives' tactics.
+        generated = self.instructions is None or getattr(self, "steps_from_term", False)
         if self.instructions == None:
             if self.body == None:
                 raise Exception("Argument instructions and body missing.")
@@ -427,7 +438,26 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
 
         try:
             stepwise = False        # once something is cited, one instruction at a time
+            derived = not generated and self._uses_derived(instr_list)
             for i, instr in enumerate(instr_list):
+                try:
+                    tactic = parse_tactic(instr)
+                except TacticRefused as e:
+                    flush_pending()
+                    self.prover.send_command('discard theorem.')
+                    raise RuleRefused(f"`{instr}`: {e}") from e
+                if tactic is not None or (derived and _is_elim(instr)):
+                    flush_pending()
+                    if stepwise:
+                        last_output = self._step_off_cited_sites(last_output, instr)
+                    try:
+                        if tactic is not None:
+                            last_output = self.run_tactic(last_output, instr)
+                            continue
+                        self.refuse_elim_on_derived(last_output, instr, instr_list[:i])
+                    except RuleRefused:
+                        self.prover.send_command('discard theorem.')
+                        raise
                 try:
                     cited = citation_target(self.prover, instr)
                 except CitationError as e:
@@ -502,7 +532,7 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
         if preserved_input_body is not None:
             self.body = preserved_input_body
             if isinstance(self.body, (Mu, Mutilde)) and getattr(self.body, "prop", None):
-                self.conclusion = self.body.prop
+                self.conclusion = self._as_written(self.body.prop)
         else:
             # Parse proof term returned by Fellowship.
             # Fellowship still holds the theorem open: if its term cannot be
@@ -524,8 +554,10 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
                 except ProverError:
                     pass
                 raise
+            if self._uses_derived(instr_list):
+                self._fold_spelling(instr_list)
             if isinstance(self.body, (Mu, Mutilde)) and getattr(self.body, "prop", None):
-                self.conclusion = self.body.prop
+                self.conclusion = self._as_written(self.body.prop)
                 self._rename_outer_binder(self.body, self.name)
         for site, cited_name, strict, prop in self.citations:
             if strict:
@@ -607,6 +639,91 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
         logger.info("Argument term: '%s'.", self.proof_term)
         logger.info("")  # spacer after proof term artifact
         self.executed = True
+
+    # -- derived connectives (tasks.org, aida-derived-negation) -------------
+
+    def _uses_derived(self, instructions) -> bool:
+        """Whether this argument can meet a derived connective the user
+        wrote: in its conclusion, its steps, or the declarations."""
+        from core.ac.derived import DERIVED_SYMBOLS
+        texts = [str(self.conclusion or "")] + [str(i) for i in instructions or ()]
+        if any(symbol in text for text in texts for symbol in DERIVED_SYMBOLS):
+            return True
+        doc = getattr(self.prover, "doc", None)
+        return bool(getattr(doc, "written", None))
+
+    def _fold_spelling(self, instructions) -> None:
+        """Give the term Fellowship returned, and its open sites, the
+        user's spelling back: ``~A`` where the user wrote it, which
+        Fellowship sees and prints as ``A -> false`` (core/dc/spelling.py)."""
+        from core.dc.spelling import fold_spelling
+        goals = fold_spelling(self.body, self.conclusion,
+                              getattr(self.prover, "declarations", {}), instructions)
+        for table in (self.assumptions, self.delegations):
+            for meta, info in table.items():
+                spelled = goals.get(str(meta))
+                if spelled is not None and isinstance(info, dict):
+                    text = str(spelled)
+                    if text != info.get("prop") and any(c in text for c in "~¬"):
+                        info["prop"] = text
+
+    def run_tactic(self, state, instr: str, send=None):
+        """Elaborate the ``tactic`` step ``instr`` at the focused goal of
+        ``state`` (core/dc/tactics.py), sending with ``send`` (by default
+        the prover's ``send_command``); the state after it."""
+        doc = getattr(self.prover, "doc", None)
+        send = send or (lambda command: self.prover.send_command(command))
+        try:
+            return run_tactic(instr, send, state,
+                              minimal=bool(getattr(doc, "minimal", False)),
+                              declared=getattr(self.prover, "declarations", {}).keys())
+        except TacticRefused as e:
+            raise RuleRefused(f"`{instr}`: {e}") from e
+
+    def refuse_elim_on_derived(self, state, instr: str, instructions) -> None:
+        """RuleRefused if the focused goal of ``state`` is a derived
+        connective as the user wrote it: ``elim`` decomposes Fellowship's
+        connectives, a derived one has its own tactic."""
+        from core.ac.prop import PNeg
+        from core.dc.spelling import spelled_goals
+        from core.dc.tactics import focused_goal
+        goal = focused_goal(state)
+        text = state.get("proof-term") if isinstance(state, dict) else None
+        if goal is None or not text:
+            return
+        if "false" not in str(goal.get("prop") or ""):
+            return                              # no negation, elaborated or not, at the goal
+        try:
+            from core.ac.resolve import resolve
+            body = ProofTermTransformer().transform(
+                Grammar().parser.parse(self._normalize_pt_to_unicode(self._unquote(text))))
+            body = resolve(body, getattr(self.prover, "declarations", None))
+        except Exception:
+            return                              # an unreadable term decides nothing here
+        spelled = spelled_goals(body, self.conclusion, getattr(self.prover, "declarations", {}),
+                                instructions).get(str(goal["meta"]))
+        if isinstance(spelled, PNeg):
+            side = "proves" if goal["side"] == "rhs" else "refutes"
+            raise RuleRefused(
+                f"`{instr}`: the goal is {spelled}, a negation, and `tactic neg` {side} it; "
+                f"`elim` applies to Fellowship's connectives only")
+
+    def _as_written(self, reported: str) -> str:
+        """The conclusion Fellowship reports, or the conclusion as written
+        where the two are the same statement: Fellowship reports a derived
+        connective elaborated (core/ac/derived.py)."""
+        from core.ac.derived import DERIVED_SYMBOLS
+        from core.ac.prop import Prop
+        from core.dc.debate_graph import canonical_prop
+        written = self.conclusion
+        if not written or not any(symbol in written for symbol in DERIVED_SYMBOLS):
+            return reported
+        try:
+            if canonical_prop(written) == canonical_prop(reported):
+                return str(Prop.parse(written))     # printed as Fellowship prints
+        except Exception:
+            pass
+        return reported
 
     def _referents_held(self) -> set:
         """The discourse referents of the environment, the conclusion and

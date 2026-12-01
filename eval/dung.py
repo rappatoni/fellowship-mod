@@ -44,5 +44,5 @@ def to_fspy(args, att):
     for (b, a) in att:
         lines += [f"counterargument {b}_on_{a} : ({up(a)}).",
                   f"cut (~{up(a)}) x.", f"cut ({up(b)} -> ~{up(a)}) th.", f"axiom att_{b}_{a}.",
-                  "elim.", "next.", "axiom.", "elim.", "axiom.", "dixi."]
+                  "elim.", "next.", "axiom.", "tactic neg.", "axiom.", "dixi."]
     return "\n".join(lines) + "\n"

@@ -43,7 +43,7 @@ axiom contrary_b_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # contrary_c (strict): B -> ~C
@@ -54,7 +54,7 @@ axiom contrary_c_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # contrary_d (strict): D -> ~D
@@ -65,6 +65,6 @@ axiom contrary_d_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.

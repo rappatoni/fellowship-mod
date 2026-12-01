@@ -41,6 +41,6 @@ axiom shoot2.
 elim.
 axiom loaded2.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.

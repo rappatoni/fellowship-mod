@@ -30,14 +30,14 @@ elim.
 by default.
 next.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.
 
 counterargument killC : (C).
 cut (~C) x.
 axiom nc.
-elim.
+tactic neg.
 axiom.
 dixi.
 
@@ -49,7 +49,7 @@ axiom r3.
 elim.
 by default.
 next.
-elim.
+tactic neg.
 axiom.
 dixi.
 

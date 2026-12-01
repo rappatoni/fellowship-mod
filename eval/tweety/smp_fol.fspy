@@ -103,7 +103,7 @@ axiom contrary_pairab_a_c_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # contrary_pairab_a_d (strict): ContraryPair_a_d -> ~Pair_a_d
@@ -114,7 +114,7 @@ axiom contrary_pairab_a_d_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # contrary_pairab_b_c (strict): ContraryPair_b_c -> ~Pair_b_c
@@ -125,7 +125,7 @@ axiom contrary_pairab_b_c_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # contrary_pairab_b_d (strict): ContraryPair_b_d -> ~Pair_b_d
@@ -136,6 +136,6 @@ axiom contrary_pairab_b_d_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.

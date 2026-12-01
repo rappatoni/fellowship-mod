@@ -13,10 +13,10 @@ declare conrad, peter, pedro : iota.
 declare beat : iota -> iota -> bool.
 argument fights : beat [peter] [conrad] - ~beat [conrad] [conrad] - ~beat [peter] [pedro].
 elim.
-elim.
+tactic neg.
 next.
 elim.
-elim.
+tactic neg.
 next.
 next.
 dixi.

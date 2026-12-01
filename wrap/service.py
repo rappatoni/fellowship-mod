@@ -1682,12 +1682,7 @@ class Service:
             raise UnfoldRefused(str(e), stage="graph", cause=e)
         if _pipeline_logger.isEnabledFor(logging.DEBUG) and not s.pipeline_unfolded and shared:
             artifact(_pipeline_logger, "issue: the debate as named sub-debates", shared.to_text(tree=True))
-        # A statement spelled two ways (~A and A -> false) joins two
-        # spellings only in the expanded term, so that is the one to
-        # type-check then (tasks.org, aida-negation-spelling-in-unfolding).
-        clashes = shared.spelling_clashes() if s.typecheck_enabled and shared is not None else {}
-        expanded_check = s.typecheck_enabled and (s.typecheck_expanded or bool(clashes)
-                                                  or shared is None)
+        expanded_check = s.typecheck_enabled and (s.typecheck_expanded or shared is None)
         term = None
         if want_term or expanded_check:
             try:
@@ -1706,10 +1701,6 @@ class Service:
             # issue target ("issue B:") is no identifier.
             check_name = re.sub(r"\W+", "_", name).strip("_") if arg is None else name
             try:
-                if clashes:
-                    _pipeline_logger.debug(
-                        "typecheck: the expanded term is replayed, since the debate spells %s "
-                        "in more than one way", ", ".join(sorted(clashes)))
                 if expanded_check:
                     # the referents the term carries: the root's and the
                     # open choices of the arguments placed in it

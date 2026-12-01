@@ -15,7 +15,7 @@ declare c4b : (C -> ~B).
 declare c4c : (C -> ~C).
 declare c4d : (C -> ~D).
 argument not_a : (~A).
-elim a.
+tactic neg.
 cut (~A) x.
 cut (C -> ~A) t1.
 axiom c4a.
@@ -30,11 +30,11 @@ axiom x.
 axiom t3.
 axiom t2.
 axiom t1.
-elim.
+tactic neg.
 axiom.
 dixi.
 argument not_b : (~B).
-elim b.
+tactic neg.
 cut (~B) y.
 cut (C -> ~B) s1.
 axiom c4b.
@@ -45,7 +45,7 @@ elim.
 axiom y.
 axiom s2.
 axiom s1.
-elim.
+tactic neg.
 axiom.
 dixi.
 argument c : (C).
@@ -64,6 +64,6 @@ axiom c4c.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.

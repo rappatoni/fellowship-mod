@@ -31,12 +31,10 @@ single spine this discipline gives: the binder's variable occurs in exactly
 one half of its command.
 """
 
-from copy import deepcopy
 
 from core.ac.ast import (
-    ProofTerm, Mu, Mutilde, Lamda, Admal, Cons, ID, DI,
+    ProofTerm, Mu, Mutilde, Lamda, Admal, ID, DI,
 )
-from core.ac.instructions import is_primitive_negation_prop
 
 #: Binders of a context variable (a continuation) and of a term variable
 #: (a hypothesis), with the variable node type each binds.
@@ -84,35 +82,6 @@ def free_variables(node, bound=frozenset()):
     return out
 
 
-def _is_negation_wrapper(node) -> bool:
-    """``mu'H:~A.<H || chain*_F_>`` with H not used in the chain."""
-    if not (isinstance(node, Mutilde) and isinstance(node.term, DI)
-            and node.term.name == node.di.name and isinstance(node.context, Cons)
-            and is_primitive_negation_prop(getattr(node, "prop", None))):
-        return False
-    tail = node.context
-    while isinstance(tail, Cons):
-        tail = tail.context
-    return (isinstance(tail, (ID, DI)) and tail.name == "_F_"
-            and ("t", node.di.name) not in free_variables(node.context))
-
-
-def without_negation_wrappers(body):
-    """A copy of ``body`` with every negation-elimination wrapper replaced
-    by its chain."""
-    def walk(node):
-        if not isinstance(node, ProofTerm):
-            return node
-        if _is_negation_wrapper(node):
-            return walk(node.context)
-        for slot in ("term", "context"):
-            child = getattr(node, slot, None)
-            if isinstance(child, ProofTerm):
-                setattr(node, slot, walk(child))
-        return node
-    return walk(deepcopy(body))
-
-
 def _occurrences(node, name, var_type, binders, between=0, *, through_affine=False):
     """For each free occurrence of the variable ``name`` (of ``var_type``)
     below ``node``: how many binders of the same kind stand between.
@@ -123,9 +92,6 @@ def _occurrences(node, name, var_type, binders, between=0, *, through_affine=Fal
         return []
     if isinstance(node, var_type) and node.name == name:
         return [between]
-    if _is_negation_wrapper(node):                 # representation, not a binder
-        return _occurrences(node.context, name, var_type, binders, between,
-                            through_affine=through_affine)
     if isinstance(node, binders) and binder_name(node) == name:
         return []                                   # shadowed
     step = 1 if isinstance(node, binders) and not (through_affine and binder_name(node) == "_") else 0
@@ -196,7 +162,7 @@ def violations(body, anti: bool) -> list:
     """Everything that keeps ``body`` from the pure level, as messages: for
     an argument (``anti`` False) linearity, for a counterargument
     dual-linearity, and the scaffold rule for both."""
-    term = without_negation_wrappers(body)
+    term = body
     messages = []
     if anti:
         for name, why in linearity_violations(term, HYPOTHESIS):
@@ -211,4 +177,4 @@ def violations(body, anti: bool) -> list:
 
 
 __all__ = ["violations", "linearity_violations", "scaffold_violations",
-           "without_negation_wrappers", "free_variables", "CONTINUATION", "HYPOTHESIS"]
+           "free_variables", "CONTINUATION", "HYPOTHESIS"]

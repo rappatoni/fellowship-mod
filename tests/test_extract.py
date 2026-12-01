@@ -94,14 +94,14 @@ class TestCut:
             assert isinstance(body.context.context, site)
 
     def test_the_refutation_of_false_stays(self):
-        # Fellowship's negation elimination ends in the built-in _F_; it is
-        # no capture, and the discipline sees through the wrapper only with it
+        # A negation's elimination ends in the built-in _F_, which is no
+        # capture.  Fellowship sees ~Flies as Flies -> false, so the chain
+        # carries straight on into _F_ (tasks.org, aida-derived-negation).
         refutation = Mutilde(DI("x", "Flies"), "Flies", DI("nf", "Penguin->~Flies"),
                              Cons(Deleg("1", "Penguin"),
-                                  Mutilde(DI("H", "~Flies"), "~Flies", DI("H", "~Flies"),
-                                          Cons(DI("x", "Flies"), ID("_F_", "false")))))
+                                  Cons(DI("x", "Flies"), ID("_F_", "false"))))
         body = cut(refutation, {"nf"})
-        assert body.context.context.context.context.name == "_F_"
+        assert body.context.context.context.name == "_F_"
         assert not violations(body, True)
 
     def test_sites_are_numbered_afresh(self):

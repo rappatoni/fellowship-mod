@@ -49,6 +49,6 @@ by default.
 next.
 elim.
 axiom not_written.
-elim.
+tactic neg.
 axiom.
 dixi.

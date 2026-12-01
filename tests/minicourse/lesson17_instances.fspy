@@ -22,7 +22,7 @@ dixi.
 counterargument k : (P0).
 cut (~P0) x.
 axiom np0.
-elim.
+tactic neg.
 axiom.
 dixi.
 

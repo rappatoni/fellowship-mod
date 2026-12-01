@@ -33,7 +33,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # r2 (defeasible): C -> F -> ~B
@@ -47,7 +47,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # r3 (defeasible): I -> ~F
@@ -59,7 +59,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # r4 (defeasible): C -> B
@@ -103,7 +103,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # r10 (strict): G
@@ -119,7 +119,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # r12 (defeasible): C -> D -> ~B
@@ -133,7 +133,7 @@ next.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # r13 (defeasible): J -> H

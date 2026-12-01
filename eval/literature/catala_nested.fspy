@@ -24,6 +24,6 @@ axiom income_overrides.
 elim.
 axiom high_income.
 axiom.
-elim.
+tactic neg.
 axiom.
 dixi.

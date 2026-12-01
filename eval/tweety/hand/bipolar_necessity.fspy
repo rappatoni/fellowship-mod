@@ -40,7 +40,7 @@ axiom att_e_a_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # att_b_a (strict): B -> ~A
@@ -51,7 +51,7 @@ axiom att_b_a_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.
 # att_c_d (strict): C -> ~D
@@ -62,6 +62,6 @@ axiom att_c_d_rule.
 elim.
 next.
 axiom th.
-elim.
+tactic neg.
 axiom.
 dixi.

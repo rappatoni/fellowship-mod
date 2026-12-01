@@ -45,7 +45,7 @@ dixi.
 counterargument killR : (R).
 cut (~R) x.
 axiom nR.
-elim.
+tactic neg.
 axiom.
 dixi.
 

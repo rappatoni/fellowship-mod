@@ -44,7 +44,6 @@ from core.ac.ast import (
     Goal, Laog, Deleg, Geled, ID, DI, Hyp, Pyh,
     LamdaFO, ConsFO, TermsPairFO, DestructTermsPairFO,
 )
-from core.ac.prop import Prop
 from core.dc.debate_graph import DebateGraph, canonical_prop
 from core.dc.unfold import Unfolder, UnfoldError, contrary
 
@@ -421,38 +420,12 @@ class SharedDebate:
         citation left as the open site of the cited statement.  This is the
         unit the type check replays (core/dc/typecheck.py): a citation's
         expansion, and a variable that captures it, have the type of that
-        site, so well-typed skeletons make every expansion well-typed -
-        provided each statement has one spelling (``spelling_clashes``)."""
+        site, so well-typed skeletons make every expansion well-typed.
+        (Fellowship sees ``~A`` as ``A -> false``, so the two spellings of a
+        statement are one proposition for it too; tasks.org,
+        aida-derived-negation.)"""
         every = frozenset(d.statement for d in self.defs.values())
         return self._instantiate(key, {}, every, frozenset(), set(), count(1))
-
-    def spelling_clashes(self) -> dict:
-        """{display proposition: spellings} for the statements of this
-        debate that its arguments spell in more than one way.
-
-        A statement is a proposition up to ``canonical_prop``, which
-        identifies ``~A`` with ``A -> false``.  Fellowship does not: where
-        a debate spelled one way is written into a site spelled the other,
-        its replay refuses the join.  A skeleton never contains that join -
-        the site is open there - so the per-definition type check is only
-        as strong as the expanded one when no statement is spelled two
-        ways.  The caller falls back to the expanded check otherwise.
-        """
-        statements = {d.statement for d in self.defs.values()}
-        keys = {key for key, _side in statements}
-        targets = statements | {contrary(s) for s in statements}
-        spelled = {key: {_strict_spelling(self._prop(key))} for key in keys}
-        for edge in self.graph.edges:
-            if edge.term is None or (edge.target_key, edge.target_side) not in targets:
-                continue
-            for text in _props(edge.term):
-                try:
-                    key = canonical_prop(text)
-                except Exception:
-                    continue
-                if key in spelled:
-                    spelled[key].add(_strict_spelling(text))
-        return {self._prop(key): sorted(found) for key, found in spelled.items() if len(found) > 1}
 
     def expand(self) -> ProofTerm:
         """The debate term with every definition written back in: what
@@ -642,36 +615,6 @@ def _leaves(node):
         return
     for child in children:
         yield from _leaves(child)
-
-
-_SPELLINGS = {}
-
-
-def _strict_spelling(text: str) -> str:
-    """A proposition up to layout and bound names only: unlike
-    ``canonical_prop`` it keeps ``~A`` and ``A -> false`` apart, as
-    Fellowship does.  Unparsable text is its own spelling."""
-    found = _SPELLINGS.get(text)
-    if found is None:
-        try:
-            found = Prop.parse(text).canonical()
-        except Exception:
-            found = f"unparsed:{text}"
-        _SPELLINGS[text] = found
-    return found
-
-
-def _props(node):
-    """Every proposition written anywhere in a term: on binders, sites,
-    leaves and hypotheses."""
-    if not isinstance(node, ProofTerm):
-        return
-    for holder in (node, getattr(node, "di", None), getattr(node, "id", None)):
-        text = getattr(holder, "prop", None)
-        if isinstance(text, str) and text:
-            yield text
-    for slot in ("term", "context"):
-        yield from _props(getattr(node, slot, None))
 
 
 def _author_citations(graph: DebateGraph) -> dict:

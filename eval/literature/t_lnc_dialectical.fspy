@@ -6,7 +6,7 @@ argument p1 : (~(P - P)).
 dixi.
 # S: assume P - P (h); derive falsum.
 argument s1 : (~(P - P)).
-elim h.
+tactic neg.
 dixi.
 # P: falsum, from P - P (owed: the skeptic's h) against a refutation of P - P (owed).
 argument p2 : (false).
