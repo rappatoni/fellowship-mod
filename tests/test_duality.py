@@ -22,19 +22,36 @@ from core.ac.ast import (
     ID,
     Admal,
     Cons,
+    ConsFO,
     Deleg,
+    DestructTermsPairFO,
     Geled,
     Goal,
     Hyp,
     Lamda,
+    LamdaFO,
     Laog,
     Mu,
     Mutilde,
     Pyh,
     Sonc,
+    TermsPairFO,
 )
 from core.ac.duality import dual_prop, dual_term, dual_text
-from core.ac.prop import BinOp, PBin, PFalse, Prop, PSym, PTrue
+from core.ac.prop import (
+    BinOp,
+    PApp,
+    PBin,
+    PFalse,
+    PQuant,
+    Prop,
+    PSym,
+    PTrue,
+    Quantifier,
+    SSym,
+    TSym,
+)
+from core.ac.resolve import resolve
 from core.ac.syntax import parse_proof_term
 from core.dc.typecheck import typecheck
 from pres.mirror import mirror_tokens, node_tokens, render, typed_tokens
@@ -194,3 +211,150 @@ def test_random_trees_and_their_duals_are_mirror_images(seed):
     rng = random.Random(seed)
     node = _random_node(rng, 5, context=bool(seed % 2))
     assert mirror_tokens(node_tokens(node)) == node_tokens(dual_term(node))
+
+
+# -- 4. first order -------------------------------------------------------------------
+
+
+FO_DECLARATIONS = ("declare S : type.", "declare c : S.", "declare P, Q : S -> bool.")
+
+
+def _random_fo_prop(rng: random.Random, depth: int, bound: tuple) -> Prop:
+    """Unary P and Q over the sort S, the constant c and bound variables."""
+    if depth == 0 or rng.random() < 0.2:
+        if rng.random() < 0.1:
+            return rng.choice((PTrue(), PFalse()))
+        return PApp(PSym(rng.choice(("P", "Q"))), TSym(rng.choice(bound + ("c",))))
+    if rng.random() < 0.35:
+        name = f"x{len(bound)}"
+        return PQuant(rng.choice((Quantifier.FORALL, Quantifier.EXISTS)), (name,), SSym("S"),
+                      _random_fo_prop(rng, depth - 1, bound + (name,)))
+    return PBin(_random_fo_prop(rng, depth - 1, bound), rng.choice((BinOp.IMP, BinOp.MINUS)),
+                _random_fo_prop(rng, depth - 1, bound))
+
+
+def _fo_value(prop: Prop, domain, model: dict, env: dict) -> bool:
+    if isinstance(prop, PTrue):
+        return True
+    if isinstance(prop, PFalse):
+        return False
+    if isinstance(prop, PApp):
+        name = str(prop.arg)
+        return (prop.pred.name, env.get(name, model["c"])) in model["true"]
+    if isinstance(prop, PQuant):
+        values = (_fo_value(prop.body, domain, model, {**env, prop.names[0]: d}) for d in domain)
+        return all(values) if prop.quantifier is Quantifier.FORALL else any(values)
+    left = _fo_value(prop.left, domain, model, env)
+    right = _fo_value(prop.right, domain, model, env)
+    return (not left or right) if prop.op is BinOp.IMP else (left and not right)
+
+
+def _models():
+    """Every interpretation of P, Q and c over domains of one and two elements."""
+    for size in (1, 2):
+        domain = tuple(range(size))
+        atoms = [(p, d) for p in ("P", "Q") for d in domain]
+        for bits in itertools.product((False, True), repeat=len(atoms)):
+            true = {atom for atom, bit in zip(atoms, bits) if bit}
+            for c in domain:
+                yield domain, {"true": true, "c": c}
+
+
+MODELS = list(_models())
+RANDOM_FO_PROPS = [_random_fo_prop(random.Random(1000 + seed), 4, ()) for seed in range(150)]
+
+
+@pytest.mark.parametrize("prop", RANDOM_FO_PROPS, ids=str)
+def test_the_first_order_dual_is_the_negation_with_negated_atoms(prop):
+    """A* <-> ~A[p := ~p] in every model over domains of one and two
+    elements (negating an atom: complementing its extension)."""
+    dual = dual_prop(prop)
+    assert str(dual_prop(dual)) == str(prop)
+    for domain, model in MODELS:
+        atoms = {(p, d) for p in ("P", "Q") for d in domain}
+        negated = {"true": atoms - model["true"], "c": model["c"]}
+        assert _fo_value(dual, domain, model, {}) == (not _fo_value(prop, domain, negated, {}))
+
+
+#: (proposition, a proof of it), first order: the four constructors.
+FO_PROOFS = [
+    ("(forall x:S, P x) -> P c",            # forall elimination
+     "λh:(forall x:S,P x).μa:P c.<h:(forall x:S,P x)||c*a:P c>"),
+    ("P c -> (exists x:S, P x)",              # exists introduction
+     "λh:P c.(c,h:P c)"),
+    ("(forall x:S, P x -> Q x) -> (forall x:S, P x) -> (forall x:S, Q x)",   # forall introduction
+     ("λf:(forall x:S,P x->Q x).λg:(forall x:S,P x).λx:S.μa:Q x.<f:(forall x:S,P x->Q x)||"
+      "x*((μb:P x.<g:(forall x:S,P x)||x*b:P x>)*a:Q x)>")),
+    ("(exists x:S, P x) -> (exists x:S, P x)",   # exists elimination
+     ("λh:(exists x:S,P x).μa:(exists x:S,P x).<h:(exists x:S,P x)||"
+      "(x:S).μ'p:P x.<(x,p:P x)||a:(exists x:S,P x)>>")),
+    ("(exists x:S, P x - Q x) -> (exists x:S, P x)",
+     ("λh:(exists x:S,P x-Q x).μa:(exists x:S,P x).<h:(exists x:S,P x-Q x)||"
+      "(x:S).λq:Q x.μ'p:P x.<(x,p:P x)||a:(exists x:S,P x)>>")),
+]
+
+
+@pytest.fixture(scope="module")
+def fo_prover():
+    prover = setup_prover()
+    prover.send_command("lk.")
+    for declaration in FO_DECLARATIONS:
+        prover.send_command(declaration)
+    yield prover
+    prover.close()
+
+
+def _fo_theorem(prover, prop: str, proof: str):
+    term = parse_proof_term(f"μthesis:({prop}).<{proof}||thesis:({prop})>", category="term")
+    return resolve(term, prover.declarations)
+
+
+@pytest.mark.parametrize("prop, proof", FO_PROOFS)
+def test_the_dual_of_a_first_order_proof_is_a_refutation_of_the_dual(fo_prover, prop, proof):
+    term = _fo_theorem(fo_prover, prop, proof)
+    assert any(isinstance(n, (LamdaFO, ConsFO, TermsPairFO, DestructTermsPairFO))
+               for n in _nodes(term))
+    typecheck(fo_prover, term, "original", prop, False)
+    typecheck(fo_prover, dual_term(term), "dual", dual_text(prop), True)
+
+
+@pytest.mark.parametrize("prop, proof", FO_PROOFS)
+def test_a_first_order_proof_and_its_dual_are_mirror_images(fo_prover, prop, proof):
+    term = _fo_theorem(fo_prover, prop, proof)
+    dual = dual_term(term)
+    assert mirror_tokens(typed_tokens(term, prop)) == typed_tokens(dual, dual_text(prop))
+    assert node_tokens(dual_term(dual)) == node_tokens(term)
+
+
+def _nodes(node):
+    yield node
+    for slot in ("term", "context"):
+        child = getattr(node, slot, None)
+        if child is not None and not isinstance(child, str):
+            yield from _nodes(child)
+
+
+def _random_fo_node(rng: random.Random, depth: int, context: bool):
+    """A random syntax tree with the first-order constructors as well."""
+    if depth > 0 and rng.random() < 0.35:
+        if context:
+            if rng.random() < 0.5:
+                return DestructTermsPairFO("x", SSym("S"), _random_fo_node(rng, depth - 1, True))
+            return ConsFO(TSym(rng.choice(("c", "x"))), _random_fo_node(rng, depth - 1, True))
+        if rng.random() < 0.5:
+            return LamdaFO("x", SSym("S"), _random_fo_node(rng, depth - 1, False))
+        return TermsPairFO(TSym(rng.choice(("c", "x"))), _random_fo_node(rng, depth - 1, False))
+    node = _random_node(rng, 0 if depth == 0 else 1, context)
+    for slot in ("term", "context"):
+        child = getattr(node, slot, None)
+        if child is not None and depth > 0:
+            setattr(node, slot, _random_fo_node(rng, depth - 1, slot == "context"))
+    return node
+
+
+@pytest.mark.parametrize("seed", range(300))
+def test_random_first_order_trees_and_their_duals_are_mirror_images(seed):
+    rng = random.Random(5000 + seed)
+    node = _random_fo_node(rng, 5, context=bool(seed % 2))
+    assert mirror_tokens(node_tokens(node)) == node_tokens(dual_term(node))
+    assert node_tokens(dual_term(dual_term(node))) == node_tokens(node)

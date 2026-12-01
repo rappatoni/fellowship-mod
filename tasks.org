@@ -13686,7 +13686,8 @@ Open: whether derived connectives get a declaration syntax at once
 (S8's =rule ... :== ...=) or ~ and = are built in for the first version;
 the written form of co-negation (=A, as the author suggested).
 
-** BACKLOG Extend the duality and the mirror syntax to negation and first-order logic
+** DONE Extend the duality and the mirror syntax to negation and first-order logic
+CLOSED: [2026-12-01 Tue]
 :PROPERTIES:
 :ID:             aida-mirror-negation-fo
 :AREA:           phd
@@ -13710,6 +13711,33 @@ its own. For the quantifiers, =forall x:S, P= has no mirror image in
 AIDA's syntax (=P ,S:x forall=); the dual pairs are clear (the forall
 introduction and the exists elimination, the exists introduction and
 the forall elimination), the written form is not.
+
+Decided by the author the same day:
+- Negation becomes a derived connective of the wrapper, ~A being
+  A -> false on the prover side: moved to [[id:aida-derived-negation]].
+- The symmetry is one of terms, not of propositions (=A-A= is no mirror
+  image of =A->A= either): a proposition is one token and stands as its
+  dual at the mirrored position. So the quantifiers need no written form
+  of their own, and -> and - keep AIDA's precedences in the mirror
+  rendering (the one-precedence convention of [[id:aida-mirror-rendering]]
+  is dropped).
+- The dualization convention stays: atoms are their own duals,
+  (forall x:S, A)* = exists x:S, A*.
+
+Done (first order): =dual_prop= swaps the quantifiers, =dual_term= the
+forall introduction (=λx:S.t=) with the exists elimination (=(x:S).e=)
+and the exists introduction (=(w,t)=) with the forall elimination
+(=w*e=); pres/mirror.py renders them, a sort and a first-order term
+being letters, a proposition one token (=PropToken=, mirrored to its
+dual), and a quantified binder annotation parenthesised.
+
+Evidence (branch mirror-fo): tests/test_duality.py, 1492 passed: 150
+random first-order propositions, A* against ~A[p := ~p] in every model
+over domains of one and two elements; five first-order proofs (all four
+constructors) replayed through Fellowship, each as a theorem and its
+dual as an antitheorem; 300 random first-order trees and their duals
+mirror images. Suite (=pytest -n auto tests=): 4316 passed, 20 skipped,
+5 xfailed.
 
 ** BACKLOG Remove the recursion-depth limit from term traversals
 :PROPERTIES:
