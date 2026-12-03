@@ -28,7 +28,7 @@ from typing import Any, Dict, Optional
 
 from core.ac import ast as A
 
-VERSION = "1.2"
+VERSION = "1.3"
 
 
 def envelope(kind: str, **data) -> Dict[str, Any]:
@@ -281,6 +281,10 @@ def to_json(result, session=None) -> Dict[str, Any]:
                                    for a in result.arguments],
                         debates=[debate(d) for d in result.debates],
                         names=[{"name": n, "kind": k} for n, k in result.names.items()],
+                        diagnostics=_diags(result))
+    if isinstance(result, S.HammerReport):
+        return envelope("hammer", issue=result.issue, reasoner=result.reasoner, arguments=result.arguments,
+                        debates=result.debates, notes=result.notes, text=result.text,
                         diagnostics=_diags(result))
     if isinstance(result, S.ImportReport):
         report = to_json(result.report, session)

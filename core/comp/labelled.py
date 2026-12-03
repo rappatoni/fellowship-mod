@@ -41,12 +41,17 @@ from functools import lru_cache
 
 from core.ac.ast import (
     ProofTerm, Mu, Mutilde, Lamda, Admal, Goal, Laog, Deleg, Geled, ID, DI,
+    LamdaFO, ConsFO, TermsPairFO, DestructTermsPairFO, Sonc,
 )
-from core.dc.debate_graph import canonical_prop, _is_affine_binder, DebateCompileError
+from core.dc.debate_graph import (
+    canonical_prop, _is_affine_binder, DebateCompileError, split_context_key, sub_multiset,
+)
 
 
-_TERM_SORTED = (Mu, Goal, Deleg, DI, Lamda)
-_CONTEXT_SORTED = (Mutilde, Laog, Geled, ID, Admal)
+#: Sonc, a proof of a subtraction H - C, is the statement H - C on the term
+#: side (mechanism I, tasks.org aida-referents-review-findings)
+_TERM_SORTED = (Mu, Goal, Deleg, DI, Lamda, LamdaFO, TermsPairFO, Sonc)
+_CONTEXT_SORTED = (Mutilde, Laog, Geled, ID, Admal, ConsFO, DestructTermsPairFO)
 _SITES = (Goal, Laog, Deleg, Geled)
 
 
@@ -92,17 +97,63 @@ def statement_of(node):
     prop = _prop_of(node)
     if not prop:
         return None
-    key = _key(prop)
+    # a proposition in context (tasks.org, aida-discourse-referents) is the
+    # statement in that context; the cache would answer the plain one
+    key = canonical_prop(prop) if getattr(prop, "scope", None) else _key(prop)
     return None if key is None else (key, side)
 
 
-def label_in_place(node, sigma):
-    """Set ``label`` on every node of ``node`` whose statement sigma labels
-    (and clear a stale one where it does not); returns ``node``."""
+def weakening_index(sigma) -> dict:
+    """{(statement key without context, side): [(context sorts, label)]}
+    of a labelling, for ``label_for``."""
+    index = {}
+    for statement, label in sigma.items():
+        if not (isinstance(statement, tuple) and len(statement) == 2):
+            continue
+        key, side = statement
+        if not isinstance(key, str):
+            continue
+        sorts, base = split_context_key(key)
+        index.setdefault((base, side), []).append((sorts, label))
+    return index
+
+
+def label_for(sigma, statement, index=None):
+    """The label of ``statement``: its own, or by weakening that of the same
+    statement in the largest smaller context sigma labels, as the unfolder
+    finds the edges deriving it (``Unfolder._targeting``).  A scion placed
+    under the rootstock's binder has its sites keyed in the rootstock's
+    context while the document holds them without it (mechanism A,
+    tasks.org aida-referents-review-findings)."""
+    if statement is None:
+        return None
+    label = sigma.get(statement)
+    if label is not None:
+        return label
+    key, side = statement
+    sorts, base = split_context_key(key)
+    if not sorts:
+        return None
+    if index is None:
+        index = weakening_index(sigma)
+    best = None
+    for other, other_label in index.get((base, side), ()):
+        if len(other) < len(sorts) and sub_multiset(other, sorts):
+            if best is None or len(other) > len(best[0]):
+                best = (other, other_label)
+    return best[1] if best else None
+
+
+def label_in_place(node, sigma, _index=None):
+    """Set ``label`` on every node of ``node`` whose statement sigma labels,
+    directly or by weakening (``label_for``), and clear a stale one where
+    it does not; returns ``node``."""
     if not isinstance(node, ProofTerm):
         return node
+    if _index is None:
+        _index = weakening_index(sigma)
     statement = statement_of(node)
-    label = sigma.get(statement) if statement is not None else None
+    label = label_for(sigma, statement, _index) if statement is not None else None
     if label is not None:
         node.label = label
     elif hasattr(node, "label"):
@@ -110,7 +161,7 @@ def label_in_place(node, sigma):
     for slot in ("term", "context"):
         child = getattr(node, slot, None)
         if isinstance(child, ProofTerm):
-            label_in_place(child, sigma)
+            label_in_place(child, sigma, _index)
     return node
 
 

@@ -36,8 +36,12 @@ def test_comments_stop_and_incomplete():
 # -- parsing -----------------------------------------------------------------
 
 @pytest.mark.parametrize("text, kind, args", [
-    ("argument a : (A -> B)", "argument", {"name": "a", "conclusion": "A -> B", "anti": False}),
-    ("counterargument c : (A)", "argument", {"name": "c", "conclusion": "A", "anti": True}),
+    ("argument a : (A -> B)", "argument", {"name": "a", "conclusion": "A -> B", "referents": None,
+                                           "anti": False}),
+    ("counterargument c : (A)", "argument", {"name": "c", "conclusion": "A", "referents": None,
+                                             "anti": True}),
+    ("argument s : [?x:Pub, ?y] (D [?x] -> D [?y])", "argument",
+     {"name": "s", "conclusion": "D [?x] -> D [?y]", "referents": "?x:Pub, ?y", "anti": False}),
     ("dixi", "dixi", {}), ("cr", "dixi", {}), ("case rested", "dixi", {}),
     ("cedat tempus", "close_debate", {}), ("ct", "close_debate", {}),
     ("new document minimal lj", "new_document", {"logic": "lj", "minimal": True}),
@@ -45,13 +49,18 @@ def test_comments_stop_and_incomplete():
     ("prove foo", "refine", {"verb": "prove", "name": "foo"}),
     ("rebut b a", "move", {"verb": "rebut", "argument": "b", "target": "a"}),
     ('graph d all "out.dot" show', "graph", {"target": "d", "whole": True, "show": True, "dot_path": "out.dot",
-                                              "semantics": "grounded", "mode": "skeptical"}),
+                                              "semantics": "grounded", "mode": "skeptical", "decorated": False}),
     ("graph issue :P preferred credulous", "graph",
      {"target": "issue :P", "whole": False, "show": False, "dot_path": None,
-      "semantics": "preferred", "mode": "credulous"}),
+      "semantics": "preferred", "mode": "credulous", "decorated": False}),
+    ("graph d decorated stable", "graph",
+     {"target": "d", "whole": False, "show": False, "dot_path": None,
+      "semantics": "stable", "mode": "skeptical", "decorated": True}),
     ("evaluate issue :B credulous all", "evaluate",
      {"target": "issue :B", "mode": "credulous", "semantics": "preferred", "base": "cbn",
       "witness": "all", "favour": False}),
+    ("render a checklist shared", "render", {"target": "a", "which": "shared", "style": "checklist"}),
+    ("render issue :P shared", "render", {"target": "issue :P", "which": "shared", "style": None}),
     ('load "tests/demo/01.fspy"', "load", {"path": "tests/demo/01.fspy", "silent": False}),
     ('load silent "tests/demo/01.fspy"', "load", {"path": "tests/demo/01.fspy", "silent": True}),
     ('decorate p : "a. b"', "decorate", {"name": "p", "template": "a. b"}),
@@ -250,6 +259,20 @@ elim x.
 """
 
 
+@pytest.fixture
+def new_prover():
+    """Start provers for a test and close them after it."""
+    from wrap import cli
+    started = []
+
+    def start():
+        started.append(cli.setup_prover())
+        return started[-1]
+    yield start
+    for prover in started:
+        prover.close()
+
+
 def _type_at_the_prompt(monkeypatch, lines):
     """The REPL's line reader fed ``lines``, each echoed after its prompt as
     a terminal shows it."""
@@ -266,14 +289,14 @@ def _type_at_the_prompt(monkeypatch, lines):
     monkeypatch.setattr(cli, "_setup_readline", lambda: None)
 
 
-def test_a_verbose_script_prints_what_the_repl_prints(monkeypatch, capsys, tmp_path):
+def test_a_verbose_script_prints_what_the_repl_prints(monkeypatch, capsys, tmp_path, new_prover):
     from wrap import cli
     script = tmp_path / "s.fspy"
     script.write_text(VERBOSE_SCRIPT)
-    cli.execute_script(cli.setup_prover(), str(script), verbose=True)
+    cli.execute_script(new_prover(), str(script), verbose=True)
     verbose = capsys.readouterr().out
     _type_at_the_prompt(monkeypatch, VERBOSE_SCRIPT.splitlines())
-    cli.interactive_mode(cli.setup_prover())
+    cli.interactive_mode(new_prover())
     by_hand = capsys.readouterr().out
     stop = f"Stopped at {script}:9.\n"          # `elim x.` outside an argument: a script stops
     assert verbose.endswith(stop)
@@ -283,11 +306,11 @@ def test_a_verbose_script_prints_what_the_repl_prints(monkeypatch, capsys, tmp_p
     assert "1 goal yet to prove!" in verbose                           # the goals
 
 
-def test_a_verbose_script_still_stops_on_a_prover_error(capsys, tmp_path):
+def test_a_verbose_script_still_stops_on_a_prover_error(capsys, tmp_path, new_prover):
     from wrap import cli
     script = tmp_path / "s.fspy"
     script.write_text("lk.\nfrobnicate.\ndeclare A : bool.\n")
-    cli.execute_script(cli.setup_prover(), str(script), verbose=True)
+    cli.execute_script(new_prover(), str(script), verbose=True)
     out = capsys.readouterr().out
     assert out.rstrip().endswith(f"Stopped at {script}:2.")
     assert "acdc> declare A" not in out
@@ -325,12 +348,12 @@ def test_load_without_prompt_on_error_exits(monkeypatch, capsys, tmp_path):
     assert "acdc>" not in out and "nonsense is neither" not in out
 
 
-def test_load_at_the_prompt_is_verbose_unless_silent(monkeypatch, capsys, tmp_path):
+def test_load_at_the_prompt_is_verbose_unless_silent(monkeypatch, capsys, tmp_path, new_prover):
     from wrap import cli
     script = tmp_path / "s.fspy"
     script.write_text("lk.\ndeclare A : bool.\n")
     _type_at_the_prompt(monkeypatch, [f'load "{script}".', f'load silent "{script}".'])
-    cli.interactive_mode(cli.setup_prover())
+    cli.interactive_mode(new_prover())
     out = capsys.readouterr().out
     assert out.count("acdc> declare A : bool.") == 1               # only the first load
 
@@ -379,10 +402,8 @@ declare upd : i -> bool -> bool.
 declare c : i.
 declare B : bool.
 argument a : (forall x:i, P[x] -> Q[x]).
-elim y.
 dixi.
 prove a.
-elim z.
 dixi.
 argument u : (upd[c][B]).
 dixi.

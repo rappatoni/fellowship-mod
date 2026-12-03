@@ -1,0 +1,57 @@
+# A generic mover: an argument about a referent bears on a debate at an
+# instance of its conclusion (core/dc/debate.py, mover_statements).
+# gen refutes M ?e, an open structure's helper; duty presumes M e1.
+# face presumes Correct ?f, a bare generic claim; no_cor owes the
+# refutation of Correct f1.
+lk.
+declare Ev, Fact : type.
+declare e1 : Ev.
+declare f1 : Fact.
+declare M, D : Ev -> bool.
+declare Correct : Fact -> bool.
+declare InForce, Passed : bool.
+declare bridge : (forall e:Ev, M [e] -> D [e]).
+deny dn : (exists e:Ev, M [e] - InForce).
+deny n_cor : (exists f:Fact, Passed - Correct [f]).
+
+argument duty : (D [e1]).
+cut (forall e:Ev, M [e] -> D [e]) r.
+axiom bridge.
+elim [e1].
+elim.
+by default.
+next.
+axiom r.
+dixi.
+
+counterargument gen : (M [?e]).
+cut (exists e:Ev, M [e] - InForce) th.
+elim [?e].
+elim.
+next.
+axiom th.
+moxia dn.
+dixi.
+
+counterargument no_cor : (Passed).
+cut (exists f:Fact, Passed - Correct [f]) th.
+elim [f1].
+elim.
+next.
+axiom th.
+moxia n_cor.
+dixi.
+
+argument face : (Correct [?f]).
+by default.
+dixi.
+
+debate pro closed d_gen : (D [e1]).
+duty.
+undermine gen duty.
+cedat tempus.
+
+debate con closed d_face : Passed.
+no_cor.
+rebut face no_cor.
+cedat tempus.

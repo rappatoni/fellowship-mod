@@ -74,7 +74,7 @@ from core.comp.oracle_terms import (
 )
 from core.dc.debate_graph import (
     DebateGraph, Edge, canonical_prop, compile_debate, _match_scaffold, _restore_scion,
-    scaffold_parts, BUILTIN_LEAVES, binder_origin,
+    scaffold_parts, BUILTIN_LEAVES, binder_origin, require_witnesses, take_shown,
 )
 from core.logging_util import TRACE, artifact
 
@@ -95,12 +95,31 @@ def key_of(statement):
 _SITES = (Goal, Laog, Deleg, Geled)
 
 
+def _is_owed_choice(n) -> bool:
+    """A pair (cell) naming an argument's own ``?`` choice nobody answered:
+    an individual still owed, as open as an obligation (mechanism C,
+    tasks.org aida-referents-review-findings: an edge that rests on an
+    unanswered ``?`` choice is not strict)."""
+    from core.ac import referents
+    from core.ac.ast import TermsPairFO, ConsFO
+    from core.ac.prop import TSym
+    if not isinstance(n, (TermsPairFO, ConsFO)):
+        return False
+    chosen = n.witness if isinstance(n, TermsPairFO) else n.fo_term
+    if not isinstance(chosen, TSym) or not referents.is_referent(chosen.name):
+        return False
+    if referents.is_presumed(chosen.name):
+        return False
+    return any(e[0] == chosen.name and referents.is_witness(e)
+               for e in getattr(getattr(n, "prop", None), "scope", ()))
+
+
 def _is_assumption(n) -> bool:
-    """An open site, and nothing else.  A captured variable is not an
-    assumption of the subterm: the binder that caught it is a commitment
-    the debate already made, whether the site was an obligation or a
-    presumption (author, 2026-09-25)."""
-    return isinstance(n, _SITES)
+    """An open site, or an unanswered ``?`` choice, and nothing else.  A
+    captured variable is not an assumption of the subterm: the binder that
+    caught it is a commitment the debate already made, whether the site was
+    an obligation or a presumption (author, 2026-09-25)."""
+    return isinstance(n, _SITES) or _is_owed_choice(n)
 
 
 def _contains_assumption(node) -> bool:
@@ -243,7 +262,7 @@ def keep_attack_wing(node, match):
 # -- the strict phase ------------------------------------------------------
 
 def strict_resolve(term: ProofTerm, strict_names=(), trace=None, edges=True, *,
-                   scope=None, on_pending=None):
+                   scope=None, on_pending=None, witness_pick=None):
     """Decide every scaffold strictness decides, bottom-up, and return
     (term', strict_edges): the rewritten term and the strict edges the
     closed subterms containing a decision contribute.  ``trace``, if a
@@ -257,6 +276,13 @@ def strict_resolve(term: ProofTerm, strict_names=(), trace=None, edges=True, *,
     as ``strict_in_scope`` reads them), and ``on_pending(node, scope)``
     replaces a cited instance not yet chosen (a node marked ``pending``)
     where the walk meets it, under the scaffold variables in scope there.
+
+    ``witness_pick``: where a witness scaffold's alternatives (marked with
+    their ``alt_index`` by the unfolder) are both strict, the stack rule
+    keeps the higher; with ``witness_pick`` = j an alternative above j
+    gives way to the one below it, so the stack keeps alternative j.
+    ``witness_strict_edges`` runs a pass per j to collect the strict edges
+    of every alternative (mechanism E).
 
     Works on a copy; the input is not modified.
     """
@@ -347,6 +373,9 @@ def strict_resolve(term: ProofTerm, strict_names=(), trace=None, edges=True, *,
                 logger.debug("strict: %s both wings strict; the original holds an uncaught "
                              "contradiction, which wins", _show(statement, prop))
                 kept, what = keep_orig(node, orig, alt), "original strict"
+            elif (witness_pick is not None and s_orig and s_scion
+                  and getattr(scion, "alt_index", -1) > witness_pick):
+                kept, what = keep_orig(node, orig, alt), "original strict (lower alternative)"
             elif s_scion:
                 kept, what = keep_scion_support(node, scion, alt), "supporter strict"
             elif s_orig:
@@ -465,21 +494,89 @@ def compile_issue(term: ProofTerm, name: str, *, strict_names=None, strict_kinds
     """The issue graph: the argumentation framework of the term
     (compile_debate, cycles through captured obligations included) plus
     the strict edges strictness on the term contributes."""
+    from core.comp.evaluate import issue_of
     graph = compile_debate(term, name, strict_names=strict_names, strict_kinds=strict_kinds)
     for edge in issue_strict_edges(term, name, strict_names):
+        take_shown(graph, edge)
         graph.nodes.setdefault(edge.target_key, graph.nodes.get(edge.target_key, edge.target_key))
         graph.add_edge(edge)
     fold_occurrences(graph)
+    require_witnesses(graph, issue_of(term))
     return graph
 
 
+def _max_alt_index(term) -> int:
+    best, stack = -1, [term]
+    while stack:
+        node = stack.pop()
+        best = max(best, getattr(node, "alt_index", -1))
+        stack.extend(c for c in vars(node).values() if isinstance(c, ProofTerm))
+    return best
+
+
+def witness_strict_edges(term: ProofTerm, strict_names=(), edges=()) -> list:
+    """The strict edges of the lower alternatives of witness scaffolds: one
+    strict pass per alternative j below the top (``witness_pick``), so that
+    every alternative that closes contributes its edge and no candidate
+    order changes a label (mechanism E, decided by the author 2026-11-26:
+    "the strict phase collects a strict edge from every alternative of a
+    witness scaffold that closes"; tasks.org aida-referents-review-findings).
+    ``edges`` are those already collected; only new ones are returned."""
+    top = _max_alt_index(term)
+    seen = {(e.name, e.target_key, e.target_side) for e in edges}
+    out = []
+    for j in range(top):
+        _, more = strict_resolve(term, strict_names or (), witness_pick=j)
+        for e in more:
+            k = (e.name, e.target_key, e.target_side)
+            if k not in seen:
+                seen.add(k)
+                out.append(e)
+    if out:
+        logger.debug("strict: %d strict edge(s) from lower alternatives: %s",
+                     len(out), ", ".join(e.name for e in out))
+    return out
+
+
 def issue_strict_edges(term: ProofTerm, name: str, strict_names=None) -> list:
-    """The strict edges strictness on an issue's term contributes."""
+    """The strict edges strictness on an issue's term contributes, those of
+    the lower alternatives of its witness scaffolds (``witness_strict_edges``)
+    and the edges of the instances placed in it (``instance_edges``)."""
     trace = []
     _, edges = strict_resolve(term, strict_names or (), trace=trace)
     logger.debug("strict: %d decision(s), %d strict edge(s) for '%s'",
                  len(trace), len(edges), name)
-    return edges
+    edges = edges + witness_strict_edges(term, strict_names or (), edges)
+    return edges + instance_edges(term, name, strict_names)
+
+
+def instance_edges(term: ProofTerm, name: str, strict_names=None) -> list:
+    """The edges of the arguments the unfolder placed with a substitution
+    (marked ``instantiated``, core/dc/unfold.py), read off the term:
+    an instance of a generic argument derives the instance of its
+    statement from the instances of its sources, which the document graph
+    holds only where somebody states them (tasks.org,
+    aida-referents-counter-instances, Claude's gap 7, 2026-10-22).  The
+    labelling of the issue then sees each instance."""
+    if not _has_instance(term):
+        return []
+    graph = compile_debate(term, name, strict_names=strict_names)
+    found = [replace(e, shown=tuple((key, graph.nodes.get(key, key), graph.contexts.get(key))
+                                    for key in [e.target_key] + [s.key for s in e.sources]))
+             for e in graph.edges
+             if getattr(e.term, "instantiated", False) and e.role != "weakening"]
+    logger.debug("strict: %d edge(s) of placed instances for '%s'", len(found), name)
+    return found
+
+
+def _has_instance(term) -> bool:
+    stack = [term]
+    while stack:
+        node = stack.pop()
+        if getattr(node, "instantiated", False):
+            return True
+        stack.extend(c for c in vars(node).values() if isinstance(c, ProofTerm))
+    return False
 
 
 def document_issue_graph(source: DebateGraph, issue, strict_edges=(), name: str = "issue") -> DebateGraph:
@@ -493,7 +590,14 @@ def document_issue_graph(source: DebateGraph, issue, strict_edges=(), name: str 
     debate's graph (``ProverWrapper.debate_graph``) for a debate, which
     holds only its scope.  Built beside ``compile_issue`` and checked
     against it (tasks.org, aida-discuss-issue-graph-from-document)."""
-    keep = source.reachable(issue)
+    keep = set(source.reachable(issue))
+    # the statements the term's own edges mention (an instance placed in the
+    # term, an alternative of a witness scaffold) bring what the document
+    # says about them
+    for edge in strict_edges:
+        for statement in [(edge.target_key, edge.target_side)] + [(s.key, s.side) for s in edge.sources]:
+            if statement not in keep and statement[0] in source.nodes:
+                keep |= set(source.reachable(statement))
     kept = [e for e in source.edges if (e.target_key, e.target_side) in keep]
     # The document calls an atomic argument's edge an "argument"; in the
     # issue graph it is a supporter of a statement the debate uses (the
@@ -501,6 +605,9 @@ def document_issue_graph(source: DebateGraph, issue, strict_edges=(), name: str 
     # the contrary of one), as the term route names them.
     used = {issue} | {(s.key, s.side) for e in kept for s in e.sources}
     graph = DebateGraph()
+    graph.declarations = getattr(source, "declarations", None)
+    graph.mentions = getattr(source, "mentions", None)
+    graph.names = getattr(source, "names", None)
     graph.quiet = True                     # copied edges were logged when compiled
     for edge in kept:
         if edge.role == "argument":
@@ -510,13 +617,39 @@ def document_issue_graph(source: DebateGraph, issue, strict_edges=(), name: str 
     for (key, side), kinds in source.defaults.items():
         if (key, side) in keep:
             graph.defaults.setdefault((key, side), set()).update(kinds)
+    for (key, side), names in getattr(source, "asserted_by", {}).items():
+        if (key, side) in keep:
+            graph.asserted_by.setdefault((key, side), set()).update(names)
     for key, side in graph.statements():
         graph.nodes.setdefault(key, source.nodes.get(key, key))
+        if key in source.contexts:
+            graph.contexts.setdefault(key, source.contexts[key])
+    graph.referent_envs.update(source.referent_envs)
+    graph.has_contexts = source.has_contexts
     graph.quiet = False
     for edge in strict_edges:
+        take_shown(graph, edge)
         graph.nodes.setdefault(edge.target_key, source.nodes.get(edge.target_key, edge.target_key))
         graph.add_edge(edge)
+    # a statement the term brings that the document does not hold (a
+    # reading of a pronoun) takes the markers asserted of a generic
+    # statement covering it, as the unfolder gives them (_defaults) and
+    # as the document gives its own instances (tasks.org,
+    # aida-referents-anaphora-knowledge)
+    generic = None
+    for key in {k for k, _side in graph.statements()} - set(source.nodes):
+        if generic is None:
+            generic = source.generic_asserted()
+            if not generic:
+                break
+        for side in ("term", "context"):
+            for kind in DebateGraph.covering_kinds(generic, graph.nodes.get(key, key),
+                                                   graph.contexts.get(key, ()), side):
+                logger.debug("issue graph: %s[%s] takes a %s from a generic statement covering it",
+                             graph.nodes.get(key, key), side[0], kind)
+                graph.mark_default(key, side, kind)
     fold_occurrences(graph)
+    require_witnesses(graph, issue)
     logger.debug("issue graph from the document: %d of %d statement(s) reachable, %d edge(s), "
                  "%d strict edge(s) from the term", len(keep), len(source.statements()),
                  len(graph.edges), len(strict_edges))

@@ -1,0 +1,62 @@
+# A cycle of rules (claim -> limited -> passed -> duty -> claim), as in the
+# IRIS claim/duty example: Graphviz ranks by edge direction, so without a
+# fixed root it draws some other node on top of the issue graphs of a_claim
+# and a_passed (tests/test_graph_root_on_top.py).
+lk.
+declare Claim, Duty, Limited, Passed : bool.
+declare corr1 : (Duty -> Claim).
+declare corr2 : (Claim -> Duty).
+declare limit : (Claim -> Limited).
+declare pass : (Limited -> Passed).
+declare meta : (Passed -> Duty).
+deny dn : (Duty - Passed).
+argument a_claim : (Claim).
+cut (Duty -> Claim) r.
+axiom corr1.
+elim.
+next.
+axiom r.
+dixi.
+argument a_duty : (Duty).
+cut (Passed -> Duty) r.
+axiom meta.
+elim.
+next.
+axiom r.
+dixi.
+argument a_passed : (Passed).
+cut (Limited -> Passed) r.
+axiom pass.
+elim.
+next.
+axiom r.
+dixi.
+argument a_limited : (Limited).
+cut (Claim -> Limited) r.
+axiom limit.
+elim.
+next.
+axiom r.
+dixi.
+argument duty2 : (Duty).
+cut (Claim -> Duty) r.
+axiom corr2.
+elim.
+next.
+axiom r.
+dixi.
+counterargument nopass : (Duty).
+cut (Duty - Passed) th.
+elim.
+next.
+axiom th.
+moxia dn.
+dixi.
+
+debate pro closed d_claim : (Claim).
+a_claim.
+a_duty.
+a_passed.
+a_limited.
+nopass.
+cedat tempus.

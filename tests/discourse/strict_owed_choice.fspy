@@ -1,0 +1,22 @@
+# Mechanism C of the graph/term correspondence (tasks.org,
+# aida-referents-review-findings, 2026-11-19): the strict phase does not
+# see an unanswered ? choice.  w proves Q ?x from the axiom, but nobody
+# supplies ?x, so w is open; strict_in_debate (core/dc/strict.py) counts
+# open sites only, so the graph gets the strict edge w* and labels w's
+# conclusion IN.  It leaks: n alone is a value, and with w registered it
+# is an exception.  tests/test_adequacy.py lists w under "IN => value".
+lk.
+pipeline unfolded.
+declare iota : type.
+declare Q : iota -> bool.
+declare ax : (forall x:iota, Q [x]).
+argument w : [?x:iota] (exists x:iota, Q [x]).
+elim [?x].
+cut (forall x:iota, Q [x]) h.
+axiom ax.
+elim [?x].
+axiom.
+dixi.
+counterargument n : (exists x:iota, Q [x]).
+by default.
+dixi.

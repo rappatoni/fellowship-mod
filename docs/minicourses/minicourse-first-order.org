@@ -1,0 +1,936 @@
+#+title: First Order in AIDA - A Minicourse
+#+startup: overview
+
+# AI NOTE: Drafted by an AI agent (Claude) at the author's request,
+# 2026-10-22. Teaching material about the implementation, not manuscript
+# prose. Every output quoted below was produced by running the code;
+# tests/minicourse/test_first_order_course.py pins the quoted values so
+# this file cannot silently go stale. The design decisions it describes
+# are the author's, recorded in tasks.org under aida-first-order-reduction,
+# aida-discourse-referents and the aida-referents-* tasks; where Claude
+# chose something still to be reviewed, the lesson says so.
+
+* About this course
+
+Thirteen lessons on how AIDA handles quantifiers: from Fellowship's four
+first-order steps, through statements under a binder, to the individuals
+arguments talk about - generic ones, chosen ones, and the ones a pronoun
+points back to. Each lesson has a *definition*, a *worked example* with
+real output, and *exercises*. Solutions are in the appendix.
+
+It assumes the first minicourse (minicourse.org: statements, sides,
+hyperedges, labels) and lesson 8a of minicourse-evaluation.org
+(unfolding a debate into one term). Words from the glossary
+(glossary.org) are used as defined there; new ones are defined where
+they first appear.
+
+The fixtures are in =tests/discourse/= and =tests/minicourse/=. Every
+first-order debate with referents needs the unfolded route, so each
+fixture starts with =pipeline unfolded.=
+
+: .venv/bin/acdc --script tests/minicourse/first_order_steps.fspy
+: .venv/bin/acdc --interactive --load tests/discourse/peirce_fo.fspy
+: .venv/bin/python -m pytest tests/minicourse/test_first_order_course.py -q
+
+* Lesson 1 - Individuals, sorts and the four steps
+
+** Definition
+
+A *sort* is a declared type of individuals, =declare Pub : type.= A
+*constant* is a declared individual, =declare c : Pub.= A predicate takes
+individuals, =declare Dr : Pub -> bool.=, and a term in a proposition is
+written in brackets, =Dr [c]=, =Dr [x]=.
+
+Fellowship has four rules for the quantifiers, one per quantifier and
+side. Each leaves a mark in the proof term:
+
+| step                   | tactic      | proof term   | what the argument does            |
+|------------------------+-------------+--------------+-----------------------------------|
+| universal, right       | =elim z=    | =λz:Pub.v=   | names an arbitrary individual =z= |
+| existential, right     | =elim [c]=  | =(c, v)=     | names the witness =c=             |
+| universal, left        | =elim [c]=  | =c * e=      | names the counterexample =c=      |
+| existential, left      | =elim=      | =(x:Pub).e=  | names an arbitrary individual =x= |
+
+On the left the proof term is a context, which refutes its proposition:
+=c * e= refutes the universal by refuting its instance at =c=, and
+=(x:Pub).e= refutes the existential by refuting its instance at an
+arbitrary =x=. Read as using the left-side proposition as an assumption,
+the same two steps instantiate the universal at =c= and unpack the
+existential into a fresh =x=.
+
+Two of them introduce a variable: the universal on the right and the
+existential on the left. Such a variable names an individual nobody
+chose - an arbitrary one, for which the proof or the refutation must go
+through whichever individual it is. (Seen from whoever uses the
+existential as an assumption, it is the individual the existential
+promises, about which nothing else is known.) The course calls these
+two the *binders*. The other two, the existential on the right and the
+universal on the left, are *witness positions*: there the argument
+itself says which individual it means.
+
+** Example
+
+=tests/minicourse/first_order_steps.fspy= has one argument per step.
+The terms Fellowship builds (=Enriched proof term= in the log):
+
+#+begin_example
+everyone      μeveryone:forall z:Pub,Dr z.<λz:Pub.!1.1:Dr z||everyone:...>
+someone       μsomeone:exists x:Pub,Dr x.<(c,!1.1:Dr c)||someone:...>
+from_everyone ...μk:Dr c.<h:forall z:Pub,Dr z||c*1.1.2.1:Dr c?>...
+from_someone  ...μk:Dr c.<h:exists x:Pub,Dr x||(x:Pub).1.1.2.1:Dr x?>...
+#+end_example
+
+=!1.1:Dr z= is a presumed site (=by default=), =1.1.2.1:Dr c?= an owed
+site on the left (=next=): the open places of an argument, as in the
+propositional fragment. What is new is what surrounds them. In
+=everyone= the site =Dr z= sits under =λz=, so it is a claim about an
+arbitrary individual. In =from_someone= the site =Dr x= sits under
+=(x:Pub).=, so it is about an arbitrary individual: the refutation of
+the existential must refute =Dr x= whichever individual =x= is.
+
+** Exercises
+
+1. Which of the four arguments leaves a site that mentions a variable
+   only a binder gives it?
+2. Replace =elim [c].= in =someone= by =elim [!w].= and add the
+   environment =[!w:Pub]= before the statement (lesson 6 explains the
+   notation). What term comes out?
+
+* Lesson 2 - Statements under a binder
+
+** Definition
+
+A site under a binder states something about the binder's variable, and
+the variable means nothing outside the argument. AIDA therefore keeps
+the variable's *context* with the statement: the names in scope at the
+site, each with its sort. The statement in its context is written
+
+: [y?:Pub] ⊢ Eff
+
+and is a node of its own, different from the closed =Eff=. A name a
+binder introduced is a *binder entry*; the mark after its name shows the
+onus of the statement at that site, =y?= owed, =y!= presumed. It is
+display only: an owed and a presumed statement are one node.
+
+A closed statement bears on itself in every larger context. If =Eff=
+holds, it holds for any =y=. AIDA adds a *weakening* edge from =Eff= to
+=[y?:Pub] ⊢ Eff=, on both sides, so closed supporters and
+counterarguments reach the site.
+
+In the debate graph a first-order argument keeps its quantifier steps
+together: the steps that carry the binder's variable are the *spine* of
+the argument and are not split. The parts off the spine are *horns*
+(glossary): each becomes a node of its own where another argument
+engages its statement. One exception is still open: a horn whose
+statement mentions a variable bound inside the argument is kept in
+place (tasks.org, aida-referents-open-horns).
+
+** Example
+
+=tests/discourse/weakening.fspy=: =a= argues =forall y:Pub, Use= from the
+rule =Eff -> Use= and leaves =Eff= owed under =y=. The closed =e= argues
+=Eff= from a presumed =Rain=, the closed counterargument =c= argues
+against it from a presumed =Strike=. =graph a= (abridged):
+
+#+begin_example
+forall y:Pub,Use[term]
+`-- a  (supporter, defeasible)
+    |-- Eff->Use[term]
+    |   `-- r1  (subargument, strict)
+    `-- [y?:Pub] ⊢ Eff[term]  [obligation]
+        |-- weakening  (weakening, defeasible)
+        |   `-- Eff[term]
+        |       |-- e  (supporter, defeasible)
+        ...
+        `-- contested by [y?:Pub] ⊢ Eff[context]
+            `-- weakening  (weakening, defeasible)
+                `-- Eff[context]
+                    |-- c  (supporter, defeasible)
+#+end_example
+
+=label a= gives =[y?:Pub] ⊢ Eff= UNDEC on both sides, and so
+=forall y:Pub,Use= UNDEC: =e= and =c= rest on presumptions that oppose
+each other, and the conflict reaches the site by weakening.
+=evaluate a= is open, =?UNDEC:forall y:Pub,Use=.
+
+** Exercises
+
+1. Why is =a='s site shown =[y?:Pub] ⊢ Eff= and not =Eff=?
+2. Would a closed argument for =Eff= alone, without =c=, make =a= a
+   value?
+
+* Lesson 3 - Discourse referents and generic arguments
+
+** Definition
+
+A *discourse referent* is a name an argument uses for an individual it
+does not declare: =?x= or =!x=. Fellowship as modified for AIDA reads
+them as referents (since 2026-10-20). Inside the proof a referent
+behaves like a constant, but it belongs to that one theorem only. It
+sits in the goal's local environment, next to the variables the binders
+introduce, and is never added to the signature. =declare= cannot name
+one, and =qed= refuses a theorem that mentions one, so no fact about an
+undeclared individual is ever registered. AIDA uses the proof term and
+discards the theorem. An argument can list its referents before its
+statement, =[?x:Pub]=, or have them collected from it; a sort left out
+is inferred from the uses.
+
+The sigil before the name is the onus of the *individual*: =?x= owes an
+individual, =!x= presumes one. It is separate from the onus of a
+statement about it, which is how the argument leaves the site
+(=by default= presumes, =next= owes). The two combine freely.
+
+A referent the argument's conclusion mentions is a *parameter*. The
+argument is then *generic*: it stands for one copy per individual, made
+by substitution. Where it fills a site, AIDA matches its conclusion
+against the site's statement *one-sidedly*: the generic argument's
+parameters receive terms, the site's names stay fixed (core/dc/matching.py).
+So =Dr ?x -> false= matches =Dr z -> false= with =?x := z=, and never the
+other way round.
+
+A parameter's sigil matters only where nothing gives it a value, that
+is where the generic argument's own conclusion is the issue: =?x= owes a
+witness and the term stays open; =!x= presumes the sort has an
+individual (lesson 6) and the term can be a value.
+
+** Example
+
+=tests/discourse/peirce_fo.fspy=: =a= proves Peirce's law for every =z=
+and leaves =Dr z -> false= owed under =z=. =sup : (Dr [?x] -> false)= is
+generic and fills that site with =?x := z=. =graph a=:
+
+#+begin_example
+forall z:Pub,((Dr z->false)->Dr z)->Dr z[term]
+|-- a  (supporter, defeasible)
+|   `-- [?x:Pub] ⊢ Dr ?x->false[term]  [obligation]
+|       `-- sup  (supporter, defeasible)
+|           `-- [?x:Pub] ⊢ Dr ?x[context]  [presumption]
+`-- a*  (strict, strict)
+#+end_example
+
+The site is shown as =sup= states it, =[?x:Pub] ⊢ Dr ?x->false= (one
+statement, one name). =evaluate a= is a value; =sup= appears in it
+instantiated:
+
+#+begin_example
+...μsup:Dr z->false.<λp:Dr z.μm:false.<p:Dr z||g:Dr z>||sup:Dr z->false>*g:Dr z>...
+#+end_example
+
+=sup='s presumed =Dr ?x= on the left became =Dr z= and was captured by
+=a='s own =g=.
+
+A generic argument as its own issue: in =tests/discourse/counter_instance.fspy=
+=gen : P [?z]. by default.= gives =[?z:iota] ⊢ P ?z= IN, and =evaluate gen=
+is a value, =μx2:P ?z.<!IN:P ?z||x2:P ?z>=, as =forall x:iota, P [x]. by
+default.= is: a generic statement needs no individual (decision 1 of
+tasks.org aida-referents-param-sigils, implemented 2026-11-27; until
+then the graph owed =a witness for ?z=, OUT, and =gen= was open).
+
+** Exercises
+
+1. Replace =?x= by =!x= in =sup=. Does =evaluate a= change?
+2. Why can =sup= not fill a site =Dr c -> false= /and/ a site
+   =Dr d -> false= with the same =?x=?
+
+* Lesson 4 - Instances
+
+** Definition
+
+A generic statement *covers* every statement that is it with terms for
+its parameters, by the same one-sided matching: =beat ?x ?y= covers
+=beat peter conrad= and =beat conrad conrad=; =beat ?x ?x= does not cover
+=beat conrad peter=. AIDA copies every argument deriving or contesting a
+generic statement to each *instance* that is a node of the document,
+with its sources instantiated (=DebateGraph.instantiate=). The default
+an argument asserts of its own conclusion goes along; the onus a site
+sets elsewhere does not. Influence runs downwards only: an instance's
+fate never reaches the generic statement.
+
+Instances form a lattice: =beat ?x conrad= lies between =beat ?x ?y= and
+=beat peter conrad=. =graph= draws a dotted =instance= edge from each
+generic statement to its *nearest* instances only.
+
+** Example
+
+=tests/discourse/conrad_peter.fspy=: =brawl= owes =beat conrad peter=
+and the contrary of =beat peter conrad=; the generic =supp : beat [?x] [?y]=
+presumes everybody beats everybody; the closed counterargument
+=calm : beat [conrad] [peter]= presumes the contrary of one instance.
+=label brawl=:
+
+#+begin_example
+beat peter conrad [term] IN
+~beat peter conrad [context] IN
+beat conrad peter [term] UNDEC
+beat conrad peter [context] UNDEC
+beat conrad peter-~beat peter conrad [term] UNDEC
+#+end_example
+
+=supp='s presumption reaches both instances; =calm= opposes it at
+=beat conrad peter= only, so that instance is UNDEC and the other IN.
+
+=tests/discourse/beat_lattice.fspy= adds =everyone_beats_conrad : beat [?x] [conrad]=,
+=peter_beats_everyone : beat [peter] [?y]= and the counterargument
+=nobody_beats_conrad : beat [?a] [conrad]=. =label fights= gives
+=beat peter pedro= IN, while =beat peter conrad= and
+=beat conrad conrad= are UNDEC: the counterargument covers exactly the
+instances ending in =conrad=.
+
+** Exercises
+
+1. In beat_lattice, which arguments bear on =beat peter pedro=?
+2. =calm= contests =beat conrad peter=. Does it reach
+   =beat peter conrad=?
+
+* Lesson 5 - Counter-instances and the closed universal
+
+** Definition
+
+A generic argument and a closed universal say different things. A
+generic =gen : P [?z]= by default is a *default for each individual*: a
+counter-instance =~P c= defeats the instance =P c= and nothing else. A
+closed =forall x, P x= is *one statement*: it falls as a whole when a
+counterargument instantiates it at an individual that fails
+(tasks.org, aida-referents-counter-instances). AIDA makes no difference
+between a universal introduced on the right and one used on the left.
+
+** Example
+
+=tests/discourse/counter_instance.fspy=: =gen : P [?z]= by default; =a=
+argues =forall x, P x= leaving =P x= owed under =x= (filled by =gen=);
+=not_c= refutes =P c= strictly from the denial =not_pc=; =no= argues
+against the universal on the left, =[?c:iota] (forall x:iota, P [x]). elim [?c]. next.=
+=label a=:
+
+#+begin_example
+forall x:iota,P x [term] OUT
+forall x:iota,P x [context] IN
+P c [term] OUT
+P c [context] IN
+[?z:iota] ⊢ P ?z [term] IN
+#+end_example
+
+=evaluate a= is an exception:
+=μalt3:forall x:iota,P x.<?OUT:forall x:iota,P x||c*μ'b1:P c.<b1:P c||not_pc:P c>>=.
+=no='s open choice found the individual =c= (lesson 6), where =not_c=
+refutes =P c=, so the universal falls as one. The generic statement
+=[?z:iota] ⊢ P ?z= stays IN: =gen= has lost only its instance at =c=.
+
+** Exercises
+
+1. Remove =no=. What does =evaluate a= give, and why does =not_c= not
+   defeat =a= on its own?
+
+* Lesson 6 - Open choices and witness scaffolds
+
+** Definition
+
+A referent in an argument's environment that its conclusion does *not*
+mention is the argument's *open choice*: an individual it names at a
+witness position, =elim [?w]=, and nobody gives it from outside.
+Statements about it are that argument's own: another argument's
+statement with the same wording is about another individual. In keys
+AIDA writes it =w#owner:name=.
+
+Where the argument names its open choice, it rests on one more source:
+
+- =?w= owes /a witness for ?w of A/, an individual it must still find;
+- =!w= presumes nothing more: it names an individual presumed to exist.
+  (Until 2026-11-27 it presumed a generated *sort node* =exists x:Pub,
+  true=; the author dropped it, tasks.org aida-referents-no-sort-node. An
+  argument that the sort is empty is an ordinary attack on the
+  existential, which the critic writes.)
+
+AIDA then tries individuals for the choice. At the quantified statement
+it builds a *witness scaffold*: a support scaffold whose root is the
+open choice itself and whose *alternatives* each read the argument's body
+for one individual. The candidates, bottom of the stack first: declared
+constants, the =!= choices of earlier arguments (lesson 7), and the
+variables of binders in scope, the innermost on top. The scaffold keeps
+the top alternative that stands; if none does, the root. A =?= choice is
+never a candidate: a question supplies no individual.
+
+For a =!= choice an alternative wins only where its statement is argued
+of that individual elsewhere: its =by default= is about its own
+individual, not about the candidate. So an indefinite stays new unless
+somebody argues otherwise.
+
+** Example
+
+=tests/discourse/witness_import.fspy=: =a= argues
+=forall y, Q y -> exists x, Q x=, introduces =y= and the hypothesis
+=h : Q y=, and leaves the existential owed. =w : [?x:Pub] (exists x:Pub, Q [x]). elim [?x].=
+fills it with its own choice. In =graph a=, =w= owes
+=a witness for ?x of w= and =[?x:Pub] ⊢ Q ?x=. Under =a='s binder the
+scaffold tries =y=, and =h= captures =Q y=. =evaluate a= is a value:
+
+#+begin_example
+μa:...<λy:Pub.λh:Q y.μw:exists x:Pub,Q x.<(y,h:Q y)||w:exists x:Pub,Q x>||a:...>
+#+end_example
+
+=tests/discourse/open_choice.fspy=: =some_donkey= chooses =?w= for
+=exists y, donkey y=; =pd= argues =donkey [pedro]=. =evaluate some_donkey=:
+=(pedro,!IN:donkey pedro)=. =rally='s own =?u= is never offered to
+=some_donkey=.
+
+=tests/discourse/sort_node.fspy=: =some_farmer : [!x:iota] (exists x:iota, farmer [x]). elim [!x]. by default.=
+The argument is a value, =(!x,!IN:farmer !x)=; =label some_farmer= has
+no node =exists x:iota,true=.
+
+** Exercises
+
+1. Remove =pd= from open_choice.fspy. What does =evaluate some_donkey=
+   give?
+2. Why does the scaffold for =w= in witness_import try =y= but not a
+   constant?
+
+* Lesson 7 - Indefinites and pronouns
+
+** Definition
+
+The two sigils of an open choice differ in where the argument's own
+onus goes (decided 2026-10-22, tasks.org, aida-referents-anaphora):
+
+- =!w=, an *indefinite* ("a knight walks"), presumes an individual of
+  its own. Its =by default= is about that individual. A candidate wins
+  only where the statement is argued of it elsewhere.
+- =?w=, a *pronoun* ("he whistles"), owes the individual. Its
+  =by default= is about whoever answers: each alternative's sites keep
+  the onus the argument wrote.
+
+The candidates are the same for both: the declared names of the sort,
+the binder variables in scope, and the =!= individuals of the other
+arguments, written before the choosing argument (its *antecedents*) or
+after it (*cataphora*). An argument with =?= parameters offers none of
+its choices, since its choice is one for all its instances (tasks.org,
+aida-referents-choice-under-parameter, decided 2026-11-26: as today). A
+borrowed individual is presumed to exist, as its owner's choice is.
+
+*The candidate order* (decided by the author 2026-11-25, implemented
+2026-11-27; tasks.org aida-referents-candidate-order). From the top of
+the stack:
+
+1. the binder variables in scope, the innermost first ("Whenever a
+   farmer meets a visitor, he smiles": the visitor, then the farmer);
+2. names and =!= individuals alike, placed by their *mention* - an
+   occurrence in any statement an argument writes, its position the
+   argument's place in the document: first the *anaphora* (mentioned in
+   or before the choosing argument), the nearest (latest) on top; then
+   the *cataphora* (mentioned only after it), the nearest (earliest) on
+   top. A name mentioned both before and after counts as an anaphor, by
+   its nearest earlier mention;
+3. the declared names nothing mentions, by their written declaration
+   order, the later on top.
+
+Every candidate is a supporter of the statement, so the order changes
+no label: only the reading evaluation keeps (with =force= on, lesson
+11). The author's rationale: "we are first and foremost doing
+argumentation here, the linguistic interpretation is nice but not
+design-guiding".
+
+*Identifying an indefinite* (decided 2026-11-26: as today, may be
+reconsidered). For =!w= a candidate wins only where the indefinite's
+whole statement is argued of it, site by site:
+
+| document | the indefinite's kept reading |
+|----------+-------------------------------|
+| Pedro is a man. A man. | Pedro |
+| Pedro is a man. A man walks. (one site =man x - ~walks x=) | its own =!a= |
+| Pedro is a man and walks (one statement). A man walks. | Pedro |
+
+So "a man walks" is identified with Pedro only where "Pedro is a man and
+walks" is argued as one statement; the spelling matters, which is part
+of what may be reconsidered. Run:
+
+#+begin_example
+Pedro is a man. A man walks.               a1: (!a,!IN:man !a-~walks !a)
+Pedro is a man and walks. A man walks.     a1: (pedro,!IN:man pedro-~walks pedro)
+#+end_example
+
+*An identification does not reach a borrower* (I2, measured
+2026-11-27, needs design). "Pedro is a farmer. A farmer whistles. He
+sings.": =a1= keeps the reading Pedro, =(pedro,!IN:farmer pedro)=, but
+=he= takes =!a= - the nearer antecedent - and so names an individual
+=a1= itself identified with Pedro: =(!a,!IN:whistles !a)=.
+
+Because a scaffold keeps one alternative, a pronoun resolves to one
+individual. A generic =whistles [?c]= would instead make every
+individual whistle.
+
+** Example
+
+=tests/discourse/anaphora.fspy= ("A plumber walks. A knight walks. He
+whistles."): two indefinites, each with its own =!a=, then
+=he_whistles : [?c:iota](exists x:iota, whistles [x]). elim [?c]. by default.=
+=label he_whistles=:
+
+#+begin_example
+exists x:iota,whistles x [term] IN
+a witness for ?c of he_whistles [term] OUT
+[!a:iota] ⊢ whistles !a [term] IN
+[!a_2:iota] ⊢ whistles !a_2 [term] IN
+#+end_example
+
+=!a_2= is the knight's =!a=, renamed in the pronoun's term because =!a=
+is taken there by the plumber's. Both readings stand; the scaffold keeps
+the top one. =evaluate he_whistles=:
+
+#+begin_example
+μhe_whistles:exists x:iota,whistles x.<(!a_2,!IN:whistles !a_2)||he_whistles:...>
+#+end_example
+
+=tests/discourse/anaphora_silent.fspy= ("A queen walks. A knight walks
+silently. He whistles."): the knight's argument presumes he does not
+whistle, so the knight's reading meets opposing presumptions and is
+UNDEC, and the scaffold falls back to the queen,
+=(!a,!IN:whistles !a)=.
+
+The same rule applies to any =?= choice. In sort_node.fspy
+=some_farmer_owed= (=?x=) now resolves to =some_farmer='s farmer:
+=(!x,!IN:farmer !x)=.
+
+Not done yet: a resolution supports nothing outside the pronoun's own
+argument, so no other argument can use "the knight whistles"
+(tasks.org, aida-referents-anaphora-export).
+
+** Exercises
+
+1. Swap =plumber_walks= and =knight_walks= in anaphora.fspy. Which
+   reading does =he_whistles= keep?
+2. Write the pronoun with =!c= instead of =?c=. What does
+   =evaluate he_whistles= give, and what does it mean?
+
+* Lesson 8 - The sigil of a parameter
+
+** Definition
+
+A referent its argument's conclusion states is a *parameter*. The two
+sigils read differently there (tasks.org, aida-referents-param-sigils;
+decisions 1 and 2 of the author 2026-11-18, implemented 2026-11-27):
+
+- =?x= is *generic*: =farmer [?x]= says something of every individual
+  the context supplies. Nothing is owed for it, so the argument as its
+  own issue is a value, as =forall x:iota, farmer [x]. by default.= is
+  (decision 1). Its instances are the written statements that match it.
+- =!x= *names one individual* presumed to exist, scoped to its argument:
+  it is never instantiated, two arguments' =farmer [!x]= are about two
+  individuals, and the individual is an antecedent for pronouns like an
+  indefinite's.
+
+What a parameter receives (decision 2, with invariant I4): constants,
+binder variables, =!= individuals, other parameters, and terms built
+from them (=father conrad=) - never an unanswered =?= choice, since a
+question supplies no individual.
+
+In logical form: =gen : farmer [?x]= is the presumption =∀x. farmer x=;
+=a1 : farmer [!x]= is =farmer d= for a fresh individual =d= of =a1=.
+
+** Example
+
+=tests/discourse/counter_instance.fspy=: =gen : P [?z]. by default.= as
+its own issue gives =[?z:iota] ⊢ P ?z= IN and a value,
+
+#+begin_example
+μx2:P ?z.<!IN:P ?z||x2:P ?z>
+#+end_example
+
+Three arguments =a1 : farmer [!x]=, =a2 : farmer [!x]=, =counterargument
+c : farmer [!y]= (all =by default=) beside =fp : farmer [pedro]=: the
+graph has three nodes about three individuals (keyed =w#a1:!x=,
+=w#a2:!x=, =w#c:!y=) and no instance edge to =farmer pedro=; "someone is
+a farmer" and "someone is not" do not contradict each other.
+
+Decision 2 at work: =some : [?x:iota] (exists x:iota, farmer [x]). elim
+[?x]. next.= with =foo : farmer [?a]. by default.=. Before 2026-11-27
+=foo= was placed at =some='s own =?x= (=?a := ?x=), labelling
+=[?x:iota] ⊢ farmer ?x= IN for nothing; now it is not placed there and
+=some= stays open, owing its individual.
+
+I4: =gen : rich [?x]. by default.= supports the owed site
+=rich (father conrad)= of =h : rich [father conrad] - ~happy [father
+conrad]= (=elim. elim. by default. next.=); =h= is a value resting on
+=!IN:rich (father conrad)=, and open without =gen=.
+
+** Exercises
+
+1. =gen : farmer [?z]= and =a1 : farmer [!x]=, both =by default=: does
+   =gen= bear on =a1='s statement? Does =a1= bear on anything else?
+2. In "Every farmer owns a donkey" written =owns [?x] [!d]=, how many
+   donkeys are there?
+
+* Lesson 9 - Instances and their bound
+
+** Definition
+
+A generic statement bears on its instances: each argument deriving or
+contesting it is copied to every written statement it matches, its
+premises instantiated alike. Which statements are instances is fixed by
+*invariant I6, "no new targets"* (adopted by the author 2026-11-26):
+
+- the nodes are the statements the document writes - conclusions and
+  premises of its arguments, and bare claims;
+- a copy placed at an instance adds its premises as sources, never as
+  new targets;
+- a statement no node holds is covered by the generic arguments only
+  where it is a witness reading's own statement, never where it is a
+  placed argument's premise.
+
+So the instance edges are at most generic statements times written
+statements, there is no depth limit, and the graph does not depend on
+how many unrelated arguments are registered. The price is decision (a)
+of tasks.org aida-discourse-referents, "AIDA is not an automated
+prover": to chain a rule twice, the author writes the intermediate step.
+
+** Example
+
+The document of review finding 6: =heir : Rich [?x]. cut (Rich [father
+?x]) h. next. by default.= (a generic argument for =Rich ?x= with the
+premise =Rich (father ?x)=) and =w : [?u:person] (exists x:person, Rich
+[x]). elim [?u]. next.= with =conrad= declared. =w='s scaffold offers
+=conrad=; =heir= is placed at the reading =Rich conrad= (a reading's own
+statement, so it is covered), and its premise =Rich (father conrad)= is
+an ordinary site, not covered again:
+
+#+begin_example
+unfold: 'w' chooses ?u at exists x:person,Rich x[t]; alternatives conrad
+w: open, ?OUT:exists x:person,Rich x
+#+end_example
+
+Before 2026-11-27 the premise was covered by =heir= again, then its
+premise, and so on: =evaluate w= raised =RecursionError= (finding 6),
+and every registration added more =father= nodes (finding 7: the deepest
+had 13 =father= with no other argument, 37 with four). Now the
+statements about =father= are the same however many unrelated arguments
+follow, and the deepest has two.
+
+** Exercises
+
+1. Add three unrelated arguments =any_i : [!y_i:person] (exists x:person,
+   Rich [x]). elim [!y_i]. by default.= Which statements about =father=
+   does the graph gain?
+2. Why would a depth limit not be an answer? (Hint: what would decide
+   the limit?)
+
+* Lesson 10 - The strict phase and witness scaffolds
+
+** Definition
+
+Before labelling, the *strict phase* decides every scaffold strictness
+decides (core/dc/strict.py): a strict supporter makes the original
+redundant, a strict attacker defeats a defeasible original. Every
+closed subterm that results contributes a *strict edge* (=name*=) to
+the graph, so the graph learns what the term proves.
+
+A witness scaffold is a stack of alternatives; the stack rule keeps the
+higher of two strict alternatives. Since 2026-11-26 (mechanism E,
+decided by the author) the strict phase *collects a strict edge from
+every alternative that closes*, not only from the top one, while the
+term is still decided by the top alternative. So no candidate order
+changes a label.
+
+** Example
+
+=tests/discourse/peirce_fo_closed_counter.fspy=. With
+=S = forall x:Pub, Dr x -> false=:
+
+- =a : ∀z. ((Dr z → ⊥) → Dr z) → Dr z= (Peirce's law for ⊥) owes S and
+  uses it at =z=: =λz. λf. μg.⟨ f ∥ (μu.⟨ S ∥ z * u ⟩) * g ⟩=;
+- =sup : S=, presumed, fills it;
+- =not_dc= strictly denies =Dr c → ⊥=, and =not_c= refutes =Dr c → ⊥= by
+  it;
+- =no : [?c:Pub] S. elim [?c]. next.= refutes S at =?c=.
+
+=no='s scaffold offers two readings:
+
+#+begin_example
+unfold: 'no' chooses ?c at forall x:Pub,Dr x->false[c]; alternatives c, z
+#+end_example
+
+=c= closes (=c * not_c=, strict); =z= reads the refutation as =a='s own
+=z * u=, the context S already has in =a=, and does not close (=u= is
+free). With =z= on top the strict phase used to look at =z= only, add no
+edge, and =a= was UNDEC; with =c= on top it was OUT. Now =no*= comes
+from =c= whatever the order, S falls to it, and =a= - resting on S - is
+OUT, the verdict the author decided:
+
+#+begin_example
+a: open, ?OUT:forall z:Pub,((Dr z->false)->Dr z)->Dr z
+#+end_example
+
+A tautology is OUT here because the document's only argument for it uses
+a refuted premise; AIDA judges the argument written. Without =no=,
+=not_c= alone does not reach =a= (a counter-instance does not reach a
+use at a binder; tasks.org aida-referents-counter-instances): =a= is a
+value. The reading at =z= still counts (decided 2026-11-26); it is the
+reading evaluation keeps.
+
+** Exercises
+
+1. Why is the reading at =z= no strict defeat of S in the graph, though
+   the term takes it for one?
+2. Remove =not_dc= and =not_c=. Which readings does =no='s scaffold
+   offer, and what is =a=?
+
+* Lesson 11 - Evaluation with and without force
+
+** Definition
+
+The labelling leaves an ambiguous pronoun undecided in the graph: every
+reading is a supporter, viable unless OUT. Only evaluation commits. The
+setting =force= (decided by the author 2026-11-25, implemented
+2026-11-27; tasks.org aida-evaluation-answer-selection):
+
+- =force on= (the default, the behaviour before): every scaffold keeps
+  one wing, a witness scaffold its top viable alternative;
+- =force off=: a scaffold with more than one IN supporter (or attacker)
+  stays in the term undecided, its wings resolved inside, and the one
+  normal form holds it.
+
+Set it for the session with =force on.= / =force off.=, or per
+evaluation with the tokens =force= / =noforce= (=evaluate he_whistles
+noforce.=). How an undecided scaffold should show, how it is classed
+(today as =classify_nf= classes its contents) and how one addresses a
+scaffold to ask for its k-th answer are deferred.
+
+** Example
+
+anaphora.fspy, =evaluate he_whistles= (force on): the knight, the top
+reading,
+
+#+begin_example
+μhe_whistles:exists x:iota,whistles x.<(!a_2,!IN:whistles !a_2)||he_whistles:exists x:iota,whistles x>
+#+end_example
+
+=evaluate he_whistles noforce=: the scaffold of the two readings stays,
+the plumber's (=!a=) as the original and the knight's (=!a_2=) as the
+supporter:
+
+#+begin_example
+μhe_whistles:exists x:iota,whistles x.<μalt3:exists x:iota,whistles x.<(!a,!IN:whistles !a)||μ'b3:...<...<(!a_2,!IN:whistles !a_2)||alt3:...>>>||he_whistles:exists x:iota,whistles x>
+#+end_example
+
+** Exercises
+
+1. Is the class of =he_whistles= different without force? Why not?
+2. Which scaffolds of anaphora_silent.fspy stay undecided without force?
+
+* Lesson 12 - AIDA and the Tableau Machine
+
+** Definition
+
+Kohlhase and Schäfer's *Tableau Machine* (LBS lecture notes,
+https://kwarc.info/teaching/LBS/notes.pdf) interprets a discourse by a
+tableau: each open, saturated branch is a reading. AIDA's referent
+design matches its rules closely; tests/tm/ compares the two on one
+corpus (tasks.org aida-tm-difference-tests, decided by the author
+2026-11-26). A comparison, not a yardstick: where AIDA differs by
+decision, the difference is recorded with its cause.
+
+| Tableau Machine | AIDA |
+|-----------------+------|
+| a pronoun branches over the individuals on the branch, never a new one (chapter 5) | a =?= choice: a witness scaffold over the candidates (lesson 7) |
+| world knowledge instantiated at every individual | a =?= parameter, instantiated at written statements (lessons 8, 9) |
+| an indefinite: a known individual or a new witness | a =!= choice: identified where its statement is argued, else its own |
+| a branch closes on a contradiction | a reading is OUT under a strict attack, UNDEC under a presumed one |
+| a reading of the whole discourse | a reading per scaffold |
+
+The tests run the actual course implementation (=fol.elpi=) and GLIF's
+(=tableau.elpi=), each extended by an overlay of ours with the chapter 5
+pronoun rule and sorts, and compare, per pronoun and indefinite, the
+individuals taken across the open branches with AIDA's readings not OUT.
+
+** Example
+
+"Pedro is a man. A man walks." (corpus case P-man-a-man-walks): the
+tableau's indefinite takes =pedro= or a new witness; AIDA's keeps its
+own (=new=), because "a man walks" is not argued of Pedro - a deliberate
+difference, the identification rule (lesson 7). "Tom is a cat. Fido is
+a dog. Tom does not bark (strict). It barks.": both give =fido= only;
+with the denial presumed AIDA keeps =tom= undecided as well, where the
+tableau takes every sentence as certain.
+
+Run them with the four variables of tests/tm/tmlib.py set:
+
+: make test-tm
+
+** Exercises
+
+1. Why can a tableau never take a later indefinite's witness for a
+   pronoun, while AIDA can?
+2. Which row of the table makes AIDA need no inference budget?
+
+* Lesson 13 - Labels, terms, and what is still open
+
+** Definition
+
+A first-order debate is labelled on the *issue graph*: the part of the
+document graph its issue reaches, plus the edges AIDA reads off the
+unfolded term for what the document does not hold - the copies of
+generic arguments placed in it and the alternatives of witness
+scaffolds (=strict.instance_edges=), and the strict edges of every
+alternative that closes (lesson 10). Evaluation then judges the term
+itself: an expression stands for what it is in the term, and labels
+decide only what the term cannot (core/comp/standing.py). A site's label
+is found by weakening when the site stands in a larger context than the
+statement the document holds (since 2026-11-27); a site with no label at
+all is an error. A normal form that still mentions an unanswered =?=
+choice is no value; one that mentions only =!= individuals or =?=
+parameters its own statement states can be.
+
+Debates with referents, open choices or instances need
+=pipeline unfolded.=; the shared route refuses them.
+
+** Example
+
+In witness_import.fspy, =label a= gives =a='s issue IN but the site
+=[y?:Pub] ⊢ exists x:Pub,Q x= OUT. The document graph does not know
+that =h= captures =Q y= inside =a='s term; the term does, so =evaluate a=
+is a value (lesson 6). =evaluate w= alone is open,
+=?OUT:exists x:Pub,Q x=: outside =a= nothing answers =w='s question.
+
+** Open questions (tasks.org)
+
+- =aida-referents-open-horns=: lifting the exception of lesson 2 makes a
+  lemma rest on its argument's hypotheses as owed sources.
+- =aida-referents-review-lineup=: kinds of context entry, the =x?=/=x!=
+  display, and the notes of 2026-10-22.
+- I2, =aida-referents-i2-measure=: an identification does not reach a
+  borrower (lesson 7), measured 2026-11-27; needs design.
+- Decided as today, may be reconsidered (2026-11-26): an open choice in
+  an argument with =?= parameters, and an individual introduced under a
+  binder, are one individual for all instances and exported; an
+  indefinite is identified only where its whole statement is argued.
+- =aida-evaluation-answer-selection=: how an undecided scaffold shows
+  without force, how it is classed, and how to ask a scaffold for its
+  k-th answer (deferred).
+- =aida-referents-anaphora-export=: using a pronoun's resolution in other
+  arguments; what to do when two readings stand.
+- Mechanisms F and G of =aida-referents-review-findings= (a strict edge
+  refused before normalising; a statement about an unanswered =?= choice
+  put as the issue): deferred.
+- =aida-referents-shared-route=: the shared route for referent debates.
+
+** Exercises
+
+1. Why can a statement be labelled OUT while the argument that owes it
+   evaluates to a value?
+
+* Appendix - Solutions
+
+** Lesson 1
+
+1. =everyone= (=Dr z= under =λz=) and =from_someone= (=Dr x= under
+   =(x:Pub).=). =someone= and =from_everyone= mention the constant =c=.
+2. =evaluate someone= gives
+   =μsomeone:exists x:Pub,Dr x.<(!w,!IN:Dr !w)||someone:...>= (with
+   =pipeline unfolded.=): the open choice =!w= is the witness, an
+   individual presumed to exist, and =Dr !w= is presumed.
+
+** Lesson 2
+
+1. The site mentions nothing but sits under =a='s binder =y=: its context
+   records =y:Pub=, and =y?= shows the site is owed. =Eff= and
+   =[y?:Pub] ⊢ Eff= are different nodes, joined by weakening.
+2. Yes: with =c= gone nothing opposes =e=, =Eff= is IN, and weakening
+   carries it to the site. =evaluate a= gives a value that keeps =a='s
+   derivation, with =e= placed at the site under =y= resting on the
+   presumption that it rains:
+
+   : μa:forall y:Pub,Use.<λy:Pub.μth:Use.<r1:Eff->Use||μe:Eff.<r3:Rain->Eff||!IN:Rain*e:Eff>*th:Use>||a:forall y:Pub,Use>
+
+   (Until 2026-11-27 it was the bare root =!IN:forall y:Pub,Use=: the
+   label of =e='s site was not found under =y=, mechanism A of
+   tasks.org, aida-referents-review-findings.)
+
+** Lesson 3
+
+1. Yes, since 2026-11-27. A =!x= that a conclusion states names one
+   individual presumed to exist, scoped to =sup= and never instantiated
+   (tasks.org, aida-referents-param-sigils), so =sup= no longer fills =a='s
+   site =Dr z -> false= under =z=, and =evaluate a= is open,
+   =?OUT:forall z:Pub,((Dr z->false)->Dr z)->Dr z=. (Before, matching
+   ignored the sigil and =!x= received =z= like =?x=.)
+2. A generic argument is a schema: each use is its own copy with its own
+   value for =?x=, so the two sites get two copies, =?x := c= and
+   =?x := d=.
+
+** Lesson 4
+
+1. =supp= (=beat ?x ?y=) and =peter_beats_everyone= (=beat peter ?y=).
+   =everyone_beats_conrad= and =nobody_beats_conrad= end in =conrad= and
+   do not cover it.
+2. No. A closed statement covers nothing but itself; =beat peter conrad=
+   stays IN through =supp='s instance.
+
+** Lesson 5
+
+1. A value, =μa:forall x:iota,P x.<λx:iota.!IN:P x||a:...>=. =not_c=
+   defeats the instance =P c=; =a='s site is about the arbitrary =x= and
+   is covered by =gen=, which is unaffected.
+
+** Lesson 6
+
+1. Open, =?OUT:exists y:Ind,donkey y=: no constant has =donkey= argued of
+   it, and the root =?w= owes its witness.
+2. =y= is the binder variable in scope. No constant of =Pub= is
+   declared.
+
+** Lesson 7
+
+1. The plumber's, now the latest antecedent and shown =!a_2=:
+   =(!a_2,!IN:whistles !a_2)=.
+2. =(!c,!IN:whistles !c)=. As an indefinite it keeps its own new
+   individual (nobody argues =whistles= of the knight or the plumber):
+   "someone whistles", not "he whistles".
+
+** Lesson 8
+
+1. Yes: =farmer !x= of =a1= is a written statement and =!x= a supplied
+   individual, so it is an instance of =gen= (the graph records the pair
+   =farmer ?z= / =farmer !x=). =a1= bears on nothing else: a =!=
+   parameter is never instantiated.
+2. One, for everybody (decided 2026-11-26: as today; it may be
+   reconsidered, the alternative being one per =?x=).
+
+** Lesson 9
+
+1. One statement per new argument, =Rich (father !y_i)=: =heir= is
+   instantiated at each =Rich !y_i= those arguments write, and its premise
+   is a source only. No statement about =father (father ...)= of them
+   appears.
+2. Termination of backward chaining over rules with function symbols is
+   undecidable in general; any number would be arbitrary, and the author
+   rejected it. I6 bounds the work by what is written instead.
+
+** Lesson 10
+
+1. Its refutation is =a='s own continuation =u=, free in =no='s copy, so
+   the copy is not closed and gives no strict edge; inside =a='s term,
+   where =u= is bound, the attack is strict.
+2. Without =not_c= nothing refutes =Dr c -> false=: =c= is still offered
+   (it is declared), but its reading's owed site stays open; =a= is a
+   value, as in tests/discourse/peirce_fo_closed.fspy.
+
+** Lesson 11
+
+1. No: both readings are values, so the normal form holding both is one
+   too; the class is what =classify_nf= reads in the contents (deferred).
+2. None: the knight's reading is UNDEC, so only the queen's is IN, and
+   the scaffold is decided as with force on, =(!a,!IN:whistles !a)=.
+
+** Lesson 12
+
+1. A witness exists in a tableau only from the branch step that
+   introduces it; AIDA's candidates come from the whole document, where
+   every argument's individuals are already registered (cataphora,
+   decided 2026-11-25).
+2. "World knowledge" against "a =?= parameter, instantiated at written
+   statements": I6 instantiates only at what is written, so no chain of
+   new individuals arises to be cut off.
+
+** Lesson 13
+
+1. The label is the document's verdict on the statement, from the issue
+   graph. The term may answer the statement in a way the graph cannot
+   see, here by a hypothesis of the argument itself, and evaluation
+   judges the term.

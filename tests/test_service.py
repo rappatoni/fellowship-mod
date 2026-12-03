@@ -12,7 +12,7 @@ from wrap.cli import setup_prover, execute_script
 from wrap.service import (
     Service, Target, AidaError, NotFound, InvalidRequest, LogicRefused, ContentRefused,
     Evaluation, WitnessEvaluations, GraphResult, LabelResult, TermResult, Rendering, Shared,
-    Tree, Inventory, Done,
+    Tree, Inventory, Done, LabellerTimeout,
 )
 
 
@@ -264,21 +264,28 @@ def test_a_document_check_reports_every_command(svc):
     assert evaluation["span"]["line"] == 46 and evaluation["result"]["verdict"] == "open"
 
 
-def test_a_dropped_argument_is_marked_on_its_own_entry(svc):
-    """tasks.org, aida-check-dropped-argument: an argument Fellowship
-    accepts but the document graph cannot take (here one that owes an open
-    formula) carries the warning on its `dixi` entry, not only on the
-    report."""
-    from pathlib import Path
-    text = (Path(__file__).parent / "first_order" / "birds_fly_open.fspy").read_text()
+def test_an_argument_the_graph_cannot_take_is_refused_on_its_own_entry(svc, monkeypatch):
+    """An argument Fellowship accepts but the document graph cannot take is
+    refused at its `dixi` and not registered (tasks.org,
+    aida-refuse-dropped-argument; it used to be registered with a warning,
+    aida-check-dropped-argument).  The presumed open formula that used to
+    be dropped is a presumption in its context since 2026-10-20, so the
+    refusal is forced here."""
+    import wrap.prover
+    from core.dc.debate_graph import DebateCompileError
+
+    def refuse(body, name, **kw):
+        raise DebateCompileError(f"Edge '{name}': refused for the test.")
+
+    monkeypatch.setattr(wrap.prover, "compile_debate", refuse)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        report = svc.check(text)
+        report = svc.check("lk.\ndeclare A : bool.\nargument a : (A -> A).\nelim h.\naxiom h.\ndixi.\n")
     dixi = [e for e in report.entries if e.kind == "dixi"]
-    assert len(dixi) == 1 and dixi[0].status == "ok"
-    assert any(d.level == "warning" and "not added to the document graph" in d.message
-               for d in dixi[0].diagnostics)
-    assert any("not added to the document graph" in d.message for d in report.diagnostics)
+    assert len(dixi) == 1 and dixi[0].status == "refused"
+    assert "cannot be added to the document graph" in dixi[0].message
+    assert "a" not in svc.session.arguments
+    assert "a" not in svc.session.names
 
 
 def test_an_argument_over_a_conjunction_is_refused_in_one_line(svc):
@@ -321,6 +328,39 @@ def test_long_commands_reach_fellowship(svc):
     state = s.send_command(f"theorem long : ({prop}).", include_ui=True)   # Fellowship itself
     assert "goal" in str(state.get("goals")) or state.get("goals")
     s.send_command("discard theorem.")
+
+
+def test_a_command_reaches_fellowship_in_one_write(monkeypatch):
+    """Fellowship prompts for each newline it reads, so a newline written
+    apart from its command can put that prompt into the reply."""
+    s = setup_prover()
+    written, send = [], s.prover.send
+    monkeypatch.setattr(s.prover, "send", lambda text: (written.append(text), send(text))[1])
+    s.send_command("lk.")
+    s.close()
+    assert written == ["lk.\n", "quit.\n"]
+
+
+def test_closing_a_prover_whose_fellowship_has_gone():
+    s = setup_prover()
+    s.prover.proc.kill()
+    s.prover.proc.wait()
+    s.close()
+
+
+def test_a_labeller_timeout_is_a_service_error(svc, monkeypatch):
+    # aida-labeller-timeout-error: no subprocess.TimeoutExpired reaches a caller
+    import subprocess
+    from core.comp import oracle
+    monkeypatch.setattr(oracle, "subprocess", subprocess)   # not the suite's remembered answers
+    monkeypatch.setenv("ADF_BDD_TIMEOUT", "0.000001")
+    with pytest.raises(LabellerTimeout, match="ADF_BDD_TIMEOUT") as e:
+        svc.label("tweety", "preferred")
+    assert e.value.code == "adf_bdd_timeout" and e.value.stage == "label"
+    with pytest.raises(LabellerTimeout):
+        svc.evaluate("tweety", mode="credulous", semantics="preferred")
+    g = svc.graph("tweety", labels=True, semantics="preferred")
+    assert g.labels is None and "ADF_BDD_TIMEOUT" in g.labels_unavailable
 
 
 # -- importing (aida-scasp-importer-provenance) -----------------------------------

@@ -28,6 +28,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 
+
 @dataclass(frozen=True)
 class Span:
     """Where a unit sits in its text: 1-based lines and columns, the end
@@ -150,7 +151,8 @@ ANTI_KEYWORDS = tuple("anti" + k for k in STATEMENT_KEYWORDS)
 REFINE_VERBS = ("refine", "prove", "argue", "refute", "dispute")
 VERBS = ("attack", "rebut", "undermine", "undercut", "support", "buttress", "reinforce", "undergird")
 TERM_SELECTORS = ("registered", "enriched", "unfolded", "normal", "evaluated")
-RENDER_STYLES = ("argumentation", "dialectical", "intuitionistic", "vanilla", "pruefschema")
+RENDER_STYLES = ("argumentation", "dialectical", "intuitionistic", "vanilla", "pruefschema",
+                 "checklist", "mirror")
 PROJECTIONS = ("out", "tou", "sub", "bus", "attacker", "regatta")
 
 _NAME = r"[^\s:()]+"
@@ -210,10 +212,26 @@ def _p_new(words, rest, text):
     return Command("new_document", text, args={"logic": tail[0] if tail else "lk", "minimal": minimal})
 
 
+_REFERENT_ENV = re.compile(r"^\[([^\[\]]*)\]\s*(.+)$", re.S)
+
+
+def split_referent_env(text: str):
+    """``[?x:Pub, ?y] (PROP)`` -> (``?x:Pub, ?y``, ``PROP``); without an
+    environment, (None, the proposition).  A proposition never starts
+    with ``[``, so the bracket can only open a referent environment
+    (tasks.org, aida-discourse-referents)."""
+    match = _REFERENT_ENV.match(text.strip())
+    if match is None:
+        return None, text
+    return match.group(1).strip(), strip_outer_parens(match.group(2))
+
+
 def _p_argument(kind):
     def parse(words, rest, text):
-        name, conclusion = _header(rest, f"Use: {kind} NAME : (PROPOSITION).")
+        name, conclusion = _header(rest, f"Use: {kind} NAME : [REFERENTS] (PROPOSITION).")
+        referent_env, conclusion = split_referent_env(conclusion)
         return Command("argument", text, args={"name": name, "conclusion": conclusion,
+                                               "referents": referent_env,
                                                "anti": kind == "counterargument"})
     return parse
 
@@ -370,8 +388,9 @@ _EVAL_OPTIONS = ("skeptical", "credulous", "grounded", "complete", "preferred", 
 
 def _eval_options(verb, rest_words):
     favour = "favour" in rest_words
+    force = True if "force" in rest_words else False if "noforce" in rest_words else None
     mode = semantics = base = witness = None
-    for tok in (t for t in rest_words if t != "favour"):
+    for tok in (t for t in rest_words if t not in ("favour", "force", "noforce")):
         if tok in ("skeptical", "credulous"):
             mode = tok
         elif tok in ("grounded", "complete", "preferred", "stable"):
@@ -387,18 +406,22 @@ def _eval_options(verb, rest_words):
                                 f"a witness number or 'all')")
     if witness is not None and (mode or "skeptical") != "credulous":
         raise SyntaxRefused(f"{verb}: a witness number or 'all' requires credulous mode")
-    return {"mode": mode or "skeptical", "semantics": semantics or "preferred",
-            "base": base or "cbn", "witness": witness, "favour": favour}
+    out = {"mode": mode or "skeptical", "semantics": semantics or "preferred",
+           "base": base or "cbn", "witness": witness, "favour": favour}
+    if force is not None:
+        out["force"] = force                  # only when written: None = the session's setting
+    return out
 
 
 def _p_query(verb):
     usage = {
         "graph": ('Use: graph ARG|DEBATE|issue :X|X:|document [all] '
-                  '[grounded|complete|preferred|stable] [skeptical|credulous] ["FILE.dot"] [show].'),
+                  '[grounded|complete|preferred|stable] [skeptical|credulous] [decorated] '
+                  '["FILE.dot"] [show].'),
         "label": "Use: label ARG|DEBATE|issue :X|X: [grounded|complete|preferred|stable].",
         "evaluate": "Use: evaluate ARG|DEBATE|issue :X|X: [MODE] [SEMANTICS] [BASE] [N|all] [favour].",
         "explain": "Use: explain ARG|DEBATE|issue :X|X: [MODE] [SEMANTICS] [BASE] [N|all] [favour].",
-        "render": "Use: render ARG|DEBATE|issue :X|X: [STYLE] [registered|enriched|unfolded|normal|evaluated].",
+        "render": "Use: render ARG|DEBATE|issue :X|X: [STYLE] [registered|enriched|unfolded|normal|evaluated|shared].",
         "tree": "Use: tree ARG [nl [STYLE]|pt] [registered|enriched|unfolded|normal|evaluated].",
     }[verb]
 
@@ -413,14 +436,14 @@ def _p_query(verb):
             semantics = [o for o in more if o in ("grounded", "complete", "preferred", "stable")]
             modes = [o for o in more if o in ("skeptical", "credulous")]
             paths = [o for o in more if o.startswith('"')]
-            unknown = [o for o in more if o not in ("show", "all") and o not in semantics
+            unknown = [o for o in more if o not in ("show", "all", "decorated") and o not in semantics
                        and o not in modes and o not in paths]
             if unknown:
                 raise SyntaxRefused(f"graph: unknown option(s) {' '.join(unknown)}; a file name is "
                                     f'double-quoted ("FILE.dot"). {usage}')
             if len(semantics) > 1 or len(modes) > 1 or len(paths) > 1:
                 raise SyntaxRefused(f"graph: one semantics, one mode and one file at most. {usage}")
-            args.update(whole="all" in more, show="show" in more,
+            args.update(whole="all" in more, show="show" in more, decorated="decorated" in more,
                         dot_path=unquote(paths[0]) if paths else None,
                         semantics=semantics[0] if semantics else "grounded",
                         mode=modes[0] if modes else "skeptical")
@@ -431,8 +454,9 @@ def _p_query(verb):
         elif verb in ("evaluate", "explain"):
             args.update(_eval_options(verb, more))
         elif verb == "render":
-            args["which"] = next((t for t in more if t in TERM_SELECTORS), None)
-            args["style"] = next((t for t in more if t not in TERM_SELECTORS), None)
+            selectors = TERM_SELECTORS + ("shared",)
+            args["which"] = next((t for t in more if t in selectors), None)
+            args["style"] = next((t for t in more if t not in selectors), None)
         elif verb == "tree":
             args["which"] = next((t for t in more if t in TERM_SELECTORS), None)
             plain = [t for t in more if t not in TERM_SELECTORS]
@@ -494,6 +518,27 @@ def _p_projection(verb):
     return parse
 
 
+def _p_hammer(words, rest, text):
+    """hammer ISSUE with REASONER [presuming F1, F2] (wrap/hammers.py)."""
+    usage = "Use: hammer ISSUE with REASONER [presuming F1, F2]."
+    body = rest.strip()
+    issue, sep, after = body.partition(" with ")
+    if not sep or not issue.strip() or not after.strip():
+        raise SyntaxRefused(usage)
+    reasoner, _, more = after.strip().partition(" ")
+    presumables = []
+    more = more.strip()
+    if more:
+        if not more.startswith("presuming"):
+            raise SyntaxRefused(usage)
+        listed = more[len("presuming"):].strip()
+        presumables = [f.strip() for f in listed.split(",") if f.strip()]
+        if not presumables:
+            raise SyntaxRefused(usage)
+    return Command("hammer", text, args={"issue": issue.strip(), "reasoner": reasoner,
+                                         "presumables": presumables})
+
+
 def _p_tactic(words, rest, text):
     raise SyntaxRefused("`tactic` is gone: the wrapper has no tactics of its own "
                         "(tasks.org, aida-tactic-registration).")
@@ -535,6 +580,7 @@ COMMANDS = {
     "ct": _p_bare("close_debate", "Use: ct.  (short for cedat tempus.)"),
     "register": _p_register,
     "term": _p_debate_term,
+    "hammer": _p_hammer,
     "decorate": _p_decorate,
     "adopt": _p_adopt,
     "graph": _p_query("graph"),
@@ -553,6 +599,7 @@ COMMANDS = {
     "pipeline": _p_choice("pipeline", ("shared", "unfolded")),
     "subarguments": _p_choice("subarguments", ("default", "share", "preserve")),
     "undecided": _p_choice("undecided", ("witness", "credulous")),
+    "force": _p_choice("force", ("on", "off")),
     "load": _p_load,
     "save": _p_save,
     "tactic": _p_tactic,

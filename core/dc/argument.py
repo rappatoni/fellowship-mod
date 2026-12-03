@@ -23,8 +23,10 @@ from pres.nl import (
     dialectical_rendering,
     natural_language_argumentative_rendering,
     pruefschema_rendering,
+    checklist_rendering,
 )
-from wrap.prover import ProverError, StrictnessRefused, CitationRefused
+from core.ac import referents
+from wrap.prover import ProverError, StrictnessRefused, CitationRefused, ReferentRefused
 from core.dc.cite import (
     CitationError, citation_target, is_strict_citation, cite_at_site, mark_citations,
 )
@@ -45,11 +47,18 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
     #: Deterministic sequence for the theta-expansion temporaries (was
     #: id(body), a memory address that changed between runs).
 
-    def __init__(self, prover, name: str, conclusion: str, instructions: list = None, rendering = "argumentation", enrich : str = "PROPS", is_anti: bool = False):
+    def __init__(self, prover, name: str, conclusion: str, instructions: list = None, rendering = "argumentation", enrich : str = "PROPS", is_anti: bool = False, referents: str = None):
         # TODO: some of these stil need type hints.
         self.prover = prover
         self.name = name
         self.conclusion = conclusion #Conclusion of the argument.
+        # The referent environment as written (``?x:Pub, ?y``), or None to
+        # have Fellowship collect it from the conclusion (tasks.org,
+        # aida-discourse-referents).
+        self.referents = referents
+        #: The referent environment Fellowship holds, [(name, sort)], in
+        #: the order written, else in order of occurrence in the conclusion.
+        self.referent_env = []
         self.instructions = instructions  # List of instruction strings
         self.assumptions = {}  # Dict of Assumptions: {goal_number : {prop : some_str, goal_index : some_int, label : some_str}
         self.delegations = {} # Dict of Delegations: {deleg_number : {prop : some_str, deleg_index : some_int, label : some_str}
@@ -342,13 +351,6 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
         self.body = EtaReducer(verbose=False).reduce(self.body)
         self._refresh_from_body()
 
-    def _synthetic_root_name(self) -> str | None:
-        if isinstance(self.body, Mu):
-            return getattr(getattr(self.body, "id", None), "name", None)
-        if isinstance(self.body, Mutilde):
-            return getattr(getattr(self.body, "di", None), "name", None)
-        return None
-
     def execute(self, *, declare: bool = False, preserve_input_body: bool = False,
                 accept=None) -> None:
         """Sends the sequence of instructions corresponding to an argument (possibly generated from its body) to the Fellowship prover and populates the argument's proof term, body, assumptions, and renderings from the prover output. Can be used for type-checking (TODO).
@@ -363,7 +365,8 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
         with Fellowship's reconstructed proof term.
 
         *accept*, if given, is called with the argument once its body is
-        built and before Fellowship is asked to hold it (``qed.``); if it
+        built and enriched and before Fellowship is asked to hold it
+        (``qed.``); if it
         raises, the open theorem is discarded and the exception propagates,
         so a refused argument leaves the prover clean (the argument
         discipline, wrap/registry.py).
@@ -377,7 +380,7 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
                 raise Exception("Argument instructions and body missing.")
             else:
                 self.enrich_props()
-                generator = InstructionsGenerationVisitor(root_name=self._synthetic_root_name())
+                generator = InstructionsGenerationVisitor()
                 self.instructions = generator.return_instructions(self.body)
                 logger.debug("Generated instructions for argument '%s': %s", self.name, self.instructions)
 
@@ -387,11 +390,12 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
         if (self.body and isinstance(self.body, Mutilde)) or getattr(self, "is_anti", False):
             prop = self.body.prop if (self.body and isinstance(self.body, Mutilde)) else self.conclusion
             logger.info("Starting antitheorem '%s' for issue '%s'", self.name, prop)
-            start_cmd = f'antitheorem {self.name} : ({prop_to_command(prop)}).'
+            start_cmd = f'antitheorem {self.name} : {self._referent_env()}({prop_to_command(prop)}).'
         else:
             logger.info("Starting theorem '%s' for issue '%s'", self.name, self.conclusion)
-            start_cmd = f'theorem {self.name} : ({prop_to_command(self.conclusion)}).'
+            start_cmd = f'theorem {self.name} : {self._referent_env()}({prop_to_command(self.conclusion)}).'
         start_payload = self.prover.send_command(start_cmd)
+        self.referent_env = self._ordered_env(referents.env_of(start_payload))
         output = start_payload
         # Execute each instruction.  Ordinary Fellowship commands are batched
         # by default to avoid one pexpect round-trip per proof step.
@@ -501,15 +505,25 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
                 self.conclusion = self.body.prop
         else:
             # Parse proof term returned by Fellowship.
-            grammar = Grammar()
-            parsed = grammar.parser.parse(self.proof_term)
-            transformer = ProofTermTransformer()
-            self.body = transformer.transform(parsed)
-            # The parser reads the two ambiguous constructors propositionally;
-            # the declarations decide which are first-order (\x:N. a
-            # LamdaFO, x*K2 a ConsFO; tasks.org, aida-fo-resolve-unwired).
-            from core.ac.resolve import resolve
-            self.body = resolve(self.body, getattr(self.prover, "declarations", None))
+            # Fellowship still holds the theorem open: if its term cannot be
+            # read, close it, or the next command is refused ("Finish the
+            # proof before issuing instructions!").
+            try:
+                grammar = Grammar()
+                parsed = grammar.parser.parse(self.proof_term)
+                transformer = ProofTermTransformer()
+                self.body = transformer.transform(parsed)
+                # The parser reads the two ambiguous constructors propositionally;
+                # the declarations decide which are first-order (\x:N. a
+                # LamdaFO, x*K2 a ConsFO; tasks.org, aida-fo-resolve-unwired).
+                from core.ac.resolve import resolve
+                self.body = resolve(self.body, getattr(self.prover, "declarations", None))
+            except Exception:
+                try:
+                    self.prover.send_command('discard theorem.')
+                except ProverError:
+                    pass
+                raise
             if isinstance(self.body, (Mu, Mutilde)) and getattr(self.body, "prop", None):
                 self.conclusion = self.body.prop
                 self._rename_outer_binder(self.body, self.name)
@@ -540,6 +554,14 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
             self.representation = pretty_natural(self.body, natural_language_rendering, **render_context)
         elif self.rendering == "pruefschema":
             self.representation = pretty_natural(self.body, pruefschema_rendering, **render_context)
+        elif self.rendering == "checklist":
+            self.representation = pretty_natural(self.body, checklist_rendering, **render_context)
+        # Enriched before `accept`, which may compile the body into the
+        # document graph (wrap/registry.py, accept_argument): the compiler
+        # needs every node's proposition.
+        if self.enrich == "PROPS":
+            self.enrich_props()
+            self.generate_proof_term()
         open_sites = self.open_sites()
         if accept is not None:
             try:
@@ -547,6 +569,19 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
             except Exception:
                 self.prover.send_command('discard theorem.')
                 raise
+        # A referent makes the proof one about a pseudo-constant: Fellowship
+        # refuses `qed` on it, so `dixi` discards it.  A referent the
+        # conclusion does not state is deferred by design (tasks.org,
+        # aida-discourse-referents), so refused here, not by the logic.
+        held = self._referents_held() if declare is True or declare == "auto" else set()
+        unlisted = held - {name for name, _sort in self.referent_env}
+        if unlisted:
+            # Fellowship refuses a referent missing from the environment;
+            # this would be a payload the wrapper misread
+            self.prover.send_command('discard theorem.')
+            raise ReferentRefused(
+                f"'{self.name}' uses the discourse referent {', '.join(sorted(unlisted))}, which "
+                f"its referent environment does not list")
         if declare is True and open_sites:
             self.prover.send_command('discard theorem.')
             raise StrictnessRefused(
@@ -554,7 +589,7 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
                 + "; ".join(open_sites)
                 + ". Discharge them, or end with `dixi.` to keep it as a defeasible argument."
             )
-        if declare is True or (declare == "auto" and not open_sites):
+        if declare is True or (declare == "auto" and not open_sites and not held):
             try:
                 self.prover.send_command('qed.')
             except Exception:
@@ -571,10 +606,32 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
         logger.info("")  # spacer before proof term artifact
         logger.info("Argument term: '%s'.", self.proof_term)
         logger.info("")  # spacer after proof term artifact
-        if self.enrich == "PROPS":
-            self.enrich_props()
-            self.generate_proof_term()
         self.executed = True
+
+    def _referents_held(self) -> set:
+        """The discourse referents of the environment, the conclusion and
+        the proof."""
+        return (referents.mentioned(self.referents) | referents.mentioned(self.conclusion)
+                | referents.mentioned(self.proof_term))
+
+    def _ordered_env(self, env) -> list:
+        """Fellowship's environment, ordered as written, or by first
+        occurrence in the conclusion (``Prop.referent_order``)."""
+        from core.ac.prop import Prop
+        sorts = dict(env)
+        if self.referents:
+            order = [part.split(":", 1)[0].strip() for part in self.referents.split(",")]
+        else:
+            try:
+                order = Prop.parse(self.conclusion).referent_order()
+            except Exception:
+                order = []
+        order = [n for n in order if n in sorts] + [n for n, _s in env if n not in order]
+        return [(n, sorts[n]) for n in order]
+
+    def _referent_env(self) -> str:
+        """The referent environment as Fellowship reads it, or nothing."""
+        return f"[{self.referents}] " if self.referents else ""
 
     @staticmethod
     def _normalize_pt_to_unicode(pt_ascii: str) -> str:
@@ -882,6 +939,8 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
             "argumentation": natural_language_argumentative_rendering,
             "dialectical":   dialectical_rendering,
             "intuitionistic": natural_language_rendering,
+            "pruefschema": pruefschema_rendering,
+            "checklist": checklist_rendering,
         }[self.rendering]
         self.normal_representation = pretty_natural(
             red_ast,

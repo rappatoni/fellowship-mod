@@ -42,8 +42,12 @@ class TestGrammar:
         parse_proof_term("μIN:A.<f||IN>")
 
     def test_no_other_name(self):
-        with pytest.raises(SyntaxErrorInSource, match="not 'u1'"):
+        # ?u1 reads as a discourse referent, which is no site; spaced, the
+        # name reaches the label check
+        with pytest.raises(SyntaxErrorInSource, match="REFNAME"):
             parse_proof_term("μa:A.<?u1:A||a>")
+        with pytest.raises(SyntaxErrorInSource, match="not 'u1'"):
+            parse_proof_term("μa:A.<? u1:A||a>")
 
 
 @pytest.mark.parametrize("fixture", [

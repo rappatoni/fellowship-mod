@@ -48,9 +48,21 @@ class StepOutsideArgument(ProverError):
 _NO_GOAL_NOTES = {"Where is the goal ?", "Quid erat demonstrandum?"}
 
 
+class ReferentRefused(ProverError):
+    """An argument has a discourse referent its conclusion does not state:
+    deferred by design, not refused by the logic (tasks.org,
+    aida-discourse-referents)."""
+
+
 class StrictnessRefused(ProverError):
     """`qed` demanded a strict witness and the witness still has open
     obligations or presumptions.  Nothing reaches Fellowship's theorems."""
+
+
+class GraphRefused(ProverError):
+    """The argument cannot be compiled into the document graph, so it is
+    not registered.  Registering it anyway would leave an argument the
+    term-level commands know and the labelling never sees."""
 
 
 #: Prefixes of the names the wrapper generates itself: the ones it sends to
@@ -91,7 +103,8 @@ def _spawn(prover_cmd: str, env: dict):
     """The Fellowship process.  Pipes by default: a pty limits a line to
     1024 bytes in canonical mode (macOS), so a long command used to hang
     until the timeout (aida-transport-limits).  ACDC_TRANSPORT=pty keeps the
-    old pty; ACDC_TIMEOUT (seconds, default 5) bounds one command."""
+    old pty; ACDC_TIMEOUT (seconds, default 5) is how long one command may
+    take before AIDA warns and waits ACDC_GRACE more (ProverWrapper._await_reply)."""
     timeout = float(os.getenv("ACDC_TIMEOUT", "5"))
     if os.getenv("ACDC_TRANSPORT", "pipe").lower() == "pty":
         return pexpect.spawn(prover_cmd, encoding='utf-8', timeout=timeout, env=env)
@@ -110,6 +123,10 @@ TODO: Unified exception handling and logging.
 TODO: Consistent use of type annotations.
 TODO: Mechanism to declare a scenario of default assumptions.
     """
+    #: Why the process was given up, once a command got no reply even after
+    #: the grace period; every later send refuses with it, so that no call
+    #: reads a reply meant for an earlier command (aida-prover-timeout-desync).
+    lost: Optional[str] = None
     def __init__(self, prover_cmd, env: Optional[dict] = None, log_level: Optional[int] = None):
         if log_level is not None:
             logger.setLevel(log_level)
@@ -121,7 +138,11 @@ TODO: Mechanism to declare a scenario of default assumptions.
         self.prover_cmd, self.env = prover_cmd, env_used
 
         self.prover = _spawn(prover_cmd, env_used)
-        self.prover.expect(REPLY_END)
+        # Start-up is not a command: a slow start is waited out (ACDC_GRACE).
+        try:
+            self.prover.expect(REPLY_END)
+        except PexpectTIMEOUT:
+            self.prover.expect(REPLY_END, timeout=float(os.getenv("ACDC_GRACE", "300")))
         # Pexpect sleeps for 50 ms before every send by default.  Fellowship is
         # already at a stable prompt here and does not perform password-style
         # terminal echo negotiation, so that defensive delay only adds linear
@@ -169,9 +190,50 @@ TODO: Mechanism to declare a scenario of default assumptions.
         #: tasks.org, aida-credulous-tiebreak-grounded.  FSP_UNDECIDED or
         #: `undecided MODE` selects it.
         self.undecided = os.getenv("FSP_UNDECIDED", "witness")
+        #: Whether evaluation commits every scaffold to one wing (on, the
+        #: default and the behaviour before 2026-11-27) or leaves a scaffold
+        #: with more than one IN supporter or attacker undecided (off):
+        #: tasks.org, aida-evaluation-answer-selection.  FSP_FORCE or
+        #: `force on|off` selects it.
+        self.force = os.getenv("FSP_FORCE", "on") != "off"
         #: The current document (wrap/document.py).  Fellowship starts in a
         #: fresh theory; ``new_document`` sets its logic (setup_prover).
         self.doc = Document()
+
+    def _await_reply(self, what: str) -> None:
+        """Wait for Fellowship's reply to ``what``.  A command that takes
+        longer than ACDC_TIMEOUT is waited for ACDC_GRACE seconds more
+        (default 300), with a warning: giving up earlier would leave the late
+        reply in the pipe, to be read as the answer to the next command.  If
+        it still does not answer, the process is killed and the session is
+        lost."""
+        if self.lost:
+            raise ProverError(self.lost)
+        try:
+            self.prover.expect(REPLY_END)
+            return
+        except PexpectTIMEOUT:
+            grace = float(os.getenv("ACDC_GRACE", "300"))
+            logger.warning("Fellowship has not answered %s within %s s (ACDC_TIMEOUT); "
+                           "waiting up to %s s more (ACDC_GRACE)", what, self.prover.timeout, grace)
+        try:
+            self.prover.expect(REPLY_END, timeout=grace)
+        except PexpectTIMEOUT as e:
+            self.lost = (f"the prover session is lost: Fellowship did not answer {what} within "
+                         f"ACDC_TIMEOUT + ACDC_GRACE seconds and was stopped; start a new session")
+            logger.error("%s", self.lost)
+            self._kill()
+            raise ProverError(self.lost) from e
+
+    def _kill(self) -> None:
+        proc = getattr(self.prover, "proc", None)
+        try:
+            if proc is not None:
+                proc.kill()
+            else:
+                self.prover.terminate(force=True)
+        except Exception:                               # already gone
+            pass
 
     # -- the document --------------------------------------------------------
 
@@ -308,9 +370,17 @@ TODO: Mechanism to declare a scenario of default assumptions.
     def _send(self, command: str, silent: int = 1, *, include_ui: bool = False, allow_incomplete: bool = False) -> Dict[str, Any]:
         stripped = command.strip()
         logger.log(5, ">> %s", stripped)
+        if self.lost:
+            raise ProverError(self.lost)
         try:
-            self.prover.sendline(command)
-            self.prover.expect(REPLY_END)
+            # One write: Fellowship prints a prompt for each newline it reads,
+            # and a newline arriving apart from its command can put that prompt
+            # at the head of the reply.
+            self.prover.send(command + "\n")
+            if allow_incomplete:
+                self.prover.expect(REPLY_END)
+            else:
+                self._await_reply(f"command {stripped[:80]!r}")
         except PexpectTIMEOUT as e:
             if allow_incomplete:
                 # The prover may be waiting for a continuation line / trailing '.'
@@ -324,7 +394,12 @@ TODO: Mechanism to declare a scenario of default assumptions.
             raise ProverError(f"Prover I/O timeout (possible incomplete command): {e}") from e
         except PexpectEOF as e:
             logger.error("pexpect EOF on command %r: %s", command, e)
+            self.lost = "the prover session is lost: the Fellowship process ended; start a new session"
             raise ProverError(f"Prover I/O EOF: {e}") from e
+        except OSError as e:                     # BrokenPipeError: the process is gone
+            self.lost = "the prover session is lost: the Fellowship process ended; start a new session"
+            logger.error("%s (%s on command %r)", self.lost, type(e).__name__, command)
+            raise ProverError(self.lost) from e
 
         output = self._reply()
         logger.log(5, "<< %s", output)
@@ -358,17 +433,24 @@ TODO: Mechanism to declare a scenario of default assumptions.
         block = "\n".join(cleaned)
         logger.log(5, ">> batch(%d)\n%s", len(cleaned), block)
         outputs: List[str] = []
+        if self.lost:
+            raise ProverError(self.lost)
         try:
             self.prover.send(block + "\n")
             for _cmd in cleaned:
-                self.prover.expect(REPLY_END)
+                self._await_reply(f"command {_cmd[:80]!r} of a batch")
                 outputs.append(self._reply())
         except PexpectTIMEOUT as e:
             logger.error("pexpect timeout on command batch %r: %s", cleaned, e)
             raise ProverError(f"Prover I/O timeout during command batch: {e}") from e
         except PexpectEOF as e:
             logger.error("pexpect EOF on command batch %r: %s", cleaned, e)
+            self.lost = "the prover session is lost: the Fellowship process ended; start a new session"
             raise ProverError(f"Prover I/O EOF during command batch: {e}") from e
+        except OSError as e:                     # BrokenPipeError: the process is gone
+            self.lost = "the prover session is lost: the Fellowship process ended; start a new session"
+            logger.error("%s (%s on a command batch)", self.lost, type(e).__name__)
+            raise ProverError(self.lost) from e
 
         logger.log(5, "<< batch %s", "".join(outputs))
         state: Optional[Dict[str, Any]] = None
@@ -820,6 +902,9 @@ TODO: Mechanism to declare a scenario of default assumptions.
 
         The name must be free, or held by the recording or statement this
         argument refines; otherwise NameClash, and nothing is registered."""
+        # Compiled before anything changes: an argument the document graph
+        # cannot take is refused (GraphRefused), not registered without it.
+        graph = None if getattr(argument, "composed", False) else self._compile_argument(argument)
         if not (replace and argument.name in self.arguments):
             self.claim_name(argument.name, "argument", refine=True)
         else:
@@ -829,8 +914,8 @@ TODO: Mechanism to declare a scenario of default assumptions.
         # key does, and registration order is the order unfolding nests
         # scaffolds in.
         self.arguments[argument.name] = argument
-        if not getattr(argument, "composed", False):
-            self.document_add(argument)
+        if graph is not None:
+            self._merge_into_document(graph, argument)
         self.bump_revision()
 
     def rebuild_document(self) -> None:
@@ -838,6 +923,10 @@ TODO: Mechanism to declare a scenario of default assumptions.
         registration order.  Needed after a replacement: merging cannot take
         an old edge back out, and default markers are not tracked per edge."""
         self.doc.graph = DebateGraph()
+        self.doc.graph.declarations = self.declarations
+        self.doc.mentions.clear()
+        self.doc.graph.mentions = self.doc.mentions
+        self.doc.graph.names = self.doc.names
         for argument in self.arguments.values():
             if not getattr(argument, "composed", False):
                 self.document_add(argument)
@@ -868,29 +957,40 @@ TODO: Mechanism to declare a scenario of default assumptions.
 
     def document_add(self, argument: Any) -> None:
         """Compile an argument into hyperedges and merge them into the
-        document graph.  Refusals are logged, not raised: the argument is
-        still registered for the term-level commands."""
-        graph = self._compile_argument(argument, "the document graph")
-        if graph is None:
-            return
+        document graph; GraphRefused if it cannot be compiled."""
+        graph = self._compile_argument(argument)
+        if graph is not None:
+            self._merge_into_document(graph, argument)
+
+    def _merge_into_document(self, graph: DebateGraph, argument: Any) -> None:
         self.graph.merge(graph)
+        self.doc.mentions[argument.name] = [(k, str(graph.nodes[k])) for k in graph.nodes]
         logger.debug("Document graph: +%d edges from '%s'", len(graph.edges), argument.name)
 
-    def _compile_argument(self, argument: Any, into: str):
-        """The hyperedges of one argument, or None (logged) if it cannot
-        be compiled."""
-        if not getattr(argument, "executed", False) or getattr(argument, "body", None) is None:
-            return None
+    def require_compilable(self, argument: Any) -> DebateGraph:
+        """The hyperedges of one argument's (enriched) body, or GraphRefused.
+        ``Argument.execute`` calls it through its ``accept`` hook
+        (wrap/registry.py), before Fellowship is asked to hold the argument,
+        so that a refusal leaves the prover clean."""
         # A citation is a name leaf in the body; the compiler reads it as an
         # obligation on the cited conclusion, or a strict leaf if Fellowship
         # holds the cited argument (core/dc/cite.py).
         try:
             return compile_debate(argument.body, argument.name,
                                   strict_names=self.declarations.keys(),
-                                  strict_kinds=declaration_kinds(self.declarations))
+                                  strict_kinds=declaration_kinds(self.declarations),
+                                  env=tuple(getattr(argument, "referent_env", None) or ()))
         except (DebateCompileError, FirstOrderNotSupported) as e:
-            logger.warning("Argument '%s' not added to %s: %s", argument.name, into, e)
+            raise GraphRefused(
+                f"'{argument.name}' cannot be added to the document graph: {e} "
+                f"The argument is not registered.") from e
+
+    def _compile_argument(self, argument: Any):
+        """The hyperedges of one argument; None for one not yet executed;
+        GraphRefused if it cannot be compiled."""
+        if not getattr(argument, "executed", False) or getattr(argument, "body", None) is None:
             return None
+        return self.require_compilable(argument)
 
     # -- debates (core/dc/debate.py, aida-debate-objects) ------------------
 
@@ -929,9 +1029,12 @@ TODO: Mechanism to declare a scenario of default assumptions.
             return [n for n in cited_names(body) if n in self.arguments] if body is not None else []
 
         graph = DebateGraph()
+        graph.declarations = self.declarations
+        graph.mentions = self.doc.mentions
+        graph.names = self.doc.names
         for name in scope_names(debate, cited):
             argument = self.arguments.get(name)
-            compiled = self._compile_argument(argument, f"debate '{debate.name}'") if argument else None
+            compiled = self._compile_argument(argument) if argument else None
             if compiled is not None:
                 graph.merge(compiled)
         return graph
@@ -952,6 +1055,13 @@ TODO: Mechanism to declare a scenario of default assumptions.
     def issue_of(argument: Any):
         """The statement an argument (or debate) is about."""
         side = "context" if getattr(argument, "is_anti", False) else "term"
+        env = getattr(argument, "referent_env", None)
+        if env:
+            # the statement in the argument's referent environment, the
+            # import (tasks.org, aida-discourse-referents)
+            from core.ac.referents import InContext, entries
+            scope = entries(tuple((n, str(s)) for n, s in env), argument.conclusion, argument.name)
+            return (canonical_prop(InContext(argument.conclusion, scope)), side)
         return (canonical_prop(argument.conclusion), side)
 
     def anon_name(self, statement) -> str:
@@ -1038,7 +1148,9 @@ TODO: Mechanism to declare a scenario of default assumptions.
         """Close the prover, and the debate sessions its document holds."""
         self._close_debate_sessions(self.doc)
         try:
-            self.prover.sendline('quit.')
+            self.prover.send('quit.\n')
+        except OSError:                            # Fellowship has already gone
+            pass
         finally:
             close = getattr(self.prover, "close", None)
             if close is not None:

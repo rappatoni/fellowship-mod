@@ -332,6 +332,10 @@ class AdfBddNotFound(RuntimeError):
     """The labeller needs adf-bdd and it is not installed.  No fallback."""
 
 
+class AdfBddTimeout(RuntimeError):
+    """adf-bdd did not finish within ADF_BDD_TIMEOUT seconds (default 120)."""
+
+
 def resolve_adf_bdd() -> str:
     """Path to adf-bdd, or raise AdfBddNotFound with the search order."""
     found = find_adf_bdd()
@@ -377,14 +381,20 @@ def run_adf_bdd(adf: ADF, mode: str = "grounded", binary: Optional[str] = None):
         for line in text.splitlines():
             logger.log(TRACE, "    solver: %s", line)
     started = time.perf_counter()
+    timeout = float(os.getenv("ADF_BDD_TIMEOUT", "120"))
     try:
         proc = subprocess.run(
             # --lib naive: measured 2026-09-16, the default hybrid backend
             # grows ~quartically on plain chains (9.8 s at 301 statements)
             # while naive takes 178 ms with identical output.
             [binary, "-q", "--lx", "--lib", "naive", _ADF_BDD_MODES[mode], path],
-            capture_output=True, text=True, timeout=120,
+            capture_output=True, text=True, timeout=timeout,
         )
+    except subprocess.TimeoutExpired as e:
+        raise AdfBddTimeout(
+            f"adf-bdd found no {mode} labellings of {len(adf.statements)} statement(s) within "
+            f"{timeout:g} s (ADF_BDD_TIMEOUT); grounded is usually still available"
+        ) from e
     finally:
         os.unlink(path)
     elapsed = 1000 * (time.perf_counter() - started)

@@ -431,7 +431,21 @@ def _step_anywhere(node, strategy: str, fired=None):
     Mu/Mutilde binders.  Returns the rewritten node, or None if the whole
     tree is in normal form.
     """
-    if isinstance(node, (Mu, Mutilde)):
+    parts = getattr(node, "undecided", None)
+    if parts:
+        # a scaffold evaluation left undecided (``force`` off, tasks.org
+        # aida-evaluation-answer-selection): its own wiring is not reduced,
+        # which would commit it; its wings are normalised in place
+        for parent, slot in parts:
+            child = getattr(parent, slot, None)
+            if isinstance(child, ProofTerm):
+                stepped = _step_anywhere(child, strategy, fired)
+                if stepped is not None:
+                    setattr(parent, slot, stepped)
+                    return node
+        return None
+    if isinstance(node, (Mu, Mutilde)) and not (getattr(node.term, "undecided", None)
+                                               or getattr(node.context, "undecided", None)):
         step = _step_command(node.term, node.context, strategy, fired)
         if step is not None:
             node.term, node.context = step
@@ -608,7 +622,8 @@ def classify_nf(v) -> str:
       presumption, and whatever obligations remain elsewhere (author,
       2026-10-07, tasks.org aida-classify-exception-before-open): an
       obligation strictly defeated is no longer merely open.
-    - "open":      contains an unfilled obligation (Goal/Laog).
+    - "open":      contains an unfilled obligation (Goal/Laog), or a
+      discourse referent nothing caught (``uncaught_referents``).
     - "value":     anything else.  Presumptions (Deleg/Geled) may occur in
       a value: an IN-by-default site stays indeterminate and the value is
       polynomial in it (debate-graph-spec.org, Semantics subsection).
@@ -622,8 +637,55 @@ def classify_nf(v) -> str:
     if _contains(v, (Goal, Laog)):
         logger.debug("classify: OPEN%s", _because_open(v))
         return "open"
+    # an uncaught !x is an individual presumed to exist (tasks.org,
+    # aida-referents-individuals; no sort node since
+    # aida-referents-no-sort-node); only ?x asks for one
+    # nor does a ? parameter, a referent the root's own statement states: a
+    # generic statement needs no individual (decision 1 of tasks.org
+    # aida-referents-param-sigils); only an open choice left uncaught asks
+    # for one
+    from core.ac import referents
+    root = getattr(v, "prop", None)
+    stated = set(referents.mentioned(str(root))) if root else set()
+    # a statement about an argument's open choice (a witness entry of its
+    # context) is no generic statement: mechanism G, deferred 2026-11-26
+    stated -= {e[0] for e in getattr(root, "scope", ()) or () if referents.is_witness(e)}
+    uncaught = {r for r in uncaught_referents(v) if not r.startswith("!") and r not in stated}
+    if uncaught:
+        # decision (c) of aida-discourse-referents: a caught referent is
+        # substituted by the variable that caught it, so one left in the
+        # normal form is a witness nobody supplied
+        logger.debug("classify: OPEN (no witness for the discourse referent %s)",
+                     ", ".join(sorted(uncaught)))
+        return "open"
     logger.debug("classify: VALUE")
     return "value"
+
+
+def uncaught_referents(node) -> set:
+    """The discourse referents ``?x`` the propositions and first-order
+    terms of ``node`` mention."""
+    from core.ac import referents
+    found = set()
+    seen = set()
+
+    def walk(n):
+        if id(n) in seen:
+            return
+        seen.add(id(n))
+        prop = getattr(n, "prop", None)
+        if isinstance(prop, str):
+            found.update(referents.mentioned(prop))
+        for attr in ("fo_term", "witness"):
+            term = getattr(n, attr, None)
+            if term is not None and hasattr(term, "free_vars"):
+                found.update(v for v in term.free_vars() if referents.is_referent(v))
+        for child in vars(n).values():
+            if isinstance(child, ProofTerm):
+                walk(child)
+
+    walk(node)
+    return found
 
 
 def _because_open(node) -> str:
