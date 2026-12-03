@@ -142,9 +142,9 @@ def test_tactic_neg_refutes_a_negation_with_the_falsum_eliminator(prover):
 
 
 def test_tactic_neg_leaves_the_goals_as_the_negation_rule_did(prover):
-    # Fellowship reverses the goals before the focused one at every tactic;
-    # `tactic neg` compensates, so `next` lands where it did with
-    # Fellowship's own negation rule (tests/discourse/donkey.fspy's shape).
+    # `tactic neg` is several Fellowship steps, and `next` after it lands
+    # where it did after Fellowship's own negation rule
+    # (tests/discourse/donkey.fspy's shape).
     report = check(prover, "lk.\n" + HEAD + "argument d : (A - ~B - ~C - ~D).\n"
                    "elim.\ntactic neg.\nnext.\nelim.\ntactic neg.\nnext.\nelim.\ntactic neg.\nnext.\ndixi.\n")
     assert refusals(report) == []
@@ -280,10 +280,10 @@ def _metas(state):
 ])
 def test_a_wrapper_tactic_leaves_the_goals_as_one_fellowship_tactic(prover, tactic, written,
                                                                    elaborated, side, cuts):
-    """Fellowship reverses the goals before the focused one at every tactic
-    (tactics.ml, split_list).  A wrapper tactic is several Fellowship steps,
-    and leaves the goals as one would: its goals in place of the focused
-    one, the goals before it reversed, the goals after it as they were."""
+    """A wrapper tactic is several Fellowship steps, and leaves the goals as
+    one Fellowship tactic would: its goals in place of the focused one, the
+    others where they were.  (Fellowship used to reverse the goals before
+    the focused one at every tactic: tactics.ml, split_list.)"""
     prover.send_command("declare A, B, C, D, E : bool.")
     state = prover.send_command("theorem t : (E).")
     for command in cuts:
@@ -303,5 +303,5 @@ def test_a_wrapper_tactic_leaves_the_goals_as_one_fellowship_tactic(prover, tact
     after = _metas(state)
     new = [m for m in after if m.startswith(target + ".")]
     prover.send_command("discard theorem.")
-    assert after == list(reversed(goals_before)) + new + goals_after
+    assert after == goals_before + new + goals_after
     assert after[int(state["current-goal-index"]) - 1] in new        # focused on what it leaves

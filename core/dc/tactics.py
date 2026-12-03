@@ -17,10 +17,10 @@ call (``tactic neg``), and a replay elaborates it again.
   it gets the one Fellowship's own negation rule gave it.
 - refuting ``~A`` (the focused goal on the left): ``t*_F_``, leaving the
   proof ``t`` of ``A`` as the goal: ``elim.``, then the falsum it leaves is
-  closed with its eliminator (``next. idtac. elim.``) and the focus goes
-  back.  Either way the goals are left in the order, and with the focus,
-  that Fellowship's own negation rule left them in, so a later ``next``
-  reaches the goal it reached before.
+  closed with its eliminator (``next. elim.``) and the focus goes back.
+  Either way the goals are left as one Fellowship tactic leaves them: the
+  new goal in the place of the focused one, the others where they were, so
+  a later ``next`` reaches the goal it would after Fellowship's own rule.
 - In minimal logic there is no falsum eliminator, and the rules are those of
   ``A -> false`` (as Fellowship's were for ``~A``): ``elim y.`` on the right
   (a name is needed), ``elim.`` on the left.
@@ -171,13 +171,6 @@ def _neg(send: Send, state: dict, args: List[str], *, minimal: bool, declared=()
         return state
     proof = (focused_goal(state) or {}).get("meta")       # the proof of A, focused
     send("next.")
-    # Fellowship reverses the goals before the focused one whenever a
-    # tactic is applied (tactics.ml, split_list).  Fellowship's negation
-    # rule was one tactic; closing the falsum is a second one, one goal
-    # further on, which would reverse the proof of A with the goals before
-    # it.  `idtac` there reverses them first, so the two cancel and the goals
-    # stand in the order the negation rule left them in.
-    send("idtac.")
     state = send("elim.")                                 # the falsum, by its eliminator
     return _refocus(send, state, proof)
 
@@ -217,16 +210,15 @@ def _coneg(send: Send, state: dict, args: List[str], *, minimal: bool, declared=
 
     - proving ``-A`` (the focused goal on the right): ``e*_T_``, leaving
       the refutation ``e`` of ``A`` as the goal: ``elim.``, then the
-      ``true`` it leaves is proved by its constructor (``next. idtac.
-      elim.``) and the focus goes back - the dual of refuting ``~A``;
+      ``true`` it leaves is proved by its constructor (``next. elim.``)
+      and the focus goes back - the dual of refuting ``~A``;
     - refuting ``-A`` (on the left): ``λ̄x:A.μ̃z:true.<t||x>``, leaving the
-      proof ``t`` of ``A`` as the goal: ``elim x. idtac. cut (A) z. next.
-      idtac. axiom x.`` and the focus back - the dual of proving ``~A``.
+      proof ``t`` of ``A`` as the goal: ``elim x. cut (A) z. next. axiom
+      x.`` and the focus back - the dual of proving ``~A``.
       ``tactic coneg x.`` names the conclusion ``x``.
 
-    The goals are left as one Fellowship tactic would leave them: in the
-    place of the focused goal, the goals before it reversed (see
-    ``_neg``); the ``idtac`` steps make up for the extra tactics.  The
+    The goals are left as one Fellowship tactic would leave them: the new
+    goal in the place of the focused one, the others where they were.  The
     rules are the same in every logic: neither uses the falsum."""
     goal = focused_goal(state)
     if goal is None:
@@ -241,17 +233,14 @@ def _coneg(send: Send, state: dict, args: List[str], *, minimal: bool, declared=
         state = send("elim.")
         refutation = (focused_goal(state) or {}).get("meta")   # the refutation of A
         send("next.")
-        send("idtac.")
         state = send("elim.")                                   # true, by its constructor
         return _refocus(send, state, refutation)
     x = args[0] if args else _fresh(taken, 1)[0]
     (z,) = _fresh(taken | {x}, 1)
     send(f"elim {x}.")
-    send("idtac.")
     state = send(f"cut ({body.to_command()}) {z}.")
     proof = (focused_goal(state) or {}).get("meta")             # the proof of A
     send("next.")
-    send("idtac.")
     state = send(f"axiom {x}.")
     return _refocus(send, state, proof)
 

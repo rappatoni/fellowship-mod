@@ -199,7 +199,10 @@ type result_monad =
 
 (* split_list n l = (l_before, i, l_after)
    iff  l = l_before @ [i] @ l_after
-   and i is the n-th element of l where n is 1-based *)
+   and i is the n-th element of l where n is 1-based.
+   (l_before used to be reversed, against this specification, so that every
+   tactic reversed the goals before the focused one; AIDA modification,
+   tasks.org, aida-derived-negation.) *)
 let split_list n l =
  let rec aux =
   function
@@ -210,8 +213,7 @@ let split_list n l =
        let before,i,after = aux ((n - 1),tl) in
         he::before,i,after
  in
-  let before_rev, i, after = aux (n,l) in
-   List.rev before_rev, i, after
+  aux (n,l)
 
 (* Applying an internal tactic and localizing its exceptions *)
 let apply_tac (tac,loc) state =

@@ -13806,12 +13806,12 @@ not started.
   the user's spelling.
 - =tactic neg=: core/dc/tactics.py, run at =dixi= (core/dc/argument.py) and
   live (wrap/interpreter.py).  Right: =elim y. cut (A) z. axiom y.=
-  (=λy:A.μz:false.<y||e>=); left: =elim. next. idtac. elim.= and back to
-  the proof of A (=t*_F_=); minimal: =elim y.= / =elim.=.  Fellowship
-  reverses the goals before the focused one at every tactic (tactics.ml,
-  =split_list=); the =idtac= compensates, so the goals stand as
-  Fellowship's former negation rule left them and a later =next= reaches
-  the same goal.  Unnamed, the hypothesis gets the name that rule gave it.
+  (=λy:A.μz:false.<y||e>=); left: =elim. next. elim.= and back to the
+  proof of A (=t*_F_=); minimal: =elim y.= / =elim.=.  The goals stand as
+  one Fellowship tactic leaves them, so a later =next= reaches the goal it
+  reached after Fellowship's former negation rule (until 2026-12-03 with
+  =idtac= steps making up for Fellowship's reversal of the goals: below,
+  "Goal order").  Unnamed, the hypothesis gets the name that rule gave it.
 - Fellowship: =idtac= answered with no goals, read as the goal closed while
   the term kept its meta, and the next payload crashed the prover; it now
   leaves the goal (tactics.ml, =id_tac=).
@@ -13883,12 +13883,12 @@ Corrections and follow-ups (2026-12-01, later):
   (-A)* = ~(A*); the mirror rendering covers both; prose renders =-A=
   (template key =-~=).
 - =tactic coneg=, the dual of =tactic neg=: proving =-A= builds =e*_T_=
-  (=elim. next. idtac. elim.=), refuting it =λ̄x:A.μ̃z:true.<t||x>= (=elim
-  x. idtac. cut (A) z. next. idtac. axiom x.=); the same in every logic.
+  (=elim. next. elim.=), refuting it =λ̄x:A.μ̃z:true.<t||x>= (=elim x. cut
+  (A) z. next. axiom x.=); the same in every logic.
   =elim= on a goal written =-A= is refused.  Enrichment types an =e*_T_=
   in no command =true - A=.
 - Both tactics leave the goals as one Fellowship tactic would (its goals
-  in place of the focused one, the goals before it reversed): checked for
+  in place of the focused one, the others where they were): checked for
   both sides and five goal shapes.
 
 Evidence: tests/test_duality.py extended (2207 passed): 150 random
@@ -13899,6 +13899,23 @@ Fellowship, each as a theorem and its dual as an antitheorem; 150 random
 trees with ~ and - and their duals mirror images.
 tests/test_derived_connectives.py: elaboration, both tactics, the
 refusals, the goal order.
+
+*** Goal order (2026-12-03, branch superdeduction)
+
+Fellowship reversed the goals before the focused one at every tactic:
+=split_list= (tactics.ml) returned them reversed, against its own
+specification, and =apply__tac= put them back as =before @ new @ after=.
+A wrapper tactic is several Fellowship steps, so it had to send =idtac=
+steps to make the reversals add up to those of one tactic.  Decided by
+the author: fix Fellowship (=split_list= returns the goals before the
+focused one in order) and drop the =idtac= steps; =tactic neg= and
+=tactic coneg= now send only the steps of their rules.
+
+Evidence: verdicts of every script under tests/, lib/ and eval/ (=%stop=
+ignored; every command's status and message, graphs, labellings,
+evaluations, registrations) equal to 0e06930's: the reversal decided
+no verdict in any script.  tests/test_derived_connectives.py (goal order: the goals before
+the focused one now stay in order).  =idtac= keeps its fix (=id_tac=).
 
 ** DONE Extend the duality and the mirror syntax to negation and first-order logic
 CLOSED: [2026-12-01 Tue]
