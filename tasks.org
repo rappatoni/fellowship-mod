@@ -13930,22 +13930,41 @@ All seven check without a refusal or a labelling problem.
 Against Tweety's ASPIC+ reasoner (compare.py, grounded, labels only,
 issue view; 70 literals per theory, 68 for 06), literals that differ:
 
-| theory | strict part        | old encoding | regenerated |
-|--------+--------------------+--------------+-------------|
-| 03     | consistent         |           10 |           7 |
-| 04     | A3 and !A3         |            5 |           4 |
-| 05     | consistent         |           11 |           3 |
-| 06     | A34 and !A34       |            3 |           3 |
-| 07     | A10, A2, A26       |            4 |           3 |
-| 08     | A13 and !A13       |            4 |           7 |
-| 09     | A27 and !A27       |           12 |           4 |
-| total  |                    |           49 |          31 |
+| theory | strict part contradicts on | old encoding | regenerated |
+|--------+----------------------------+--------------+-------------|
+| 03     | -                          |           10 |           7 |
+| 04     | A3                         |            5 |           4 |
+| 05     | -                          |           11 |           3 |
+| 06     | A34                        |            3 |           3 |
+| 07     | A10, A2, A26               |            4 |           3 |
+| 08     | A13                        |            4 |           7 |
+| 09     | A27                        |           12 |           4 |
+| total  |                            |           49 |          31 |
 
 30 differences go, 12 come: every one that comes is a positive literal
 AIDA now accepts (credulously and skeptically) and Tweety does not (03:
 A16; 04: A17, A18, A25; 06: A15; 07: A21, A32; 08: A14, A28, A3; 09:
-A26, A33). Not looked into; the asymmetric guard explained the same
-pattern on theory 01 ([[id:aida-asymmetric-contrariness-guard]]).
+A26, A33).
+
+Traced (2026-12-03, through the IN edges of each literal's issue graph;
+eval/REPORT.org, "Random theories 03 to 09"):
+- 9 come from the asymmetric guard
+  ([[id:aida-asymmetric-contrariness-guard]]): a defeasible premise
+  =!X=, now a bare presumption of the refutation, loses outright to a
+  derivation of =X=, where Tweety lets the two rebut each other (04 A17,
+  A18; 06 A15; 07 A21, A32; 08 A28, and A3 one step removed; 09 A26,
+  A33). With the first encoding =!X= was derived, and two derivations
+  rebut each other.
+- 3 come from the missing negation bridge ([[id:aida-strict-layer]]): a
+  rule's negative premise ~X is proved by abstraction from =X[c]=, but
+  the node =~X[t]= it lands on is also derived inside a counterargument
+  on X (a rule concluding ~X), and no derivation of X contests that node.
+  So the premise is met while =X[c]= is UNDEC (03 A16 through =~A13=,
+  itself from =~A3= beside the strict fact =A3=; 04 A25 through =~A20=;
+  08 A14 through =~A26=). The encoding meant the premise to pass through
+  the contest on X (tw2fspy docstring); the bridge, =(~X)[t] <-> X[c]=,
+  would tie the node to that contest.
+Not traced: the 30 that went and the 19 that remain.
 
 ** DONE Extend the duality and the mirror syntax to negation and first-order logic
 CLOSED: [2026-12-01 Tue]

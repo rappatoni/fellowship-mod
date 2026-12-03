@@ -1089,7 +1089,7 @@ answers) and the *document view* (the labelling of =graph document=).
 | Dung frameworks              | 52 distinct AFs from 40 programs, 6 apx  | =af/= (52)                        | every labelling AIDA produced equals Tweety's and Dung's; 7 AFs time out in adf-bdd       |
 | ADF                          | 2 (one file, one program)                | =adf/= (2)                        | all four semantics                                                                         |
 | ASPIC+                       | ex1-ex5, the programmatic one            | =ex*.fspy=, =aspic_programmatic= | exact on ex1, ex4, ex5 (ground), programmatic; ex2, ex3 differ only by rule preferences    |
-| ASPIC+, random theories      | 50 from =AspicGeneratorExample=          | =src/random/=                     | 2 run (theory 02 over 50 min, stopped): all differences explained by the asymmetric guard |
+| ASPIC+, random theories      | 50 from =AspicGeneratorExample=          | =src/random/=                     | 00, 01 and 03-09 run, 02 stopped after 50 min: the differences traced come from the asymmetric guard or the missing negation bridge |
 | DeLP                         | 7 programs                               | =delp_*.fspy=                     | issue view = ASPIC+ without preferences on 6 of 7; every DeLP difference is specificity   |
 | ABA                          | 6 propositional, 1 first order           | =example*.fspy=, =smp_fol.fspy=   | flat ones exact; non-flat: see findings; stable marriage exact                            |
 | default logic                | 2 theories                               | =simple_default_theory.fspy=      | both extensions as two labellings                                                          |
@@ -1150,6 +1150,8 @@ four semantics, against Tweety's own =SimpleXReasoner= and =dung.py=.
   axioms (=-> A19= and =-> !A19=), outside ASPIC+'s assumptions; two of
   its labellings were refused. With the first encoding (a negative
   premise derived rather than bare) theory 01 differed on six literals.
+  Theories 03 to 09 were run on 2026-12-03 ("Random theories 03 to 09",
+  below).
 - *DeLP* (=compare.py delp=): against DeLP's answers the differences are
   all decided by generalized specificity (Tweety flies or not, tina,
   nixon's gun, stocks, dtree); against ASPIC+ without preferences on the
@@ -1261,6 +1263,71 @@ never returns a claim set (=getModels= adds to the wrong set); the
 rule preference of the first-order ASPIC+ example has no effect (any
 order gives the same attacks); =DelpReasoner= answers UNDECIDED for
 literals that have no argument at all, where DeLP's answer is UNKNOWN.
+
+** Random theories 03 to 09 (2026-12-03)
+
+# AI NOTE: Added by an AI agent (Claude) at the author's request,
+# 2026-12-03, on branch superdeduction (after 0b529ec), where negation is
+# a derived connective (tasks.org, aida-derived-negation). Every number
+# below was produced by running the code.
+
+=aspic_random_03..09.fspy= had been generated with the first encoding
+of negative literals (finding 5: a defeasible premise ~X derived, a
+rule's negative premise owed on the node =~X[t]=) and had never been
+compared. They were regenerated with =compare.py= and compared with
+Tweety's ASPIC+ reasoner: grounded, labels only, issue view, as
+=random_batch.py= runs it. All seven check without a refusal or a
+labelling failure. Literals that differ from Tweety (70 per theory, 68
+for 06), with the first encoding for comparison:
+
+| theory | strict part contradicts on | first encoding | current encoding |
+|--------+----------------------------+----------------+------------------|
+| 03     | -                          |             10 |                7 |
+| 04     | A3                         |              5 |                4 |
+| 05     | -                          |             11 |                3 |
+| 06     | A34                        |              3 |                3 |
+| 07     | A10, A2, A26               |              4 |                3 |
+| 08     | A13                        |              4 |                7 |
+| 09     | A27                        |             12 |                4 |
+| total  |                            |             49 |               31 |
+
+30 differences go and 12 come. Every one that comes is a literal AIDA
+accepts (credulously and skeptically) and Tweety does not. Each of the
+12 was traced through the IN edges of its issue graph; there are two
+causes.
+
+1. *The asymmetric guard* (9 literals: 04 A17, A18; 06 A15; 07 A21,
+   A32; 08 A28, A3; 09 A26, A33). In 04, =A17= is derived by
+   =A3 => A17= from the strictly accepted =A3=, and the only thing
+   against it is the defeasible premise =!A17=, which is now a bare
+   presumption of the refutation. A derivation defeats a bare
+   presumption outright, while ASPIC+ without preferences lets the two
+   rebut each other. With the first encoding, =!A17= was a derived
+   refutation, and two derivations rebut each other in AIDA too. 08
+   =A3= is one step removed: =!A3= has only =!A28 => !A3=, and the bare
+   =!A28= loses to =A27 => A28= in the same way. The same cause as theory
+   01's four differences.
+2. *The missing negation bridge* (3 literals: 03 A16, 04 A25, 08 A14).
+   In 03, =A16= has only the strict =!A13 -> A16=. Its premise ~A13 is
+   proved by abstraction from the refutation =A13[c]=, which is UNDEC.
+   The node =~A13[t]= it lands on is also derived inside the
+   counterargument =!A3 => !A13=, from =~A3[t]=, which =!A25 => !A3=
+   derives from the presumed =!A25=. =~A3[t]= is IN although =A3= is a
+   strict fact, and =~A13[t]= is IN although =A13[c]= is UNDEC, because
+   no derivation of =A3= or =A13= contests those nodes. So the premise
+   is met without passing through the contest on =A13=, which is what
+   the encoding meant it to do (finding 5). =A16=, derived, then defeats
+   the bare =!A16= by the guard. In 04, =~A20[t]= is derived from the
+   strict =!A7= by =!A7 => !A20= beside =A20= UNDEC. In 08, =~A26[t]=
+   is derived by =!A18 => !A26= from =~A18=, itself accepted by the
+   guard over the bare =A18=. The same defect as finding 4; evidence for
+   [[id:aida-strict-layer]].
+
+Not traced: the 30 differences that went and the 19 that remain from the
+first encoding. The outputs are not committed (=*.out= is ignored); to
+reproduce: =python eval/tweety/compare.py aspic
+eval/tweety/src/random/aspic_random_NN.aspic --sems=grounded --noeval=
+with =TWEETY_DIR= at a Tweety set up by =setup_tweety.sh=.
 
 * Task changes made (tasks.org on this branch)
 
