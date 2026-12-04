@@ -41,11 +41,17 @@ from core.dc.tactics import TacticRefused, parse_tactic
 from core.dc.debate import DebateError
 from wrap.prover import MachinePayloadError, ProverError, StepOutsideArgument
 from wrap.service import AidaError, Service
-from wrap.syntax import Command, Span, SyntaxRefused, Unit, parse_units, split, parse
+from wrap.syntax import (PROJECTIONS, VERBS, Command, Span, SyntaxRefused, Unit, parse_units, split,
+                         parse)
 
 QUERIES = ("graph", "label", "evaluate", "render", "tree", "unfold", "share")
 CLI_ONLY = ("explain", "render_nf", "reduce", "normalize", "expand", "projection", "load", "save")
 FAILED = ("refused", "error", "fatal", "reported")
+
+#: Keywords whose commands take three words or more (`attack ARG TARGET`,
+#: `attacker ARG NAME`, `out INDEX ARG NAME`): a line of one or two words
+#: headed by one of them can only be a move by an argument of that name.
+_MOVE_ONLY_WHEN_SHORT = frozenset(VERBS + PROJECTIONS)
 
 
 def _command_prop(conclusion: str) -> str:
@@ -155,7 +161,30 @@ class Interpreter:
             handle.write("\n".join(lines) + "\n")
         return len(lines)
 
+    def _named_move(self, item) -> Optional[Command]:
+        """The move ``item`` is when an argument's name is also a keyword
+        (an argument called `attacker`, `sub` or `attack`): while a debate
+        is recorded, a line of at most two words headed by a keyword that
+        needs three is a move by the argument of that name.  Decided here,
+        not by the parser, because a script is parsed before the arguments
+        it registers exist."""
+        if isinstance(item, SyntaxRefused):
+            text = getattr(item, "text", "") or ""
+        elif isinstance(item, Command) and item.kind in ("projection", "move"):
+            text = item.text
+        else:
+            return None
+        words = text.split()
+        if (not words or len(words) > 2 or words[0] not in _MOVE_ONLY_WHEN_SHORT
+                or getattr(self.session, "recording_debate", None) is None
+                or self.recording is not None or not self.service.movable(words[0])):
+            return None
+        return Command("move", text, item.span,
+                       {"verb": None, "argument": words[0],
+                        "target": words[1] if len(words) == 2 else None})
+
     def _execute(self, item) -> Outcome:
+        item = self._named_move(item) or item
         if isinstance(item, SyntaxRefused):
             return Outcome(item.span, "", "syntax", "refused", str(item), error=item)
         if isinstance(item, Unit):

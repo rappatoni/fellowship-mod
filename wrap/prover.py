@@ -1060,6 +1060,23 @@ TODO: Mechanism to declare a scenario of default assumptions.
         that what is presumed is what the scope presumes."""
         if debate.scope == "open":
             return self.graph
+        graph = DebateGraph()
+        graph.declarations = self.declarations
+        graph.mentions = self.doc.mentions
+        graph.names = self.doc.names
+        for name in self.debate_scope(debate):
+            argument = self.arguments.get(name)
+            compiled = self._compile_argument(argument) if argument else None
+            if compiled is not None:
+                graph.merge(compiled)
+        return graph
+
+    def debate_scope(self, debate: Any) -> Optional[list]:
+        """The arguments a closed debate hears - its moves' and,
+        transitively, the ones they cite - or None for an open debate,
+        which hears the document."""
+        if debate.scope == "open":
+            return None
         from core.dc.cite import cited_names
         from core.dc.debate import scope_names
 
@@ -1068,16 +1085,23 @@ TODO: Mechanism to declare a scenario of default assumptions.
             body = getattr(argument, "body", None)
             return [n for n in cited_names(body) if n in self.arguments] if body is not None else []
 
-        graph = DebateGraph()
-        graph.declarations = self.declarations
-        graph.mentions = self.doc.mentions
-        graph.names = self.doc.names
-        for name in scope_names(debate, cited):
-            argument = self.arguments.get(name)
-            compiled = self._compile_argument(argument) if argument else None
-            if compiled is not None:
-                graph.merge(compiled)
-        return graph
+        return scope_names(debate, cited)
+
+    def debate_argument_term(self, debate: Any, argument: Any):
+        """The term unfolded for ``argument`` in the debate's context
+        (core/dc/debate.py, ``unfold_in_debate``), cached until the document
+        or the debate changes."""
+        from core.dc.unfold import report_cached
+        from core.dc.debate import unfold_in_debate
+        key = (self.revision, tuple(str(m) for m in debate.moves))
+        found = debate.argument_terms.get(argument.name)
+        if found is not None and found[0] == key:
+            return report_cached(found[1], f"the term unfolded for '{argument.name}' in debate "
+                                           f"'{debate.name}'", self.revision)
+        term = unfold_in_debate(self.debate_graph(debate), debate, argument.name,
+                                self.issue_of(argument), self.subarguments)
+        debate.argument_terms[argument.name] = (key, term)
+        return term
 
     def debate_term(self, debate: Any):
         """The debate's term, cached until the document or the debate

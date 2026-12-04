@@ -88,6 +88,11 @@ class Debate:
     _term: tuple = field(default=None, repr=False, compare=False)
     labelled_nf: object = field(default=None, repr=False, compare=False)
     labelled_nf_revision: object = field(default=None, repr=False, compare=False)
+    #: caches for the commands on an argument while the debate is recorded
+    #: (its context): {argument: (document revision, moves, term)} and
+    #: {argument: (document revision, moves, normal form)}
+    argument_terms: dict = field(default_factory=dict, repr=False, compare=False)
+    argument_nfs: dict = field(default_factory=dict, repr=False, compare=False)
 
     def __post_init__(self):
         if self.onus not in ONUS:
@@ -289,6 +294,24 @@ def unfold_debate(graph: DebateGraph, debate: Debate, subarguments="default"):
     if edge is not None and (edge.target_key, edge.target_side) == debate.issue:
         return _shown(unfolder.unfold_argument(edge))
     return _shown(unfolder.unfold(debate.issue))
+
+
+def unfold_in_debate(graph: DebateGraph, debate: Debate, argument: str, statement,
+                     subarguments="default"):
+    """The term unfolded for ``argument`` in the debate's context: from
+    ``graph`` (the scope's graph), the argument on top of the stack of its
+    statement as ``unfold argument`` puts it, and at every statement the
+    moved arguments above the others, the last uttered outermost, as in
+    the debate's own term.  For the opening argument of a debate about its
+    statement this is the debate's term.  An argument without an edge of
+    its own gets its statement's term, ordered alike."""
+    from core.dc.unfold import _shown, argument_edge
+    unfolder = Unfolder(graph, order=debate.order(), subarguments=subarguments,
+                        primacy={m.argument for m in debate.moves} | {argument})
+    edge = argument_edge(graph, argument)
+    if edge is not None:
+        return _shown(unfolder.unfold_argument(edge))
+    return _shown(unfolder.unfold(statement))
 
 
 def _show(graph: DebateGraph, statement) -> str:

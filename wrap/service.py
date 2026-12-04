@@ -334,6 +334,8 @@ class Evaluation:
     sigma: Dict
     graph: DebateGraph
     diagnostics: List[Diagnostic] = field(default_factory=list)
+    #: the debate an argument was evaluated in (recorded at the time), or None
+    context: Optional[str] = None
 
 
 @dataclass
@@ -345,6 +347,7 @@ class WitnessEvaluations:
     base: str
     results: List[Tuple[int, Any, str, Dict]]     # (number, normal form, class, sigma)
     diagnostics: List[Diagnostic] = field(default_factory=list)
+    context: Optional[str] = None
 
 
 @dataclass
@@ -1525,6 +1528,64 @@ class Service:
         from core.dc.debate import RegisteredDebate
         return isinstance(debate, RegisteredDebate)
 
+    def _debate_context(self, target) -> Optional[Any]:
+        """The debate a command on an argument is answered in: the one being
+        recorded, so that its debate is built from the debate's scope (a
+        closed debate's moves and citations; an open debate's document)
+        ordered by its moves.  None outside a debate, for anything but an
+        argument the document has, and for a debate registered by its term
+        or an extension (their commands go to their own session).  An
+        argument a closed debate does not hear is refused, not answered
+        from the document."""
+        s = self.session
+        name = getattr(s, "recording_debate", None)
+        target = self._as_target(target)
+        if name is None or target.kind != "argument" or s.get_argument(target.text) is None:
+            return None
+        debate = s.debates.get(name)
+        if debate is None or self._registered_debate(debate):
+            return None
+        scope = s.debate_scope(debate)
+        if scope is not None and target.text not in scope:
+            raise Refused(f"'{target.text}' is not in the scope of debate '{name}' (closed: its "
+                          f"moves and the arguments they cite). Move or cite it, or ask after "
+                          f"`cedat tempus.`, which answers from the document.", stage="debate")
+        return debate
+
+    def _debate_key(self, debate) -> tuple:
+        """What a debate-context cache entry is valid for."""
+        return (self.session.revision, tuple(str(m) for m in debate.moves))
+
+    def _context_issue(self, target: Target, arg, debate) -> IssueTerm:
+        """``issue_term`` for an argument in the debate being recorded
+        (``_debate_context``): the term unfolded for it from the debate's
+        scope and in its order, type-checked by replaying it whole, as a
+        debate's term is.  It has no shared form."""
+        from core.dc.unfold import UnfoldError
+        s = self.session
+        refusal = self._logic_refusal()
+        if refusal:
+            raise LogicRefused(refusal, stage="graph")
+        issue = s.issue_of(arg)
+        graph = s.debate_graph(debate)
+        if issue not in set(graph.statements()):
+            logger.warning("'%s' is not in the graph of debate '%s'; using its own term.",
+                           arg.name, debate.name)
+            return IssueTerm(target, arg, debate, issue, arg.body, None, own_term=True)
+        try:
+            term = s.debate_argument_term(debate, arg)
+        except UnfoldError as e:
+            logger.warning("Unfolding refused for '%s' in debate '%s': %s", arg.name, debate.name, e)
+            raise UnfoldRefused(str(e), stage="graph", cause=e)
+        if s.typecheck_enabled:
+            from core.dc.typecheck import typecheck, TypeCheckFailed
+            try:
+                typecheck(s, term, arg.name, graph.nodes.get(issue[0], issue[0]), issue[1] == "context")
+            except TypeCheckFailed as e:
+                logger.warning("Type check failed for '%s' in debate '%s': %s", arg.name, debate.name, e)
+                raise TypeCheckRefused(str(e), stage="graph", cause=e)
+        return IssueTerm(target, arg, debate, issue, term, None)
+
     def _vocabulary(self, target):
         """The declarations and decorations ``target`` is written in: a
         registered debate's session's, the document's otherwise."""
@@ -1622,6 +1683,9 @@ class Service:
                 raise NotFound(f"Argument '{name}' not found.")
             if not arg.executed:
                 arg.execute()
+            debate = self._debate_context(target)
+            if debate is not None:
+                return self._context_issue(target, arg, debate)
             issue = s.issue_of(arg)
         document = s.graph
         refusal = self._logic_refusal()
@@ -1978,11 +2042,22 @@ class Service:
         found = self.issue_term(target, want_term=s.pipeline_unfolded)
         arg, issue, term, shared = found.argument, found.issue, found.term, found.shared
         holder = arg if arg is not None else found.debate
+        in_debate = found.debate if arg is not None else None     # the debate being recorded
+
+        def remember(nf):
+            """Cache the normal form; one evaluated in a debate's context
+            stays with that debate, not with the argument."""
+            if in_debate is not None:
+                in_debate.argument_nfs[arg.name] = (self._debate_key(in_debate), nf)
+            else:
+                self._remember_evaluation(holder, nf)
+
         if s.pipeline_unfolded:
             shared = None                      # `pipeline unfolded`: the reference path
         favoured = None
         if favour:
-            favoured = argument_edge(s.graph, arg.name) if arg is not None else None
+            favoured = (argument_edge(self._issue_source(found) or s.graph, arg.name)
+                        if arg is not None else None)
             if mode != "credulous" or witness is not None or favoured is None:
                 raise InvalidRequest("'favour' needs credulous mode without a witness number and "
                                      "an argument with its own edge in the document.",
@@ -2015,8 +2090,9 @@ class Service:
             if witness == "all":
                 results, _ = run(evaluate_witnesses_shared, evaluate_witnesses, **common)
                 for _number, nf, _cls, _sigma in results:
-                    self._remember_evaluation(holder, nf)
-                return WitnessEvaluations(target, semantics, base, list(results))
+                    remember(nf)
+                return WitnessEvaluations(target, semantics, base, list(results),
+                                          context=in_debate.name if in_debate is not None else None)
             options = dict(mode=mode, witness=witness, **common)
             if favoured is not None:
                 options["favour"] = favoured
@@ -2036,8 +2112,9 @@ class Service:
             logger.warning("Evaluation refused for '%s': recursion depth exceeded.", name)
             raise TooDeep(f"the debate about '{name}' is nested too deeply for the evaluator, "
                           f"which follows a chain of sub-debates by recursion.", stage="evaluate", cause=e)
-        self._remember_evaluation(holder, nf)
-        return Evaluation(target, mode, semantics, base, witness, favour, nf, nf_class, sigma, graph)
+        remember(nf)
+        return Evaluation(target, mode, semantics, base, witness, favour, nf, nf_class, sigma, graph,
+                          context=in_debate.name if in_debate is not None else None)
 
     # -- terms ---------------------------------------------------------------
 
@@ -2092,12 +2169,25 @@ class Service:
             if arg.normal_body is None:
                 arg.normalize()
             return TermResult(target, which, "the normal form", arg.normal_body, s.revision)
+        debate = self._debate_context(target)
+        if debate is not None and which == "evaluated":
+            found = debate.argument_nfs.get(name)
+            if found is None or found[0] != self._debate_key(debate):
+                raise NotFound(f"'{name}' has no evaluation in debate '{debate.name}' as it now "
+                               f"stands; run `evaluate {name}` first.")
+            return TermResult(target, which, f"the normal form of its last evaluation in debate "
+                                             f"'{debate.name}'", found[1], s.revision)
         if which == "evaluated":
             if arg.labelled_nf is None or arg.labelled_nf_revision != s.revision:
                 raise NotFound(f"'{name}' has no evaluation at the document's current revision; "
                                f"run `evaluate {name}` first.")
             return TermResult(target, which, "the normal form of the last evaluation",
                               arg.labelled_nf, s.revision)
+        if debate is not None:
+            found = self._context_issue(target, arg, debate)
+            what = ("its own term (not in the debate's graph)" if found.own_term
+                    else f"the debate term unfolded for '{name}' in debate '{debate.name}'")
+            return TermResult(target, "unfolded", what, found.term, s.revision)
         term = s.unfolded_term(arg)
         if term is None:
             return TermResult(target, "unfolded",
@@ -2160,6 +2250,11 @@ class Service:
             arg = s.get_argument(target.text)
             if arg is None:
                 raise NotFound(f"Argument '{target.text}' not found.")
+            debate = self._debate_context(target)
+            if debate is not None:
+                raise InvalidRequest(f"render ... shared: the shared form is the document's; in "
+                                     f"debate '{debate.name}' it has none yet. Render the unfolded "
+                                     f"term, or ask after `cedat tempus.`")
             if not arg.executed:
                 arg.execute()
             issue, top = s.issue_of(arg), arg
@@ -2212,11 +2307,16 @@ class Service:
         arg = s.get_argument(name)
         if arg is None:
             raise NotFound(f"debate: no argument '{name}'.")
+        target = Target("argument", name)
+        debate = self._debate_context(target)
+        if debate is not None:
+            raise Refused(f"`share {name}.` gives the document's shared form; in debate "
+                          f"'{debate.name}' there is none yet. Ask after `cedat tempus.`",
+                          stage="debate")
         if not arg.executed:
             arg.execute()
         issue = s.issue_of(arg)
         document = s.graph
-        target = Target("argument", name)
         if issue not in set(document.statements()):
             raise Refused(f"'{name}' is not in the document graph; it has no debate to share.",
                           stage="debate")

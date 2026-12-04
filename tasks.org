@@ -7303,6 +7303,105 @@ Evidence (2026-10-08, committed as 4f12d45, awaiting the author's review):
   plus the author's uncommitted edits) 1753 passed, 1 failed (an artefact
   of the temporary worktree: an untracked .cecli file).
 
+*** REVIEW Answer commands on an argument in the debate being recorded
+:PROPERTIES:
+:ID:             aida-debate-context-commands
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            1
+:EFFORT:         2:00
+:DEFERRALS:      0
+:OUTCOME:        While a debate is recorded, evaluate, graph, label, explain and the unfolded and evaluated terms of an argument are built from the debate's scope and ordered by its moves, not from the document; a closed debate refuses an argument outside its scope; the shared form is refused there; after `cedat tempus.` the commands answer from the document again.
+:VERIFY:         tests/test_debate_context.py passes; in the transcript case (tset, attacked, a closed debate of attacked) `evaluate attacked` inside the debate is OPEN like `evaluate DEBATE`, and EXCEPTION again after `cedat tempus.`.
+:END:
+
+Asked by the author 2026-12-04, after `evaluate attacked` inside a closed
+debate answered from the document (it heard =tset=, which the debate did
+not, and came out EXCEPTION). Decisions (author, 2026-12-04):
+- Every debate command on an argument takes the context, not only
+  =evaluate=; the argument's own terms (registered, enriched, normal)
+  stay its own.
+- Open debates too: their scope is the document, but the debate's order
+  applies (moved arguments above the others, the last uttered outermost).
+- An argument a closed debate does not hear is refused, with the advice
+  to move or cite it, or to ask after =cedat tempus.= - no silent
+  fallback to the document.
+- Reaching the context after the debate is closed is a separate task
+  ([[id:aida-debate-context-qualifier]]).
+
+The term for an argument in context is =unfold_in_debate=
+(core/dc/debate.py): the scope's graph, the argument on top of its
+statement's stack, primacy the moves' and its own, the debate's order.
+For the opening argument of a debate about its statement it is the
+debate's term (tested). A debate registered by its term or an extension
+is untouched: its commands already go to its own session.
+
+Evidence (2026-12-04, uncommitted, awaiting the author's review):
+- =Service._debate_context=, =_context_issue= and the branches in
+  =issue_term=, =evaluate= (the normal form is cached with the debate,
+  per argument and per move list, so the document's cache on the
+  argument is kept), =term=, =share= and =render ... shared=
+  (wrap/service.py); =debate_scope= and =debate_argument_term=
+  (wrap/prover.py); the graph and evaluation headers name the debate
+  (wrap/cli.py).
+- tests/test_debate_context.py: 11 passed.
+- Suite (=pytest -n auto tests=): 5135 passed, 24 skipped, 6 xfailed,
+  10 failed; the same 10 (test_unfold_exposure, the evaluation and
+  sharing minicourses) fail on a clean worktree of dbecdf6. Slow tests
+  (=-m slow=): 233 passed, 2 skipped.
+
+*** BACKLOG Ask for an argument in a closed debate's context: =evaluate ARG in DEBATE.=
+:PROPERTIES:
+:ID:             aida-debate-context-qualifier
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      no
+:URGENT:         no
+:EISENHOWER:     Q4
+:ICK:            1
+:EFFORT:         2:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-debate-context-commands
+:OUTCOME:        evaluate, graph, label, explain and render accept `ARG in DEBATE`, answering for ARG in the context of the recorded debate DEBATE as they do while it is recorded.
+:VERIFY:         A test runs each command with `in DEBATE` after `cedat tempus.` and gets what it got inside the debate.
+:END:
+
+Split off from [[id:aida-debate-context-commands]] by the author
+2026-12-04. Needs the qualifier in the grammar (wrap/syntax.py) and the
+target to carry the debate (wrap/service.py, =Target=), so that
+=_debate_context= reads it as well as the debate being recorded.
+
+*** REVIEW Move an argument whose name is a keyword
+:PROPERTIES:
+:ID:             aida-debate-keyword-names
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      no
+:URGENT:         no
+:EISENHOWER:     Q4
+:ICK:            0
+:EFFORT:         0:30
+:DEFERRALS:      0
+:OUTCOME:        While a debate is recorded, `NAME.` and `NAME TARGET.` move the argument NAME even when NAME is a verb or projection keyword (attacker, sub, attack ...); outside a debate the keyword keeps its meaning.
+:VERIFY:         tests/test_debate_context.py (attacker, sub, attack) passes.
+:END:
+
+Found by the author 2026-12-04: a move `attacker.` was read as the
+projection `attacker ARG NAME` and failed. The verbs and projections
+take three words or more, so a line of at most two words headed by one
+of them can only be a move; =Interpreter._named_move=
+(wrap/interpreter.py) decides it when the line is executed, since a
+script is parsed before the arguments it registers exist. Evidence
+(2026-12-04, uncommitted): the three parametrized tests pass; suite as
+in [[id:aida-debate-context-commands]]. The projections themselves are
+[[id:aida-debate-term-projections]]'s question.
+
 *** BACKLOG Design: projections onto debate terms (replacing out, tou, sub, bus, attacker, regatta)
 :PROPERTIES:
 :ID:             aida-debate-term-projections

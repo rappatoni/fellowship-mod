@@ -926,6 +926,18 @@ reaches; `graph NAME all` shows its whole scope, non sequiturs included.
 While a debate is being recorded these commands compile it as it stands.
 The term is cached until the document or the debate changes.
 
+While a debate is being recorded, the same commands on an *argument*
+answer in the debate's context: the argument's debate is built from the
+debate's scope, the argument on top of its statement's stack and the
+moved arguments above the others, as in the debate's own term. A closed
+debate refuses an argument it does not hear (move or cite it, or ask
+after `cedat tempus.`); `share` and `render ... shared` are refused, the
+shared form being the document's. The argument's own terms (`render ARG`,
+`registered`, `enriched`, `normal`) are unaffected, and an evaluation in
+context is kept with the debate, not with the argument. A move by an
+argument whose name is a verb or a projection keyword (`attacker.`,
+`sub.`) is read as a move.
+
 #### Registered debates
 
 A debate can also be registered by its term, as a source-language

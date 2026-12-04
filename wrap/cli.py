@@ -1297,6 +1297,11 @@ def _show_graph(prover: ProverWrapper, name: str, result, dot_path: Optional[str
     if whole:
         logger.info("Scope of debate '%s' (%s): %d nodes, %d edges", name, debate.scope,
                     len(graph.nodes), len(graph.edges))
+    elif debate is not None and arg is not None:
+        key, side = prover.issue_of(arg)
+        logger.info("Debate graph for '%s' in debate '%s' (issue %s[%s], %s scope, %d move(s)): "
+                    "%d nodes, %d edges", name, debate.name, graph.nodes.get(key, arg.conclusion),
+                    side[0], debate.scope, len(debate.moves), len(graph.nodes), len(graph.edges))
     elif debate is not None:
         logger.info("Debate graph for debate '%s' (issue %s[%s], %s scope, %d move(s)): "
                     "%d nodes, %d edges", name, debate.issue_prop, debate.issue[1][0],
@@ -1469,6 +1474,8 @@ def evaluate_argument_cmd(prover: ProverWrapper, name: str, mode: str = "skeptic
 def _show_evaluation(name: str, result, mode: str, base: str, semantics: str, witness, favour: bool) -> None:
     from pres.gen import ProofTermGenerationVisitor
     import copy as _copy
+    if getattr(result, "context", None):
+        name = f"{name}' in debate '{result.context}"
     if witness == "all":
         if not result.results:
             logger.info("Evaluated '%s' (credulous, %s, base %s): no labelling accepts the issue.",
