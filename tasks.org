@@ -12335,6 +12335,71 @@ Questions:
 - Where registrations live and how scripts declare them: per document,
   per library, or in Python only.
 
+Decisions so far (author, 2026-12-01 and 2026-12-04; implemented on
+branch superdeduction for the built-in connectives, tasks.org
+aida-derived-negation):
+- Every connective comes with a left and a right tactic. On a goal
+  written with a derived connective the wrapper refuses =elim= and accepts
+  only its tactic, =tactic NAME [ARGS].= (=tactic= a generic keyword),
+  which elaborates into Fellowship commands (core/dc/tactics.py).
+- What an argument records: the call. A replay elaborates it again
+  (core/dc/argument.py, =run_tactic=).
+- Visible in the proof term: no. The term holds only Fellowship's own
+  constructors, so Fellowship checks every step.
+- Where registrations live: a few crucial derived connectives (negation
+  =~A := A -> false=, co-negation =-A := true - A=) are built in; besides
+  those, users define tactics and rules in their documents. A module
+  system ([[id:aida-module-system]]) may later supply libraries.
+Still open: what a document-defined rule is (a fixed command sequence,
+or computed from a definition by driving the kernel, as lesson S8
+proposes) and its declaration syntax; whether a rule is closed once as a
+theorem and then applied, or elaborated at every use as the built-in
+tactics are. Taken up by [[id:aida-superdeduction]].
+
+** BACKLOG Superdeduction: rules defined in documents
+:PROPERTIES:
+:ID:             aida-superdeduction
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            3
+:EFFORT:         20:00
+:DEFERRALS:      0
+:OUTCOME:        A document can define a proposition (=P := φ=, syntax to be decided) and prove and refute P with the left and right rules the wrapper computes from φ by driving Fellowship; the rules are wrapper steps whose elaboration Fellowship checks, and the built-in =~= and =-= are instances of the same mechanism.
+:VERIFY:         A fixture defining a predicate (lesson S1's inclusion or lesson S3's fly) proves and refutes it with the computed rules and replays through Fellowship; =tactic neg= and =tactic coneg= computed from their definitions give the proof terms of the hand-written ones (tests/test_derived_connectives.py); the suite passes.
+:END:
+
+Created 2026-12-04 at the author's request. Background: lessons S1-S4
+and S8 of docs/minicourses/minicourse-superdeduction.org (S8 is
+AI-drafted and awaiting the author's review; its steps are proposals).
+Builds on [[id:aida-derived-negation]] (derived connectives, wrapper
+tactics elaborated into Fellowship commands) and answers the open part
+of [[id:aida-tactic-registration]].
+
+Decided (author, 2026-12-04): crucial derived connectives such as
+negation are built in; besides them, users define tactics and rules in
+documents.
+
+Proposed order (agent, 2026-12-04; not yet agreed):
+1. Compute the rules of a definition instead of writing them: decompose
+   φ on each side in the prover, read the open goals as the rule's
+   premises (S8 step 2; lessons S2, S3 by hand). The hand-written
+   =tactic neg= and =tactic coneg= are the oracle.
+2. Declarations in documents (S8 step 1): the syntax, and the two
+   implications of the compatible theory declared to Fellowship.
+3. Super terms in the Python AST and as hyperedges of the debate graph
+   (S8 steps 3 and 5; lessons S3, S4).
+
+Open questions for the author:
+- Is S8's architecture the plan (super terms only in the wrapper,
+  Fellowship checking ordinary first-order proofs)?
+- Is a computed rule closed once as a theorem and then applied, or
+  elaborated at every use?
+- The declaration syntax (S8's =rule r : P := φ=).
+
 ** BACKLOG Design a module system for libraries
 :PROPERTIES:
 :ID:             aida-module-system
