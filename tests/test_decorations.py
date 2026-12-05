@@ -3,7 +3,6 @@
 from core.ac.ast import DI, ID, Mu
 from pres.decorations import parse_decorate_command, render_declaration, render_prop
 from pres.nl import natural_language_argumentative_rendering, pretty_natural
-from pres.tree import render_acceptance_tree_dot
 from wrap.cli import execute_script
 
 
@@ -42,7 +41,7 @@ def test_declaration_names_are_not_implicit_decorations_for_their_types():
     assert render_declaration("a", declarations, {"A": "Decorated A", "a": "Decorated a"}) == "Decorated a"
 
 
-def test_natural_language_and_tree_renderers_consume_decorations():
+def test_natural_language_renderer_consumes_decorations():
     body = Mu(ID("alpha", "Bird Tweety"), "Bird Tweety", DI("bird_tweety", "Bird Tweety"), ID("alpha", "Bird Tweety"))
     declarations = {"bird_tweety": "Bird Tweety"}
     decorations = {"Bird": "@arg1 is a bird", "Tweety": "Tweety"}
@@ -53,16 +52,8 @@ def test_natural_language_and_tree_renderers_consume_decorations():
         declarations=declarations,
         decorations=decorations,
     )
-    dot = render_acceptance_tree_dot(
-        body,
-        label_mode="nl",
-        declarations=declarations,
-        decorations=decorations,
-    )
-
     assert "Tweety is a bird" in rendered
     assert "Bird Tweety" not in rendered
-    assert "Tweety is a bird" in dot
 
 
 def test_execute_script_handles_decorate_wrapper_only(tmp_path):

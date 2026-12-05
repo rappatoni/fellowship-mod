@@ -13089,7 +13089,91 @@ does not have them yet).
   encoding states one (the orders exclude each other), so an explicit
   preference may be the better tool than argument order.
 
-** BACKLOG Overhaul the acceptance-tree renderer (deprecated)
+** DONE An argument's term is the one unfolded for it: one default for every command
+CLOSED: [2026-12-05 Sat]
+:PROPERTIES:
+:ID:             aida-unfolded-default
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         4:00
+:DEFERRALS:      0
+:OUTCOME:        Every command that takes an argument name works by default on the debate term unfolded for it in the current document; the argument as registered is the term option =registered= (its parsed, annotated term); the term options are =registered=, =unfolded=, =evaluated= (and =shared= for =render=); =tree=, =reduce=, =normalize=, =render-nf= and the options =enriched= and =normal= are refused with their replacement, and the code only they used is gone.
+:VERIFY:         tests/test_syntax.py pins the refusals and the =render= options; tests/test_service.py pins =render= without an option giving the unfolded term, =registered= giving the argument's body, and =enriched= / =normal= refused; tests/test_serialize.py validates the renderings against the schema at version 2.0; =make test-all= shows no failure beyond those on main before the change.
+:END:
+
+Decided by the author 2026-12-04: "Morally, arguments are mutable because
+they are context-dependent. So the default should be the unfolded
+version. The version as registered can be accessible using an option
+'registered'." Found when =evaluate contr= returned =?OUT:B-B= while
+=render contr vanilla= showed the term as registered: =evaluate=,
+=explain=, =label= and =graph= already worked on the unfolded term,
+=render= and =tree= on the registered one, and =reduce= on the registered
+term with the legacy reducer. In the same decision: =tree= is removed
+entirely, and the legacy commands go (closing
+[[id:aida-tree-renderer-overhaul]] and
+[[id:aida-retire-deprecated-term-commands]]). The natural-language styles
+render a debate term poorly; accepted, since they are being reworked.
+
+Done 2026-12-05 (evidence):
+- wrap/syntax.py: =TERM_SELECTORS= = registered, unfolded, evaluated;
+  =RETIRED_COMMANDS= and =RETIRED_SELECTORS= refuse with the replacement.
+- wrap/service.py: =term= defaults to =unfolded=, =registered= is
+  =arg.body=; =render= without an option renders the unfolded term;
+  =tree= and =Tree= removed. wrap/interpreter.py, wrap/cli.py: the
+  =tree=, =reduce=, =normalize=, =render-nf= paths removed.
+- Removed: =ArgumentTermReducer= (core/comp/reduce.py keeps
+  =_var_occurs=, =EtaReducer=, =ThetaExpander=), =Argument.normalize=,
+  =Argument.reduce= and the normal-form attributes, pres/tree.py,
+  core/comp/legacy_shape.py, core/dc/graft.py, core/dc/match_utils.py,
+  =natural_language_dialectical_rendering= (only the tree used it).
+- JSON 2.0 (wrap/serialize.py, wrap/schemas/aida.schema.json,
+  docs/dui-integration.md): the =tree= result is gone and =registered=
+  is a term; examples/http_adapter.py loses =tree=.
+- Tests: deleted the reducer tests (reduction_test.py,
+  mu_/mutilde_reduction_test.py, affine_test.py, non_affine_test.py),
+  graft_test.py and test_tree_labels.py; test_fo_guardrails.py keeps the
+  eta and shape-comparison rows; V1 of test_verification_residues.py
+  (graft order commutes) now checks =instantiate_sites=; fixtures
+  normalize_render.fspy and argument_counter_render_normalize.fspy ported
+  to =evaluate= / =render ... evaluated= as render_evaluate.fspy and
+  argument_counter_render_evaluate.fspy; the =tree= lines of
+  multiple_undercuts.fspy and counterarguments_and_undercut.fspy dropped.
+- Docs: README (rendering commands, the *Acceptance trees* section
+  removed), pres/README.md, core/comp/README.md, wrap/README.md,
+  docs/minicourses/minicourse-api.org.
+- =make test-all=: 5310 passed, 105 skipped, 4 xfailed, 10 failed; the 10
+  failures (test_evaluation_course.py lessons 8a-11, test_sharing_course.py
+  lesson 17, test_unfold_exposure.py) fail identically on main before the
+  change (default run: 5091 passed, the same 10 failed).
+
+** BACKLOG Remove the legacy scaffold shapes the debate compiler still recognises
+:PROPERTIES:
+:ID:             aida-legacy-scaffold-shapes
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      no
+:URGENT:         no
+:EISENHOWER:     Q4
+:ICK:            3
+:EFFORT:         3:00
+:DEFERRALS:      0
+:OUTCOME:        core/dc/debate_graph.py no longer recognises the legacy (M3) scaffold shapes (=_match_legacy_scaffold=, the =legacy= tag), terms in those shapes reach the compiler only through the =legacy= rewrite of core/dc/shapes.py, or the decision to keep them is recorded here.
+:VERIFY:         grep finds no =_match_legacy_scaffold= in core/dc/debate_graph.py; the importer and registered-debate tests (tests/test_registered_debate.py and the s(CASP) round trips) pass; the issue graphs of every fixture are unchanged; =make test-all= passes apart from failures recorded as pre-existing.
+:END:
+
+Split off 2026-12-05 from [[id:aida-retire-deprecated-term-commands]]:
+the other parts of that task are done ([[id:aida-unfolded-default]]), but
+the legacy shapes are part of what the compiler accepts, not dead code,
+so removing them is a semantic change of its own.
+
+** DONE Overhaul the acceptance-tree renderer (deprecated)
+CLOSED: [2026-12-05 Sat]
 :PROPERTIES:
 :ID:             aida-tree-renderer-overhaul
 :AREA:           phd
@@ -13111,7 +13195,16 @@ command list and *Acceptance trees*), pres/README.md and the module
 docstring of pres/tree.py; the command still works. Related:
 [[id:aida-interactive-graph-views]] (interactive views of acceptance trees).
 
-** BACKLOG Remove the deprecated term-level commands and the code only they use
+Closed 2026-12-05 by removal: the author decided 2026-12-04 that =tree=
+"is deprecated and should be removed entirely". pres/tree.py, the
+command, =svc.tree=, the =tree= JSON result and tests/test_tree_labels.py
+are gone, and the tree cases of test_service.py, test_serialize.py and
+test_decorations.py with them; =tree= is refused with its replacement
+(=graph NAME show=, =label=, =render=). Evidence in
+[[id:aida-unfolded-default]].
+
+** DONE Remove the deprecated term-level commands and the code only they use
+CLOSED: [2026-12-05 Sat]
 :PROPERTIES:
 :ID:             aida-retire-deprecated-term-commands
 :AREA:           phd
@@ -13139,6 +13232,21 @@ out of scope: =aida-debate-term-projections= retires or rebuilds them.
 =core/ac/alt_structure.py= stays, since =pres/pattern_render.py= renders
 with it. Related history: =aida-legacy-reducer-findings= (call-by-onus
 retired 2026-09-16).
+
+Closed 2026-12-05 with [[id:aida-unfolded-default]] (evidence there):
+=reduce=, =normalize=, =render-nf= and the options =normal= and =enriched=
+are refused with their replacement (tests/test_syntax.py);
+=ArgumentTermReducer=, =Argument.normalize=/=reduce=, legacy_shape.py,
+graft.py and match_utils.py are gone (grep finds them only in historical
+notes); the fixtures are ported (render_evaluate.fspy,
+argument_counter_render_evaluate.fspy; peirces_law.fspy only had
+commented-out =render-nf= lines); the reducer tests are deleted, the
+four standard rules of oracle_terms.py being covered by
+tests/test_oracles.py (=TestMinimalNormalizer=, =TestStrongNormalizer=); =tree= is
+removed, so its default needs no decision. Not done here: the legacy
+scaffold shapes of core/dc/debate_graph.py, split off as
+[[id:aida-legacy-scaffold-shapes]]. =ThetaExpander= stays in reduce.py
+(its tests use it).
 
 ** BACKLOG Emit the closing elimination for falsum-typed applications
 :PROPERTIES:

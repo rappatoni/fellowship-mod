@@ -82,7 +82,8 @@ def test_every_result_kind_is_valid(svc):
                    svc.evaluate("tweety", mode="credulous", witness="all"),
                    svc.term("tweety"), svc.term("tweety", "registered"),
                    svc.render("tweety", "unfolded", "vanilla"), svc.share("tweety"),
-                   svc.tree("tweety", which="unfolded"), svc.inventory(),
+                   svc.render("tweety"), svc.render("tweety", "registered", "vanilla"),
+                   svc.inventory(),
                    svc.set_typecheck("on")):
         out = valid(to_json(result, s))
         assert out["aida"] == VERSION
@@ -126,7 +127,7 @@ def test_a_graph_names_its_labelling(svc):
     assert plain["labelling"] is None
     out = valid(to_json(svc.graph("tweety", labels=True, semantics="preferred", mode="credulous"),
                         svc.session))
-    assert out["aida"] == "1.3" and out["labelling"].startswith("preferred, credulous")
+    assert out["aida"] == "2.0" and out["labelling"].startswith("preferred, credulous")
 
 
 def test_registered_debates_and_their_extensions(tmp_path):

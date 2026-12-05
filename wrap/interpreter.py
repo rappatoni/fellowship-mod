@@ -44,8 +44,8 @@ from wrap.service import AidaError, Service
 from wrap.syntax import (PROJECTIONS, VERBS, Command, Span, SyntaxRefused, Unit, parse_units, split,
                          parse)
 
-QUERIES = ("graph", "label", "evaluate", "render", "tree", "unfold", "share")
-CLI_ONLY = ("explain", "render_nf", "reduce", "normalize", "expand", "projection", "load", "save")
+QUERIES = ("graph", "label", "evaluate", "render", "unfold", "share")
+CLI_ONLY = ("explain", "expand", "projection", "load", "save")
 FAILED = ("refused", "error", "fatal", "reported")
 
 #: Keywords whose commands take three words or more (`attack ARG TARGET`,
@@ -318,13 +318,10 @@ class Interpreter:
                                       force=c.args.get("force"))
             elif c.kind == "render":
                 target = svc.target(c["target"])
-                if c["which"] == "shared" or (c["which"] is None and target.kind == "argument"):
+                if c["which"] == "shared":
                     result = svc.render(target, c["which"], c["style"])
                 else:
                     result = svc.term(target, c["which"] or "unfolded")
-            elif c.kind == "tree":
-                result = svc.tree(svc.target(c["target"]), mode=c["mode"], nl_style=c["nl_style"],
-                                  which=c["which"])
             elif c.kind == "unfold":
                 if c["what"] == "debate" and c["target"] not in self.session.debates:
                     raise AidaError(f"unfold debate: no debate '{c['target']}'.")

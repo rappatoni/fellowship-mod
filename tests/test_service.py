@@ -12,7 +12,7 @@ from wrap.cli import setup_prover, execute_script
 from wrap.service import (
     Service, Target, AidaError, NotFound, InvalidRequest, LogicRefused, ContentRefused,
     Evaluation, WitnessEvaluations, GraphResult, LabelResult, TermResult, Rendering, Shared,
-    Tree, Inventory, Done, LabellerTimeout,
+    Inventory, Done, LabellerTimeout,
 )
 
 
@@ -81,21 +81,26 @@ def test_the_document_graph(svc):
 def test_terms_and_renderings(svc):
     t = svc.term("tweety")
     assert isinstance(t, TermResult) and t.which == "unfolded"
-    assert svc.term("tweety", "registered").term          # the text Fellowship returned
+    registered = svc.term("tweety", "registered")          # the argument as registered
+    assert registered.which == "registered" and registered.term is svc.session.arguments["tweety"].body
+    for retired in ("enriched", "normal"):
+        with pytest.raises(InvalidRequest):
+            svc.term("tweety", retired)
     with pytest.raises(NotFound):
         svc.term("tweety", "evaluated")                    # not evaluated yet
     svc.evaluate("tweety")
     assert svc.term("tweety", "evaluated").term is not None
     r = svc.render("tweety", "unfolded", "vanilla")
     assert isinstance(r, Rendering) and r.text
+    plain = svc.render("tweety")                            # the default is the unfolded term
+    assert plain.which == "unfolded" and plain.text.startswith(svc.render("tweety", "unfolded").text)
     assert isinstance(svc.unfold("issue :Flies"), TermResult)
 
 
-def test_share_and_tree(svc):
+def test_share(svc):
     sh = svc.share("tweety")
     assert isinstance(sh, Shared) and sh.display == "Flies[t]" and sh.text
-    tr = svc.tree("tweety", which="unfolded")
-    assert isinstance(tr, Tree) and tr.dot.startswith("digraph") and tr.labelled
+    assert not hasattr(svc, "tree")                         # the tree renderer is removed
 
 
 def test_inventory(svc):

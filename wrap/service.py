@@ -14,8 +14,7 @@ Every operation
 
 Nothing here prints.  The CLI (wrap/cli.py) is a printer over these calls
 and keeps its own output; JSON is the next phase.  Out of the service, and
-CLI-only: the deprecated term-level commands (reduce, normalize,
-render-nf, the projections, expand) and ``explain``.  Proofs
+CLI-only: the deprecated projections, ``expand`` and ``explain``.  Proofs
 are recorded as whole blocks; stepping through one with goal feedback is
 not offered (tasks.org, aida-live-proving).
 """
@@ -355,7 +354,7 @@ class TermResult:
     target: Target
     which: str
     description: str
-    term: Any                                 # a ProofTerm, or text for "registered"
+    term: Any                                 # a ProofTerm
     revision: int
     diagnostics: List[Diagnostic] = field(default_factory=list)
 
@@ -377,16 +376,6 @@ class Shared:
     display: str                              # the issue as `Prop[t]`
     text: str
     named: Dict
-    diagnostics: List[Diagnostic] = field(default_factory=list)
-
-
-@dataclass
-class Tree:
-    target: Target
-    dot: str
-    labelled: bool
-    graph_refused: Optional["AidaError"] = None   # the graph refusal, if any
-    labels_unavailable: Optional[str] = None      # adf-bdd missing
     diagnostics: List[Diagnostic] = field(default_factory=list)
 
 
@@ -506,9 +495,11 @@ class HammerReport:
         return "\n".join([head] + [f"  note: {n}" for n in self.notes])
 
 
-#: Which of an argument's terms `term`/`render`/`tree` can show
-#: (aida-unfold-entrypoints).
-TERM_SELECTORS = ("registered", "enriched", "unfolded", "normal", "evaluated")
+#: Which of a target's terms `term`/`render` can show (tasks.org,
+#: aida-unfolded-default): without one, an argument's term is the debate
+#: term unfolded for it in the current document; `registered` is the
+#: argument as registered.
+TERM_SELECTORS = ("registered", "unfolded", "evaluated")
 RENDER_STYLES = ("argumentation", "dialectical", "intuitionistic", "vanilla", "pruefschema",
                  "checklist", "mirror")
 MODES = ("skeptical", "credulous")
@@ -2120,13 +2111,12 @@ class Service:
 
     @_operation
     def term(self, target, which: Optional[str] = None) -> TermResult:
-        """One of ``target``'s terms: ``registered`` (the term Fellowship
-        returned, text only), ``enriched`` (the parsed, annotated body),
-        ``unfolded`` (the debate term unfolded for it - the default),
-        ``normal`` (its plain normal form), ``evaluated`` (the normal form of
-        its last evaluation, refused if the document changed since).  An
-        issue has only its unfolded term; a debate its term and its
-        evaluation."""
+        """One of ``target``'s terms: ``unfolded`` (the default: the debate
+        term unfolded for it in the current document, an argument being
+        context-dependent), ``registered`` (the argument as registered, its
+        parsed and annotated term), ``evaluated`` (the normal form of its
+        last evaluation, refused if the document changed since).  An issue
+        has only its unfolded term; a debate its term and its evaluation."""
         s = self.session
         target = self._as_target(target)
         name = target.text
@@ -2162,13 +2152,7 @@ class Service:
         if not arg.executed:
             arg.execute()
         if which == "registered":
-            return TermResult(target, which, "the term Fellowship returned", arg.proof_term, s.revision)
-        if which == "enriched":
-            return TermResult(target, which, "the enriched term", arg.body, s.revision)
-        if which == "normal":
-            if arg.normal_body is None:
-                arg.normalize()
-            return TermResult(target, which, "the normal form", arg.normal_body, s.revision)
+            return TermResult(target, which, f"argument {name} as registered", arg.body, s.revision)
         debate = self._debate_context(target)
         if debate is not None and which == "evaluated":
             found = debate.argument_nfs.get(name)
@@ -2207,28 +2191,15 @@ class Service:
     @_operation
     def render(self, target, which: Optional[str] = None, style: Optional[str] = None) -> Rendering:
         """A term of ``target`` as text: the term notation (``style`` None) or
-        a natural-language style (RENDER_STYLES).  Without ``which`` an
-        argument renders its registered body; anything else its unfolded
-        term."""
+        a natural-language style (RENDER_STYLES).  Without ``which`` the
+        term is the unfolded one (``term``)."""
         from pres.gen import pres_str, pres_tree
-        s = self.session
         target = self._as_target(target)
-        if which is None and target.kind == "argument":
-            arg = s.get_argument(target.text)
-            if not arg:
-                raise NotFound(f"Argument '{target.text}' not found.")
-            if not arg.executed:
-                arg.execute()
-            text = (arg.render(normalized=False) if style is None
-                    else render_term(arg.body, style, s.declarations, s.decorations))
-            return Rendering(target, None, style, f"argument {arg.name}", text)
         if which == "shared":
             return self._render_shared(target, style)
         found = self.term(target, which or "unfolded")
         term = found.term
-        if isinstance(term, str):
-            text = term
-        elif style is None:
+        if style is None:
             text = pres_str(term) + "\n" + pres_tree(term)
         else:
             declarations, decorations = self._vocabulary(target)
@@ -2328,56 +2299,3 @@ class Service:
             raise UnfoldRefused(str(e), stage="debate", cause=e)
         display = f"{document.nodes.get(issue[0], arg.conclusion)}[{issue[1][0]}]"
         return Shared(target, issue, display, text, shared.named())
-
-    @_operation
-    def tree(self, target, *, mode: str = "pt", nl_style: str = "argumentation",
-             which: Optional[str] = None) -> Tree:
-        """The acceptance tree of ``target`` as DOT, coloured by the grounded
-        labels of its debate graph (uncoloured, with a warning, if the graph
-        is refused or adf-bdd is missing).  Draws the argument's normal form,
-        or the term ``which`` selects (a debate: its term)."""
-        from core.comp.adf_label import grounded_labels
-        from pres.tree import render_acceptance_tree_dot
-        s = self.session
-        target = self._as_target(target)
-        name = target.text
-        arg = s.get_argument(name) if target.kind == "argument" else None
-        if target.kind == "argument" and arg is None:
-            raise NotFound(f"Argument '{name}' not found.")
-        if target.kind in ("debate", "issue") and which is None:
-            which = "unfolded"              # no term of its own to normalise
-        labels = refused = unavailable = None
-        try:
-            graph = self.graph(target).graph
-        except NotFound:
-            raise
-        except AidaError as e:
-            if target.kind != "argument":
-                raise
-            logger.warning("Tree for '%s' drawn without labels: debate graph refused.", name)
-            graph, refused = None, e
-        if graph is not None:
-            try:
-                labels = grounded_labels(graph)
-            except (AdfBddNotFound, AdfBddTimeout) as e:
-                logger.warning("Tree for '%s' drawn without labels: %s", name, e)
-                unavailable = str(e)
-        if which is not None:
-            found = self.term(target, which)
-            if isinstance(found.term, str):
-                raise InvalidRequest("tree: the registered term is text only; choose another term.")
-            drawn = found.term
-        else:
-            if arg.normal_body is None:
-                arg.normalize()
-            drawn = arg.normal_body
-        declarations, decorations = self._vocabulary(target)
-        try:
-            dot = render_acceptance_tree_dot(
-                drawn, verbose=False, label_mode="proof" if mode != "nl" else "nl",
-                nl_style=nl_style, declarations=declarations, decorations=decorations,
-                labels=labels)
-        except Exception as e:
-            logger.error("Failed to build acceptance tree for '%s': %s", name, e)
-            raise Refused(f"Failed to build acceptance tree for '{name}': {e}", stage="tree", cause=e)
-        return Tree(target, dot, labels is not None, refused, unavailable)

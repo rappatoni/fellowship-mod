@@ -84,7 +84,7 @@ report = svc.check(text)
 `to_json(report, session)` (`wrap/serialize.py`) gives:
 
 ```json
-{"aida": "1.3", "kind": "report", "ok": false, "seconds": 0.09,
+{"aida": "2.0", "kind": "report", "ok": false, "seconds": 0.09,
  "entries": [
    {"span": {"line": 44, "col": 1, "end_line": 44, "end_col": 24},
     "text": "rebut photo penguin", "command": "move", "status": "refused",
@@ -122,9 +122,8 @@ After a check, the session holds the document; queries work on it:
 | `svc.graph(target, whole=False, labels=True)` | `graph` | nodes (statements, with grounded labels), hyperedges, default markers |
 | `svc.label(target, semantics)` | `labellings` | every labelling of the semantics |
 | `svc.evaluate(target, mode=, semantics=, base=, witness=, favour=)` | `evaluation` | `verdict`, `sigma` (the witness labelling), the normal form, the graph |
-| `svc.term(target, which)` | `term` | a term: `registered`, `enriched`, `unfolded`, `normal`, `evaluated` |
-| `svc.render(target, which, style)` | `rendering` | natural language (`argumentation`, `dialectical`, `vanilla`, `pruefschema`, ...) |
-| `svc.tree(target, mode=, which=)` | `tree` | an acceptance tree as DOT text |
+| `svc.term(target, which)` | `term` | a term: `unfolded` (the default), `registered`, `evaluated` |
+| `svc.render(target, which, style)` | `rendering` | natural language (`argumentation`, `dialectical`, `vanilla`, `pruefschema`, ...) of the same terms, or `shared` |
 | `svc.inventory()` | `inventory` | declarations, arguments (with their spans), debates, names |
 
 A target is a name (an argument or a debate), `issue :X` (X proved) or
@@ -200,11 +199,19 @@ each extracted argument's binders to the importer's source nodes.
 
 ## JSON formats
 
-Every object is a versioned envelope `{"aida": "1.3", "kind": ...}`,
+Every object is a versioned envelope `{"aida": "2.0", "kind": ...}`,
 described by `wrap/schemas/aida.schema.json` (JSON Schema 2020-12). The
 version follows semver: additions raise the minor version, changes the
 major one.
 
+- 2.0 (2026-12-05): an argument's term is by default the debate term
+  unfolded for it in the current document (aida-unfolded-default):
+  `term` and `render` without `which` give `unfolded`, and `registered`
+  is the argument as registered, a term (it was the text Fellowship
+  returned). Removed: the `tree` result and `svc.tree` (the acceptance-tree
+  renderer), and the terms `enriched` (now `registered`) and `normal` (the
+  legacy reducer's normal form; `evaluated` is the normal form of the last
+  evaluation).
 - 1.3 (2026-11-27): the error code `adf_bdd_timeout` (a labeller timeout
   was a raw exception before); the `hammer` result.
 - 1.2 (2026-10-30): registered debates (aida-registered-debates). A

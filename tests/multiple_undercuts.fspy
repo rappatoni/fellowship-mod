@@ -57,14 +57,13 @@ tactic neg.
 axiom.
 dixi.
 #
-#Constructing undercuts, reducing coloring, building trees.
+#Constructing undercuts, evaluating and labelling.
 debate pro open first : B.
 arg1.
 rebut counter1 arg1.
 cedat tempus.
 evaluate first.
 label first.
-tree first.
 debate pro open second : B.
 arg1.
 rebut counter1 arg1.
@@ -72,7 +71,6 @@ rebut counter2 arg1.
 cedat tempus.
 evaluate second.
 label second.
-tree second.
 debate pro open third : B.
 arg1.
 rebut counter1 arg1.
@@ -80,8 +78,7 @@ rebut counter2 arg1.
 rebut counter3 arg1.
 cedat tempus.
 #
-#Reduce, color and construct tree
+#Evaluate and label
 #
 evaluate third.
 label third.
-tree third nl.

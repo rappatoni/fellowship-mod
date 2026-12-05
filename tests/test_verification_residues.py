@@ -4,10 +4,12 @@ propositional-fragment-plan.org).
 
 V1  graft-order commutation: independent grafts commute up to alpha.
     A law of the universal property of C[X] (simultaneous substitution
-    for indeterminates), not agreement with graft.py's current output.
+    for indeterminates), checked on ``instantiate_sites`` one site at a
+    time (the legacy graft.py is retired, tasks.org
+    aida-retire-deprecated-term-commands).
 V2  conservativity: a strict, closed term never normalises to one with
-    an open obligation; asserted inside Argument.normalize and
-    evaluate_debate, exercised here on the checker itself.
+    an open obligation; asserted inside evaluate_debate, exercised here
+    on the checker itself.
 V3  the OUT row of the adequacy square: at a site sigma defeats, the
     normal form holds the clash mu _:A.<[:A] || E> and is alpha-equal to
     substituting that clash for the site by hand and normalising.
@@ -26,7 +28,6 @@ from core.comp.oracle_terms import (
     alpha_equal, normalize_strong, classify_nf, instantiate_sites,
     check_conservativity, is_strict_closed, ConservativityViolation, _contains,
 )
-from core.dc.graft import graft_single
 from core.dc.debate_graph import canonical_prop
 from core.comp.labelled import label_term, discharge_labels
 
@@ -97,8 +98,7 @@ class Gen:
         return Cons(self.term(depth - 1, tvars, cvars), self.context(depth - 1, tvars, cvars))
 
     def scion_for(self, site):
-        """A scion whose root binder fits the site (the only thing
-        graft_single type-checks)."""
+        """A scion whose root binder fits the site."""
         p = site.prop
         if isinstance(site, Goal):
             k = self.fresh("k")
@@ -126,6 +126,11 @@ def _root_of(gen):
     p = gen.rng.choice(PROPS)
     k = gen.fresh("k")
     return Mu(ID(k, p), p, gen.term(3, [], [(k, p)]), gen.context(3, [], [(k, p)]))
+
+
+def graft_single(body, number, scion):
+    """Substitute ``scion`` for the site ``number`` of ``body``."""
+    return instantiate_sites(body, {number: scion})
 
 
 class TestV1GraftOrderCommutes:

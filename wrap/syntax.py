@@ -150,7 +150,24 @@ STATEMENT_KEYWORDS = ("theorem", "lemma", "proposition", "claim")
 ANTI_KEYWORDS = tuple("anti" + k for k in STATEMENT_KEYWORDS)
 REFINE_VERBS = ("refine", "prove", "argue", "refute", "dispute")
 VERBS = ("attack", "rebut", "undermine", "undercut", "support", "buttress", "reinforce", "undergird")
-TERM_SELECTORS = ("registered", "enriched", "unfolded", "normal", "evaluated")
+#: The terms of a target a query can name.  Without one an argument stands
+#: for the debate term unfolded for it in the current document: an argument
+#: depends on its context.  ``registered`` is the argument as registered.
+TERM_SELECTORS = ("registered", "unfolded", "evaluated")
+#: Selectors and commands retired with the legacy reducer and the tree
+#: renderer (tasks.org, aida-unfolded-default), refused with their replacement.
+RETIRED_SELECTORS = {
+    "enriched": "'enriched' is retired: the argument as registered is 'registered'.",
+    "normal": ("'normal' is retired with the legacy reducer: 'evaluated' is the normal form "
+               "of the last `evaluate`."),
+}
+RETIRED_COMMANDS = {
+    "tree": "`tree` is removed: use `graph NAME show`, `label NAME` or `render NAME [STYLE]`.",
+    "reduce": "`reduce` is removed with the legacy reducer: use `evaluate NAME`.",
+    "normalize": "`normalize` is removed with the legacy reducer: use `evaluate NAME`.",
+    "render-nf": ("`render-nf` is removed with the legacy reducer: use `evaluate NAME`, then "
+                  "`render NAME [STYLE] evaluated`."),
+}
 RENDER_STYLES = ("argumentation", "dialectical", "intuitionistic", "vanilla", "pruefschema",
                  "checklist", "mirror")
 PROJECTIONS = ("out", "tou", "sub", "bus", "attacker", "regatta")
@@ -421,13 +438,15 @@ def _p_query(verb):
         "label": "Use: label ARG|DEBATE|issue :X|X: [grounded|complete|preferred|stable].",
         "evaluate": "Use: evaluate ARG|DEBATE|issue :X|X: [MODE] [SEMANTICS] [BASE] [N|all] [favour].",
         "explain": "Use: explain ARG|DEBATE|issue :X|X: [MODE] [SEMANTICS] [BASE] [N|all] [favour].",
-        "render": "Use: render ARG|DEBATE|issue :X|X: [STYLE] [registered|enriched|unfolded|normal|evaluated|shared].",
-        "tree": "Use: tree ARG [nl [STYLE]|pt] [registered|enriched|unfolded|normal|evaluated].",
+        "render": "Use: render ARG|DEBATE|issue :X|X: [STYLE] [registered|unfolded|evaluated|shared].",
     }[verb]
 
     def parse(words, rest, text):
         target, more = _target(words, usage)
         args: Dict[str, Any] = {"target": target}
+        retired = next((RETIRED_SELECTORS[t] for t in more if t in RETIRED_SELECTORS), None)
+        if retired is not None and verb == "render":
+            raise SyntaxRefused(retired)
         if verb == "graph":
             # The labelling drawn: grounded unless a semantics is named; a
             # mode picks one labelling of a semantics that has several.  A
@@ -457,11 +476,6 @@ def _p_query(verb):
             selectors = TERM_SELECTORS + ("shared",)
             args["which"] = next((t for t in more if t in selectors), None)
             args["style"] = next((t for t in more if t not in selectors), None)
-        elif verb == "tree":
-            args["which"] = next((t for t in more if t in TERM_SELECTORS), None)
-            plain = [t for t in more if t not in TERM_SELECTORS]
-            args["mode"] = plain[0] if plain else "pt"
-            args["nl_style"] = plain[1] if (args["mode"] == "nl" and len(plain) > 1) else "argumentation"
         return Command(verb, text, args=args)
     return parse
 
@@ -506,10 +520,10 @@ def _p_save(words, rest, text):
     return Command("save", text, args={"path": unquote(path), "all": every})
 
 
-def _p_render_nf(words, rest, text):
-    if not words:
-        raise SyntaxRefused("Use: render-nf ARG [STYLE].")
-    return Command("render_nf", text, args={"name": words[0], "style": words[1] if len(words) > 1 else None})
+def _p_retired(verb):
+    def parse(words, rest, text):
+        raise SyntaxRefused(RETIRED_COMMANDS[verb])
+    return parse
 
 
 def _p_projection(verb):
@@ -591,13 +605,13 @@ COMMANDS = {
     "evaluate": _p_query("evaluate"),
     "explain": _p_query("explain"),
     "render": _p_query("render"),
-    "tree": _p_query("tree"),
-    "render-nf": _p_render_nf,
+    "tree": _p_retired("tree"),
+    "render-nf": _p_retired("render-nf"),
     "unfold": _p_unfold,
     "share": _p_one_name("share", "Use: share ARG."),
     "expand": _p_one_name("expand", "Use: expand ARG."),
-    "reduce": _p_one_name("reduce", "Use: reduce ARG."),
-    "normalize": _p_one_name("normalize", "Use: normalize ARG."),
+    "reduce": _p_retired("reduce"),
+    "normalize": _p_retired("normalize"),
     "typecheck": _p_choice("typecheck", ("on", "off", "expanded")),
     "pipeline": _p_choice("pipeline", ("shared", "unfolded")),
     "subarguments": _p_choice("subarguments", ("default", "share", "preserve")),

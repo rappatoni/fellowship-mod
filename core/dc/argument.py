@@ -14,8 +14,7 @@ from core.ac.alt_structure import (
 )
 from core.ac.instructions import InstructionsGenerationVisitor
 from core.comp.enrich import PropEnrichmentVisitor
-from core.comp.reduce import ArgumentTermReducer, EtaReducer
-from core.comp.oracle_terms import check_conservativity
+from core.comp.reduce import EtaReducer
 from pres.gen import ProofTermGenerationVisitor
 from pres.nl import (
     pretty_natural,
@@ -81,9 +80,6 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
         self.enrich = enrich # Proof term enriched with additional type information
         self.representation = None # Natural language representation of the argument based on choice of rendering
         self.executed = False  # Flag to check if the argument has been executed
-        self.normal_body           = None  # reduced AST (deep‑copy)
-        self.normal_form           = None  # Normalized proof term.
-        self.normal_representation = None  # NL rendering of normal form.
         # The debate term unfolded for this argument (aida-unfold-entrypoints)
         # and the evaluated normal form, each with the document revision it
         # was built at: adding an argument or a declaration makes them stale.
@@ -282,9 +278,6 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
         projected.body = body
         projected.assumptions = copy.deepcopy(self.assumptions)
         projected.delegations = copy.deepcopy(self.delegations)
-        projected.normal_body = None
-        projected.normal_form = None
-        projected.normal_representation = None
         projected.executed = False
         return projected
 
@@ -1026,68 +1019,9 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
         logger.info("")  # spacer after enriched proof term
         return
              
-    def normalize(self, enrich: bool = True) -> ProofTerm:
-        """Compute and cache the normal form *(body, term, rendering) without mutating *self.body*."""
-        if not self.executed:
-            self.execute()
-        #if self.normal_body is not None:
-         #   return self.normal_body
+    def render(self) -> Optional[str]:
+        """The natural-language rendering of the argument as registered."""
+        if self.representation is None:
+            self.execute()          # fills the representation
+        return self.representation
 
-        # 1. deep‑copy then reduce
-        red_ast = copy.deepcopy(self.body)
-        # The legacy reducer (call-by-onus retired 2026-09-16; sigma-first
-        # evaluation lives in core/comp/evaluate.py).
-        red_ast = ArgumentTermReducer(
-            assumptions=self.assumptions,
-            axiom_props=self.prover.declarations,
-        ).reduce(red_ast)
-        # V2 (propositional-fragment-plan.org): reduction of a strict, closed
-        # argument must not leave an open obligation behind.
-        check_conservativity(self.body, red_ast, operation=f"normalize('{self.name}')")
-
-        # 2. optionally enrich props/types
-        if enrich:
-            red_ast = PropEnrichmentVisitor(assumptions=self.assumptions,
-                                             axiom_props=self.prover.declarations).visit(red_ast)
-
-        # 3. generate textual proof term
-        red_ast = ProofTermGenerationVisitor().visit(red_ast)
-        self.normal_body = red_ast
-        self.normal_form = red_ast.pres
-
-        # 4. natural‑language rendering
-        style = {
-            "argumentation": natural_language_argumentative_rendering,
-            "dialectical":   dialectical_rendering,
-            "intuitionistic": natural_language_rendering,
-            "pruefschema": pruefschema_rendering,
-            "checklist": checklist_rendering,
-        }[self.rendering]
-        self.normal_representation = pretty_natural(
-            red_ast,
-            style,
-            declarations=getattr(self.prover, "declarations", {}),
-            decorations=getattr(self.prover, "decorations", {}),
-        )
-        return self.normal_body
-
-    def render(self, normalized: bool = False) -> Optional[str]:
-        """Return NL rendering.  If *normalized* is True, ensure normal form
-        is computed first."""
-        if normalized:
-            #if self.normal_representation is None:
-             #   self.normalize()
-            return self.normal_representation
-        else:
-            if self.representation is None:
-                self.execute()          # fills original representation
-            return self.representation
-
-    def reduce(self) -> None:
-        """Normalise and print proof term + NL; keep originals intact."""
-        logger.info("Starting argument reduction for '%s'", self.name)
-        self.normalize()
-        logger.info("Reduction finished for argument '%s'", self.name)
-        logger.info("")  # spacer before proof term
-        logger.info("Normal‑form proof term: %s", self.normal_form)
-        logger.info("")  # spacer after proof term

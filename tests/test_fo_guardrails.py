@@ -1,18 +1,11 @@
-"""Reduction and the debate operations refuse first-order terms.
+"""Eta-reduction and shape comparison refuse first-order terms.
 
-They are Milestone B: the first-order reduction rules for AC/DC are not
-settled, and grafting into a first-order binder needs design work.  Until then
-they must fail loudly, because each of them has a fall-through that would
-otherwise be silent and wrong:
+They are Milestone B: their first-order rules are not settled.  Until then
+they must fail loudly rather than fall through silently.
 
-* grafting returns an unrecognised node unchanged, so a graft inside it would
-  simply not happen;
-* structural matching returns "not equal", so a first-order term would compare
-  unequal to itself.
-
-(The shape colouring that used to be guarded here was retired on
-2026-09-16; the legacy reducer's private shape predicate is covered by the
-reduction row.)
+(The legacy reducer, grafting and structural matching that used to be
+guarded here were removed with the legacy term-level commands, tasks.org
+aida-retire-deprecated-term-commands.)
 """
 
 import warnings
@@ -24,9 +17,7 @@ from core.ac.ast import FirstOrderNotSupported, first_order_node
 from core.ac.resolve import resolve
 from core.ac.signature import Declaration
 from core.ac.syntax import parse_proof_term
-from core.comp.reduce import ArgumentTermReducer, EtaReducer
-from core.dc.graft import graft_single, graft_uniform
-from core.dc.match_utils import match_trees
+from core.comp.reduce import EtaReducer
 
 
 DECLS = {
@@ -61,8 +52,8 @@ def test_a_first_order_node_is_found_however_deep():
 
 def test_the_error_names_the_operation_and_the_construct():
     with pytest.raises(FirstOrderNotSupported) as failure:
-        ArgumentTermReducer().reduce(first_order())
-    assert "Reduction" in str(failure.value)
+        EtaReducer().reduce(first_order())
+    assert "Eta reduction" in str(failure.value)
     assert "ConsFO" in str(failure.value)
 
 
@@ -74,9 +65,7 @@ def test_the_error_names_the_operation_and_the_construct():
 @pytest.mark.parametrize(
     "operation",
     [
-        pytest.param(lambda t: ArgumentTermReducer().reduce(t), id="reduction"),
         pytest.param(lambda t: EtaReducer().reduce(t), id="eta_reduction"),
-        pytest.param(lambda t: match_trees(t, t, {}), id="structural_match"),
         pytest.param(lambda t: _same_tree(t.context, t.context), id="shape_comparison"),
     ],
 )
@@ -85,28 +74,10 @@ def test_deferred_operations_refuse_first_order_terms(operation):
         operation(first_order())
 
 
-@pytest.mark.parametrize(
-    "graft",
-    [
-        pytest.param(lambda r, s: graft_uniform(r, s), id="uniform"),
-        pytest.param(lambda r, s: graft_single(r, "1", s), id="single"),
-    ],
-)
-def test_grafting_refuses_a_first_order_root(graft):
-    root = first_order("μt:P O.<?1:A||O*t>")
-    scion = parse_proof_term("μs:A.<a||s>")
-    with pytest.raises(FirstOrderNotSupported):
-        graft(root, scion)
-
-
 # ---------------------------------------------------------------------------
 #  Propositional work is untouched
 # ---------------------------------------------------------------------------
 
 
-def test_reduction_still_accepts_a_propositional_term():
-    assert ArgumentTermReducer().reduce(propositional()) is not None
-
-
-def test_matching_still_compares_propositional_terms():
-    assert match_trees(propositional(), propositional(), {}) is True
+def test_eta_reduction_still_accepts_a_propositional_term():
+    assert EtaReducer().reduce(propositional()) is not None

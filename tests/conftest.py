@@ -12,9 +12,7 @@ from wrap.cli import (
     execute_script,
     interactive_mode,
     setup_prover,
-    reduce_argument_cmd,
     render_argument_cmd,
-    tree_argument_cmd,
     main,
 )
 from wrap.prover import ProverWrapper, ProverError, MachinePayloadError
@@ -24,7 +22,7 @@ PYTEST_TODO = ("Add version of trees with natural language renderings; update/tw
                "then implement scenarios.")
 
 DEFAULT_SCRIPTS = [
-    "normalize_render.fspy",
+    "render_evaluate.fspy",
     "tactics.fspy",
     "test1.fspy",
     "counterarguments_and_undercut.fspy",

@@ -25,7 +25,7 @@ wrap/serialize.py, described by wrap/schemas/aida.schema.json):
     POST   /sessions/ID/debates/NAME/declarations {"text"}
     POST   /sessions/ID/debates/NAME/close    -> "done": the debate being recorded
     GET    /sessions/ID/inventory         -> an "inventory"
-    POST   /sessions/ID/query   {"op": "graph"|"label"|"evaluate"|"term"|"render"|"tree",
+    POST   /sessions/ID/query   {"op": "graph"|"label"|"evaluate"|"term"|"render",
                                  "target": "NAME" | "issue :X", ...options}
                                           -> a "graph", "labellings", "evaluation", ...
 
@@ -61,7 +61,6 @@ _QUERIES = {
                                            favour=o.get("favour", False)),
     "term": lambda s, t, o: s.term(t, o.get("which")),
     "render": lambda s, t, o: s.render(t, o.get("which"), o.get("style")),
-    "tree": lambda s, t, o: s.tree(t, mode=o.get("mode", "pt"), which=o.get("which")),
 }
 
 

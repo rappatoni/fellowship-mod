@@ -28,7 +28,7 @@ from typing import Any, Dict, Optional
 
 from core.ac import ast as A
 
-VERSION = "1.3"
+VERSION = "2.0"
 
 
 def envelope(kind: str, **data) -> Dict[str, Any]:
@@ -267,10 +267,6 @@ def to_json(result, session=None) -> Dict[str, Any]:
                         issue={"key": result.issue[0], "side": result.issue[1]},
                         display=result.display, text=result.text,
                         named=sorted(str(n) for n in result.named), diagnostics=_diags(result))
-    if isinstance(result, S.Tree):
-        return envelope("tree", target=_target(result.target), dot=result.dot, labelled=result.labelled,
-                        graph_refused=None if result.graph_refused is None else error(result.graph_refused),
-                        labels_unavailable=result.labels_unavailable, diagnostics=_diags(result))
     if isinstance(result, S.Inventory):
         return envelope("inventory", logic=result.logic, revision=result.revision,
                         declarations=[{"name": n, "kind": k, "text": t}

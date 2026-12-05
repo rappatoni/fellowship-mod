@@ -8,7 +8,7 @@ Files
 - alpha.py
   - _collect_binder_names, _fresh; _AlphaRename (capture-avoiding rename); FreshenBinderNames (global uniquifier).
 - reduce.py
-  - EtaReducer: η-reduction of recorded argument bodies.
+  - EtaReducer: η-reduction of recorded argument bodies; ThetaExpander; _var_occurs. (The legacy reducer is removed: normalisation is oracle_terms.py.)
 - adf_label.py
   - Compiles a debate graph into an ADF (one acceptance condition per statement) and labels it with adf-bdd: grounded, complete, preferred, stable.
 - oracle.py

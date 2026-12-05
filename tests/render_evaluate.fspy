@@ -1,4 +1,4 @@
-#Example .fspy script to exercise new normalize / render commands
+#Example .fspy script to exercise the render and evaluate commands
 
 #-----------------------------------------------------------------
 
@@ -21,14 +21,12 @@ axiom axA.
 axiom.
 dixi.
 
-#2. show original natural language rendering
+#2. show the argument's debate term and the argument as registered
 
 render argA.
+render argA argumentation registered.
 
-#3. compute normal form and show its proof term (reduce is alias)
+#3. evaluate the argument's debate and render its normal form
 
-reduce argA.
-
-#4. show natural language rendering of the normal form
-
-render-nf argA.
+evaluate argA.
+render argA vanilla evaluated.

@@ -77,7 +77,7 @@ def test_an_argument_outside_a_closed_scope_is_refused(session):
         with pytest.raises(Refused, match="not in the scope of debate 'd'"):
             ask()
     # the argument's own terms are not a debate's
-    assert service.term("tset", "enriched").term is not None
+    assert service.term("tset", "registered").term is not None
 
 
 def test_an_open_debate_hears_the_document_in_its_order(session):

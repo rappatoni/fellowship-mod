@@ -60,6 +60,8 @@ def test_comments_stop_and_incomplete():
      {"target": "issue :B", "mode": "credulous", "semantics": "preferred", "base": "cbn",
       "witness": "all", "favour": False}),
     ("render a checklist shared", "render", {"target": "a", "which": "shared", "style": "checklist"}),
+    ("render a", "render", {"target": "a", "which": None, "style": None}),
+    ("render a vanilla registered", "render", {"target": "a", "which": "registered", "style": "vanilla"}),
     ("render issue :P shared", "render", {"target": "issue :P", "which": "shared", "style": None}),
     ('load "tests/demo/01.fspy"', "load", {"path": "tests/demo/01.fspy", "silent": False}),
     ('load silent "tests/demo/01.fspy"', "load", {"path": "tests/demo/01.fspy", "silent": True}),
@@ -82,6 +84,13 @@ def test_commands(text, kind, args):
     ("graph a preferd", "a file name is double-quoted"),
     ("graph a preferred stable", "one semantics"),
     ("tactic", "`tactic` needs a name"),
+    # Removed with the legacy reducer and the tree renderer (aida-unfolded-default).
+    ("reduce a", "use `evaluate NAME`"),
+    ("normalize a", "use `evaluate NAME`"),
+    ("render-nf a vanilla", "`render NAME [STYLE] evaluated`"),
+    ("tree a nl", "use `graph NAME show`"),
+    ("render a vanilla enriched", "'registered'"),
+    ("render a normal", "'evaluated'"),
 ])
 def test_old_and_wrong_forms_name_their_fix(text, hint):
     with pytest.raises(SyntaxRefused, match=None) as e:

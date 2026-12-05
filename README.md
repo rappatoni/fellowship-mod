@@ -11,8 +11,7 @@ The repository combines:
   machine mode, the document it holds, the command syntax and its
   interpreter, the CLI, and a service layer with JSON output for programs
 - the argument calculus and the debate compiler (`core/`)
-- presentation layers (`pres/`) for proof terms, natural language and
-  acceptance trees
+- presentation layers (`pres/`) for proof terms and natural language
 
 An earlier motivation/theory overview is available
 [here](https://www8.cs.fau.de/ext/teaching/wise2024-25/oberseminar/slides-rapp.pdf).
@@ -33,8 +32,6 @@ The current codebase supports:
 - natural-language rendering styles: `argumentation`, `dialectical`,
   `intuitionistic`, `vanilla`, `pruefschema` (German check list) and
   `checklist` (its English counterpart), and the `mirror` syntax
-- acceptance-tree export through Graphviz (with DOT fallback), coloured by
-  the grounded labels
 - sessions and documents, a service layer for programs, whole-document
   checks with source positions, and versioned JSON
   (see *Sessions and documents* and *The service layer*)
@@ -477,7 +474,7 @@ changing the global log level, with the verdict last:
 
 ### Graph files
 
-`graph ARG show` and `tree ARG` write an image into the working directory and
+`graph ARG show` writes an image into the working directory and
 open it. `ACDC_NO_OPEN=1` keeps the viewer shut; `ACDC_NO_RENDER=1` also stops
 the writing, and `graph ... show` then logs an indented text view of the graph
 instead, which is the more useful thing to have in a log. `execute_script` takes
@@ -551,8 +548,8 @@ notebook, a test) calls instead of the CLI. `Service.of(session)`
 offers the documents (`new_document`, `load`, `inventory`), the settings,
 the content (`command`, `register`, `record_argument`, `state`, `prove`,
 `adopt`, `decorate`, `start_debate` / `move` / `close_debate`) and the
-queries (`graph`, `label`, `evaluate`, `term`, `render`, `unfold`, `share`,
-`tree`, which gives DOT text and writes no file). Each call holds the
+queries (`graph`, `label`, `evaluate`, `term`, `render`, `unfold`, `share`).
+Each call holds the
 session's lock, returns a result object - the graph, the labellings, the
 normal form with its class and witness labelling - and carries the
 warnings it logged as `diagnostics`; a refusal raises an `AidaError` with a
@@ -719,9 +716,14 @@ everywhere, so it never holds a defeasible argument.
 ### Rendering commands
 
 A target is an argument or debate name, `issue :X` (X proved) or
-`issue X:` (X refuted). `TERM` picks which term: `registered` (default),
-`enriched`, `unfolded` (the debate term) or `evaluated` (the normal form
-of the last `evaluate`).
+`issue X:` (X refuted). An argument depends on its context: without
+`TERM`, every command works on the debate term unfolded for it in the
+current document (`unfolded`, the argument on top of its statement's
+stack). `TERM` picks another: `registered` (the argument as registered)
+or `evaluated` (the normal form of the last `evaluate`). The legacy
+commands `reduce`, `normalize`, `render-nf` and `tree` are removed and
+refused with their replacement, as are the terms `enriched` (now
+`registered`) and `normal` (tasks.org, aida-unfolded-default).
 
 - `render TARGET [STYLE] [TERM]`
   - print the term in a natural-language style (see *Render styles*)
@@ -729,10 +731,6 @@ of the last `evaluate`).
   - print the shared debate: the root, then each named sub-debate once,
     cited by name wherever it recurs (see *Render styles*); a debate's own
     scope has no shared form yet and is refused
-- `tree ARG [nl [STYLE] | pt] [TERM]` - **deprecated**: the tree renderer
-  needs a complete overhaul (tasks.org, aida-tree-renderer-overhaul)
-  - render an acceptance tree coloured by the grounded labels (see
-    Debate-graph commands); drawn uncoloured if the graph is refused
 - `unfold argument NAME`, `unfold issue :X`, `unfold issue X:`,
   `unfold debate NAME`
   - print the debate term the pipeline builds
@@ -920,7 +918,7 @@ cedat tempus.
   scope.
 
 Every command that takes an argument also takes a debate: `evaluate`,
-`explain`, `label`, `render` (the debate's term, or `evaluated`), `tree`,
+`explain`, `label`, `render` (the debate's term, or `evaluated`),
 `unfold debate NAME`. `graph NAME` shows what the debate's conclusion
 reaches; `graph NAME all` shows its whole scope, non sequiturs included.
 While a debate is being recorded these commands compile it as it stands.
@@ -932,8 +930,8 @@ debate's scope, the argument on top of its statement's stack and the
 moved arguments above the others, as in the debate's own term. A closed
 debate refuses an argument it does not hear (move or cite it, or ask
 after `cedat tempus.`); `share` and `render ... shared` are refused, the
-shared form being the document's. The argument's own terms (`render ARG`,
-`registered`, `enriched`, `normal`) are unaffected, and an evaluation in
+shared form being the document's. The argument as registered
+(`render ARG registered`) is unaffected, and an evaluation in
 context is kept with the debate, not with the argument. A move by an
 argument whose name is a verb or a projection keyword (`attacker.`,
 `sub.`) is read as a move.
@@ -965,8 +963,8 @@ cedat tempus.
   it is a debate.
 - `legacy` first rewrites the deprecated scaffold shapes older importers
   emit into the current ones (`core/dc/shapes.py`).
-- The term is the debate's record: `graph`, `label`, `evaluate`, `render`
-  and `tree` answer from it, its graph compiled once and its evaluations
+- The term is the debate's record: `graph`, `label`, `evaluate` and
+  `render` answer from it, its graph compiled once and its evaluations
   kept. They show the debate's own names without the prefix, unless the
   short name is taken in the document too. A strict edge of a registered
   debate cannot be adopted.
@@ -1013,7 +1011,7 @@ cedat tempus.
 - A move names an argument of the debate (the parent's included), one the
   extension added (`nb_arg`), or a document argument, which is brought
   into the extension's session with the declarations it needs.
-- `graph`, `label`, `evaluate`, `render` and `tree` on an extension answer
+- `graph`, `label`, `evaluate` and `render` on an extension answer
   from its session, compiled in full from everything it holds.
 
 ## Script files (`.fspy`)
@@ -1421,25 +1419,6 @@ render myarg checklist evaluated.
 render issue :Registrable checklist shared.
 ```
 
-## Acceptance trees
-
-**Deprecated.** The acceptance-tree renderer (`pres/tree.py`, the `tree`
-command) needs a complete overhaul and is kept only until it is replaced
-(tasks.org, aida-tree-renderer-overhaul); `graph`, `label` and `render`
-are the supported views.
-
-```text
-tree ARG.
-tree ARG pt.
-tree ARG nl.
-tree ARG nl dialectical.
-```
-
-Tree rendering uses Graphviz when available and otherwise writes a `.dot`
-file. Each box on the spine is filled by the grounded ADF label of the
-statement its binder establishes (green IN, red OUT, yellow UNDEC), taken
-from the argument's debate graph. Use `label` for the labels as text.
-
 ## Examples
 
 ### Arguments, a debate and an evaluation
@@ -1486,7 +1465,6 @@ This script demonstrates:
 - debates (`debate ... cedat tempus.`) with `undercut` moves
 - `evaluate`
 - `label`
-- `tree ... nl`
 - `deny` / `moxia`
 
 Run it with:
@@ -1565,7 +1543,7 @@ make binlink
 
 - `core/` — the argument calculus (`ac/`), transformations, labelling and
   evaluation (`comp/`), arguments, debates and the debate compiler (`dc/`)
-- `pres/` — presentation layers (proof terms, NL, trees)
+- `pres/` — presentation layers (proof terms, NL)
 - `wrap/` — the session, document, syntax, interpreter, service, JSON
   and CLI, and the native Fellowship subtree
 - `wrap/fellowship/` — native prover sources and `fsp` binary build target

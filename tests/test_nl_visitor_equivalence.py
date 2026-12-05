@@ -1,7 +1,6 @@
 from pres.nl import (
     pretty_natural,
     natural_language_rendering,
-    natural_language_dialectical_rendering,
     natural_language_argumentative_rendering,
 )
 from core.ac.ast import Admal, Mu, Mutilde, Lamda, Cons, Sonc, Goal, Laog, Deleg, Geled, ID, DI, Hyp, Pyh
@@ -41,7 +40,6 @@ def test_nl_support_shape_does_not_crash():
     # Just ensure rendering is stable/non-empty across semantics.
     assert pretty_natural(pt, natural_language_argumentative_rendering)
     assert pretty_natural(pt, natural_language_rendering)
-    assert pretty_natural(pt, natural_language_dialectical_rendering)
 
 
 def test_nl_sonc_is_handled_in_argumentative_rendering():

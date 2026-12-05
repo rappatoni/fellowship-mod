@@ -192,8 +192,8 @@ def test_fspy_counterargument_recording_and_rendering(monkeypatch):
     tag_root = tests_dir.parent
     monkeypatch.chdir(tag_root)
 
-    script = tests_dir / "argument_counter_render_normalize.fspy"
-    assert script.is_file(), "missing tests/argument_counter_render_normalize.fspy"
+    script = tests_dir / "argument_counter_render_evaluate.fspy"
+    assert script.is_file(), "missing tests/argument_counter_render_evaluate.fspy"
 
     prover = setup_prover()
     try:
@@ -209,10 +209,9 @@ def test_fspy_counterargument_recording_and_rendering(monkeypatch):
         arg = prover.get_argument("notA")
         assert arg is not None, "Argument 'notA' was not registered"
 
-        # render/normalize produced artifacts
+        # render/evaluate produced artifacts
         assert isinstance(arg.representation, str) and arg.representation
-        assert isinstance(arg.normal_form, str) and arg.normal_form
-        assert isinstance(arg.normal_representation, str) and arg.normal_representation
+        assert arg.labelled_nf is not None
 
          # Check that the argument is correctly executed:
         assert isinstance(arg.body, pt.Mutilde)

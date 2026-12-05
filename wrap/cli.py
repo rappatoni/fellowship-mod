@@ -12,8 +12,8 @@ import subprocess
 import argparse
 import logging
 from typing import Any, Optional
-from pres.tree import render_acceptance_tree_dot
 from wrap.prover import ProverWrapper, ProverError, MachinePayloadError
+from wrap.syntax import TERM_SELECTORS
 from core.dc.argument import Argument
 from wrap.registry import (
     parse_statement, parse_refine, reopen, abandon, start_recording, is_qed,
@@ -151,8 +151,6 @@ def _render_outcome(prover: ProverWrapper, o, *, interactive: bool = False) -> N
     if o.status == "reported":
         if o.kind == "share":
             _report_share(o.error)
-        elif o.kind == "tree" and isinstance(o.error, InvalidRequest):
-            logger.error("%s", o.error)
         else:
             _report(o.error)
         return
@@ -173,14 +171,9 @@ def _render_outcome(prover: ProverWrapper, o, *, interactive: bool = False) -> N
             _show_term(prover, c["target"], value.description, value.term, c["style"])
         else:
             logger.info("")
-            if getattr(value, "which", None) == "shared":
-                logger.info("Rendering %s, %s:", c["target"], value.description)
-            else:
-                logger.info("Rendering argument %s:", c["target"])
+            logger.info("Rendering %s, %s:", c["target"], value.description)
             logger.info(value.text)
             logger.info("")
-    elif k == "tree":
-        _show_tree(prover, c["target"], o.value)
     elif k == "unfold":
         _show_unfold(prover, o.value)
     elif k == "share":
@@ -206,8 +199,8 @@ def _render_outcome(prover: ProverWrapper, o, *, interactive: bool = False) -> N
 
 def _run_cli_only(prover: ProverWrapper, c, *, interactive: bool = False,
                   interpreter=None) -> None:
-    """The commands only the CLI runs: explain, the deprecated term-level
-    commands, load and save."""
+    """The commands only the CLI runs: explain, expand, the projections,
+    load and save."""
     k = c.kind
     if k == "save":
         path = Path(c["path"]).expanduser()
@@ -221,20 +214,8 @@ def _run_cli_only(prover: ProverWrapper, c, *, interactive: bool = False,
     elif k == "explain":
         explain_argument_cmd(prover, c["target"], c["mode"], c["base"], c["semantics"],
                              c["witness"], c["favour"])
-    elif k == "render_nf":
-        render_argument_cmd(prover, c["name"], True, style=c["style"])
-    elif k == "reduce":
-        reduce_argument_cmd(prover, c["name"])
     elif k == "expand":
         expand_argument_cmd(prover, c["name"])
-    elif k == "normalize":
-        arg = prover.get_argument(c["name"])
-        if arg:
-            logger.info("Normalized argument '%s'; normal form cached in .normal_form", c["name"])
-            arg.normalize()
-            logger.info("normal form stored in .normal_form")
-        else:
-            logger.warning("Argument '%s' not found for normalization", c["name"])
     elif k == "projection":
         command = " ".join([c["verb"]] + c["words"])
         try:
@@ -287,7 +268,7 @@ def execute_script(prover: ProverWrapper, script_path: str, *, strict: bool = Fa
     if not verbose:                     # the REPL shows the session's notes
         prover.echo_notes = echo_notes
     # render_files=None keeps whatever the session has (ACDC_NO_RENDER); False
-    # stops `graph ... show` and `tree` writing images and opening a viewer.
+    # stops `graph ... show` writing images and opening a viewer.
     prev_render = getattr(prover, "render_files", True)
     if render_files is not None:
         prover.render_files = render_files
@@ -749,15 +730,6 @@ def setup_prover() -> ProverWrapper:
     return prover
 
 
-def reduce_argument_cmd(prover: ProverWrapper, name: str) -> None:
-    """ CLI for Argument Reduction """
-    arg = prover.get_argument(name)
-    if not arg:
-        logger.error(f"Argument '{name}' not found.")
-        return
-    logger.info(f"Reducing argument {arg.name} with proof term {arg.proof_term}")
-    arg.reduce()
-
 def expand_argument_cmd(prover: ProverWrapper, name: str) -> None:
     """CLI: `expand ARG` - the full term a citing argument stands for, with
     every cited argument's own term grafted in, recursively.
@@ -827,9 +799,6 @@ def _show_share(name: str, shared) -> None:
         print(f"  {line}")
 
 
-#: Which of an argument's terms `render` and `tree` show
-#: (aida-unfold-entrypoints).
-TERM_SELECTORS = ("registered", "enriched", "unfolded", "normal", "evaluated")
 
 
 def _select_term(prover: ProverWrapper, name: str, which: str):
@@ -856,9 +825,7 @@ def _show_term(prover: ProverWrapper, name: str, what: str, term, style: Optiona
     from pres.gen import pres_str, pres_tree
     logger.info("")
     logger.info("Rendering %s, %s:", name, what)
-    if isinstance(term, str):
-        logger.info(term)
-    elif style is None:
+    if style is None:
         logger.info(pres_str(term))
         logger.info(pres_tree(term))
     else:
@@ -888,8 +855,8 @@ def unfold_cmd(prover: ProverWrapper, command: str) -> None:
         unfold debate NAME.       the debate's term (core/dc/debate.py)
 
     The term is kept until the document changes (a new argument or
-    declaration) and is what `evaluate`, `explain`, `render ... unfolded`
-    and `tree ... unfolded` use; nothing is added to the document."""
+    declaration) and is what `evaluate`, `explain` and `render` use;
+    nothing is added to the document."""
     parts = command.rstrip(".").split()
     if len(parts) < 3 or parts[1] not in ("argument", "issue", "debate"):
         logger.error("Use: unfold argument NAME. | unfold issue :X. | unfold issue X:. | unfold debate NAME.")
@@ -914,77 +881,14 @@ def _show_unfold(prover: ProverWrapper, result) -> None:
     logger.info(pres_tree(result.term))
 
 
-def render_argument_cmd(prover: ProverWrapper, name: str, normalized: bool = False, *, style: Optional[str] = None,
+def render_argument_cmd(prover: ProverWrapper, name: str, *, style: Optional[str] = None,
                         which: Optional[str] = None) -> None:
-    """CLI for Argument Rendering.
-
-    style can be one of: argumentation|dialectical|intuitionistic|vanilla.
-    If omitted, uses the argument's configured rendering.  ``which`` (one
-    of TERM_SELECTORS) renders another of the argument's terms; an issue
-    target (``issue :X``) renders its unfolded term.
-    """
-    if which is not None or name.startswith("issue ") or name in prover.debates:
-        _show_selected(prover, name, which or "unfolded", style)
-        return
-    arg = prover.get_argument(name)
-    if not arg:
-        logger.error(f"Argument '{name}' not found.")
-        return
-
-    logger.info("")  # spacer before NL rendering
-    if normalized:
-        logger.info(f"Rendering argument {arg.name} in normal form:")
-    else:
-        logger.info(f"Rendering argument {arg.name}:")
-
-    if style is None:
-        logger.info(arg.render(normalized=normalized))
-        logger.info("")
-        return
-
-    style = style.strip().lower()
-    from pres.nl import (
-        pretty_natural,
-        natural_language_argumentative_rendering,
-        dialectical_rendering,
-        natural_language_rendering,
-        pruefschema_rendering,
-        checklist_rendering,
-        vanilla_rendering,
-    )
-    sem_map = {
-        "argumentation": natural_language_argumentative_rendering,
-        "dialectical": dialectical_rendering,
-        "intuitionistic": natural_language_rendering,
-        "vanilla": vanilla_rendering,
-        "pruefschema": pruefschema_rendering,
-        "checklist": checklist_rendering,
-    }
-    sem = sem_map.get(style)
-    if sem is None:
-        logger.error("Invalid render style '%s' (expected: %s)", style, ", ".join(sem_map.keys()))
-        logger.info("")
-        return
-
-    # Ensure we have the right AST available
-    if normalized:
-        if arg.normal_body is None:
-            arg.normalize()
-        pt = arg.normal_body
-    else:
-        if not arg.executed:
-            arg.execute()
-        pt = arg.body
-
-    logger.info(
-        pretty_natural(
-            pt,
-            sem,
-            declarations=getattr(prover, "declarations", {}),
-            decorations=getattr(prover, "decorations", {}),
-        )
-    )
-    logger.info("")  # spacer after NL rendering
+    """CLI: render a term of NAME (an argument, a debate or ``issue :X``)
+    in the term notation, or in a natural-language ``style``.  Without
+    ``which`` (one of TERM_SELECTORS) the term is the debate term unfolded
+    for NAME in the current document; ``registered`` is the argument as
+    registered."""
+    _show_selected(prover, name, which or "unfolded", style)
 
 
 def _call(method, *args, **kwargs):
@@ -1493,54 +1397,6 @@ def _show_evaluation(name: str, result, mode: str, base: str, semantics: str, wi
     logger.info("Evaluated '%s' (%s, %s, base %s%s): %s", name, mode, semantics, base, chosen,
                 result.nf_class.upper())
     logger.info("  normal form: %s", pretty)
-
-
-def tree_argument_cmd(prover: ProverWrapper, name: str, fmt: str = "png", *, mode: str = "pt",
-                      nl_style: str = "argumentation", which: Optional[str] = None) -> None:
-    """CLI: render the acceptance tree (proof terms or NL), coloured by the
-    grounded ADF labels of the argument's debate graph, and save it as a
-    file (wrap/service.py, ``tree``, gives the DOT).  If the graph is
-    refused or adf-bdd is missing the tree is written uncoloured with a
-    one-line notice.  ``which`` (TERM_SELECTORS) draws another of the
-    argument's terms than its normal form."""
-    service = Service.of(prover)
-    try:
-        tree = service.tree(service.target(name), mode=mode, nl_style=nl_style, which=which)
-    except InvalidRequest as e:
-        logger.error("%s", e)
-        return
-    except AidaError as e:
-        _report(e)
-        return
-    _show_tree(prover, name, tree, fmt)
-
-
-def _show_tree(prover: ProverWrapper, name: str, tree, fmt: str = "png") -> None:
-    if tree.graph_refused is not None:
-        _report(tree.graph_refused)
-    if tree.labels_unavailable:
-        print(f"tree: labels unavailable: {tree.labels_unavailable}")
-    dot = tree.dot
-    out_base = f"{name}_tree"
-    if not getattr(prover, "render_files", True):
-        logger.info("File output is off (ACDC_NO_RENDER): not writing %s.%s for '%s'.",
-                    out_base, fmt, name)
-        return
-    image = _render_graph_image(dot, out_base, fmt)        # graphviz package, else the dot binary
-    if image:
-        if _open_file(image):
-            logger.info("Acceptance tree written to %s and opened.", image)
-        else:
-            logger.info("Acceptance tree written to %s.", image)
-        return
-    dot_path = f"{out_base}.dot"
-    try:
-        with open(dot_path, "w", encoding="utf-8") as f:
-            f.write(dot)
-        logger.warning("Graphviz not available. Wrote DOT to %s (render: dot -T%s %s -o %s.%s)",
-                       dot_path, fmt, dot_path, out_base, fmt)
-    except Exception as e2:
-        logger.error("Failed to write DOT file: %s", e2)
 
 
 def _handle_import_command(ap: argparse.ArgumentParser, import_args: list[str]) -> None:
