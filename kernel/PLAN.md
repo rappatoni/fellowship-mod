@@ -689,3 +689,39 @@ ACDC_AUDIT_RATE=1 .venv/bin/acdc --script tests/debates.fspy && tail ~/.cache/ac
 - New: `kernel/` (workspace, SPEC, DIVERGENCES, reviews, corpus, tools),
   `wrap/backends/`, `wrap/goal_display.py`, `wrap/messages.py`,
   `core/ac/kernel_tree.py`, `wrap/audit/`, `bench/kernel-2026-12/`.
+
+## 15. Amendments from the gate reviews
+
+Added by the plan's author (Fable) at the reviews; they take precedence over the text
+above. Each is explained in the review named.
+
+### From G0 (`kernel/reviews/G0-review.md`, 2026-12-06)
+
+1. **Vampire's check can be empty, and must say so** (sections 7 and 9, M4 and M8).
+   Closing a term turns each open site into an axiom; a term that cuts an open proof of
+   `A` against an open refutation of `A` yields axioms that contradict each other, and
+   Vampire then confirms any statement. The Vampire check first runs on the axioms
+   alone; if they are refutable, its result for that certificate is "no information
+   (site axioms contradict each other)": neither a confirmation nor an alarm.
+2. **Certificate format** (section 9, M1; SPEC Part E). The kernel's own certificate
+   holds: logic, declarations, statement and side, referents, the explicit term (every
+   cut with its formula), the expected verdict, the expected sites with their sequents.
+   The Fellowship script and its step trace stay beside it under the same id. For an
+   attempt that was not sent as a term, the explicit term is built from the trace
+   (Fellowship's final term for the shape, the `cut (A) x` commands for the formulas) by
+   `kernel/tools/trace_to_cert.py`.
+3. **Site axioms leave out the site's conclusions** (section 7). Sound for the Rocq
+   check; for Vampire, amendment 1 guards against the stronger axioms.
+4. **Baselines** (section 8). "Today" is what M0 measured on the reference build
+   (`bench/kernel-2026-12/baselines-m0.org`): 128.5 s for the k = 9 check with the
+   wrapper's defaults, 61.9 s with the pexpect fix; 330–351 µs per step; `make test`
+   159.6 s. Targets unchanged. The 3,200-declaration figure is measured on the reference
+   build in M5.
+5. **Conditions carried into M1** (checked at G1): the refusal census; recorded examples
+   for every rule in every logic, in `kernel/corpus-src/`; `replay_cert.py` compares the
+   step and message of a refusal; the reference binary is pinned by
+   `kernel/reference-fsp.sha256` and every tool uses this checkout's `fsp` whatever
+   `ACDC_FSP` says. Details in the review, section 4.
+6. **The Rocq exporter** (decision 4, M4): scope to be decided by the author from the
+   review's section 5.1. Until then nothing in the exporter is changed beyond the batch
+   output.
