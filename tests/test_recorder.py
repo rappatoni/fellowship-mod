@@ -74,3 +74,55 @@ def test_a_term_the_wrapper_sends_goes_with_the_next_attempt(tmp_path, monkeypat
     (attempt,) = [r for r in _records(tmp_path) if r["type"] == "attempt"]
     assert attempt["sent"]["kind"] == "register"
     assert "a" in attempt["sent"]["term"]
+
+
+def test_each_raw_file_names_the_binary_first(tmp_path, monkeypatch):
+    monkeypatch.setenv("ACDC_RECORD", str(tmp_path))
+    p = setup_prover()
+    try:
+        p.send_top_level("declare A : bool.")
+        p.send_command("theorem t : (A -> A).")
+        p.send_command("discard theorem.")
+    finally:
+        p.close()
+    for f in (tmp_path / "raw").glob("*.jsonl"):
+        meta = json.loads(f.read_text(encoding="utf-8").splitlines()[0])
+        assert meta["type"] == "meta" and len(meta["sha256"]) == 64 and meta["fsp"]
+
+
+def test_a_command_that_ends_fellowship_is_the_attempts_last_step(tmp_path, monkeypatch):
+    # core.ml:334: instantiating a predicate variable aborts Fellowship (DIVERGENCES, D-07)
+    monkeypatch.setenv("ACDC_RECORD", str(tmp_path))
+    p = setup_prover()
+    try:
+        p.send_top_level("declare A : bool.")
+        p.send_command("antitheorem u : (forall x:bool, x).")
+        with pytest.raises(ProverError):
+            p.send_command("elim [A].")
+    finally:
+        p.close()
+    (attempt,) = [r for r in _records(tmp_path) if r["type"] == "attempt"]
+    assert attempt["end"] == "process-ended"
+    assert attempt["steps"][-1]["command"] == "elim [A]."
+    assert attempt["steps"][-1]["state"]["lost"]
+
+
+def test_refused_logic_switches_and_discard_all_are_recorded(tmp_path, monkeypatch):
+    # instructions.ml:115-125 and :323-329: notes, the state unchanged
+    monkeypatch.setenv("ACDC_RECORD", str(tmp_path))
+    backend = FellowshipBackend(str(__import__("pathlib").Path(__file__).resolve().parents[1]
+                                    / "wrap" / "fellowship" / "fsp"),
+                                dict(__import__("os").environ, FSP_MACHINE="1"))
+    try:
+        for command in ("lk.", "declare A : bool.", "lj.", "lk A.", "discard all A.", "declare."):
+            backend.state_of(backend.request(command), command_for_error=command)
+        backend.state_of(backend.request("theorem t : (A -> A)."), command_for_error="theorem")
+        backend.state_of(backend.request("discard theorem."), command_for_error="discard")
+    finally:
+        backend.close()
+    records = _records(tmp_path)
+    refused = [r["command"] for r in records if r["type"] == "toplevel"]
+    assert refused == ["lj.", "lk A.", "discard all A.", "declare."]
+    (attempt,) = [r for r in records if r["type"] == "attempt"]
+    assert attempt["env"] == ["declare A : bool."]      # the refused discard all kept it
+    assert attempt["logic"] == {"lj": False, "minimal": False}

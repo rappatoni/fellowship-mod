@@ -96,7 +96,7 @@ class FellowshipBackend:
         #: The golden-corpus recorder (wrap/backends/record.py), when
         #: ACDC_RECORD names a directory; None otherwise.
         from wrap.backends.record import recorder_from_env
-        self.recorder = recorder_from_env()
+        self.recorder = recorder_from_env(prover_cmd)
 
     # -- the process ---------------------------------------------------------
 
@@ -170,10 +170,14 @@ class FellowshipBackend:
         except PexpectEOF as e:
             logger.error("pexpect EOF on command %r: %s", command, e)
             self.lost = _LOST_PROCESS
+            if self.recorder is not None:
+                self.recorder.lost(command, self.lost)
             raise ProverError(f"Prover I/O EOF: {e}") from e
         except OSError as e:                     # BrokenPipeError: the process is gone
             self.lost = _LOST_PROCESS
             logger.error("%s (%s on command %r)", self.lost, type(e).__name__, command)
+            if self.recorder is not None:
+                self.recorder.lost(command, self.lost)
             raise ProverError(self.lost) from e
 
         output = self._reply()

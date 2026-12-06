@@ -34,18 +34,39 @@ TERM_LIMIT = 20000
 
 _LOGIC_NOTE = re.compile(r"Current logic:\s*(minimal\s+)?\s*(intuitionistic|classic)")
 _DEFINED = re.compile(r"^(.*) defined\.$")
-#: Fellowship's notes for a step with no theorem open (tactics.ml,
-#: ``Goal_exists false``; instructions.ml, ``What_qed``).
-_NO_GOAL = ("Where is the goal ?", "Quid erat demonstrandum?")
+#: Fellowship's note when ``discard all`` succeeds (instructions.ml:102).
+_DISCARD_ALL_NOTES = ("Pulling out. Prover reset.",)
+
+
+def _success_note(note: str) -> bool:
+    """The notes of a top-level command that succeeded (instructions.ml:
+    Defined, Logic_switch, Discard_all, Discard_theorem); any other note
+    from the top level is a refusal (SPEC Part D)."""
+    return bool(_DEFINED.match(note)) or note.startswith("Current logic:") \
+        or note in _DISCARD_ALL_NOTES or note == "Pulling out: trashing the current proof."
 _STATE_KEYS = ("mode", "current-goal-index", "goals", "proof-term", "proof-term-hash",
                "errors", "warnings", "notes")
 _counter = itertools.count(1)
 _lock = threading.Lock()
 
 
-def recorder_from_env() -> Optional["Recorder"]:
+def recorder_from_env(prover_cmd: str = "") -> Optional["Recorder"]:
     directory = os.getenv("ACDC_RECORD", "").strip()
-    return Recorder(directory) if directory else None
+    return Recorder(directory, prover_cmd) if directory else None
+
+
+def _binary(prover_cmd: str) -> Dict[str, Any]:
+    """The Fellowship binary a backend runs, by path and SHA-256: every raw
+    file starts with it, so that a corpus never mixes binaries (gate G0,
+    condition 4)."""
+    import hashlib
+    import shlex
+    try:
+        path = os.path.abspath(shlex.split(prover_cmd)[0])
+        with open(path, "rb") as f:
+            return {"fsp": path, "sha256": hashlib.sha256(f.read()).hexdigest()}
+    except (OSError, IndexError, ValueError):
+        return {"fsp": prover_cmd, "sha256": None}
 
 
 def _source() -> str:
@@ -75,7 +96,8 @@ def _word(command: str) -> str:
 class Recorder:
     """Watches one backend's commands and writes what it saw."""
 
-    def __init__(self, directory: str):
+    def __init__(self, directory: str, prover_cmd: str = ""):
+        self.binary = _binary(prover_cmd)
         raw = os.path.join(directory, "raw")
         os.makedirs(raw, exist_ok=True)
         with _lock:
@@ -98,6 +120,7 @@ class Recorder:
     def _write(self, record: Dict[str, Any]) -> None:
         if self._file is None:
             self._file = open(self.path, "a", encoding="utf-8")
+            self._file.write(json.dumps(dict(self.binary, type="meta")) + "\n")
         self._file.write(json.dumps(record, ensure_ascii=False) + "\n")
         self._file.flush()
 
@@ -124,20 +147,32 @@ class Recorder:
 
     def command(self, command: str, state: Dict[str, Any]) -> None:
         word = _word(command)
+        first = word.split()[0] if word.split() else ""
         errors = list(state.get("errors") or [])
         notes = list(state.get("notes") or [])
-        if word in ("lk", "lj", "minimal", "full"):
+        refused_here = bool(errors) or any(not _success_note(n) for n in notes)
+        if first in ("lk", "lj", "minimal", "full"):
             for note in notes:
                 match = _LOGIC_NOTE.search(note)
                 if match:
                     self.logic = {"lj": match.group(2) == "intuitionistic",
                                   "minimal": bool(match.group(1))}
-            return
-        if word == "discard all":
+            # refused: too late, or given an argument (instructions.ml:115-125)
             if self.attempt is not None:
-                self._step(command, state, closing=True)
-                self._end("discard-all")
-            self.env = []
+                self._step(command, state)
+            elif refused_here:
+                self._toplevel(command, state)
+            return
+        if word.split()[:2] == ["discard", "all"]:
+            refused = bool(errors) or any(n not in _DISCARD_ALL_NOTES for n in notes)   # given an argument
+            if self.attempt is not None:
+                self._step(command, state, closing=not refused)
+                if not refused:
+                    self._end("discard-all")
+            elif refused:
+                self._toplevel(command, state)
+            if not refused:
+                self.env = []
             return
         if self.attempt is not None:
             self._step(command, state, closing=word in ("discard theorem", "qed"))
@@ -148,22 +183,32 @@ class Recorder:
             elif word == "discard theorem":
                 self._end("discard")
             return
-        if word.startswith("machine "):
+        if first == "machine":
             return
-        if word.startswith(("theorem ", "antitheorem ")):
+        if first in ("theorem", "antitheorem"):
             if not errors and state.get("mode") == "subgoals":
                 self._open(command, state)
             else:
                 self._toplevel(command, state)
             return
-        if word.startswith(("declare ", "deny ")):
+        if first in ("declare", "deny"):
             if not errors and any(_DEFINED.match(n) for n in notes):
                 self.env.append(command.strip())
             else:
                 self._toplevel(command, state)
             return
-        if errors or any(n in _NO_GOAL for n in notes):
+        if refused_here:
             # a refused command, or a step with no theorem open
+            self._toplevel(command, state)
+
+    def lost(self, command: str, message: str) -> None:
+        """The process ended on ``command`` (Fellowship crashed): the
+        command is the attempt's last step, or a refused top-level command."""
+        state = {"lost": message}
+        if self.attempt is not None:
+            self.attempt["steps"].append({"command": command.strip(), "state": state})
+            self._end("process-ended")
+        else:
             self._toplevel(command, state)
 
     # -- attempts ------------------------------------------------------------
