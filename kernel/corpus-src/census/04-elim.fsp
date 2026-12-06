@@ -1,0 +1,31 @@
+(* Census: elim with nothing to decompose (No_elim, Elim_coward, Minimal_undef). *)
+lk.
+declare A : bool.
+declare N : type.
+declare P : N -> bool.
+(* expect: accepted *)
+theorem t : (A).
+(* expect: refused @tactics.ml:634 | Nothing to elim. *)
+elim.
+(* expect: accepted *)
+discard theorem.
+(* expect: accepted *)
+theorem t2 : (forall x:N, P[x]).
+(* expect: accepted *)
+elim x.
+(* expect: refused @tactics.ml:634 | Nothing to elim. *)
+elim.
+(* expect: accepted *)
+discard theorem.
+(* expect: accepted *)
+theorem f : (false).
+(* expect: refused @tactics.ml:633 | Cowardly refusing to do something complex to obtain back the same goal. *)
+elim.
+(* expect: accepted *)
+discard theorem.
+(* expect: accepted *)
+antitheorem tt : (true).
+(* expect: refused @tactics.ml:633 | Cowardly refusing to do something complex to obtain back the same goal. *)
+elim.
+(* expect: accepted *)
+discard theorem.

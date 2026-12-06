@@ -1,0 +1,133 @@
+(* Rules: a variable on either side (Part A rows x and alpha); axiom, moxia, qed into the theorems and denials. *)
+(* logics: lk lj lk-minimal lj-minimal *)
+declare A, B : bool.
+declare ax : (A).
+deny d : (B).
+(* a hypothesis *)
+(* expect: accepted *)
+theorem t1 : (A -> A).
+(* expect: accepted *)
+elim a.
+(* expect: accepted *)
+axiom a.
+(* expect: accepted *)
+qed.
+(* a proved theorem, looked up among the theorems *)
+(* expect: accepted *)
+theorem t2 : (A -> A).
+(* expect: accepted *)
+axiom t1.
+(* expect: accepted *)
+qed.
+(* a declared axiom *)
+(* expect: accepted *)
+theorem t3 : (A).
+(* expect: accepted *)
+axiom ax.
+(* expect: accepted *)
+qed.
+(* axiom without a name finds the hypothesis *)
+(* expect: accepted *)
+theorem t4 : (B -> B).
+(* expect: accepted *)
+elim b.
+(* expect: accepted *)
+axiom.
+(* expect: accepted *)
+qed.
+(* a conclusion, used on the left *)
+(* expect: accepted *)
+theorem t5 : (A -> A).
+(* expect: accepted *)
+elim a.
+(* expect: accepted *)
+cut (A) x.
+(* expect: accepted *)
+axiom a.
+(* expect: accepted *)
+axiom x.
+(* expect: accepted *)
+qed.
+(* a denial, and a refuted statement, used on the left *)
+(* expect: accepted *)
+antitheorem u1 : (B).
+(* expect: accepted *)
+moxia d.
+(* expect: accepted *)
+qed.
+(* expect: accepted *)
+antitheorem u2 : (B).
+(* expect: accepted *)
+moxia u1.
+(* expect: accepted *)
+qed.
+(* expect: accepted *)
+antitheorem u3 : (B).
+(* expect: accepted *)
+moxia.
+(* expect: accepted *)
+qed.
+(* the wrong side: a denial on the right, a theorem on the left *)
+(* expect: accepted *)
+theorem r1 : (B).
+(* expect: refused @tactics.ml:272 | d is neither in your hypothesis nor in your conclusion *)
+axiom d.
+(* expect: accepted *)
+discard theorem.
+(* expect: accepted *)
+antitheorem r2 : (A).
+(* expect: refused @tactics.ml:296 | ax is neither in your hypothesis nor in your conclusion *)
+moxia ax.
+(* expect: refused @tactics.ml:272 | ax is neither in your hypothesis nor in your conclusion *)
+axiom ax.
+(* expect: accepted *)
+discard theorem.
+(* shadowing: a hypothesis may take the name of an axiom, and hides it *)
+(* expect: accepted *)
+theorem s1 : (B -> A).
+(* expect: accepted *)
+elim ax.
+(* expect: refused @tactics.ml:271 | This is not trivial. Work some more. *)
+axiom ax.
+(* expect: accepted *)
+discard theorem.
+(* expect: accepted *)
+theorem s2 : (B -> B).
+(* expect: accepted *)
+elim ax.
+(* expect: accepted *)
+axiom ax.
+(* expect: accepted *)
+qed.
+(* an axiom declared twice: the second replaces the first, silently *)
+(* expect: accepted *)
+declare ax2 : (A).
+(* expect: accepted *)
+declare ax2 : (B).
+(* expect: accepted *)
+theorem w1 : (B).
+(* expect: accepted *)
+axiom ax2.
+(* expect: accepted *)
+qed.
+(* expect: accepted *)
+theorem w2 : (A).
+(* expect: refused @tactics.ml:271 | This is not trivial. Work some more. *)
+axiom ax2.
+(* expect: accepted *)
+discard theorem.
+(* a theorem proved again under its name replaces it *)
+(* expect: accepted *)
+theorem t1 : (B -> B).
+(* expect: accepted *)
+elim b.
+(* expect: accepted *)
+axiom b.
+(* expect: accepted *)
+qed.
+(* expect: accepted *)
+theorem t6 : (A -> A).
+(* expect: refused @tactics.ml:271 | This is not trivial. Work some more. *)
+axiom t1.
+(* expect: accepted *)
+discard theorem.

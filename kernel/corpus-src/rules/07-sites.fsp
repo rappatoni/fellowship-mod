@@ -1,0 +1,96 @@
+(* Rules: open sites (Part A rows ?k, !k and the context sites), by default, idtac, next, prev, qed, discard. *)
+(* logics: lk lj lk-minimal lj-minimal *)
+declare A, B, C : bool.
+(* a delegation on the right, an obligation left open *)
+(* expect: accepted *)
+theorem g1 : ((A -> B) -> (B -> C) -> A -> C).
+(* expect: accepted *)
+elim f.
+(* expect: accepted *)
+elim g.
+(* expect: accepted *)
+elim a.
+(* expect: accepted *)
+cut (B -> C) k.
+(* expect: accepted *)
+axiom g.
+(* expect: accepted *)
+elim.
+(* expect: accepted *)
+by default.
+(* expect: accepted *)
+next.
+(* expect: accepted *)
+axiom k.
+(* only the delegation is left *)
+(* expect: refused @instructions.ml:226 | There is only one goal, impossible to switch. *)
+next.
+(* expect: refused @instructions.ml:273 | Tut tut tut *)
+qed.
+(* expect: accepted *)
+discard theorem.
+(* a delegation on the left *)
+(* expect: accepted *)
+antitheorem g2 : (A).
+(* expect: accepted *)
+by default.
+(* expect: accepted *)
+discard theorem.
+(* by default twice: the site stays a delegation *)
+(* expect: accepted *)
+theorem g3 : (A).
+(* expect: accepted *)
+by default.
+(* expect: accepted *)
+by default.
+(* expect: accepted *)
+idtac.
+(* expect: accepted *)
+discard theorem.
+(* next and prev over three goals, wrapping around *)
+(* expect: accepted *)
+theorem g4 : ((A -> B) -> (B -> C) -> A -> C).
+(* expect: accepted *)
+elim f.
+(* expect: accepted *)
+elim g.
+(* expect: accepted *)
+elim a.
+(* expect: accepted *)
+cut (B) x.
+(* expect: accepted *)
+cut (A -> B) y.
+(* expect: accepted *)
+next.
+(* expect: accepted *)
+next.
+(* expect: accepted *)
+next.
+(* expect: accepted *)
+prev.
+(* expect: accepted *)
+prev.
+(* expect: accepted *)
+prev.
+(* expect: accepted *)
+idtac.
+(* expect: accepted *)
+axiom f.
+(* expect: accepted *)
+elim.
+(* expect: accepted *)
+axiom a.
+(* expect: accepted *)
+axiom y.
+(* expect: accepted *)
+cut (B -> C) z.
+(* expect: accepted *)
+axiom g.
+(* expect: accepted *)
+elim.
+(* expect: accepted *)
+axiom z.
+(* expect: accepted *)
+axiom x.
+(* expect: accepted *)
+qed.

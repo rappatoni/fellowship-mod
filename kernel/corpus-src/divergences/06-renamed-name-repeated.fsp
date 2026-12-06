@@ -1,0 +1,20 @@
+(* Found while looking for further cases (amendment 8); not a wrong proof.
+   Substituting c:=a into forall a,a2:N, R a c renames the bound a to a2, the first variant not
+   free in the body; a2 is a name of the same node, unused in the body, so the node becomes
+   forall a2,a2:N, R a2 a (core.ml:331-353, fresh_variant).  The formula is equivalent (the
+   outer binder is vacuous).  Fellowship's next instantiation substitutes in the body
+   (forall a2:N, R b a); the kernel's (amendment 7) substitutes in the quantifier that remains,
+   which binds a2 again (forall a2:N, R a2 a).  Both follow; the goal text differs from step 2. *)
+lk.
+declare N : type.
+declare R : N -> N -> bool.
+declare a, b : N.
+(* divergence D-16: kernel goals differ from step 2 *)
+(* expect: accepted *)
+antitheorem u : (forall c:N, forall a,a2:N, R [a] [c]).
+(* expect: accepted *)
+elim [a].
+(* expect: accepted *)
+elim [b].
+(* expect: accepted *)
+discard theorem.

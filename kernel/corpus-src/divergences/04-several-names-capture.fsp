@@ -1,0 +1,23 @@
+(* Listed divergence D-16 (decided by the author 2026-12-06: the kernel is stricter).
+   kernel/reviews/G1-notice-checks/several-names-capture.fsp; its commands unchanged.
+   Fellowship proves forall a,x, R a x from forall z, R z z: elim x. substitutes in the body and
+   binds x again, capturing the new variable (its goal is forall x:N, R x x).  The kernel
+   substitutes in the quantifier that remains, (forall x:N, R a x)[a:=x] = forall x2:N, R x x2,
+   so the last axiom is not trivial. *)
+lk.
+declare N : type.
+declare R : N -> N -> bool.
+declare ax : (forall z:N, R [z] [z]).
+(* divergence D-16: kernel refuses at step 6 with Not_trivial *)
+(* expect: accepted *)
+theorem bad2 : (forall a,x:N, R [a] [x]).
+(* expect: accepted *)
+elim x.
+elim y.
+cut (forall z:N, R [z] [z]) k.
+axiom ax.
+elim [y].
+(* expect: accepted *)
+axiom k.
+(* expect: accepted *)
+qed.

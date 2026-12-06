@@ -1,0 +1,20 @@
+(* Listed divergence D-15 (decided by the author 2026-12-06: the kernel is stricter).
+   kernel/reviews/G1-notice-checks/underscore-forall-twice.fsp; its commands unchanged.
+   Fellowship proves forall x, forall y, R x y from forall z, R z z: both variables are named _. *)
+lk.
+declare N : type.
+declare R : N -> N -> bool.
+declare ax : (forall z:N, R [z] [z]).
+(* divergence D-15: kernel refuses at step 1 with Affine_first_order_binder *)
+(* expect: accepted *)
+theorem bad : (forall x:N, forall y:N, R [x] [y]).
+(* expect: accepted *)
+elim _.
+(* expect: accepted *)
+elim _.
+cut (forall z:N, R [z] [z]) k.
+axiom ax.
+elim [_].
+axiom k.
+(* expect: accepted *)
+qed.

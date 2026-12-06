@@ -1,0 +1,57 @@
+(* Conjunction and disjunction: propositions only in AIDA's fragment (decision 9).  Their use as declared
+   propositions is inside the kernel's input; Fellowship's own steps for them are recorded as what Fellowship
+   accepts outside the fragment. *)
+(* logics: lk lj lk-minimal lj-minimal *)
+declare A, B : bool.
+declare cj : (A /\ B).
+declare dj : (A \/ B).
+(* inside the fragment: conjunctions and disjunctions as propositions *)
+(* expect: accepted *)
+theorem o1 : (A /\ B).
+(* expect: accepted *)
+axiom cj.
+(* expect: accepted *)
+qed.
+(* expect: accepted *)
+theorem o2 : ((A \/ B) -> A \/ B).
+(* expect: accepted *)
+elim h.
+(* expect: accepted *)
+axiom h.
+(* expect: accepted *)
+qed.
+(* expect: accepted *)
+theorem o3 : (A /\ B -> A \/ B -> A /\ B).
+(* expect: accepted *)
+elim h.
+(* expect: accepted *)
+elim _.
+(* expect: accepted *)
+axiom h.
+(* expect: accepted *)
+qed.
+(* outside the fragment: Fellowship's steps for conjunction and disjunction *)
+(* expect: accepted *)
+theorem x1 : (A -> B -> A /\ B).
+(* expect: accepted *)
+elim a.
+(* expect: accepted *)
+elim b.
+(* expect: accepted *)
+elim.
+(* expect: accepted *)
+axiom a.
+(* expect: accepted *)
+axiom b.
+(* expect: accepted *)
+qed.
+(* expect: accepted *)
+theorem x2 : (A -> A \/ B).
+(* expect: accepted *)
+elim a.
+(* expect: accepted *)
+elim left.
+(* expect: accepted *)
+axiom a.
+(* expect: accepted *)
+qed.

@@ -1,0 +1,42 @@
+(* Census: discourse referents (core.ml referent_env, instructions.ml qed). *)
+lk.
+declare Pub : type.
+declare Dr : Pub -> bool.
+declare c : Pub.
+(* expect: refused @instructions.ml:138 | Symbol ?x undefined *)
+declare ax : (Dr [?x]).
+(* expect: refused @main.ml:102 | Parse error: syntactical analysis. *)
+declare ?x : Pub.
+(* expect: refused @instructions.ml:187 | The referent ?x is used with the sort Pub->Pub and with the sort Pub. *)
+theorem k : [?x:Pub -> Pub] (Dr [?x]).
+(* expect: refused @instructions.ml:187 | The referent ?x is missing from the theorem's referent environment. *)
+theorem k : [?y:Pub] (Dr [?x]).
+(* expect: refused @instructions.ml:187 | The sort of the referent ?w cannot be inferred *)
+theorem k : [?w] (Dr [c]).
+(* expect: refused @instructions.ml:187 | The referent ?p has the sort Pub->bool *)
+theorem k : [?p:Pub -> bool] (Dr [c]).
+(* expect: refused @instructions.ml:187 | Symbol Nope undefined *)
+theorem k : [?x:Nope] (Dr [c]).
+(* a referent whose sort is inferred, listed or not *)
+(* expect: accepted *)
+theorem r : (Dr [?x] -> Dr [?x]).
+(* expect: accepted *)
+elim p.
+(* expect: accepted *)
+axiom p.
+(* expect: refused @instructions.ml:254 | This proof is about the discourse referent ?x, a pseudo-constant: it cannot be registered. *)
+qed.
+(* expect: accepted *)
+discard theorem.
+(* expect: accepted *)
+theorem r2 : [?x, !y:Pub] (Dr [?x] -> Dr [!y] -> Dr [?x]).
+(* expect: accepted *)
+elim p.
+(* expect: accepted *)
+elim q.
+(* expect: accepted *)
+axiom p.
+(* expect: refused @instructions.ml:254 | This proof is about the discourse referents ?x, !y, a pseudo-constant *)
+qed.
+(* expect: accepted *)
+discard theorem.

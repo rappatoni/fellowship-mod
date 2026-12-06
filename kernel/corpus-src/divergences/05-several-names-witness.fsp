@@ -1,0 +1,21 @@
+(* Listed divergence D-16, goal text only (decided by the author 2026-12-06).
+   A witness that names a remaining bound name: Fellowship substitutes in the body and binds the
+   remaining name again, capturing the witness (exists x:N, R x x); the kernel substitutes in the
+   quantifier that remains, (exists x:N, R a x)[a:=x] = exists x2:N, R x x2.  The proof goes
+   through in both: only the goal after step 1 differs. *)
+lk.
+declare N : type.
+declare R : N -> N -> bool.
+declare x : N.
+declare h : (R [x] [x]).
+(* divergence D-16: kernel goals differ from step 1 *)
+(* expect: accepted *)
+theorem w : (exists a,x:N, R [a] [x]).
+(* expect: accepted *)
+elim [x].
+(* expect: accepted *)
+elim [x].
+(* expect: accepted *)
+axiom h.
+(* expect: accepted *)
+qed.

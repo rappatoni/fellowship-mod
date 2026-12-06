@@ -1,0 +1,34 @@
+(* Listed divergence D-15 (decided by the author 2026-12-06: the kernel is stricter).
+   kernel/reviews/G1-notice-checks/underscore-exists-left.fsp; its commands unchanged.
+   Fellowship proves exists w, P w - (Q w -> false) from exists x, P x and exists y, Q y: the two
+   witnesses are both named _. *)
+lk.
+declare N : type.
+declare P,Q : N -> bool.
+declare h1 : (exists x:N, P [x]).
+declare h2 : (exists y:N, Q [y]).
+(* divergence D-15: kernel refuses at step 3 with Affine_first_order_binder *)
+(* expect: accepted *)
+theorem bad5 : (exists w:N, (P [w] - (Q [w] -> false))).
+cut (exists x:N, P [x]) a.
+axiom h1.
+(* expect: accepted *)
+elim _.
+cut (P [_]) hp.
+axiom.
+cut (exists y:N, Q [y]) b.
+axiom h2.
+(* expect: accepted *)
+elim _.
+cut (Q [_]) hq.
+axiom.
+cut (exists w:N, (P [w] - (Q [w] -> false))) fin.
+elim [_].
+elim.
+elim.
+axiom hq.
+elim.
+axiom hp.
+axiom a.
+(* expect: accepted *)
+qed.

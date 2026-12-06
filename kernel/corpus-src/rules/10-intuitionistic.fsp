@@ -1,0 +1,80 @@
+(* Intuitionistic principles: accepted in every logic, ex falso excepted in minimal logic. *)
+(* logics: lk lj lk-minimal lj-minimal *)
+declare A, B : bool.
+(* double negation introduction *)
+(* expect: accepted *)
+theorem dni : (A -> (A -> false) -> false).
+(* expect: accepted *)
+elim a.
+(* expect: accepted *)
+elim n.
+(* expect: accepted *)
+cut (A -> false) k.
+(* expect: accepted *)
+axiom n.
+(* expect: accepted *)
+elim.
+(* expect: accepted *)
+axiom a.
+(* expect: accepted *)
+axiom k.
+(* expect: accepted *)
+qed.
+(* contraposition *)
+(* expect: accepted *)
+theorem cp : ((A -> B) -> (B -> false) -> A -> false).
+(* expect: accepted *)
+elim f.
+(* expect: accepted *)
+elim n.
+(* expect: accepted *)
+elim a.
+(* expect: accepted *)
+cut (B -> false) k.
+(* expect: accepted *)
+axiom n.
+(* expect: accepted *)
+elim.
+(* expect: accepted *)
+cut (A -> B) m.
+(* expect: accepted *)
+axiom f.
+(* expect: accepted *)
+elim.
+(* expect: accepted *)
+axiom a.
+(* expect: accepted *)
+axiom m.
+(* expect: accepted *)
+axiom k.
+(* expect: accepted *)
+qed.
+(* the double negation of excluded middle, written with implication and false *)
+(* expect: accepted *)
+theorem nnem : ((((A -> false) -> false) -> false) -> A -> false).
+(* expect: accepted *)
+elim h.
+(* expect: accepted *)
+elim a.
+(* expect: accepted *)
+cut (((A -> false) -> false) -> false) k.
+(* expect: accepted *)
+axiom h.
+(* expect: accepted *)
+elim.
+(* expect: accepted *)
+elim n.
+(* expect: accepted *)
+cut (A -> false) m.
+(* expect: accepted *)
+axiom n.
+(* expect: accepted *)
+elim.
+(* expect: accepted *)
+axiom a.
+(* expect: accepted *)
+axiom m.
+(* expect: accepted *)
+axiom k.
+(* expect: accepted *)
+qed.

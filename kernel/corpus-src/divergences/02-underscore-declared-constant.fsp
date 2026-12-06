@@ -1,0 +1,18 @@
+(* Listed divergence D-15 (decided by the author 2026-12-06: the kernel is stricter).
+   kernel/reviews/G1-notice-checks/underscore-declared-constant.fsp; its commands unchanged.
+   Fellowship proves forall x, P x from P _, _ a declared constant (D-06): the variable _ is
+   taken for the constant. *)
+lk.
+declare N : type.
+declare _ : N.
+declare P : N -> bool.
+declare ax : (P [_]).
+(* divergence D-15: kernel refuses at step 1 with Affine_first_order_binder *)
+(* expect: accepted *)
+theorem bad3 : (forall x:N, P [x]).
+(* expect: accepted *)
+elim _.
+(* expect: accepted *)
+axiom ax.
+(* expect: accepted *)
+qed.

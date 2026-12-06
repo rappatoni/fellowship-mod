@@ -1,0 +1,87 @@
+(* Classical principles: accepted in lk, refused in lj, and where they need ex falso refused in minimal logic. *)
+(* logics: lk lj lk-minimal lj-minimal *)
+declare A, B : bool.
+(* double negation elimination: needs the conclusion (lj) and ex falso (minimal) *)
+(* expect: accepted *)
+theorem dne : (((A -> false) -> false) -> A).
+(* expect: accepted *)
+elim h.
+(* expect: accepted *)
+cut ((A -> false) -> false) k.
+(* expect: accepted *)
+axiom h.
+(* expect: accepted *)
+elim.
+(* expect: accepted *)
+elim a.
+(* expect: accepted *)
+cut (A) y.
+(* expect: accepted *)
+axiom a.
+(* expect[lk lk-minimal]: accepted *)
+(* expect[lj lj-minimal]: refused @tactics.ml:272 | k is neither in your hypothesis nor in your conclusion *)
+axiom k.
+(* expect[lk]: accepted *)
+(* expect[lk-minimal]: refused @tactics.ml:627 | Nothing to do in minimal logic. *)
+elim.
+(* expect[lk]: accepted *)
+qed.
+(* expect[lj lk-minimal lj-minimal]: accepted *)
+discard theorem.
+(* the refutation of the co-negation gives the statement classically *)
+(* expect: accepted *)
+theorem nc : (((true - A) -> false) -> A).
+(* expect: accepted *)
+elim h.
+(* expect: accepted *)
+cut ((true - A) -> false) k.
+(* expect: accepted *)
+axiom h.
+(* expect: accepted *)
+elim.
+(* expect: accepted *)
+elim.
+(* expect[lk lk-minimal]: accepted *)
+(* expect[lj lj-minimal]: refused @tactics.ml:272 | k is neither in your hypothesis nor in your conclusion *)
+axiom k.
+(* expect[lk lk-minimal]: accepted *)
+elim.
+(* expect[lk]: accepted *)
+(* expect[lk-minimal]: refused @tactics.ml:627 | Nothing to do in minimal logic. *)
+elim.
+(* expect[lk]: accepted *)
+qed.
+(* expect[lj lk-minimal lj-minimal]: accepted *)
+discard theorem.
+(* (A -> B) -> (~A -> B) -> B: a case distinction on A *)
+(* expect: accepted *)
+theorem cases : ((A -> B) -> ((A -> false) -> B) -> B).
+(* expect: accepted *)
+elim f.
+(* expect: accepted *)
+elim g.
+(* expect: accepted *)
+cut ((A -> false) -> B) k.
+(* expect: accepted *)
+axiom g.
+(* expect: accepted *)
+elim.
+(* expect: accepted *)
+elim a.
+(* expect: accepted *)
+cut (A -> B) m.
+(* expect: accepted *)
+axiom f.
+(* expect: accepted *)
+elim.
+(* expect: accepted *)
+axiom a.
+(* expect[lk lk-minimal]: accepted *)
+(* expect[lj lj-minimal]: refused @tactics.ml:272 | k is neither in your hypothesis nor in your conclusion *)
+axiom k.
+(* expect[lk lk-minimal]: accepted *)
+axiom k.
+(* expect[lk lk-minimal]: accepted *)
+qed.
+(* expect[lj lj-minimal]: accepted *)
+discard theorem.

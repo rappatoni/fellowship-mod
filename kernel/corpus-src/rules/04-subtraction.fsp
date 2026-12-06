@@ -1,0 +1,61 @@
+(* Rules: subtraction on either side (Part A rows e*t and lambda'); the pair for the left rule. *)
+(* logics: lk lj lk-minimal lj-minimal *)
+declare A, B : bool.
+declare axA : (A).
+declare axAB : (A - B).
+deny dA : (A).
+deny dB : (B).
+(* the right rule: a refutation of B and a proof of A *)
+(* expect: accepted *)
+theorem s1 : (A - B).
+(* expect: accepted *)
+elim.
+(* expect: accepted *)
+moxia dB.
+(* expect: accepted *)
+axiom axA.
+(* expect: accepted *)
+qed.
+(* the left rule: refute A, B becoming a conclusion *)
+(* expect: accepted *)
+antitheorem s2 : (A - B).
+(* expect: accepted *)
+elim x.
+(* expect: accepted *)
+moxia dA.
+(* expect: accepted *)
+qed.
+(* the left rule with an affine binder *)
+(* expect: accepted *)
+antitheorem s3 : (A - B).
+(* expect: accepted *)
+elim _.
+(* expect: accepted *)
+moxia dA.
+(* expect: accepted *)
+qed.
+(* rejections *)
+(* expect: accepted *)
+antitheorem s4 : (A - B).
+(* expect: refused @tactics.ml:409 | You need to specify an identifier *)
+elim.
+(* expect: refused @tactics.ml:399 | A symbol named A is already defined *)
+elim A.
+(* expect: accepted *)
+discard theorem.
+(* A - B gives A classically; lj empties every conclusion but the new one in the left rule *)
+(* expect: accepted *)
+theorem sl : (A).
+(* expect: accepted *)
+cut (A - B) c.
+(* expect: accepted *)
+axiom axAB.
+(* expect: accepted *)
+elim x.
+(* expect[lk lk-minimal]: accepted *)
+(* expect[lj lj-minimal]: refused @tactics.ml:272 | c is neither in your hypothesis nor in your conclusion *)
+axiom c.
+(* expect[lk lk-minimal]: accepted *)
+qed.
+(* expect[lj lj-minimal]: accepted *)
+discard theorem.

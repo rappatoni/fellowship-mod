@@ -1,0 +1,65 @@
+(* Rules: true on the right, false on the left (Part A rows _T_ and _F_); what minimal logic refuses. *)
+(* logics: lk lj lk-minimal lj-minimal *)
+declare A : bool.
+(* expect: accepted *)
+theorem k1 : (true).
+(* expect: accepted *)
+elim.
+(* expect: accepted *)
+qed.
+(* expect: accepted *)
+theorem k2 : (A -> true).
+(* expect: accepted *)
+elim a.
+(* expect: accepted *)
+elim.
+(* expect: accepted *)
+qed.
+(* ex falso: false on the left *)
+(* expect: accepted *)
+theorem k3 : (false -> A).
+(* expect: accepted *)
+elim f.
+(* expect: accepted *)
+cut (false) x.
+(* expect: accepted *)
+axiom f.
+(* expect[lk lj]: accepted *)
+(* expect[lk-minimal lj-minimal]: refused @tactics.ml:627 | Nothing to do in minimal logic. *)
+elim.
+(* expect[lk lj]: accepted *)
+(* expect[lk-minimal lj-minimal]: refused @instructions.ml:273 | Tut tut tut *)
+qed.
+(* expect[lk-minimal lj-minimal]: accepted *)
+discard theorem.
+(* expect: accepted *)
+antitheorem k4 : (false).
+(* expect[lk lj]: accepted *)
+(* expect[lk-minimal lj-minimal]: refused @tactics.ml:627 | Nothing to do in minimal logic. *)
+elim.
+(* expect[lk lj]: accepted *)
+qed.
+(* expect[lk-minimal lj-minimal]: accepted *)
+discard theorem.
+(* in minimal logic false is a proposition like any other *)
+(* expect: accepted *)
+theorem k5 : (false -> false).
+(* expect: accepted *)
+elim f.
+(* expect: accepted *)
+axiom f.
+(* expect: accepted *)
+qed.
+(* nothing to do: false on the right, true on the left *)
+(* expect: accepted *)
+theorem k6 : (false).
+(* expect: refused @tactics.ml:633 | Cowardly refusing *)
+elim.
+(* expect: accepted *)
+discard theorem.
+(* expect: accepted *)
+antitheorem k7 : (true).
+(* expect: refused @tactics.ml:633 | Cowardly refusing *)
+elim.
+(* expect: accepted *)
+discard theorem.
