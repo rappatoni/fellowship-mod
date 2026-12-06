@@ -1822,6 +1822,10 @@ class Service:
                 logger.warning("Type check failed for debate '%s': %s", debate.name, e)
                 raise TypeCheckRefused(str(e), stage="graph", cause=e)
             debate._checked = term
+        elif s.typecheck_enabled:
+            logging.getLogger("core.dc.typecheck").debug(
+                "typecheck: debate '%s' passed at document revision %d and is unchanged; "
+                "not replayed", debate.name, s.revision)
         return IssueTerm(target, None, debate, debate.issue, term, None)
 
     # -- graphs and labels ---------------------------------------------------

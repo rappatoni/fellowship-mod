@@ -127,6 +127,9 @@ class TestArtifactsAreReported:
         caplog.set_level(logging.DEBUG)
         execute_script(fresh, "tests/rationality/cyclic_undercut.fspy",
                        strict=False, stop_on_error=False, isolate=False)
+        # the script's own queries checked d already; a check is replayed
+        # once per state (aida-debate-typecheck-cache), so drop it to see it
+        fresh.debates["d"]._checked = None
         caplog.clear()
         from wrap.cli import evaluate_argument_cmd
         evaluate_argument_cmd(fresh, "d", mode="credulous")
