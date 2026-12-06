@@ -761,3 +761,40 @@ above. Each is explained in the review named.
     DIVERGENCES listed in the review, section 4; `make kernel-corpus` runs
     `kernel/tests/adversarial/steps`; expected verdicts under `kernel/tests/adversarial/`
     are never edited.
+
+### Decisions of the author after G1 (2026-12-06)
+
+12. **Rocq exporter (decision 4, item 6 above): decided.** Three printing fixes in the
+    reference's exporter (`interpreter.ml`, `interpreter_proof_terms.ml`): the header line
+    for `classic`, the pattern of `ex_intro`, and the predicate printed at an existential
+    introduction (the one before substitution). Denials are not exported by Fellowship:
+    the audit's closing step (§7, `wrap/audit/close.py`) declares a denial `d : P` as an
+    axiom `P -> false` and rewrites `moxia d`. The export trial of M0 is run again in M4.
+    Classes of terms the exporter still cannot handle are logged as "export not
+    supported", never as a contradiction. Nothing else in the exporter changes; the
+    proof-checking code stays frozen. The pin file gets the hashes of the rebuilt
+    binaries (both machines), after the corpus replays on them without a difference.
+13. **A logic switch inside a proof: the kernel refuses it and keeps the proof** (for now).
+    Fellowship gives the same note but abandons the proof (`instructions.ml:120`,
+    `kernel/tests/adversarial/steps/01-late-logic-switch.fsp`). A DIVERGENCES entry
+    marked as decided; the kernel's answers to the commands after the switch differ from
+    the recorded ones from that step on.
+14. **Steps at a delegated site make obligations.** The author: goals made by working
+    further on a delegation cannot in general be delegations (a cut could prove the
+    delegated statement from an unrelated contradiction, which would then be delegated
+    too). In the proof-state engine a goal made by a step at a delegated goal is an
+    obligation, as the term already shows (`?m.1`); only `by default` makes a
+    delegation. Fellowship marks such goals as delegations
+    (`kernel/tests/adversarial/steps/03-delegated-goal-children.fsp`): a DIVERGENCES
+    entry marked as decided. Amendment 10 stands: a site's kind is the term's.
+15. **Quantifiers binding several names: confirmed** as amendment 7 has it (substitution
+    in the quantifier that remains; no refusal of the name).
+16. **Adversarial step scripts and decided divergences.** For 13 and 14 the implementing
+    model may add the divergence directive line (`(* divergence D-NN: … *)`) to
+    `steps/01-late-logic-switch.fsp` and `steps/03-delegated-goal-children.fsp`. Nothing
+    else in those files changes: the expectations stay what Fellowship answers.
+17. **ILTP licence.** Before the G2 packet: read the licence of the ILTP library (and of
+    the TPTP problems it contains) and report in the packet what it permits for the
+    translated scripts and their recorded traces in the committed subset, quoting the
+    text. If redistribution is not clearly permitted, take those traces out of the
+    committed subset (they stay reproducible from the pinned download) and say so.
