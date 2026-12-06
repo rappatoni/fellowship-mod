@@ -87,3 +87,4 @@ eval/tweety/.tweety/
 # the kernel's build output and the regenerated full corpus (kernel/PLAN.md)
 kernel/target/
 kernel/corpus-full/
+kernel/third-party/
