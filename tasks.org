@@ -13535,6 +13535,135 @@ Compound witnesses such as =[A -> B]= are not terms at all and cannot be
 written. Separately, the =Quant= case substitutes under a binder that
 rebinds the substituted name.
 
+** BACKLOG Fellowship: close the two fresh-variable holes at quantifier steps
+:PROPERTIES:
+:ID:             aida-fellowship-eigenvariable-unsound
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         3:00
+:DEFERRALS:      0
+:OUTCOME:        Fellowship refuses a quantifier step that names its new variable =_=, and a quantifier step on a node binding several names can no longer have its new variable captured by the remaining names; =PQuant.instantiate= (core/ac/prop.py) agrees with Fellowship on both.
+:VERIFY:         The four scripts below are tests: each must end in a refusal instead of =... defined.=; =forall a,x:N, R [a] [x]= with =elim x.= gives the goal =forall x2:N, R x x2= (or a refusal), in Fellowship and in =PQuant.instantiate= alike; fsp is rebuilt; =make test-all= passes.
+:END:
+
+AI note (Claude Fable 5.2), found 2026-12-06 while reading tactics.ml for
+gate G1 of the kernel rewrite (branch kernel-rewrite, kernel/PLAN.md).
+Reproduced on main's binary (SHA-256 d330a75e9d58...) and on the kernel
+worktree's reference build: every script below ends with =qed.= accepted.
+Decided by the author the same day: the new kernel refuses both cases
+(kernel/PLAN.md, section 15), and this task is for the Fellowship in use.
+
+1. *The name =_= at a first-order binder.* =check_variable=
+   (tactics.ml:171-183) leaves =_= out of the fresh-name test, because a
+   hypothesis or conclusion named =_= is never added to the goal. The
+   quantifier steps (tactics.ml:530-541, right =forall=; 604-618, left
+   =exists=) still add =(_, sort)= to the goal's variables. Two variables
+   that must be different then share one name, and =_= is an ordinary
+   identifier for =declare= (lexer.mll:78), so it can also be a declared
+   constant.
+
+   #+begin_example
+   lk.
+   declare N : type.
+   declare R : N -> N -> bool.
+   declare ax : (forall z:N, R [z] [z]).
+   theorem bad : (forall x:N, forall y:N, R [x] [y]).
+   elim _.
+   elim _.
+   cut (forall z:N, R [z] [z]) k.
+   axiom ax.
+   elim [_].
+   axiom k.
+   qed.
+   #+end_example
+
+   #+begin_example
+   lk.
+   declare N : type.
+   declare _ : N.
+   declare P : N -> bool.
+   declare ax : (P [_]).
+   theorem bad3 : (forall x:N, P [x]).
+   elim _.
+   axiom ax.
+   qed.
+   #+end_example
+
+   #+begin_example
+   lk.
+   declare N : type.
+   declare P,Q : N -> bool.
+   declare h1 : (exists x:N, P [x]).
+   declare h2 : (exists y:N, Q [y]).
+   theorem bad5 : (exists w:N, (P [w] - (Q [w] -> false))).
+   cut (exists x:N, P [x]) a.
+   axiom h1.
+   elim _.
+   cut (P [_]) hp.
+   axiom.
+   cut (exists y:N, Q [y]) b.
+   axiom h2.
+   elim _.
+   cut (Q [_]) hq.
+   axiom.
+   cut (exists w:N, (P [w] - (Q [w] -> false))) fin.
+   elim [_].
+   elim.
+   elim.
+   axiom hq.
+   elim.
+   axiom hp.
+   axiom a.
+   qed.
+   #+end_example
+
+2. *A quantifier that binds several names.* On =forall a,x:N, B=, the step
+   =elim x.= substitutes =x= for =a= in the body =B= and then binds the
+   remaining names again (tactics.ml:533-536; 607-614 for left =exists=):
+   the goal becomes =forall x:N, R x x=, the new variable is captured.
+   =check_variable [x]= looks at the goal's hypotheses, conclusions and
+   variables, not at the quantifier's own names. =prop_subst= renames
+   captured binders only at quantifier nodes inside the body
+   (core.ml:331-353). =PQuant.instantiate= (core/ac/prop.py:510) does the
+   same on purpose, so that AIDA's replayed statements match.
+
+   #+begin_example
+   lk.
+   declare N : type.
+   declare R : N -> N -> bool.
+   declare ax : (forall z:N, R [z] [z]).
+   theorem bad2 : (forall a,x:N, R [a] [x]).
+   elim x.
+   elim y.
+   cut (forall z:N, R [z] [z]) k.
+   axiom ax.
+   elim [y].
+   axiom k.
+   qed.
+   #+end_example
+
+   The same code at left =forall= and right =exists= (=elim [t]= with =t=
+   mentioning a remaining name, tactics.ml:553-557, 573-577) also captures.
+   There the result is a weaker goal, not a wrong proof, but it is not the
+   instance that was asked for; fix it with the same change.
+
+How far AIDA is exposed: the recorded corpus of the kernel rewrite (4,415
+proof attempts from the suite and all scripts) has no quantifier binding
+several names and no first-order binder named =_=, so no existing
+argument depends on either. Both are reachable from a hand-written proof
+or term.
+
+A fix that keeps one rule for all four quantifier steps: substitute in the
+quantifier that remains (=Quant (q, (names', sort), a)=) instead of in its
+body, so that =prop_subst='s renaming applies to the remaining names; and
+refuse =_= as the name of a first-order variable. =PQuant.instantiate=
+must change with it, names chosen identically.
+
 ** DONE Keep a binder named _ apart from the unfolder's unused binders
 CLOSED: [2026-10-16 Fri]
 :PROPERTIES:
