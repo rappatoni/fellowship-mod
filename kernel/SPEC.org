@@ -78,7 +78,9 @@ statement's discourse referents):
   under =sign= and Ξ with =t= proving =P= and =e= refuting =P=.
 
 Conventions:
-- =Δ↓= is Δ in =lk= and the empty list in =lj=.
+- Lists of hypotheses and conclusions are written newest first: =x:A,Δ= is Δ with =x:A= added
+  in front; with the affine binder =_= nothing is added. =Δ↓= is Δ in =lk= and the empty list
+  in =lj=. So =(x:A,Δ)↓= drops the new binder too in =lj=, while =x:A,(Δ↓)= keeps it.
 - *Affine binder* =_=: not added to Γ or Δ; it cannot be referred to (=tactics.ml:157-165=,
   =:335-336=, =:348=, =:371=, =:405=).
 - =fresh(x)=, at the binders of propositions (=μ=, =μ'=, =λx:A.t=, =λx:A.e=): =x= is =_=, or =x= is
@@ -101,7 +103,11 @@ Conventions:
   with anything, because its steps build the annotation from the goal.
 - =A[n:=u]=: Fellowship's substitution (=core.ml:331-353=): it stops at a quantifier that binds
   =n= or under which =n= is not free; a quantifier binding a name of =u= is renamed first, to the
-  first of =m=, =m2=, =m3=, … not taken by =n=, the names of =u= and the free names of the body.
+  first of =m=, =m2=, =m3=, … that is not =n=, not a name of =u=, not free in the body, and not a
+  fresh name already chosen at the same node (=core.ml:343-353=). Propositional symbols do not
+  count as free names (=prop_free=, =core.ml:308-314=): a =bool= variable that occurs only under
+  an inner quantifier is not substituted at all, and the goal keeps a symbol no longer bound
+  (D-07; =adversarial/steps/08-bool-quantifier.fsp=).
   Substituting into a propositional symbol of the same name aborts Fellowship (=core.ml:334=,
   =assert=): the kernel refuses (D-07).
 - =inst(Q n,ns:S, B; u)=, the instance of a quantifier =Q= (=forall= or =exists=) binding the
@@ -122,8 +128,8 @@ Conventions:
 | Term =t= against =A= | Conditions and premises | Source | Examples (accepting; refusing) |
 |---|---|---|---|
 | =x= | =x= names a visible hypothesis of Γ (the most recent one of that name), else an entry of =thms=; its proposition =A' == A=. A first-order variable of that name is never a candidate: in =\ax:N.ax= the leaf is the axiom =ax= (D-17) | =tactics.ml:258-264=, =core.ml:19-23= (=search=) | =rules/01-identity.fsp:t1=, =:t2=, =:t3=; =census/03-axiom-moxia.fsp:17= (a denial looked up on the right), =:19= (another proposition), =rules/01-identity.fsp:s1= (hidden by a hypothesis), =:r1= (a denial is not a term) |
-| =μx:A'.<t‖e>= with formula =P= | =A' ≡ A=; =fresh(x)=; =P= of sort =bool=; =t= proves =P= under Γ with conclusions =Δ↓,x:A= (=lk=: =Δ,x:A=; =lj=: none); =e= refutes =P= under Γ with =Δ,x:A= | =tactics.ml:330-343= | =rules/02-cut.fsp:c1=, =:c3= (affine); =rules/02-cut.fsp:c5= (taken name, not a proposition), =:cutr= (=lj= drops x) |
-| =λx:A'.t= | =A = A1 -> A2=; =A' ≡ A1=; =fresh(x)=; =t= proves =A2= under =Γ,x:A1=, Δ | =tactics.ml:365-375= | =rules/03-implication.fsp:mp=, =:af= (affine); =census/02-names.fsp:16= (taken name), =rules/03-implication.fsp:af2= (=_= cannot be used) |
+| =μx:A'.<t‖e>= with formula =P= | =A' ≡ A=; =fresh(x)=; =P= of sort =bool=; =t= proves =P= under Γ with conclusions =(x:A,Δ)↓=; =e= refutes =P= under Γ with =x:A,Δ= | =tactics.ml:330-343= | =rules/02-cut.fsp:c1=, =:c3= (affine); =rules/02-cut.fsp:c5= (taken name, not a proposition), =:cutr= (=lj= drops x) |
+| =λx:A'.t= | =A = A1 -> A2=; =A' ≡ A1=; =fresh(x)=; =t= proves =A2= under =x:A1,Γ=, Δ | =tactics.ml:365-375= | =rules/03-implication.fsp:mp=, =:af= (affine); =census/02-names.fsp:16= (taken name), =rules/03-implication.fsp:af2= (=_= cannot be used) |
 | =e*t= | =A = A1 - A2=; =e= refutes =A2= under Γ, Δ; =t= proves =A1= under Γ, Δ | =tactics.ml:386-394= | =rules/04-subtraction.fsp:s1= |
 | =λx:S'.t= (first order) | =A = forall n,ns:S, B=; =fresh₁(x)=; =S' = S= (=eq_sort=); =t= proves =inst(forall n,ns:S, B; x)= with =x:S= added to Ξ | =tactics.ml:530-541= (one name); =:516-529= (all names at once: nested, each its own name, no substitution) | =rules/06-quantifiers.fsp:q1=, =:q2=, =:q3=, =:q4=; =:q11= (taken name), =census/02-names.fsp:f4= (a name twice) |
 | =(u,t)= | =A = exists n,ns:S, B=; =u= has sort =S= under =sign=, Ξ; =t= proves =inst(exists n,ns:S, B; u)= | =tactics.ml:564-583= | =rules/06-quantifiers.fsp:q5= (=f c=), =:q6=, =:q10= (renaming); =:q12= (wrong sort), =census/07-sorts.fsp= (undefined, not a function) |
@@ -135,9 +141,9 @@ Conventions:
 | Context =e= against =A= | Conditions and premises | Source | Examples (accepting; refusing) |
 |---|---|---|---|
 | =α= | =α= names a visible conclusion of Δ (the most recent one), else an entry of =mox=; its proposition =A' == A= | =tactics.ml:261-262= (=axiom= on the left: conclusions only), =:284-291= (=moxia=: conclusions, then denials) | =rules/01-identity.fsp:t5=, =:u1=, =:u2=; =:r2= (a theorem is not a context), =census/03-axiom-moxia.fsp:45= (another denial) |
-| =μ'x:A'.<t‖e>= with formula =P= | =A' ≡ A=; =fresh(x)=; =P= of sort =bool=; =t= proves =P= under =Γ,x:A= with conclusions =Δ↓=; =e= refutes =P= under =Γ,x:A=, Δ | =tactics.ml:344-357= | =rules/02-cut.fsp:c2=, =:c4= (affine); =:cutl= (=lj= drops Δ) |
+| =μ'x:A'.<t‖e>= with formula =P= | =A' ≡ A=; =fresh(x)=; =P= of sort =bool=; =t= proves =P= under =x:A,Γ= with conclusions =Δ↓=; =e= refutes =P= under =x:A,Γ=, Δ | =tactics.ml:344-357= | =rules/02-cut.fsp:c2=, =:c4= (affine); =:cutl= (=lj= drops Δ) |
 | =t*e= | =A = A1 -> A2=; =t= proves =A1= under Γ, =Δ↓=; =e= refutes =A2= under Γ, Δ | =tactics.ml:377-384= | =rules/03-implication.fsp:mp=; =:peirce= (=lj= drops x) |
-| =λx:A'.e= (co-abstraction) | =A = A1 - A2=; =A' ≡ A2=; =fresh(x)=; =e= refutes =A1= under Γ with conclusions =Δ↓,x:A2= | =tactics.ml:396-409= | =rules/04-subtraction.fsp:s2=, =:s3= (affine); =:s4= (no name, taken name), =:sl= (=lj= drops c) |
+| =λx:A'.e= (co-abstraction) | =A = A1 - A2=; =A' ≡ A2=; =fresh(x)=; =e= refutes =A1= under Γ with conclusions =x:A2,(Δ↓)= | =tactics.ml:396-409= | =rules/04-subtraction.fsp:s2=, =:s3= (affine); =:s4= (no name, taken name), =:sl= (=lj= drops c) |
 | =u*e= (first order) | =A = forall n,ns:S, B=; =u= has sort =S=; =e= refutes =inst(forall n,ns:S, B; u)= | =tactics.ml:544-562= | =rules/06-quantifiers.fsp:q5=, =:q9= (renaming); =census/07-sorts.fsp= (=elim [m]=) |
 | =(x:S').e= | =A = exists n,ns:S, B=; =fresh₁(x)=; =S' = S=; =e= refutes =inst(exists n,ns:S, B; x)= with =x:S= added to Ξ | =tactics.ml:604-618= (one name); =:588-603= (all names) | =rules/06-quantifiers.fsp:q7=, =:q8=; =census/02-names.fsp:g= |
 | =_F_= | =A = false=; refused in minimal logic | =tactics.ml:625-629= | =rules/05-constants.fsp:k3=, =:k4= (refused in minimal logic) |
@@ -167,10 +173,10 @@ No rule decomposes =true= on the left or =false= on the right (=tactics.ml:631-6
 
 | Operation | Accepted when | Effect | Source | Examples |
 |---|---|---|---|---|
-| =declare x1,..,xn : S.= | no theorem open; every name in =S= is in =sign= and not of sort =bool=; no =xi= in =sign= (the first taken one is reported) | =sign += =xi : S= | =instructions.ml:140-163= | =census/02-names.fsp:9-13=, =census/07-sorts.fsp:10-14= |
+| =declare x1,..,xn : S.= | no theorem open; every name in =S= is in =sign= and not of sort =bool= (checked first: when the sort and a name are both wrong, the sort is reported, =instructions.ml:142-161=); no =xi= in =sign= (the first taken one is reported) | =sign += =xi : S= | =instructions.ml:140-163= | =census/02-names.fsp:9-13=, =census/07-sorts.fsp:10-14= |
 | =declare a : (P).= | =P= of sort =bool= | =thms(a) := P= (silently replaces) | =instructions.ml:129-139= | =rules/01-identity.fsp:w1=, =:w2= |
 | =deny d : (P).= | =P= of sort =bool= | =mox(d) := P= (silently replaces) | =instructions.ml:168-180= | =rules/01-identity.fsp:u1= |
-| =lk.= =lj.= =minimal.= =full.= | before the first other instruction since the start or =discard all= | sets the logic | =instructions.ml:115-125=, =:381-385= | =census/09-logic.fsp= |
+| =lk.= =lj.= =minimal.= =full.= | before the first other instruction since the start or =discard all=; later, refused with a note, and an open theorem is abandoned (Part B, D-18) | sets the logic | =instructions.ml:115-125=, =:381-385= | =census/09-logic.fsp= |
 
 A sort expression is accepted if its names are in =sign= and are not of sort =bool=, whatever they
 are: =declare z : c.= with =c= a constant is accepted (=census/07-sorts.fsp:44=; D-05).
@@ -193,27 +199,51 @@ environment. Each step applies to the focused goal (=apply__tac=, =tactics.ml:22
 Goal numbers: the first goal is =1=; a step at goal =m= that makes new goals numbers them
 =m.1=, =m.2= in order (=new_meta=, =core.ml:562=). =by default= keeps the number.
 
+Marks: a goal is marked obligation or delegation. The goals a step makes are built from the
+focused goal and keep its mark (=tactics.ml:373= and the like), but the fragment the step puts
+into the term has obligation sites (=?m.1=, =m.2?=); only =by default= puts a delegation site.
+So below a delegated goal the payload reports delegations while the term shows obligations.
+The checker reports the kind the term shows, and so does a certificate's =site= line (E.1); the
+proof-state engine copies Fellowship's mark (amendment 10; =adversarial/steps/03-delegated-goal-children.fsp=;
+D-19).
+
+Variables: the first-order variables of a goal (Ξ) are in the order the steps added them, newest
+first, except that =elim.= on a quantifier over several names adds them in written order:
+=elim.= on =forall x,y:N= gives =x,y,Ξ= (=tactics.ml:526=), =elim x.= then =elim y.= gives
+=y,x,Ξ= (=:539=); the term is =\x:N.\y:N.…= either way. The variables of a site are therefore
+compared as a set (amendment 10; =adversarial/steps/04-variable-order.fsp=).
+
+Arguments: a step reads only the arguments its row names. Where the row says "arguments
+ignored", any arguments of any kind are accepted and not looked at: left implication, right
+subtraction, right =true=, left =false=, and the refusals Elim_coward and No_elim (=elim foo
+bar.=; =adversarial/steps/02-ignored-arguments.fsp=).
+
+A logic switch while a theorem is open is refused with the too-late note (=instructions.ml:120=),
+which leaves Fellowship idle: the theorem is no longer open, the next step finds no goal (Goal_exists
+false), =qed= answers What_qed, and a new theorem can be opened and registered. Copied until the
+author decides (D-18; =adversarial/steps/01-late-logic-switch.fsp=).
+
 | Step | At a goal | Term fragment at the site | New goals, in order | Refusals | Source |
 |---|---|---|---|---|---|
 | =axiom x= | right, =A= | =x= | none | =x= not found: Hyp_ccl_match; found with another proposition: Not_trivial | =tactics.ml:250-274= |
 | =axiom x= | left, =A= | =x= (a conclusion only) | none | as above | =tactics.ml:261-262= |
 | =axiom= | either | the first visible hypothesis (right) or conclusion (left) in list order whose proposition is =A=; theorems and denials are not searched | none | Not_trivial | =tactics.ml:709-724= |
-| =moxia x= | left, =A= | =x= (a conclusion, else a denial) | none | right side: Not_trivial; not found: Hyp_ccl_match; another proposition: Not_trivial | =tactics.ml:276-297= |
-| =moxia= | left, =A= | the first visible conclusion with proposition =A=, else the first denial, in alphabetical order of names, with proposition =A= | none | Not_trivial | =tactics.ml:298-316= |
-| =cut (P) x= | right, =A= | =μx:A.<?m.1‖?m.2>= | =m.1=: right =P=, conclusions =Δ↓,x:A= (=lj=: none; affine x: Δ); =m.2=: left =P=, conclusions =x:A,Δ= | Name_clash; =P= not boolean: Prop_kind or a type_msg | =tactics.ml:321-343= |
+| =moxia x= | left, =A= | =x= (a conclusion, else a denial: a conclusion of that name hides the denial) | none | right side: Not_trivial; not found: Hyp_ccl_match; another proposition: Not_trivial | =tactics.ml:276-297= |
+| =moxia= | left, =A= | the first visible conclusion with proposition =A=; else the first denial with proposition =A= in OCaml's string order of names (byte order: upper case before lower case), which is then looked up by its name again, as =moxia x= (=:309-315=): a conclusion of that name hides it and the step is refused, other denials are not tried (=adversarial/steps/05-hidden-denial.fsp=) | none | Not_trivial | =tactics.ml:298-316= |
+| =cut (P) x= | right, =A= | =μx:A.<?m.1‖?m.2>= | =m.1=: right =P=, conclusions =(x:A,Δ)↓=; =m.2=: left =P=, conclusions =x:A,Δ= | Name_clash; =P= not boolean: Prop_kind or a type_msg | =tactics.ml:321-343= |
 | =cut (P) x= | left, =A= | =μ'x:A.<?m.1‖?m.2>= | =m.1=: right =P=, hypotheses =x:A,Γ=, conclusions =Δ↓=; =m.2=: left =P=, hypotheses =x:A,Γ= | as above | =tactics.ml:344-357= |
 | =elim x= | right, =A -> B= | =λx:A.?m.1= | =m.1=: right =B=, hypotheses =x:A,Γ= | no name: Need_args; Name_clash | =tactics.ml:365-375= |
-| =elim= | left, =A -> B= | =?m.1*m.2?= | =m.1=: right =A=, conclusions =Δ↓=; =m.2=: left =B= | — | =tactics.ml:377-384= |
-| =elim= | right, =A - B= | =m.1?*?m.2= | =m.1=: left =B=; =m.2=: right =A=; in minimal logic a warning is printed on the standard output | — | =tactics.ml:386-394= |
-| =elim x= | left, =A - B= | =λx:B.m.1?= | =m.1=: left =A=, conclusions =x:B,Δ↓= | no name: Need_args; Name_clash | =tactics.ml:396-409= |
+| =elim= | left, =A -> B= | =?m.1*m.2?= | =m.1=: right =A=, conclusions =Δ↓=; =m.2=: left =B= | none; arguments ignored | =tactics.ml:377-384= |
+| =elim= | right, =A - B= | =m.1?*?m.2= | =m.1=: left =B=; =m.2=: right =A=; in minimal logic a warning is printed on the standard output | none; arguments ignored | =tactics.ml:386-394= |
+| =elim x= | left, =A - B= | =λx:B.m.1?= | =m.1=: left =A=, conclusions =x:B,(Δ↓)= | no name: Need_args; Name_clash | =tactics.ml:396-409= |
 | =elim= / =elim x= | right, =forall x1,..,xn:S, B= | =λx1:S.….λxn:S.?m.1= / =λx:S.?m.1= | =m.1=: right =B= with all names in Ξ / right =inst(forall x1,..,xn:S, B; x)= with =x:S= in Ξ | a name =_=: Affine_first_order_binder (first; D-15); Name_clash; two names: Need_args | =tactics.ml:513-542= |
 | =elim [u]= | left, =forall x1,..:S, B= | =u*m.1?= | =m.1=: left =inst(forall x1,..:S, B; u)= | no term: Need_args; =u= ill-sorted: Type_mismatch or a type_msg | =tactics.ml:544-562= |
 | =elim [u]= | right, =exists x1,..:S, B= | =(u,?m.1)= | =m.1=: right =inst(exists x1,..:S, B; u)= | as above | =tactics.ml:564-583= |
 | =elim= / =elim x= | left, =exists x1,..,xn:S, B= | =(x1:S).….(xn:S).m.1?= / =(x:S).m.1?= | =m.1=: left =B= with the names in Ξ / left =inst(exists x1,..:S, B; x)= | a name =_=: Affine_first_order_binder (first; D-15); Name_clash; two names: Need_args | =tactics.ml:585-620= |
-| =elim= | right, =true= | =_T_= | none | — | =tactics.ml:622-623= |
-| =elim= | left, =false= | =_F_= | none | minimal: Minimal_undef | =tactics.ml:625-629= |
-| =elim= | left =true=, right =false= | — | — | Elim_coward | =tactics.ml:631-633= |
-| =elim= | a name or an application | — | — | No_elim | =tactics.ml:634= |
+| =elim= | right, =true= | =_T_= | none | none; arguments ignored | =tactics.ml:622-623= |
+| =elim= | left, =false= | =_F_= | none | minimal: Minimal_undef; arguments ignored | =tactics.ml:625-629= |
+| =elim= | left =true=, right =false= | — | — | Elim_coward, whatever the arguments | =tactics.ml:631-633= |
+| =elim= | a name or an application | — | — | No_elim, whatever the arguments | =tactics.ml:634= |
 | =by default= | either | the site becomes a delegation (=!m=, =m!=) | the same goal, marked a delegation | an argument: No_args | =tactics.ml:656-662= |
 | =idtac= | either | unchanged | the same goal | an argument: No_args | =tactics.ml:667-670= |
 | =next= / =prev= | — | — | focus to the next / previous goal, wrapping around | one goal: No_switch; none: Goal_exists false; an argument: No_args | =instructions.ml:222-250= |
@@ -233,8 +263,13 @@ refuses each with a message (DIVERGENCES, D-09, D-10).
 
 ** C.1 Lexer (=lexer.mll=)
 
-Names: =[a-zA-Z_][a-zA-Z0-9_']*= other than the keywords; a referent: =?= or =!= followed by a
-name. Comments =(* … *)= on one line. Keywords: =lj lk minimal full declare theorem antitheorem
+The command language (=lexer.mll:75-107=). A name is a letter followed by letters, digits and
+=_=, or the single character =_=, other than a keyword: =x_1= is a name, =x'= is a lexical error
+at ='=, and =_z= is the two names =_= and =z=. A referent is =?= or =!= followed by a letter,
+then letters, digits and =_= (=?_= is a lexical error). A comment is =(*=, then any characters but
+a newline, then =*)=; the longest match wins, so a comment runs to the last =*)= of its line.
+Examples: =adversarial/steps/07-names.fsp=. Names and referents in printed terms (C.3, C.4) are
+the same. Keywords: =lj lk minimal full declare theorem antitheorem
 deny next prev qed checkout export proof term natural language undo discard all quit help
 machine axiom cut elim idtac in focus contraction weaken by default moxia left right forall
 exists true false type bool coq pvs isabelle tacticals types terms formulae=. Symbols: =~ -> -
@@ -259,8 +294,11 @@ Fellowship prints in ASCII in machine payloads (=machine.ml:91=): =\= for λ, =;
 =~= 12; a quantifier is parenthesised when it is a strict subformula; an application prints
 =P x=, =P (f x)= (no brackets: the printed form is not the input form). Terms: =λx:A.t= with a
 body that is a subtraction introduction parenthesised; =e*t= with a left operand built with =*=
-or a first-order destructor parenthesised; =t*e= likewise; sites =?k=, =!k= (terms), =k?=, =k!=
-(contexts); commands =<t||e>=. The proof term and every proposition of a machine payload use
+or a first-order destructor parenthesised; =t*e= likewise; a co-abstraction =λx:A.e= whose body
+is built with =*= has the body parenthesised (=core.ml:654-658=); sites =?k=, =!k= (terms), =k?=,
+=k!= (contexts); commands =<t||e>=. Sorts: =->= without spaces, a left operand that is an arrow
+in parentheses, =(A->B)->C=, although the input groups sorts with brackets, =[A -> B] -> C=
+(=core.ml:116-126=). The proof term and every proposition of a machine payload use
 this printing; the kernel's printer reproduces it byte for byte (M2 tests it against the step
 traces), and the =proof-term-hash= of a payload is the MD5 of the printed term.
 
@@ -360,8 +398,19 @@ verdict accepted                       (accepted strict: no site left and qed st
                                         refused Outside_fragment: a command no AIDA step makes)
 site 1.1 delegation right : hyps  ; ccls th:P c ; vars  ; Q c->P c
 refused-step 4 Hyp_ccl_match `axiom x.` : x is neither in your hypothesis nor in your conclusion.
-sent-term …                            (a term the wrapper sent, and its explicit form, if any)
+sent-term …                            (a term the wrapper sent, in the wrapper's spelling)
+sent-term-kernel ;:alt1:C->~A.<?1:C->~A:alt1>
+sent-verdict accepted                  (or: refused CODE at step N, where the replay refused)
 #+end_example
+
+A term the wrapper sent (a type check, a registration) is kept in the wrapper's spelling and
+written in the kernel's syntax (=kernel/tools/kernel_syntax.py=: Fellowship's printing, commands
+=<t:P:e>= with the formulas the wrapper gave, no annotations on leaves or sites), with a verdict
+of its own: refused with the code of the first step Fellowship's replay refused, accepted
+otherwise. These are the corpus's terms for the checker's refusals (amendment 9; G1 review,
+condition 4); the certificate's own =verdict= is about the term Fellowship built.
+
+A line starting with =#= is a comment; readers skip it (for hand-written certificates).
 
 A listed divergence (DIVERGENCES, decided by the author) is marked in the certificate. Where the
 kernel refuses what Fellowship accepted, the verdict line is the kernel's and Fellowship's
@@ -384,9 +433,10 @@ then.
 The term is Fellowship's final term with every command written =<t:P:e>= (C.4): the root
 command's formula is the statement, a cut's formula the proposition of the goals it made, as
 Fellowship printed them. Removing the formulas gives Fellowship's printed term byte for byte;
-the tool writes no certificate otherwise. A site line gives the number, kind, side, the visible
-hypotheses and conclusions (most recent first), the first-order variables, and the proposition,
-printed as in C.3. A refused step leaves the term unchanged: it is listed with its code (Part D)
+the tool writes no certificate otherwise. A site line gives the number, the kind the term shows (an
+obligation =?m=/=m?= or a delegation =!m=/=m!=, which below a delegated goal can differ from the
+mark of the goal, Part B), the side, the visible hypotheses and conclusions (most recent first),
+the first-order variables (compared as a set), and the proposition, printed as in C.3. A refused step leaves the term unchanged: it is listed with its code (Part D)
 for the proof-state engine (M7), not for the checker. For a refusal of a term by the checker
 (M3 on), the verdict line will be =verdict refused CODE at PATH=, PATH being the sequence of
 child numbers from the root, children numbered in printing order. Beside the certificate, under
@@ -415,16 +465,27 @@ The reader turns text into an explicit term the checker can check; the checker n
 
 1. *Formulas of commands*, in this order: given in the term (=<t:P:e>=, or by the wrapper's
    enrichment, =core/comp/enrich.py=, =contr=); taken from the trace (the =cut (P) x= step that
-   made the command, =trace_to_cert.py=); synthesised from the term side (=x=: its proposition;
-   =μx:A.c=, =λx:A.t=: from the annotation; =e*t=: =A1 - A2= from its parts; first-order =λx:S.t=:
-   from its body; =_T_=: =true=; a site annotated in a tuple tree); synthesised from the context
-   side (=α=, =μ'x:A.c=, =t*e=, co-abstraction, =(x:S).e=, =_F_=: =false=, an annotated site).
-   =(u,t)= and
-   first-order =u*e= cannot be synthesised from. Otherwise: =cut_formula_unknown= with the path.
-2. *λ, =*= and pairs*: printed alike for the propositional and the first-order constructors. A
-   binder annotation that is a sort of =sign= (and not a proposition) makes =λ= first order; an
-   operand of =*= that is a first-order term of =sign= and Ξ makes =u*e=; a pair's first element
-   is always a first-order term (=core/ac/resolve.py= does the same in the wrapper).
+   made the command, =trace_to_cert.py=); a variable leaf on either side (=x= on the term side,
+   =α= on the context side: its proposition is the only one forced literally); synthesised from
+   the term side (=μx:A.c=: from the annotation; =λx:A.t=: from the annotation and its body;
+   =e*t=: =A1 - A2= from its parts; first-order =λx:S.t=: from its body; =_T_=: =true=; a site
+   annotated in a tuple tree); synthesised from the context side (=μ'x:A.c=, =t*e=,
+   co-abstraction, =(x:S).e=, =_F_=: =false=, an annotated site). =(u,t)= and first-order =u*e=
+   cannot be synthesised from. Otherwise: =cut_formula_unknown= with the path. Identity is literal
+   (A.3), so a synthesised formula is right only up to the names of its bound variables: in
+   =<\x:N.t::α>= with =α : forall z:N, P z= the term side would give =forall x:N, P x= and the leaf
+   would then be refused; the leaf comes first.
+2. *λ, =*= and pairs*: printed alike for the propositional and the first-order constructors.
+   The reader resolves them against the proposition at hand when it has one (the statement, a
+   command's formula, an annotation): =λ= against =->= is propositional and against =forall=
+   first order; =x*e= refuting =->= is propositional and refuting =forall= first order (likewise
+   =e*t= and =(u,t)=). By names only when no proposition is at hand: a binder annotation makes =λ=
+   first order when it parses as a sort expression whose names are all in =sign= and none of
+   sort =bool= (A.7's test, whatever those names are, D-05); an operand of =*= that is a
+   first-order term of =sign= and Ξ makes =u*e=. A name can be a theorem and a first-order symbol
+   at once (D-17), and Fellowship prints =c*e= for both readings, possibly in one term, so names
+   alone do not always decide. A pair's first element is always a first-order term
+   (=core/ac/resolve.py= does the same in the wrapper).
 3. =~A= becomes =A -> false=, =-A= becomes =true - A= (=core/ac/derived.py=): two spellings of one
    statement are one statement for the kernel.
 4. *Sorts of discourse referents*: as =core.ml:487-556= (A.6).

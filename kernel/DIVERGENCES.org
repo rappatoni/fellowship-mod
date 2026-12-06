@@ -79,6 +79,13 @@ Examples are cited as in =kernel/SPEC.org= (=SCRIPT:THEOREM= or =SCRIPT:LINE= of
 - Example: =census/11-crash.fsp= (recorded as an attempt whose last step ended the process).
 - Version 1: refused with a message (PLAN section 5); the only planned difference in what is
   accepted. The wrapper today loses the session; with the kernel it keeps it.
+- Related, no crash (G1 review 2.3.6): propositional symbols do not count as free names
+  (=core.ml:308-314=), so on =forall p:bool, forall q:N, p= the step =elim x.= substitutes
+  nothing: the substitution stops at the inner quantifier, under which =p= is "not free". The
+  goal is then =forall q:N, p= with =p= no longer bound and =x:bool= among the variables; a later
+  =cut (p) k.= is refused with Undefined (=adversarial/steps/08-bool-quantifier.fsp=). Copied
+  (decision 5): the kernel's substitution counts free names as Fellowship's does, and its goal
+  there is not a well-sorted proposition; nothing but a site can close it.
 - Question: none for version 1; for later, whether quantification over =bool= should be
   admitted at all.
 
@@ -95,11 +102,19 @@ Examples are cited as in =kernel/SPEC.org= (=SCRIPT:THEOREM= or =SCRIPT:LINE= of
 
 * D-09 Conjunction, disjunction and negation have no steps in the kernel
 - Fellowship has steps and constructors for =/\=, =\/= and =~= (=tactics.ml:411-512=); AIDA's
-  fragment uses none of them (decision 9). =~A= and =-A= are read as =A -> false= and
-  =true - A=.
-- Example: =rules/08-outside.fsp:x1=, =:x2= (accepted by Fellowship).
-- Version 1: refused with a message; conjunctions and disjunctions remain propositions that can
-  be declared and closed by a variable (=rules/08-outside.fsp:o1=-=o3=).
+  fragment uses none of them (decision 9).
+- Conjunction and disjunction: the kernel refuses Fellowship's steps for them with a message;
+  they remain propositions that can be declared and closed by a variable
+  (=rules/08-outside.fsp:o1=-=o3=; Fellowship's steps: =:x1=, =:x2=).
+- Negation (G1 review 2.5): the kernel has no goal written with =~=, because the reader
+  replaces =~A= by =A -> false= and =-A= by =true - A= (SPEC F.3). This is a difference in what
+  is accepted, not a refused step: (a) Fellowship treats =~A= and =A -> false= as two
+  propositions, so =axiom= between them is refused (D-01), where the kernel sees one; (b) at a
+  goal written =~A=, =elim x.= is in the kernel the implication step (=λx:A.?m.1=, goal =false=),
+  in Fellowship its own negation step (another term, with new names =H1=, …). The wrapper has
+  replaced =~= before sending since =b43d5f4=, so nothing the wrapper sends changes; the
+  difference concerns direct input only.
+- Version 1: as described (decision 9).
 
 * D-10 Steps not ported
 - Fellowship has =focus=, =elim … in=, =contraction=, =weaken=, the =;= tacticals, =undo=,
@@ -113,8 +128,13 @@ Examples are cited as in =kernel/SPEC.org= (=SCRIPT:THEOREM= or =SCRIPT:LINE= of
 - Fellowship: =axiom x= at a goal on the left looks only at the conclusions; =moxia x= looks at
   the conclusions, then at the denials (=tactics.ml:261-262=, =:284-291=). On the right, =axiom=
   looks at the hypotheses, then the theorems. Without a name, =axiom= searches neither theorems
-  nor denials (=:709-724=); =moxia= searches the denials in alphabetical order of their names
-  (=:298-316=).
+  nor denials (=:709-724=); =moxia= searches the denials in OCaml's string order of their names
+  (byte order, upper case before lower case; =:298-316=).
+- A conclusion named like a denial hides the denial (as D-04 for hypotheses and theorems), also
+  for =moxia= without a name: it picks the denial by its proposition, then looks it up by its
+  name again (=:309-315=), finds the conclusion of that name, and refuses with Not_trivial,
+  although a denial of the goal exists; a second denial of it under another name is not tried
+  (G1 review 2.3.5; =adversarial/steps/05-hidden-denial.fsp=).
 - Example: =rules/01-identity.fsp:r1=, =:r2=, =:t4=, =:u3=.
 - Version 1: copied.
 - Question: should one step close a goal from either side with any visible variable or
@@ -194,11 +214,39 @@ Examples are cited as in =kernel/SPEC.org= (=SCRIPT:THEOREM= or =SCRIPT:LINE= of
   variable just bound. Sound in Fellowship (a proof leaf is never a first-order variable); a
   trap for a reader that resolves names without their category, and for an export that prints
   the binder and the leaf in one namespace (Rocq's =fun ax : N => ax=).
+- A name can be a theorem and a first-order symbol at once in another way too: =declare c : N.=
+  and =declare c : (A).= are both accepted (A.7 has no test between =sign= and =thms=).
+  Fellowship prints =c*e= for both readings, the first-order application =u*e= and the
+  propositional =t*e=, and both can occur in one term (G1 review 2.6.3).
 - Example: =rules/06-quantifiers.fsp:q13=.
 - Version 1: copied; the checker resolves a proof leaf among the hypotheses and theorems only
-  (SPEC A.4, row =x=).
+  (SPEC A.4, row =x=), and the reader resolves =*= and =λ= against the proposition at hand when
+  it has one, by names only otherwise (SPEC F.2).
 - Question: should a first-order binder be refused when it takes the name of a theorem or a
   denial?
+
+* D-18 A logic switch inside a proof abandons the proof
+- Fellowship: a logic switch after the first instruction is refused with the too-late note, and
+  =instructions.ml:120= answers with the idle state whatever the state was. While a theorem is
+  open, the theorem is thereby abandoned without a message: the next step finds no goal ("Where
+  is the goal ?"), =qed= answers "Quid erat demonstrandum?", and a new theorem can be opened and
+  registered (G1 review 2.3.1).
+- Example: =adversarial/steps/01-late-logic-switch.fsp=.
+- Version 1: copied until the author decides (the review's condition 1).
+- Question: should a refused logic switch keep the open proof?
+
+* D-19 Steps at a delegated goal make obligations in the term
+- Fellowship: the goals a step makes keep the mark of the goal they are made from, so below a
+  goal marked by =by default= every new goal is marked a delegation; but the fragment put into
+  the term has obligation sites (=\x:A.?1.1=, =tactics.ml:373-374= and the like). The payload
+  shows delegations, the term obligations (G1 review 2.3.3).
+- Example: =adversarial/steps/03-delegated-goal-children.fsp= (in =lk= and =lj=).
+- Version 1: copied until the author decides. The checker reports the kind the term shows; the
+  proof-state engine copies Fellowship's mark; certificates' =site= lines carry the term's kind
+  (SPEC Part B, E.1; amendment 10).
+- Question, about AIDA rather than Fellowship: what should a step at a delegated site mean? Is
+  the delegation (the onus handed to the other side) inherited by the parts of the argument
+  made there, or does working at the site take the onus back?
 
 * Defects of the reference outside the calculus
 Recorded here so they are not copied into the kernel's interface by accident.
