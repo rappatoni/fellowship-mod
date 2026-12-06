@@ -6,7 +6,7 @@ PIP := $(VENV)/bin/pip
 ADF_BDD_VERSION := 0.3.0
 ADF_BDD := $(VENV)/bin/adf-bdd
 
-.PHONY: venv install reset-venv cli test test-all test-perf test-tm lint format typecheck binlink clean adf-bdd fsp kernel-corpus kernel-reader
+.PHONY: venv install reset-venv cli test test-all test-perf test-tm lint format typecheck binlink clean adf-bdd fsp kernel-corpus kernel-reader kernel-check
 
 # Create the venv only if none exists: re-running `python3 -m venv` over a
 # venv made by a different interpreter (e.g. uv's 3.12 vs Homebrew's 3.14)
@@ -111,6 +111,13 @@ kernel-reader:
 	$(PY) kernel/tools/m2_checks.py $(KERNEL_BIN) subst $(KERNEL_TRACES)
 	$(PY) kernel/tools/m2_checks.py $(KERNEL_BIN) sorts $(KERNEL_TRACES) $(KERNEL_TOPLEVEL)
 	$(PY) kernel/tools/m2_checks.py $(KERNEL_BIN) probe --generated 5000
+
+# M3 checker against the committed certificates. check_corpus.py also accepts the full corpus.
+kernel-check:
+	cd kernel && cargo clippy --workspace --all-targets -- -D warnings && cargo test -q && cargo build --release -q
+	$(KERNEL_BIN) check kernel/tests/adversarial/terms/*.cert
+	$(PY) kernel/tools/check_corpus.py $(KERNEL_BIN) kernel/corpus --log kernel/target/m3-corpus.log
+	$(PY) kernel/tools/m3_properties.py $(KERNEL_BIN)
 
 lint: install
 	$(VENV)/bin/ruff check core pres wrap tests

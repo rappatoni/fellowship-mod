@@ -10,6 +10,7 @@ declare N : type.
 declare R : N -> N -> bool.
 declare a, b : N.
 (* divergence D-16: kernel goals differ from step 2 *)
+(* term-site-prop 1.1.1 forall a2:N,R a2 a *)
 (* expect: accepted *)
 antitheorem u : (forall c:N, forall a,a2:N, R [a] [c]).
 (* expect: accepted *)

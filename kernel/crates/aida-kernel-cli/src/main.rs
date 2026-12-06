@@ -180,7 +180,40 @@ fn script_line(st: &mut Store, sc: &mut Script, line: &str) -> String {
     }
 }
 
+fn certificates(args: &[String]) -> Result<(), String> {
+    use aida_elab::root::Origin;
+    let mut files = args.iter().peekable();
+    let origin =
+        if files.next_if(|x| x.as_str() == "--recorded").is_some() { Origin::Fellowship } else { Origin::Caller };
+    if files.peek().is_none() {
+        return Err("usage: aida-kernel check [--recorded] FILE.cert ...".into());
+    }
+    let mut failed = 0;
+    for file in files {
+        let result = std::fs::read_to_string(file)
+            .map_err(|e| e.to_string())
+            .and_then(|text| aida_elab::cert::check_certificate(&text, origin));
+        match result {
+            Ok(msg) => println!("{file}: {msg}"),
+            Err(why) => {
+                failed += 1;
+                eprintln!("{file}: FAIL {why}");
+            }
+        }
+    }
+    if failed == 0 {
+        Ok(())
+    } else {
+        Err(format!("{failed} certificate(s) failed"))
+    }
+}
+
 fn run(args: &[String]) -> Result<(), String> {
+    if let Some((op, rest)) = args.split_first() {
+        if op == "check" {
+            return certificates(rest);
+        }
+    }
     let stdin = io::stdin();
     let stdout = io::stdout();
     let mut out = io::BufWriter::new(stdout.lock());

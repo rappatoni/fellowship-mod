@@ -24,4 +24,26 @@ pub enum Error {
     ReferentKind(Name, SortId),
     // -- names --
     NameClash(Vec<Name>),
+    // -- the checker (SPEC A.4, A.5; Part D) --
+    /// a leaf names no visible hypothesis (conclusion) nor theorem (denial)
+    HypCclMatch(Name),
+    /// a leaf's proposition is not the one at hand
+    NotTrivial,
+    /// a first-order binder named `_` (amendment 7, D-15)
+    AffineFirstOrderBinder,
+    /// a cut binder or leaf `_` while `_` is declared (D-06)
+    AffineInContextBug,
+    /// `_F_` in minimal logic
+    MinimalUndef,
+    /// a witness of another sort
+    TypeMismatch(TermId, SortId, SortId),
+    /// the kernel's own: a constructor that neither proves nor refutes the
+    /// proposition at hand (λ against no implication, ...)
+    ConstructorMismatch,
+    OutsideFragment,
+    CutFormulaUnknown,
+    InvalidStatementWrapper,
+    /// the kernel's own: a binder's annotation is not the proposition (up to
+    /// bound names) or the sort the rule needs
+    AnnotationMismatch,
 }

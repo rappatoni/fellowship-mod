@@ -48,6 +48,7 @@ def test_the_formulas_of_the_statement_and_of_a_cut_are_written_in():
 
 def test_the_certificate_lists_sites_and_refused_steps():
     text = trace_to_cert.certificate(HEADER, STEPS, ELIM)
+    assert "term-origin fellowship\n" in text
     assert "verdict accepted\n" in text
     assert "site 1.1 delegation right : hyps  ; ccls th:A ; vars  ; B->A" in text
     assert "refused-step 4 Hyp_ccl_match `axiom y.`" in text
@@ -58,6 +59,33 @@ def test_a_command_of_no_aida_step_has_no_formula():
     header = dict(HEADER, opened=state(";:thesis:A.<?1||thesis>", [goal("1", "rhs", "A")]))
     term, _, unknown = trace_to_cert.explicit_term(header, [{"command": "elim h.", "state": pair}], pair)
     assert term == ";:thesis:A.<;:th:A.<?1.1::1.2?>:A:thesis>" and unknown == 1
+
+
+@pytest.mark.parametrize(("prop", "kind"), [
+    (r"A/\B", "conjunction"), (r"A\/B/\C", "disjunction"),
+    (r"A->B/\C", None), (r"A/\B-C", None), (r"forall x:N,A/\B", None),
+])
+def test_fragment_uses_the_connective_of_the_eliminated_goal(prop, kind):
+    opened = state("", [goal("1", "rhs", prop)])
+    header = dict(HEADER, opened=opened)
+    steps = [{"command": "elim.", "state": dict(opened, errors=["refused"])},
+             {"command": "elim.", "state": dict(opened, mode="success")}]
+    assert trace_to_cert.outside_elimination(header, steps) == (
+        f"fragment outside {kind} at step 2" if kind else None)
+    assert trace_to_cert.outside_elimination(header, [{"command": "axiom ax.", "state": opened}]) is None
+
+
+def test_term_expectations_belong_to_their_divergent_statement(tmp_path):
+    script = tmp_path / "marked.fsp"
+    script.write_text("(* divergence D-16: kernel refuses at step 6 with Not_trivial *)\n"
+                      "(* term-verdict refused AnnotationMismatch at 1.1.1 *)\n"
+                      "theorem bad : (A).\n"
+                      "(* divergence D-18: kernel goals differ from step 1 *)\n"
+                      "antitheorem next : (B).\n")
+    assert trace_to_cert.divergences(script) == {
+        "bad": ("D-16", 6, "Not_trivial", ("term-verdict refused AnnotationMismatch at 1.1.1",)),
+        "next": ("D-18", 1, None, ()),
+    }
 
 
 def test_a_change_outside_the_focused_site_is_refused():

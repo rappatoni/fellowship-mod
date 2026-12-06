@@ -4,7 +4,7 @@ Work in progress on branch `kernel-rewrite` (worktree `../fellowship-mod-kernel`
 following `PLAN.md` (AI-written plan, Claude Fable 5.2, 2026-12-06) one milestone at a
 time; each gate is reviewed in `reviews/G<n>-review.md` before work continues.
 
-What is here so far (M0, M1, M2):
+What is here so far (M0 through M3):
 
 - `PLAN.md` — the plan; section 15 holds the amendments of the gate reviews.
 - `SPEC.org` — the calculus the kernel checks, read off Fellowship's OCaml (M1).
@@ -56,7 +56,7 @@ What is here so far (M0, M1, M2):
 - `Cargo.toml`, `crates/` — the kernel (Rust, GPL-3.0-only, written from SPEC.org):
   - `aida-kernel`, the checker: interned names, sorts, first-order terms and propositions,
     Fellowship's substitution and the instance of a quantifier (amendment 7), sort
-    inference, the environment's declarations (M2; the rules come in M3). Only `std`; no
+    inference, the environment's declarations, and the explicit proof and refutation rules (SPEC A.3–A.6). Only `std`; no
     `unsafe`, no `unwrap`, `expect`, `panic` or indexing (clippy denies them);
   - `aida-elab`, the reader: lexer and parsers of Fellowship's command language and of
     printed propositions, sorts, terms and proof terms (Fellowship's `<t||e>` and the
@@ -66,6 +66,14 @@ What is here so far (M0, M1, M2):
     (`parse`, `print`, `subst`, `inst`, `script`; see its source).
   `make kernel-reader` runs the Rust tests and lints and the comparisons on the committed
   corpus; `fuzz/` holds the `cargo fuzz` target `read_print` (run on the Mac Mini, nightly).
+- `aida-kernel check FILE.cert ...` checks term verdicts, sites and sent terms. New recordings
+  identify the Fellowship statement wrapper with `term-origin fellowship`. For an older
+  recorded certificate use `check --recorded`. Sent terms always use caller origin.
+  `make kernel-check` runs the Rust tests and lint, the adversarial certificates, the
+  committed corpus, and strict proofs paired with their dual refutations.
+  `tools/check_corpus.py` also handles a full corpus. `tools/diff_fuzz.py` compares generated
+  terms with the pinned Fellowship. `tools/check_growth.py` replays each chain in Fellowship
+  before timing the `check_chain` release example.
 - `corpus/` — the committed subset of the golden corpus (at most 5 MB).
   `make kernel-corpus` regenerates the whole corpus in `corpus-full/` (not tracked)
   and the subset from it.

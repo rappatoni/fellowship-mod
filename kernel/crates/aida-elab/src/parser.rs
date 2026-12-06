@@ -525,6 +525,17 @@ impl<'s> Parser<'s> {
                 Ok(U::FalseElim)
             }
             Some(Tok::Referent(_)) => Ok(U::Fo(self.foterm()?)),
+            Some(Tok::Name(label))
+                if crate::syntax::site_label(&label) && matches!(self.peek_at(1), Some(Tok::Question | Tok::Bang)) =>
+            {
+                self.pos += 1;
+                if self.eat(&Tok::Question) {
+                    Ok(U::Laog(label))
+                } else {
+                    self.expect(&Tok::Bang, "!")?;
+                    Ok(U::Geled(label))
+                }
+            }
             Some(Tok::Name(_)) => {
                 let save = self.pos;
                 let n = self.ident()?;
@@ -587,10 +598,27 @@ impl<'s> Parser<'s> {
             U::Leaf(n) => Term::Leaf(n),
             U::Pair(fo, t) => Term::Pair(fo, Box::new(self.classify_term(*t)?)),
             U::Group(inner) => self.classify_term(*inner)?,
-            U::MuTilde(..) | U::Laog(_) | U::Geled(_) | U::FalseElim | U::Fo(_) | U::Destruct(..) => {
+            U::Fo(t) => {
+                if let Some(site) = crate::syntax::labelled_site(self.st, t)? {
+                    return Ok(site);
+                }
+                if self.is_injection(t)? {
+                    return Err(Error::OutsideFragment.into());
+                }
+                return self.fail("a proof, found a first-order term");
+            }
+            U::MuTilde(..) | U::Laog(_) | U::Geled(_) | U::FalseElim | U::Destruct(..) => {
                 return self.fail("a proof, found a refutation or a first-order term");
             }
         })
+    }
+
+    // In a proof slot L(t) and R(t) are disjunction injections. In a first-order
+    // slot those same letters remain ordinary function names.
+    fn is_injection(&self, t: TermId) -> R<bool> {
+        let FoTerm::App(head, _) = self.st.term_node(t)? else { return Ok(false) };
+        let FoTerm::Sym(n) = self.st.term_node(*head)? else { return Ok(false) };
+        Ok(matches!(self.st.text(*n)?, "L" | "R"))
     }
 
     /// A co-abstraction whose body ends in a destructor, read in a proof

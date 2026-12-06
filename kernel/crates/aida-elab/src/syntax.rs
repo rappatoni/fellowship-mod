@@ -8,6 +8,23 @@
 
 use aida_kernel::{Name, PropId, SortId, TermId};
 
+/// Labels used in evaluated normal forms (core/ac/syntax.py, SITE_LABELS).
+pub(crate) fn site_label(text: &str) -> bool {
+    matches!(text, "IN" | "OUT" | "UNDEC")
+}
+
+pub(crate) fn labelled_site(st: &aida_kernel::Store, t: TermId) -> Result<Option<Term>, aida_kernel::Error> {
+    let aida_kernel::FoTerm::Sym(n) = st.term_node(t)? else { return Ok(None) };
+    let name = st.text(*n)?;
+    if let Some(label) = name.strip_prefix('?').filter(|s| site_label(s)) {
+        return Ok(Some(Term::Goal(label.into())));
+    }
+    if let Some(label) = name.strip_prefix('!').filter(|s| site_label(s)) {
+        return Ok(Some(Term::Deleg(label.into())));
+    }
+    Ok(None)
+}
+
 /// A binder's annotation: a proposition, or a sort where it does not read
 /// as one (`type`, `bool`).
 #[derive(Clone, PartialEq, Eq, Debug)]

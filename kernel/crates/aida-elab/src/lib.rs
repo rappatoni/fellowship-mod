@@ -7,14 +7,17 @@
 //! output always goes to the checker (aida-kernel).
 #![forbid(unsafe_code)]
 
+pub mod cert;
 pub mod commands;
 pub mod derived;
 pub mod dump;
+pub mod elaborate;
 pub mod lexer;
 pub mod messages;
 pub mod parser;
 pub mod print;
 pub mod referents;
+pub mod root;
 pub mod syntax;
 
 pub use commands::{parse_command, Arg, FCommand};

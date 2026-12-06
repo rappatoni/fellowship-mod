@@ -1,0 +1,12 @@
+(* A recorded wrapper and a global used by its body may both be named thesis. *)
+lk.
+declare A : bool.
+deny thesis : (A).
+theorem from_denial : (A -> false).
+elim h.
+cut (A) _.
+axiom h.
+(* expect: accepted *)
+moxia thesis.
+(* expect: accepted *)
+qed.

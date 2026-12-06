@@ -171,8 +171,9 @@ No rule decomposes =true= on the left or =false= on the right (=tactics.ml:631-6
   likewise (=instructions.ml:185-209=).
 - Fellowship's term of a theorem is =μthesis:P.<t‖thesis>=; of an antitheorem
   =μ'thesis:P.<thesis‖e>= (=instructions.ml:198-200=). =thesis= is not added to Γ or Δ (the first
-  goal has none, =core.ml:771=), so it cannot occur in =t= or =e=. The reader peels this wrapper
-  (Part F.5); the checker sees =t= or =e=.
+  goal has none, =core.ml:771=). A body can still use a global theorem or denial named
+  =thesis=. For a term rebuilt by Fellowship the reader verifies and peels the statement
+  wrapper (F.5), then checks the body in the empty local scopes.
 - R: the referents given (=[?x:S, ?y]=) or, if none are given, those of =P= in order of first
   occurrence (left to right); a sort left out is inferred from the uses in =P=
   (=core.ml:464-556=). Errors are reported as referent errors (Part D), the first met:
@@ -360,6 +361,10 @@ Fellowship's own printing =<t||e>= stays what it is in payloads and step traces 
 reader reads it as =<t::e>=. (Proposed here for the author to confirm: the kernel's printer has
 a mode that reproduces Fellowship's printing, for the comparisons of M2 and M7.)
 
+In a sent term a site can also have its evaluated label =IN=, =OUT=, or =UNDEC=
+(=core/ac/syntax.py=). A first-order witness with the same spelling is resolved from the
+expected quantifier. The words remain available as ordinary names elsewhere.
+
 The kernel's syntax parenthesises the shape of C.3 that has two readings,
 =(λy:A.(x:S).a*b)*t=, and reads a text in which it is left bare as follows: the destructor's
 body is shortened until a refutation stands on the left of =*= and a proof on its right; of
@@ -410,6 +415,10 @@ stays idle) is part of the behaviour copied.
 | Referent_sort / Referent_conflict / Referent_unlisted / Referent_kind | =The sort of the referent %s cannot be inferred: give it, as in [%s:SORT].= / =The referent %s is used with the sort %s and with the sort %s.= / =The referent %s is missing from the theorem's referent environment.= / =The referent %s has the sort %s: a referent stands for an individual or a function, not a proposition or a sort.= | note | wording =core.ml:401-408=; raised at =instructions.ml:187= |
 | Parse error | =Line %d, character %d:= then =Parse error: syntactical analysis.= or =Parse error: %s= (the lexeme); in human mode a lexical error reads =Syntax error: %s= | error, no state change | =main.ml:80-85=, =:102= |
 | Affine_first_order_binder | none: Fellowship accepts (D-15); proposed =A first-order variable cannot be named _.= | error | the kernel only (amendment 7) |
+| ConstructorMismatch | This constructor neither proves nor refutes the proposition at hand. | error | kernel only, A.4–5 |
+| AnnotationMismatch | The binder's annotation is not the proposition at hand. | error | kernel only, A.4–5 (also a wrong binder sort) |
+| cut_formula_unknown | The command's formula cannot be inferred. | error | reader, F.1 |
+| Invalid_statement_wrapper | The recorded wrapper does not match the statement. | error | reader, F.5 |
 | Affine_in_context_bug | =Internal bug: affine binder '_' leaked into the usable context.= | error | =tactics.ml:164= (reachable: D-06) |
 | (crash) | the process ends | — | =core.ml:334= (D-07) |
 
@@ -458,6 +467,15 @@ of its own: refused with the code of the first step Fellowship's replay refused,
 otherwise. These are the corpus's terms for the checker's refusals (amendment 9; G1 review,
 condition 4); the certificate's own =verdict= is about the term Fellowship built.
 
+A successful Fellowship elimination of a conjunction or disjunction is recorded as
+=fragment outside conjunction at step N= or =fragment outside disjunction at step N=.
+The reference verdict is retained. The kernel reader must refuse that constructor with
+=Outside_fragment=. A conjunction or disjunction used through an axiom remains in the fragment.
+
+=term-origin fellowship= marks a statement term rebuilt from a Fellowship trace. A hand-written
+term defaults to caller origin. A replay of an older recording can supply the known origin
+explicitly. This field applies only to =term=. Every =sent-term-kernel= has caller origin.
+
 A line starting with =#= is a comment; readers skip it (for hand-written certificates).
 
 A listed divergence (DIVERGENCES, decided by the author) is marked in the certificate. Where the
@@ -487,7 +505,12 @@ mark of the goal, Part B), the side, the visible hypotheses and conclusions (mos
 the first-order variables (compared as a set), and the proposition, printed as in C.3. A refused step leaves the term unchanged: it is listed with its code (Part D)
 for the proof-state engine (M7), not for the checker. For a refusal of a term by the checker
 (M3 on), the verdict line will be =verdict refused CODE at PATH=, PATH being the sequence of
-child numbers from the root, children numbered in printing order. Beside the certificate, under
+child numbers from the root, starting at 1, in printed order. A proof and refutation in a
+command have numbers 1 and 2. First-order operands and annotations do not count as children.
+When a listed divergence changes a reference term's annotations, =term-verdict refused CODE at PATH=
+adds the explicit term's independently checked refusal while the =verdict ... at step N= line keeps
+the prediction for the step engine. Likewise =term-site-prop ID P= gives the precise kernel goal at
+a listed divergence. Every other site field and proposition must still agree. Beside the certificate, under
 the same id: the Fellowship script =certs/ID.fsp= and the step trace =traces/ID.jsonl= (E.3).
 
 ** E.2 Tuple trees (the Python binding)
@@ -537,5 +560,11 @@ The reader turns text into an explicit term the checker can check; the checker n
 3. =~A= becomes =A -> false=, =-A= becomes =true - A= (=core/ac/derived.py=): two spellings of one
    statement are one statement for the kernel.
 4. *Sorts of discourse referents*: as =core.ml:487-556= (A.6).
-5. *The root wrapper*: =μx:P.<t‖x>= with =x= not free in =t= is peeled to =t=; =μ'x:P.<x‖e>= to
-   =e= (=core/ac/instructions.py:36-45= does the same for the replay).
+5. *The root wrapper* (author's decision at M3). For a statement term rebuilt by Fellowship,
+   verify the side, the binder =thesis=, its return leaf and the statement formula in both
+   annotations. Peel this single wrapper even if the body uses a global named =thesis=.
+   Check the proof at path =1= or the refutation at path =2= with empty local scopes (A.6).
+   For a caller-supplied term, including =sent-term-kernel=, peel =μx:P.<t:P:x>= only when
+   the conclusion variable =x= is not free in =t=. Dually peel =μ'x:P.<x:P:e>= when the
+   hypothesis variable =x= is not free in =e=. Otherwise the outer constructor is a cut.
+   The reader always passes the retained body through the checker.

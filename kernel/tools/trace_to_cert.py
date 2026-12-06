@@ -92,18 +92,20 @@ _STATEMENT = re.compile(r"^(?:anti)?theorem\s+([^\s:]+)\s*:")
 
 
 def divergences(script: Path) -> dict:
-    """theorem name -> (D-id, step, code) or (D-id, step, None), from the
-    directive before the theorem."""
-    out, pending = {}, None
+    """Map each marked theorem to its divergence, replay step, code and term checks."""
+    out, pending, term_checks = {}, None, []
     for line in script.read_text(encoding="utf-8").splitlines():
         m = _DIVERGENCE.search(line)
         if m:
             pending = (m.group(1), int(m.group(2) or m.group(4)), m.group(3))
             continue
+        check = re.fullmatch(r"\(\* (term-verdict|term-site-prop) (.*?) \*\)", line.strip())
+        if check and pending:
+            term_checks.append(f"{check[1]} {check[2]}")
         t = _STATEMENT.match(line)
         if t and pending:
-            out[t.group(1)] = pending
-            pending = None
+            out[t.group(1)] = (*pending, tuple(term_checks))
+            pending, term_checks = None, []
     return out
 
 
@@ -285,26 +287,62 @@ def sequent(entries):
     return ", ".join(out)
 
 
+def outside_elimination(header, steps):
+    """The first successful elim of a conjunction/disjunction, including in compact traces.
+
+    Fellowship parenthesises quantifiers in strict subformulas (SPEC C.3).
+    On the focused printed goal the loosest top-level operator is principal.
+    Merely mentioning a conjunction or disjunction does not use its proof rules.
+    """
+    before = header.get("opened") or {}
+    for number, step in enumerate(steps, 1):
+        after = step["state"]
+        if (re.match(r"^elim(?:\s|\.)", step["command"]) and not after.get("errors")
+                and after.get("mode") in {"subgoals", "success"}):
+            site = focused(before)
+            if site:
+                prop = site["prop"]
+                if ("/\\" in prop or "\\/" in prop) and not re.match(r"^(forall|exists)\b", prop):
+                    ops, depth = set(), 0
+                    for token in re.findall(r"->|/\\|\\/|-|[()]", prop):
+                        if token == "(":
+                            depth += 1
+                        elif token == ")":
+                            depth -= 1
+                        elif depth == 0:
+                            ops.add(token)
+                    if ops and not ops.intersection({"-", "->"}):
+                        kind = "disjunction" if "\\/" in ops else "conjunction"
+                        return f"fragment outside {kind} at step {number}"
+        before = after
+    return None
+
+
 def certificate(header, steps, final, sources=()):
     term, fellowship, unknown = explicit_term(header, steps, final)
     divergence = divergence_of(header, sources)
     logic = header["logic"]
     lines = ["aida-certificate 1", f"id {header['id']}",
              f"logic {'lj' if logic['lj'] else 'lk'} {'minimal' if logic['minimal'] else 'full'}",
-             *header["env"], f"statement {header['statement']}", f"side {header['side']}", f"term {term}"]
+             *header["env"], f"statement {header['statement']}", f"side {header['side']}", "term-origin fellowship", f"term {term}"]
     sites = goals(final) if final else []
     proved = header.get("end") == "qed"
     fellowship_verdict = "accepted" + (" strict" if proved and not sites else "")
     if unknown:
         lines.append(f"verdict refused Outside_fragment ({unknown} command(s) of no AIDA step)")
     elif divergence and divergence[2]:
-        d_id, step, code = divergence
+        d_id, step, code, _ = divergence
         lines.append(f"verdict refused {code} at step {step}")
         lines.append(f"divergence {d_id} fellowship {fellowship_verdict}")
     else:
         lines.append(f"verdict {fellowship_verdict}")
         if divergence:
             lines.append(f"divergence {divergence[0]} goals differ from step {divergence[1]}")
+    outside = outside_elimination(header, steps)
+    if outside and not unknown:
+        lines.append(outside)
+    if divergence:
+        lines.extend(divergence[3])
     for s in sites:
         mark = "obligation" if s["kind"] == "goal" else "delegation"
         kind = term_kind(fellowship, s["meta"], s["side"]) or mark

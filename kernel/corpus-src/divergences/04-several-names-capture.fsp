@@ -9,6 +9,7 @@ declare N : type.
 declare R : N -> N -> bool.
 declare ax : (forall z:N, R [z] [z]).
 (* divergence D-16: kernel refuses at step 6 with Not_trivial *)
+(* term-verdict refused AnnotationMismatch at 1.1.1 *)
 (* expect: accepted *)
 theorem bad2 : (forall a,x:N, R [a] [x]).
 (* expect: accepted *)

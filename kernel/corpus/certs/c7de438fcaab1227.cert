@@ -11,3 +11,4 @@ statement theorem x1 : (A -> B -> A /\ B).
 side proof
 term ;:thesis:A->B->A/\B.<\a:A.\b:B.(a,b):A->B->A/\B:thesis>
 verdict accepted strict
+fragment outside conjunction at step 3

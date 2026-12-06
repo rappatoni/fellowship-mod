@@ -12,3 +12,4 @@ statement theorem x2 : (A -> A \/ B).
 side proof
 term ;:thesis:A->A\/B.<\a:A.L(a):A->A\/B:thesis>
 verdict accepted strict
+fragment outside disjunction at step 2

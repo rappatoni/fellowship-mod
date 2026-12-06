@@ -59,6 +59,24 @@ pub fn wording(st: &Store, e: &Error) -> Result<String, Error> {
             st.text(*n)?,
             sort(st, *s)?
         ),
+        Error::HypCclMatch(n) => format!("{} is neither in your hypothesis nor in your conclusion.", st.text(*n)?),
+        Error::NotTrivial => "This is not trivial. Work some more.".to_owned(),
+        Error::AffineFirstOrderBinder => "A first-order variable cannot be named _.".to_owned(),
+        Error::AffineInContextBug => "Internal bug: affine binder '_' leaked into the usable context.".to_owned(),
+        Error::MinimalUndef => "Nothing to do in minimal logic.".to_owned(),
+        Error::TypeMismatch(t, s, s2) => format!(
+            "Term {} of type {} does not match the type {}.",
+            term(st, *t)?,
+            sort(st, *s)?,
+            sort(st, *s2)?
+        ),
+        Error::OutsideFragment => "This proof constructor is outside AIDA's fragment.".to_owned(),
+        Error::CutFormulaUnknown => "The command's formula cannot be inferred.".to_owned(),
+        Error::InvalidStatementWrapper => "The recorded wrapper does not match the statement.".to_owned(),
+        Error::ConstructorMismatch => {
+            "This constructor neither proves nor refutes the proposition at hand.".to_owned()
+        }
+        Error::AnnotationMismatch => "The binder's annotation is not the proposition at hand.".to_owned(),
         Error::NameClash(names) => match names.as_slice() {
             [one] => format!("A symbol named {} is already defined. Be more imaginative !", st.text(*one)?),
             many => {
