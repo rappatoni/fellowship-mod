@@ -202,6 +202,33 @@ def test_debates(svc):
     assert done.value.finished and svc.evaluate("d").nf_class == "value"
 
 
+
+def test_a_debate_is_type_checked_once_per_state(svc, monkeypatch):
+    """aida-debate-typecheck-cache: evaluate, graph and term on the same
+    state of a debate share one replay; a new move or a new declaration
+    checks again.  An extension takes the same path in its own session."""
+    import core.dc.typecheck
+    replays, check = [], core.dc.typecheck.typecheck
+    monkeypatch.setattr(core.dc.typecheck, "typecheck",
+                        lambda *a, **k: (replays.append(a[2]), check(*a, **k))[1])
+    svc.start_debate("d", "Flies", "pro", "closed")
+    svc.move("tweety")
+    svc.move("penguin", "rebut", "tweety")
+    svc.graph("d", labels=True)                            # while it is recorded
+    svc.graph("d")
+    assert replays == ["d"]
+    svc.move("photo", "undermine", "penguin")
+    svc.close_debate()
+    svc.evaluate("d")
+    svc.graph("d", labels=True)
+    svc.term("d")
+    assert svc.evaluate("d", mode="credulous", semantics="preferred").nf_class == "value"
+    assert replays == ["d", "d"]
+    svc.command("declare Wings : bool.")                   # a new revision
+    svc.graph("d")
+    assert replays == ["d", "d", "d"]
+
+
 def test_settings_and_documents(svc):
     assert svc.set_typecheck("off").message == "off" and svc.session.typecheck_enabled is False
     svc.set_typecheck("on")

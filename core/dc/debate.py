@@ -86,6 +86,9 @@ class Debate:
     finished: bool = False
     #: cache: (document revision, number of moves) -> term
     _term: tuple = field(default=None, repr=False, compare=False)
+    #: the cached term (``_term``) that passed the type check, so a query on
+    #: the same state does not replay it again (aida-debate-typecheck-cache)
+    _checked: object = field(default=None, repr=False, compare=False)
     labelled_nf: object = field(default=None, repr=False, compare=False)
     labelled_nf_revision: object = field(default=None, repr=False, compare=False)
     #: caches for the commands on an argument while the debate is recorded

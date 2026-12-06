@@ -12683,6 +12683,97 @@ trip, or skip the comparison when the replay itself succeeded and the
 debugging diff is not wanted.
 
 
+** DONE Keep a debate's type-checked term across queries, as a registered debate does
+CLOSED: [2026-12-06 Sun]
+:PROPERTIES:
+:ID:             aida-debate-typecheck-cache
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         yes
+:EISENHOWER:     Q1
+:ICK:            2
+:EFFORT:         4:00
+:DEFERRALS:      0
+:OUTCOME:        A debate (an extension in particular) is compiled and type-checked once per state; evaluate, graph, term and render on the same state reuse it, so a second query costs what a registered debate's does.
+:VERIFY:         In the measurement below, the second round of evaluate, graph, term and render on =pruefung= takes well under a second each; the suite passes.
+:END:
+
+Requested by the author on 2026-12-06, from the DIREGA demonstrator
+(explanations-ui, =src/explanations_ui/pruefung.py=; the request is
+explanations-ui's docs/aida-request-extension-typecheck-cache.org, with
+the profile and the reproduction =scripts/profile_debate_queries.py=).
+The page shows one debate per case: an s(CASP) import =s= and an
+extension =debate pruefung extends s.= that moves a Prüfschema's
+arguments into it, and asks for the extension's evaluation, graph and
+Prüfschema rendering. Every query on the extension, even the same one
+repeated, cost a whole-term type check (1,761 commands to Fellowship,
+1,654 Earley parses), while the registered debate it extends answered
+at once: =_debate_issue= returned a registered debate's record but
+type-checked a plain debate - which an extension is, in its own
+session - anew on every call. The term itself was already cached
+(=ProverWrapper.debate_term=, by revision and moves).
+
+Done 2026-12-06 (branch debate-typecheck-cache). =Debate._checked=
+holds the cached term that passed the check; =_debate_issue= replays
+only when =debate_term= returns another term, i.e. when the document's
+revision or the debate's moves changed. A failed check is not kept (it
+is refused again). Evidence:
+- tests/test_service.py::test_a_debate_is_type_checked_once_per_state:
+  four queries on one state, one replay; a further move and a new
+  declaration each one more.
+- The request's script on the Vertretung case "einzel" (MacBook, the
+  worktree's code by =PYTHONPATH=), seconds per call:
+
+  | query on =pruefung=          | before, 1st | before, 2nd | after, 1st | after, 2nd |
+  |------------------------------+-------------+-------------+------------+------------|
+  | =evaluate= stable/credulous  |         5.7 |         9.9 |        7.9 |        0.2 |
+  | =graph= with labels          |         5.6 |         9.2 |        0.1 |        0.1 |
+  | =graph= without labels       |         6.7 |         9.6 |        0.1 |        0.1 |
+  | =term=                       |         6.2 |         8.9 |        0.0 |        0.0 |
+  | =render= pruefschema         |         9.5 |        10.2 |        0.8 |        0.8 |
+  | =evaluate= preferred/skept.  |        10.6 |             |        0.2 |            |
+
+  The script took 1 min 55 s before and 23 s after; a new state still
+  pays one check (the 7.9 s; 5.7 s in the run before, which is noise of
+  the machine: the first check takes the same path).
+
+Left: the cost of that one check per state. Items 2 and 3 of the
+request already have tasks: [[id:aida-pexpect-read-window]] (pexpect's
+polling sleeps, 3.7 s of the profiled 12.7 s) and
+[[id:aida-typecheck-parse-back-cost]] (the Earley parses, ~7 s). The
+check also grows slower when repeated in one session:
+[[id:aida-replay-slows-down]].
+
+** BACKLOG Find why the same replay grows slower in one session
+:PROPERTIES:
+:ID:             aida-replay-slows-down
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         2:00
+:DEFERRALS:      0
+:OUTCOME:        It is known why replaying the same unfolded term again in one Fellowship session takes longer each time, and the cause is removed or recorded, so that the n-th new state of a debate costs what the first does.
+:VERIFY:         Eleven identical whole-term type checks of =pruefung= (the reproduction of [[id:aida-debate-typecheck-cache]] on the code before that fix, or =typecheck= called in a loop) take about the same time each; the suite passes.
+:END:
+
+Found 2026-12-06 while reproducing [[id:aida-debate-typecheck-cache]]: on
+the code before that fix, eleven identical queries on =pruefung=, each a
+whole-term check of the same term in the same session, took 5.7, 5.6,
+6.7, 6.2, 9.5, 9.9, 9.2, 9.6, 8.9, 10.2 and 10.6 s. The cache removes
+the repeats, but the demonstrator builds every new state - a case, an
+objection - in the same session, so each new check pays whatever has
+accumulated. Not located: the replayed theorems
+(=typecheck_NAME=) may accumulate in Fellowship, or something on the
+Python side may grow; a profile of the first and the tenth check would
+tell which.
+
+
 * Correctness and maintenance
 
 ** DONE Keep the test suite fast and its tests able to fail

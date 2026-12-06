@@ -1788,8 +1788,8 @@ class Service:
     def _debate_issue(self, target: Target, debate) -> IssueTerm:
         """``issue_term`` for a debate (core/dc/debate.py): the term compiled
         from the debate's scope and moves - as recorded so far, while it is
-        being recorded - and type-checked by replaying it whole.  A debate
-        has no shared form."""
+        being recorded - and type-checked by replaying it whole, once per
+        state of the document and the moves.  A debate has no shared form."""
         from core.dc.unfold import UnfoldError
         s = self.session
         if self._registered_debate(debate):
@@ -1811,13 +1811,17 @@ class Service:
         except UnfoldError as e:
             logger.warning("Unfolding refused for debate '%s': %s", debate.name, e)
             raise UnfoldRefused(str(e), stage="graph", cause=e)
-        if s.typecheck_enabled:
+        # debate_term returns the same term until the document or the moves
+        # change, so a term that passed is checked for that state
+        # (aida-debate-typecheck-cache)
+        if s.typecheck_enabled and debate._checked is not term:
             from core.dc.typecheck import typecheck, TypeCheckFailed
             try:
                 typecheck(s, term, debate.name, debate.issue_prop, debate.onus == "con")
             except TypeCheckFailed as e:
                 logger.warning("Type check failed for debate '%s': %s", debate.name, e)
                 raise TypeCheckRefused(str(e), stage="graph", cause=e)
+            debate._checked = term
         return IssueTerm(target, None, debate, debate.issue, term, None)
 
     # -- graphs and labels ---------------------------------------------------
