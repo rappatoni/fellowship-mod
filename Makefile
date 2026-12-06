@@ -59,21 +59,40 @@ test-perf: install
 test-tm: install
 	$(VENV)/bin/pytest -q -m 'tm and not slow' tests/tm
 
-# The kernel's golden corpus (kernel/PLAN.md, 6.1): the whole suite and every
-# tracked script run with the recorder on (ACDC_RECORD) against this
-# checkout's Fellowship, one command at a time with every step's full state
-# (FSP_BATCH_REPLAY=0 FSP_QUIET_REPLAY=0; a batch of several commands is not
-# answered over pipes).  kernel/corpus-full/ is regenerated and not tracked;
-# kernel/corpus/ is the committed subset (at most 5 MB).  A failing test or
-# script does not stop it: its refusals are corpus too.
+# The kernel's golden corpus (kernel/PLAN.md, 6.1; G0 review, conditions 1-4).
+# Everything is recorded (ACDC_RECORD) against this checkout's pinned
+# Fellowship (kernel/reference-fsp.sha256), one command at a time with every
+# step's full state (FSP_BATCH_REPLAY=0 FSP_QUIET_REPLAY=0; a batch of
+# several commands is not answered over pipes):
+#   1. the whole suite and every tracked .fspy script;
+#   2. the corpus scripts of kernel/corpus-src/ (the refusal census, the rules
+#      in every logic), whose expectations must all be met;
+#   3. proofs of ILTP problems found by kernel/tools/iltp.py (the library is
+#      downloaded once into kernel/third-party/, pinned by SHA-256, not tracked);
+#   4. every attempt of 1-3 with at most 40 commands replayed in the other
+#      three logics.
+# kernel/corpus-full/ is regenerated and not tracked; kernel/corpus/ is the
+# committed subset (at most 5 MB).  A failing test or script does not stop
+# it: its refusals are corpus too.
 KERNEL_RECORD := $(CURDIR)/kernel/corpus-full/record
+KERNEL_THIRD_PARTY := $(CURDIR)/kernel/third-party
 KERNEL_RECORD_ENV := ACDC_RECORD=$(KERNEL_RECORD) ACDC_FSP=$(CURDIR)/wrap/fellowship/fsp FSP_BATCH_REPLAY=0 FSP_QUIET_REPLAY=0
 kernel-corpus: install
+	$(PY) kernel/tools/reference.py
 	rm -rf kernel/corpus-full
 	-$(KERNEL_RECORD_ENV) $(VENV)/bin/pytest -q -n auto -m "slow or not slow" tests
 	$(KERNEL_RECORD_ENV) $(PY) kernel/tools/record_scripts.py $(KERNEL_RECORD)
+	$(PY) kernel/tools/run_corpus_src.py $(KERNEL_RECORD) kernel/corpus-src
+	$(PY) -I kernel/tools/iltp.py fetch $(KERNEL_THIRD_PARTY)
+	$(PY) -I kernel/tools/iltp.py generate $(KERNEL_THIRD_PARTY)/ILTP-v1.1.2-propositional kernel/corpus-full/generated/iltp
+	$(PY) kernel/tools/run_corpus_src.py $(KERNEL_RECORD) kernel/corpus-full/generated/iltp
+	$(PY) kernel/tools/build_corpus.py $(KERNEL_RECORD) kernel/corpus-full/base
+	$(PY) kernel/tools/logic_variants.py $(KERNEL_RECORD) kernel/corpus-full/base
 	$(PY) kernel/tools/build_corpus.py $(KERNEL_RECORD) kernel/corpus-full
+	$(PY) kernel/tools/trace_to_cert.py kernel/corpus-full
 	$(PY) kernel/tools/curate_corpus.py kernel/corpus-full kernel/corpus
+	$(PY) kernel/tools/census_table.py $(KERNEL_RECORD) kernel/corpus-full > kernel/corpus/CENSUS.org
+	$(PY) kernel/tools/census_table.py --examples kernel/corpus-full > kernel/corpus/EXAMPLES.org
 
 lint: install
 	$(VENV)/bin/ruff check core pres wrap tests
