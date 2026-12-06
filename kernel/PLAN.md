@@ -725,3 +725,23 @@ above. Each is explained in the review named.
 6. **The Rocq exporter** (decision 4, M4): scope to be decided by the author from the
    review's section 5.1. Until then nothing in the exporter is changed beyond the batch
    output.
+
+### From the preparation of G1 (`kernel/reviews/G1-notice-fellowship-unsound.md`, 2026-12-06)
+
+7. **Two cases where the kernel refuses what Fellowship accepts** (decided by the author;
+   overrides decision 5 for these cases only). The reference prover accepts wrong proofs
+   (a) when a first-order variable is named `_`, which escapes the fresh-name test but is
+   still added to the variables in scope, and (b) when a step on a quantifier binding
+   several names substitutes in the body and binds the remaining names again, capturing
+   the new variable. The table of §5 copied both and is superseded there:
+   - a first-order variable is never `_`: the rules `λx:S.t` and `(x:S).e`, and the
+     steps that introduce such a variable, refuse it with an error code of their own;
+     `fresh(x)` exempts `_` at the binders of propositions only;
+   - all four quantifier rules instantiate the first name by substituting in the
+     quantifier that remains, `(Q ns:S, B)[n:=u]`, not in its body.
+   Both are entries of `DIVERGENCES.org` marked as decided, with the scripts of
+   `kernel/reviews/G1-notice-checks/` as examples. The comparison tools (§4.4, §6.3) get
+   a third outcome beside agreement and mismatch: a listed divergence.
+8. **Looking for more.** The M1 packet reports, under its own heading, the search for
+   further cases of the same shape (a test that exempts a name; a substitution applied to
+   a part of a node), found or not. Rule 10 is unchanged.

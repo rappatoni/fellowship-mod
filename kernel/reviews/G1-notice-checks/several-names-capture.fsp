@@ -1,0 +1,12 @@
+lk.
+declare N : type.
+declare R : N -> N -> bool.
+declare ax : (forall z:N, R [z] [z]).
+theorem bad2 : (forall a,x:N, R [a] [x]).
+elim x.
+elim y.
+cut (forall z:N, R [z] [z]) k.
+axiom ax.
+elim [y].
+axiom k.
+qed.
