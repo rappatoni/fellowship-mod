@@ -19,6 +19,11 @@ import json
 import shutil
 from pathlib import Path
 
+#: Kept free for what is written beside the subset after it is chosen
+#: (COVERAGE-full.org, CENSUS.org, EXAMPLES.org), so the directory stays
+#: within the budget.
+TABLES_RESERVE = 100_000
+
 REJECTIONS = {"refused-step", "rejected-term", "shape-mismatch", "crashed"}
 
 
@@ -55,8 +60,10 @@ def main() -> int:
     ap.add_argument("--budget", type=int, default=5_000_000)
     args = ap.parse_args()
     index = [json.loads(line) for line in (args.full / "index.jsonl").read_text().splitlines() if line]
-    sizes = {e["id"]: size(args.full, e["id"]) for e in index}
-    chosen, spent = [], 0
+    # an attempt costs its script, certificate, slimmed trace and index line
+    sizes = {e["id"]: size(args.full, e["id"]) + len(json.dumps(e, ensure_ascii=False).encode()) + 1
+             for e in index}
+    chosen, spent = [], TABLES_RESERVE
     toplevel = (args.full / "toplevel.jsonl").read_bytes()
     spent += len(toplevel)
 
