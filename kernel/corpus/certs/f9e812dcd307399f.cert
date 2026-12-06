@@ -1,0 +1,34 @@
+aida-certificate 1
+id f9e812dcd307399f
+logic lk full
+declare iota : type.
+declare Bob : iota.
+declare Patty : iota.
+declare Rich : iota.
+declare Child : iota->bool.
+declare Dead : iota->bool.
+declare Father : iota->iota->bool.
+declare Mother : iota->iota->bool.
+declare Orphan : iota->bool.
+declare Parents_dead : iota->bool.
+declare d__H_Orphan_Bob, d__H_Parents_dead_Bob : bool.
+declare d__child_bob : (Child[Bob]).
+declare d__dead_patty : (Dead[Patty]).
+declare d__dead_rich : (Dead[Rich]).
+declare d__f_H_Orphan_Bob_Orphan_Bob : (d__H_Orphan_Bob -> Orphan[Bob]).
+declare d__f_H_Parents_dead_Bob_Parents_dead_Bob : (d__H_Parents_dead_Bob -> Parents_dead[Bob]).
+declare d__father_rich_bob : (Father[Rich][Bob]).
+declare d__mother_patty_bob : (Mother[Patty][Bob]).
+deny d__h_H_Orphan_Bob_Child_Bob : (d__H_Orphan_Bob-Child[Bob]).
+deny d__h_H_Orphan_Bob_Parents_dead_Bob : (d__H_Orphan_Bob-Parents_dead[Bob]).
+deny d__h_H_Parents_dead_Bob_Dead_Patty : (d__H_Parents_dead_Bob-Dead[Patty]).
+deny d__h_H_Parents_dead_Bob_Dead_Rich : (d__H_Parents_dead_Bob-Dead[Rich]).
+deny d__h_H_Parents_dead_Bob_Father_Rich_Bob : (d__H_Parents_dead_Bob-Father[Rich][Bob]).
+deny d__h_H_Parents_dead_Bob_Mother_Patty_Bob : (d__H_Parents_dead_Bob-Mother[Patty][Bob]).
+statement theorem d__a1 : (Orphan[Bob]).
+side proof
+term ;:thesis:Orphan Bob.<;:alpha25:Orphan Bob.<d__f_H_Orphan_Bob_Orphan_Bob:d__H_Orphan_Bob->Orphan Bob:!1.2.1*alpha25>:Orphan Bob:thesis>
+verdict accepted
+site 1.2.1 delegation right : hyps  ; ccls alpha25:Orphan Bob ; vars  ; d__H_Orphan_Bob
+sent-term μalpha25:Orphan Bob.<d__f_H_Orphan_Bob_Orphan_Bob:d__H_Orphan_Bob->Orphan Bob||!1:d__H_Orphan_Bob*alpha25:Orphan Bob>
+sent-term-explicit μalpha25:Orphan Bob.<d__f_H_Orphan_Bob_Orphan_Bob:d__H_Orphan_Bob->Orphan Bob|d__H_Orphan_Bob->Orphan Bob|!1:d__H_Orphan_Bob*alpha25:Orphan Bob>

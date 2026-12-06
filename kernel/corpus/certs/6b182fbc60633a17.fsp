@@ -1,0 +1,32 @@
+(* aida-certificate 0 *)
+(* id: 6b182fbc60633a17 *)
+(* outcome: refused-step *)
+(* side: refutation; logic: lk minimal; fragment: first-order *)
+(* first recorded by: variant:a7e26a89f79e4b7b#lk-minimal *)
+(* expected-term: ;:'thesis:Flies pingu.<thesis||;:'alt1:Flies pingu.<;:b1:Flies pingu.<;:_:Flies pingu.<alt1||;:'g:Flies pingu.<grounded_pingu||g*;:'_:false.<alt1||b1>>>||1.1.2?>||1.2?>> *)
+(* expected-site: 1.1.2 goal lhs Flies pingu *)
+(* expected-site: 1.2 goal lhs Flies pingu *)
+(* refused: step 9 `elim.`: Nothing to do in minimal logic. *)
+lk.
+minimal.
+declare Animal : type.
+declare tweety, pingu : Animal.
+declare Bird, Flies : Animal -> bool.
+declare bird_tweety : (Bird [tweety]).
+declare bird_pingu : (Bird [pingu]).
+declare grounded_pingu : (Flies [pingu] -> false).
+deny penguin : (forall x:Animal, Bird[x] -> Flies[x]).
+antitheorem typecheck_issue_Flies_pingu_1 : (Flies[pingu]).
+cut (Flies[pingu]) alt1.
+cut (Flies[pingu]) b1.
+cut (Flies[pingu]) _.
+axiom alt1.
+cut (Flies[pingu] -> false) g.
+axiom grounded_pingu.
+elim.
+axiom g.
+elim.
+cut (Flies[pingu]) _.
+axiom alt1.
+moxia b1.
+(* discard theorem. *)

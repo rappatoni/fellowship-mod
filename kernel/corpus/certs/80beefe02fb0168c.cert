@@ -1,0 +1,14 @@
+aida-certificate 1
+id 80beefe02fb0168c
+logic lk full
+declare A,B,C:bool.
+declare abc : (A->(B->C)).
+declare axA : (A).
+declare aArg : (A).
+statement antitheorem typecheck_x : (B -> C).
+side refutation
+term ;:'thesis:B->C.<thesis:B->C:1!>
+verdict accepted
+site 1 delegation left : hyps  ; ccls  ; vars  ; B->C
+sent-term μ'x2:B->C.<x2:B->C||1:B->C!>
+sent-term-explicit μ'x2:B->C.<x2:B->C|B->C|1:B->C!>

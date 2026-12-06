@@ -1,0 +1,29 @@
+(* aida-certificate 0 *)
+(* id: 47502326b86941f9 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk minimal; fragment: propositional *)
+(* first recorded by: variant:cb5b2f99b6ae573a#lk-minimal *)
+(* expected-term: ;:thesis:P0->P1.<;:alt7:P0->P1.<?1.1||;:'b7:P0->P1.<;:_:P0->P1.<b7||alt7>||;:'_:P0->P1.<;:alt8:P0->P1.<?1.2.2.1.1||1.2.2.1.2?>||1.2.2.2?>>>||thesis> *)
+(* expected-site: 1.1 goal rhs P0->P1 *)
+(* expected-site: 1.2.2.1.1 goal rhs P0->P1 *)
+(* expected-site: 1.2.2.1.2 goal lhs P0->P1 *)
+(* expected-site: 1.2.2.2 goal lhs P0->P1 *)
+(* refused: step 9 `axiom r2_0.`: This is not trivial. Work some more. *)
+lk.
+minimal.
+declare P0, P1, P2 : bool.
+declare r1_0 : (P0 -> P1).
+declare r1_1 : (P0 -> P1).
+declare r2_0 : (P1 -> P2).
+declare r2_1 : (P1 -> P2).
+theorem typecheck_y_4 : (P0 -> P1).
+cut (P0 -> P1) alt7.
+next.
+cut (P0 -> P1) b7.
+cut (P0 -> P1) _.
+axiom b7.
+moxia alt7.
+cut (P0 -> P1) _.
+cut (P0 -> P1) alt8.
+axiom r2_0.
+(* discard theorem. *)

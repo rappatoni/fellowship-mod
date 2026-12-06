@@ -1,0 +1,9 @@
+aida-certificate 1
+id fc5aa1ef631b5198
+logic lk minimal
+declare B : bool.
+deny nb__nob : (B).
+statement antitheorem nb__term : (B).
+side refutation
+term ;:'thesis:B.<thesis:B:nb__nob>
+verdict accepted

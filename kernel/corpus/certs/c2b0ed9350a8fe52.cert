@@ -1,0 +1,11 @@
+aida-certificate 1
+id c2b0ed9350a8fe52
+logic lk minimal
+declare iota : type.
+declare c : iota.
+declare P : iota -> bool.
+deny not_pc : (P [c]).
+statement antitheorem not_c : (P[c]).
+side refutation
+term ;:'thesis:P c.<thesis:P c:not_pc>
+verdict accepted strict

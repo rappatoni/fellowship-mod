@@ -11,4 +11,4 @@ declare iota : type.
 declare farmer : iota -> bool.
 theorem foo : (farmer[?a]).
 by default.
-discard theorem.
+(* discard theorem. *)

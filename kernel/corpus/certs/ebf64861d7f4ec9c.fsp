@@ -1,0 +1,19 @@
+(* aida-certificate 0 *)
+(* id: ebf64861d7f4ec9c *)
+(* outcome: proved *)
+(* side: refutation; logic: lj minimal; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/rules/04-subtraction.fsp#lj-minimal *)
+(* expected-term: ;:'thesis:A-B.<thesis||\_:B.dA> *)
+lj.
+minimal.
+declare A, B : bool.
+declare axA : (A).
+declare axAB : (A - B).
+deny dA : (A).
+deny dB : (B).
+declare s1 : (A - B).
+deny s2 : (A - B).
+antitheorem s3 : (A - B).
+elim _.
+moxia dA.
+qed.

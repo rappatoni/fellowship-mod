@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: 8fbc73219d3c3823 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: first-order *)
+(* first recorded by: kernel/corpus-src/divergences/06-renamed-name-repeated.fsp *)
+(* expected-term: ;:'thesis:forall c:N,forall a,a2:N,R a c.<thesis||a*b*1.1.1?> *)
+(* expected-site: 1.1.1 goal lhs forall a2:N,R b a *)
+lk.
+full.
+declare N : type.
+declare R : N -> N -> bool.
+declare a, b : N.
+antitheorem u : (forall c:N, forall a,a2:N, R [a] [c]).
+elim [a].
+elim [b].
+(* discard theorem. *)

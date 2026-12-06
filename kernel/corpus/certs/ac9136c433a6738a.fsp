@@ -21,4 +21,4 @@ moxia alt6.
 cut (B) _.
 axiom b6.
 moxia alt6.
-discard theorem.
+(* discard theorem. *)

@@ -2,7 +2,7 @@
 (* id: 455a32dd8cdfb834 *)
 (* outcome: accepted *)
 (* side: proof; logic: lk; fragment: first-order *)
-(* first recorded by: tests/test_adequacy.py::test_an_issue_in_under_the_witness_evaluates_to_a_value[discourse/beat_lattice.fspy] *)
+(* first recorded by: tests/minicourse/test_first_order_course.py::test_lesson4_the_lattice *)
 (* expected-term: ;:thesis:beat peter pedro.<;:alt6:beat peter pedro.<?1.1||;:'b6:beat peter pedro.<;:_:beat peter pedro.<b6||alt6>||;:'_:beat peter pedro.<!1.2.2.1||alt6>>>||thesis> *)
 (* expected-site: 1.1 goal rhs beat peter pedro *)
 (* expected-site: 1.2.2.1 delegation rhs beat peter pedro *)
@@ -24,4 +24,4 @@ cut (beat[peter][pedro]) _.
 by default.
 next.
 moxia alt6.
-discard theorem.
+(* discard theorem. *)

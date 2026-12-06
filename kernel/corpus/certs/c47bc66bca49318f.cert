@@ -1,0 +1,10 @@
+aida-certificate 1
+id c47bc66bca49318f
+logic lk full
+declare A, B : bool.
+declare r : (A -> B).
+statement theorem a : (A -> B).
+side proof
+term ;:thesis:A->B.<r:A->B:thesis>
+verdict accepted
+refused-step 1 Hyp_ccl_match `axiom nonsense.` : nonsense is neither in your hypothesis nor in your conclusion.

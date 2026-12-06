@@ -12,4 +12,4 @@ declare pedro : iota.
 declare man, walks, farmer, whistles : iota -> bool.
 theorem pm : (man[pedro]).
 by default.
-discard theorem.
+(* discard theorem. *)

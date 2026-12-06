@@ -1,0 +1,26 @@
+(* aida-certificate 0 *)
+(* id: 6a1bd3785cbb05bd *)
+(* outcome: refused-step *)
+(* side: refutation; logic: lj; fragment: first-order *)
+(* first recorded by: variant:23f43b04a8c2dde2#lj *)
+(* expected-term: ;:'thesis:Dr c.<thesis||;:'alt1:Dr c.<;:b1:Dr c.<;:_:Dr c.<alt1||;:'_:Dr c.<alt1||1.1.1.2.2?>>||1.1.2?>||1.2?>> *)
+(* expected-site: 1.1.1.2.2 goal lhs Dr c *)
+(* expected-site: 1.1.2 goal lhs Dr c *)
+(* expected-site: 1.2 goal lhs Dr c *)
+(* refused: step 5 `moxia b1.`: b1 is neither in your hypothesis nor in your conclusion. *)
+(* refused: step 8 `moxia b1.`: b1 is neither in your hypothesis nor in your conclusion. *)
+lj.
+full.
+declare Pub : type.
+declare c : Pub.
+declare Dr : Pub -> bool.
+antitheorem typecheck_issue_Dr_c_1 : (Dr[c]).
+cut (Dr[c]) alt1.
+cut (Dr[c]) b1.
+cut (Dr[c]) _.
+axiom alt1.
+moxia b1.
+cut (Dr[c]) _.
+axiom alt1.
+moxia b1.
+(* discard theorem. *)

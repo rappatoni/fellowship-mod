@@ -1,0 +1,17 @@
+aida-certificate 1
+id ed4419245064da44
+logic lj full
+declare A : bool.
+declare B : bool.
+declare C : bool.
+declare again__d__H_A : bool.
+declare again__d__b : (B).
+declare again__d__c : (C).
+declare again__d__f_H_A_A : (again__d__H_A -> A).
+deny again__d__h_H_A_B : (again__d__H_A-B).
+deny again__d__h_H_A_C : (again__d__H_A-C).
+statement theorem again__a1 : (A).
+side proof
+term ;:thesis:A.<?1:A:thesis>
+verdict accepted
+site 1 obligation right : hyps  ; ccls  ; vars  ; A

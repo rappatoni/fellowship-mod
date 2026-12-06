@@ -1,0 +1,13 @@
+(* aida-certificate 0 *)
+(* id: 8db0a49fd340e5e2 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk minimal; fragment: propositional *)
+(* first recorded by: variant:3a108195f91d9e28#lk-minimal *)
+(* expected-term: ;:thesis:A->B.<r||thesis> *)
+lk.
+minimal.
+declare A, B : bool.
+declare r : (A -> B).
+theorem a2 : (A -> B).
+axiom r.
+(* discard theorem. *)

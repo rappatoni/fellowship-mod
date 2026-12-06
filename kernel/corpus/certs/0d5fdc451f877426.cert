@@ -1,0 +1,13 @@
+aida-certificate 1
+id 0d5fdc451f877426
+logic lk minimal
+declare A, B, C : bool.
+declare axC : (C).
+deny d : (B).
+deny dAB : (A -> B).
+declare c1 : ((A -> B) -> A -> B).
+deny c2 : (B).
+statement theorem c3 : (B -> A).
+side proof
+term ;:thesis:B->A.<\b:B.;:_:A.<b:B:d>:B->A:thesis>
+verdict accepted strict

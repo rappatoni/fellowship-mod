@@ -15,4 +15,4 @@ theorem c : (r).
 cut (exists x:iota, farmer [x]) k.
 next.
 by default.
-discard theorem.
+(* discard theorem. *)

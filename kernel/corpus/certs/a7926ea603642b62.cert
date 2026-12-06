@@ -1,0 +1,15 @@
+aida-certificate 1
+id a7926ea603642b62
+logic lj minimal
+declare person : type.
+declare conrad : person.
+declare father : person -> person.
+declare rich, happy : person -> bool.
+statement theorem h : (rich[father conrad]-happy[father conrad] -> false).
+side proof
+term ;:thesis:rich (father conrad)-happy (father conrad)->false.<(?1.1.1*1.1.2?)*!1.2:rich (father conrad)-happy (father conrad)->false:thesis>
+verdict accepted
+site 1.1.1 obligation right : hyps  ; ccls  ; vars  ; happy (father conrad)
+site 1.1.2 obligation left : hyps  ; ccls  ; vars  ; false
+site 1.2 delegation right : hyps  ; ccls  ; vars  ; rich (father conrad)
+refused-step 4 Minimal_undef `elim.` : Nothing to do in minimal logic.

@@ -15,4 +15,4 @@ declare rule : (forall x:Block, Heavy [x] -> (Ab [x] -> false) -> OnTable [x]).
 deny not_on_a : (OnTable [a]).
 theorem normal : (forall x:Block, Ab[x] -> false).
 by default.
-discard theorem.
+(* discard theorem. *)

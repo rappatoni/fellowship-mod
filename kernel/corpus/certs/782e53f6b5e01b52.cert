@@ -1,0 +1,11 @@
+aida-certificate 1
+id 782e53f6b5e01b52
+logic lk full
+declare A, B : bool.
+statement theorem typecheck_scope : (A).
+side proof
+term ;:thesis:A.<?1:A:thesis>
+verdict accepted
+site 1 obligation right : hyps  ; ccls  ; vars  ; A
+sent-term μx2:A.<?1:A||x2:A>
+sent-term-explicit μx2:A.<?1:A|A|x2:A>

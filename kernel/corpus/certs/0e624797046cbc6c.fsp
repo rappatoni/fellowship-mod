@@ -1,0 +1,23 @@
+(* aida-certificate 0 *)
+(* id: 0e624797046cbc6c *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk minimal; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/rules/02-cut.fsp#lk-minimal *)
+(* expected-term: ;:thesis:A->A.<\a:A.?1.1||thesis> *)
+(* expected-site: 1.1 goal rhs A *)
+(* refused: step 2 `cut (A) a.`: A symbol named a is already defined. Be more imaginative ! *)
+(* refused: step 3 `cut (A[a]) y.`: Proposition A of type bool is not a predicate, it cannot be applied. *)
+lk.
+minimal.
+declare A, B, C : bool.
+declare axC : (C).
+deny d : (B).
+deny dAB : (A -> B).
+declare c1 : ((A -> B) -> A -> B).
+deny c2 : (B).
+declare c3 : (B -> A).
+theorem c5 : (A -> A).
+elim a.
+cut (A) a.
+cut (A[a]) y.
+(* discard theorem. *)

@@ -19,4 +19,4 @@ declare again__d__f_H_A_A : (again__d__H_A -> A).
 deny again__d__h_H_A_B : (again__d__H_A-B).
 deny again__d__h_H_A_C : (again__d__H_A-C).
 theorem again__a1 : (A).
-discard theorem.
+(* discard theorem. *)

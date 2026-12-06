@@ -12,4 +12,4 @@ full.
 declare Pub : type.
 declare Q : Pub -> bool.
 theorem typecheck_issue_x_Pub_Q_x : [?x:Pub] (Q[?x]).
-discard theorem.
+(* discard theorem. *)

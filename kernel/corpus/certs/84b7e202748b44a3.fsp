@@ -17,4 +17,4 @@ cut (forall x:S, P[x]) a.
 axiom h.
 elim [c].
 moxia a.
-discard theorem.
+(* discard theorem. *)

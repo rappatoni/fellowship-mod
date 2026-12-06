@@ -10,4 +10,4 @@ full.
 declare A, B : bool.
 antitheorem q : (A).
 by default.
-discard theorem.
+(* discard theorem. *)

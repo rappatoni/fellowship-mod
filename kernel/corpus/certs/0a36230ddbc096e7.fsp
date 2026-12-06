@@ -16,4 +16,4 @@ declare persist12 : (Alive1 -> (Clipped1 -> false) -> Alive2).
 declare clip : (Shoot1 -> Loaded1 -> Clipped1).
 deny dead : (Alive2).
 theorem loaded : (Loaded1).
-discard theorem.
+(* discard theorem. *)

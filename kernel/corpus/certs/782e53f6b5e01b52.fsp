@@ -11,4 +11,4 @@ lk.
 full.
 declare A, B : bool.
 theorem typecheck_scope : (A).
-discard theorem.
+(* discard theorem. *)

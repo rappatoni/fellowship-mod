@@ -1,0 +1,9 @@
+aida-certificate 1
+id 4a319f94585d07dc
+logic lj minimal
+declare A, B : bool.
+declare r : (A -> B).
+statement theorem a2 : (A -> B).
+side proof
+term ;:thesis:A->B.<r:A->B:thesis>
+verdict accepted

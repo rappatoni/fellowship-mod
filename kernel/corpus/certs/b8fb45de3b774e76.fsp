@@ -1,0 +1,26 @@
+(* aida-certificate 0 *)
+(* id: b8fb45de3b774e76 *)
+(* outcome: refused-step *)
+(* side: refutation; logic: lk minimal; fragment: first-order *)
+(* first recorded by: variant:6f79eabb548da5a4#lk-minimal *)
+(* expected-term: ;:'thesis:bites ?z ?z.<thesis||;:'n:bites ?z ?z.<!1.1||?1.2.1*1.2.2?>> *)
+(* expected-site: 1.1 delegation rhs bites ?z ?z->false *)
+(* expected-site: 1.2.1 goal rhs bites ?z ?z *)
+(* expected-site: 1.2.2 goal lhs false *)
+(* refused: step 6 `elim.`: Nothing to do in minimal logic. *)
+(* refused: step 8 `axiom.`: This is not trivial. Work some more. *)
+lk.
+minimal.
+declare iota : type.
+declare pedro : iota.
+declare bites : iota -> iota -> bool.
+antitheorem self_biting_is_odd : (bites[?z][?z]).
+cut (bites[?z][?z] -> false) n.
+by default.
+next.
+elim.
+next.
+elim.
+next.
+axiom.
+(* discard theorem. *)

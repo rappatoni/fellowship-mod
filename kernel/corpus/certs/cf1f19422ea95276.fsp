@@ -12,4 +12,4 @@ full.
 declare A : bool.
 declare B : bool.
 antitheorem s2alt : (B -> A).
-discard theorem.
+(* discard theorem. *)

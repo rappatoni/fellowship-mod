@@ -1,0 +1,14 @@
+aida-certificate 1
+id 28625ed84f0a02a4
+logic lk full
+declare iota : type.
+declare knight,queen,whistles,walks : iota -> bool.
+statement theorem typecheck_issue_a_iota_knight_a_walks_a : [!a:iota] (knight[!a]-walks[!a] -> false).
+side proof
+term ;:thesis:knight !a-walks !a->false.<;:alt1:knight !a-walks !a->false.<?1.1:knight !a-walks !a->false:;:'b1:knight !a-walks !a->false.<;:_:knight !a-walks !a->false.<b1:knight !a-walks !a->false:alt1>:knight !a-walks !a->false:;:'_:knight !a-walks !a->false.<1.2.2.1.1!*!1.2.2.1.2:knight !a-walks !a->false:alt1>>>:knight !a-walks !a->false:thesis>
+verdict accepted
+site 1.1 obligation right : hyps  ; ccls alt1:knight !a-walks !a->false ; vars !a:iota ; knight !a-walks !a->false
+site 1.2.2.1.1 delegation left : hyps b1:knight !a-walks !a->false ; ccls alt1:knight !a-walks !a->false ; vars !a:iota ; walks !a->false
+site 1.2.2.1.2 delegation right : hyps b1:knight !a-walks !a->false ; ccls alt1:knight !a-walks !a->false ; vars !a:iota ; knight !a
+sent-term μalt1:knight !a-~walks !a.<?1:knight !a-~walks !a||μ'b1:knight !a-~walks !a.<μ_:knight !a-~walks !a.<b1:knight !a-~walks !a||alt1:knight !a-~walks !a>||μ'_:knight !a-~walks !a.<2:~walks !a!*!3:knight !a||alt1:knight !a-~walks !a>>>
+sent-term-explicit μalt1:knight !a-~walks !a.<?1:knight !a-~walks !a|knight !a-~walks !a|μ'b1:knight !a-~walks !a.<μ_:knight !a-~walks !a.<b1:knight !a-~walks !a|knight !a-~walks !a|alt1:knight !a-~walks !a>|knight !a-~walks !a|μ'_:knight !a-~walks !a.<2:~walks !a!*!3:knight !a|knight !a-~walks !a|alt1:knight !a-~walks !a>>>

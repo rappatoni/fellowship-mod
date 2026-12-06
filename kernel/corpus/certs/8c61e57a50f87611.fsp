@@ -1,0 +1,31 @@
+(* aida-certificate 0 *)
+(* id: 8c61e57a50f87611 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lj; fragment: propositional *)
+(* first recorded by: variant:aa7c2806e2edbcbe#lj *)
+(* expected-term: ;:thesis:A.<;:elur:A.<1.1.1!*1.1.2.1?*?1.1.2.2||1.2?>||thesis> *)
+(* expected-site: 1.1.1 delegation lhs B *)
+(* expected-site: 1.1.2.1 goal lhs A *)
+(* expected-site: 1.1.2.2 goal rhs true *)
+(* expected-site: 1.2 goal lhs true-A-B *)
+(* refused: step 6 `axiom.`: This is not trivial. Work some more. *)
+(* refused: step 7 `elim.`: Nothing to elim. *)
+(* refused: step 8 `moxia elur1.`: This is not trivial. Work some more. *)
+lj.
+full.
+declare A,B,C:bool.
+declare rule1 : (B -> A).
+deny rule2 : (B - C).
+declare rule3 : (A -> C).
+declare rule4: (A -> C -> false).
+deny elur1: (true - A - B).
+theorem tester : (A).
+cut (true - A - B) elur.
+elim.
+by default.
+next.
+elim.
+axiom.
+elim.
+moxia elur1.
+(* discard theorem. *)

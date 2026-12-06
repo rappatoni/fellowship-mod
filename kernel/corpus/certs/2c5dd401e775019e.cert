@@ -1,0 +1,13 @@
+aida-certificate 1
+id 2c5dd401e775019e
+logic lk full
+declare A, B : bool.
+declare N : type.
+declare c : N.
+declare P : N -> bool.
+statement antitheorem w : (exists x:N, P[x]).
+side refutation
+term ;:'thesis:exists x:N,P x.<thesis:exists x:N,P x:1?>
+verdict accepted
+site 1 obligation left : hyps  ; ccls  ; vars  ; exists x:N,P x
+refused-step 1 Need_args `elim x y.` : You need to specify at most one identifier. 

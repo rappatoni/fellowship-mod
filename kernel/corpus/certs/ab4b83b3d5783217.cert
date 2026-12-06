@@ -1,0 +1,8 @@
+aida-certificate 1
+id ab4b83b3d5783217
+logic lk minimal
+declare A, B, C : bool.
+statement theorem g4 : ((A -> B) -> (B -> C) -> A -> C).
+side proof
+term ;:thesis:(A->B)->(B->C)->A->C.<\f:A->B.\g:B->C.\a:A.;:x:C.<;:y:B.<f:A->B:a*y>:B:;:'z:B.<g:B->C:z*x>>:(A->B)->(B->C)->A->C:thesis>
+verdict accepted strict

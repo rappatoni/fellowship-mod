@@ -16,4 +16,4 @@ deny not_dc : (Dr [c] -> false).
 deny not_c : (Dr[c] -> false).
 antitheorem typecheck_issue_x_Pub_Dr_x : [?x:Pub] (Dr[?x]).
 by default.
-discard theorem.
+(* discard theorem. *)

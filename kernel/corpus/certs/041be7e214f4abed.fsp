@@ -1,0 +1,19 @@
+(* aida-certificate 0 *)
+(* id: 041be7e214f4abed *)
+(* outcome: proved *)
+(* side: refutation; logic: lk minimal; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/rules/01-identity.fsp#lk-minimal *)
+(* expected-term: ;:'thesis:B.<thesis||d> *)
+lk.
+minimal.
+declare A, B : bool.
+declare ax : (A).
+deny d : (B).
+declare t1 : (A -> A).
+declare t2 : (A -> A).
+declare t3 : (A).
+declare t4 : (B -> B).
+declare t5 : (A -> A).
+antitheorem u1 : (B).
+moxia d.
+qed.

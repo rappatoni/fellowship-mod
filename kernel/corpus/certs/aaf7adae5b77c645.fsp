@@ -23,4 +23,4 @@ cut (P) _.
 by default.
 next.
 moxia alt.
-discard theorem.
+(* discard theorem. *)

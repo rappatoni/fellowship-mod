@@ -1,0 +1,18 @@
+(* aida-certificate 0 *)
+(* id: b8731478641c9385 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lj minimal; fragment: first-order *)
+(* first recorded by: variant:23fd7faf3ffd7fe5#lj-minimal *)
+(* expected-term: ;:thesis:forall x:iota,P x.<\x:iota.?1.1||thesis> *)
+(* expected-site: 1.1 goal rhs P x *)
+(* refused: step 2 `next.`: There is only one goal, impossible to switch. *)
+lj.
+minimal.
+declare iota : type.
+declare c : iota.
+declare P : iota -> bool.
+deny not_pc : (P [c]).
+theorem a : (forall x:iota, P[x]).
+elim x.
+next.
+(* discard theorem. *)

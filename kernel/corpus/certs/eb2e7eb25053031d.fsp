@@ -19,4 +19,4 @@ moxia b5.
 cut (A) _.
 axiom alt5.
 moxia b5.
-discard theorem.
+(* discard theorem. *)

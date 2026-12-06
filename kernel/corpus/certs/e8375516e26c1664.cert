@@ -1,0 +1,10 @@
+aida-certificate 1
+id e8375516e26c1664
+logic lj full
+declare A, B, C : bool.
+declare mp : (A -> (A -> B) -> B).
+declare tr : ((A -> B) -> (B -> C) -> A -> C).
+statement theorem af : (A -> B -> A).
+side proof
+term ;:thesis:A->B->A.<\a:A.\_:B.a:A->B->A:thesis>
+verdict accepted strict

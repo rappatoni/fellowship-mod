@@ -1,0 +1,11 @@
+aida-certificate 1
+id 9d73aab3594120a8
+logic lj full
+declare D : type.
+declare c, d : D.
+declare Pr : D -> bool.
+declare not_pd : (Pr [d] -> false).
+statement antitheorem refuted : (forall x:D, Pr[x]).
+side refutation
+term ;:'thesis:forall x:D,Pr x.<thesis:forall x:D,Pr x:d*;:'g:Pr d.<not_pd:Pr d->false:g*_F_>>
+verdict accepted strict

@@ -1,0 +1,14 @@
+aida-certificate 1
+id 949d3becc1693762
+logic lk full
+declare A : bool.
+declare B : bool.
+declare d__b : (B).
+statement theorem d__term : (A).
+side proof
+term ;:thesis:A.<?1:A:thesis>
+verdict accepted
+site 1 obligation right : hyps  ; ccls  ; vars  ; A
+refused-step 1 Not_trivial `axiom d__b.` : This is not trivial. Work some more.
+sent-term μa:A.<d__b:B||a:A>
+sent-term-explicit μa:A.<d__b:B|B|a:A>

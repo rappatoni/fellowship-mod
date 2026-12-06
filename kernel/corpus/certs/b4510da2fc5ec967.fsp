@@ -1,0 +1,27 @@
+(* aida-certificate 0 *)
+(* id: b4510da2fc5ec967 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/census/03-axiom-moxia.fsp *)
+(* expected-term: ;:thesis:B->A.<\b:B.;:x:A.<b||1.1.2?>||thesis> *)
+(* expected-site: 1.1.2 goal lhs B *)
+(* refused: step 2 `axiom nosuch.`: nosuch is neither in your hypothesis nor in your conclusion. *)
+(* refused: step 3 `axiom b.`: This is not trivial. Work some more. *)
+(* refused: step 4 `axiom d.`: d is neither in your hypothesis nor in your conclusion. *)
+(* refused: step 7 `axiom b.`: b is neither in your hypothesis nor in your conclusion. *)
+(* refused: step 8 `axiom x.`: This is not trivial. Work some more. *)
+lk.
+full.
+declare A, B : bool.
+declare ax : (A).
+deny d : (B).
+theorem t : (B -> A).
+elim b.
+axiom nosuch.
+axiom b.
+axiom d.
+cut (B) x.
+axiom.
+axiom b.
+axiom x.
+(* discard theorem. *)

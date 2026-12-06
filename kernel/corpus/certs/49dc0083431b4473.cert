@@ -1,0 +1,9 @@
+aida-certificate 1
+id 49dc0083431b4473
+logic lk full
+declare A, B : bool.
+declare dne : (((A -> false) -> false) -> A).
+statement theorem nc : (((true - A) -> false) -> A).
+side proof
+term ;:thesis:((true-A)->false)->A.<\h:(true-A)->false.;:k:A.<h:(true-A)->false:(k*_T_)*_F_>:((true-A)->false)->A:thesis>
+verdict accepted strict

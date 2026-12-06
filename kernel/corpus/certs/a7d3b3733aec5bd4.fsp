@@ -13,4 +13,4 @@ declare iota : type.
 declare rich : iota -> bool.
 theorem typecheck_issue_a_iota_rich_a : [?a:iota] (rich[?a]).
 by default.
-discard theorem.
+(* discard theorem. *)

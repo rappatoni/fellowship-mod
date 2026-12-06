@@ -1,0 +1,12 @@
+aida-certificate 1
+id 924440ec2a1a5e13
+logic lj full
+declare iota : type.
+declare farmer, donkey : iota -> bool.
+declare has, bites : iota -> iota -> bool.
+statement antitheorem typecheck_issue_b_iota_donkey_b : [!a:iota, !b:iota] (donkey[!b] -> false).
+side refutation
+term ;:'thesis:donkey !b->false.<thesis:donkey !b->false:;:'alt1:donkey !b->false.<;:b1:donkey !b->false.<;:_:donkey !b->false.<alt1:donkey !b->false:!1.1.1.2.1*_F_>:donkey !b->false:;:'_:donkey !b->false.<alt1:donkey !b->false:b1>>:donkey !b->false:1.2?>>
+verdict accepted
+site 1.1.1.2.1 delegation right : hyps alt1:donkey !b->false ; ccls  ; vars !a:iota, !b:iota ; donkey !b
+site 1.2 obligation left : hyps alt1:donkey !b->false ; ccls  ; vars !a:iota, !b:iota ; donkey !b->false

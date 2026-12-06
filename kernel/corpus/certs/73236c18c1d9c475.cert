@@ -1,0 +1,10 @@
+aida-certificate 1
+id 73236c18c1d9c475
+logic lj full
+declare S : type.
+declare Q : S -> bool.
+statement theorem referent_guard : (Q [?x] -> Q [?x]).
+side proof
+term ;:thesis:Q ?x->Q ?x.<?1:Q ?x->Q ?x:thesis>
+verdict accepted
+site 1 obligation right : hyps  ; ccls  ; vars ?x:S ; Q ?x->Q ?x

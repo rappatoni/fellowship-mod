@@ -1,0 +1,20 @@
+(* aida-certificate 0 *)
+(* id: 5fe30affc732eba9 *)
+(* outcome: proved *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: kernel/corpus-src/rules/06-quantifiers.fsp#lk *)
+(* expected-term: ;:thesis:forall x:N,P x->P x.<\z:N.\p:P z.p||thesis> *)
+lk.
+full.
+declare N, M : type.
+declare c, y : N.
+declare m : M.
+declare f : N -> N.
+declare P, Q : N -> bool.
+declare R : N -> N -> bool.
+declare q1 : (forall x:N, P[x] -> P[x]).
+theorem q2 : (forall x:N, P[x] -> P[x]).
+elim z.
+elim p.
+axiom p.
+qed.

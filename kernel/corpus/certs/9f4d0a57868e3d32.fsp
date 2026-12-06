@@ -19,4 +19,4 @@ next.
 cut (Q -> false) b.
 axiom b.
 moxia alt.
-discard theorem.
+(* discard theorem. *)

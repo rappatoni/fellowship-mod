@@ -18,4 +18,4 @@ next.
 elim.
 next.
 axiom r.
-discard theorem.
+(* discard theorem. *)

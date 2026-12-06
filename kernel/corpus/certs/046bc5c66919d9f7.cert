@@ -1,0 +1,11 @@
+aida-certificate 1
+id 046bc5c66919d9f7
+logic lk full
+declare A, B : bool.
+declare _ : bool.
+statement theorem t : (A -> A).
+side proof
+term ;:thesis:A->A.<?1:A->A:thesis>
+verdict accepted
+site 1 obligation right : hyps  ; ccls  ; vars  ; A->A
+refused-step 1 Affine_in_context_bug `axiom _.` : Internal bug: affine binder '_' leaked into the usable context.

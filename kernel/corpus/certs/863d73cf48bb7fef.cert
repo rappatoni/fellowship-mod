@@ -1,0 +1,9 @@
+aida-certificate 1
+id 863d73cf48bb7fef
+logic lk full
+declare A, B : bool.
+statement theorem p2 : (A).
+side proof
+term ;:thesis:A.<?1:A:thesis>
+verdict accepted
+site 1 obligation right : hyps  ; ccls  ; vars  ; A

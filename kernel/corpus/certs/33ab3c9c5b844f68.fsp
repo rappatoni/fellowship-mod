@@ -21,4 +21,4 @@ cut (Q) _.
 axiom alt1.
 moxia b1.
 by default.
-discard theorem.
+(* discard theorem. *)

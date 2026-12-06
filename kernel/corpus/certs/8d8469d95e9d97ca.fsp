@@ -1,0 +1,15 @@
+(* aida-certificate 0 *)
+(* id: 8d8469d95e9d97ca *)
+(* outcome: proved *)
+(* side: refutation; logic: lj minimal; fragment: first-order *)
+(* first recorded by: variant:c73638756ae70098#lj-minimal *)
+(* expected-term: ;:'thesis:P c.<thesis||not_pc> *)
+lj.
+minimal.
+declare iota : type.
+declare c : iota.
+declare P : iota -> bool.
+deny not_pc : (P [c]).
+antitheorem not_c : (P[c]).
+moxia not_pc.
+qed.

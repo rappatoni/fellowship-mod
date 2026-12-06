@@ -1,0 +1,11 @@
+aida-certificate 1
+id 08929180ef863ad3
+logic lk full
+declare B : bool.
+deny nb__nob : (B).
+statement antitheorem nb__a1 : (B).
+side refutation
+term ;:'thesis:B.<thesis:B:nb__nob>
+verdict accepted strict
+sent-term μ'x:B.<x:B||nb__nob:B>
+sent-term-explicit μ'x:B.<x:B|B|nb__nob:B>

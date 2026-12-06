@@ -13,4 +13,4 @@ declare P,Q,R:bool.
 declare pRule : (Q->P).
 declare qRule : ((R->false)->Q).
 antitheorem typecheck_dctx : (P).
-discard theorem.
+(* discard theorem. *)

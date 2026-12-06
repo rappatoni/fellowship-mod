@@ -2,7 +2,7 @@
 (* id: 720e4c126f13a57f *)
 (* outcome: accepted *)
 (* side: refutation; logic: lk; fragment: first-order *)
-(* first recorded by: tests/debate_generic_mover.fspy *)
+(* first recorded by: tests/test_debate_generic_mover.py::test_the_generic_moves_are_taken *)
 (* expected-term: ;:'thesis:Passed.<thesis||;:'th:Passed.<(f1,1.1.1.1?*th)||n_cor>> *)
 (* expected-site: 1.1.1.1 goal lhs Correct f1 *)
 lk.
@@ -23,4 +23,4 @@ elim.
 next.
 axiom th.
 moxia n_cor.
-discard theorem.
+(* discard theorem. *)

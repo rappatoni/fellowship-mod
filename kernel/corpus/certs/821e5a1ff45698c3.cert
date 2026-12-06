@@ -1,0 +1,9 @@
+aida-certificate 1
+id 821e5a1ff45698c3
+logic lj full
+declare A : bool.
+deny mA : (A).
+statement antitheorem notA2 : (A).
+side refutation
+term ;:'thesis:A.<thesis:A:mA>
+verdict accepted strict

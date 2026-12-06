@@ -1,0 +1,11 @@
+aida-certificate 1
+id 9f4d0a57868e3d32
+logic lk full
+declare Q : bool.
+statement theorem typecheck_shortcut : (Q -> false).
+side proof
+term ;:thesis:Q->false.<;:alt:Q->false.<\h:Q.;:a:false.<h:Q:1.1.1.2?>:Q->false:;:'b:Q->false.<b:Q->false:alt>>:Q->false:thesis>
+verdict accepted
+site 1.1.1.2 obligation left : hyps h:Q ; ccls a:false, alt:Q->false ; vars  ; Q
+sent-term μalt:Q->false.<λh:Q.μa:false.<h:Q||1:Q?>||μ'b:Q->false.<b:Q->false||alt:Q->false>>
+sent-term-explicit μalt:Q->false.<λh:Q.μa:false.<h:Q|Q|1:Q?>|Q->false|μ'b:Q->false.<b:Q->false|Q->false|alt:Q->false>>

@@ -1,0 +1,15 @@
+aida-certificate 1
+id 3f9b76b36b503c6e
+logic lk full
+declare A, B : bool.
+declare N : type.
+declare c : N.
+declare P : N -> bool.
+declare R : N -> N -> bool.
+statement antitheorem k : (A /\ B).
+side refutation
+term ;:'thesis:A/\B.<thesis:A/\B:1?>
+verdict accepted
+site 1 obligation left : hyps  ; ccls  ; vars  ; A/\B
+refused-step 1 Name_clash `elim A x (B).` : A symbol named A is already defined. Be more imaginative !
+refused-step 2 Name_clash `elim x x (B).` : Symbols named x,x are already defined. Be more imaginative !

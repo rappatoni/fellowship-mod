@@ -1,0 +1,19 @@
+(* aida-certificate 0 *)
+(* id: f4678c1494c19748 *)
+(* outcome: proved *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: kernel/corpus-src/divergences/01-underscore-forall-twice.fsp *)
+(* expected-term: ;:thesis:forall x:N,forall y:N,R x y.<\_:N.\_:N.;:k:R _ _.<ax||_*k>||thesis> *)
+lk.
+full.
+declare N : type.
+declare R : N -> N -> bool.
+declare ax : (forall z:N, R [z] [z]).
+theorem bad : (forall x:N, forall y:N, R [x] [y]).
+elim _.
+elim _.
+cut (forall z:N, R [z] [z]) k.
+axiom ax.
+elim [_].
+axiom k.
+qed.

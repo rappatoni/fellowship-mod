@@ -14,4 +14,4 @@ elim x.
 cut (A) a.
 axiom x.
 moxia a.
-discard theorem.
+(* discard theorem. *)

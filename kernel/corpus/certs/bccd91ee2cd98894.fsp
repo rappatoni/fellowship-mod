@@ -13,4 +13,4 @@ declare upd : i -> bool -> bool.
 declare c : i.
 declare B : bool.
 theorem u : (upd[c][B]).
-discard theorem.
+(* discard theorem. *)

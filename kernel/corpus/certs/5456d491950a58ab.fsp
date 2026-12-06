@@ -15,4 +15,4 @@ antitheorem typecheck_dual : ((forall x:S, P[x])-P[c]).
 elim h.
 elim [c].
 moxia h.
-discard theorem.
+(* discard theorem. *)

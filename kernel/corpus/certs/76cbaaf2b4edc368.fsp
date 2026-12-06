@@ -1,0 +1,24 @@
+(* aida-certificate 0 *)
+(* id: 76cbaaf2b4edc368 *)
+(* outcome: refused-step *)
+(* side: refutation; logic: lj; fragment: propositional *)
+(* first recorded by: variant:43fac33151f926b7#lj *)
+(* expected-term: ;:'thesis:A.<thesis||;:'alt7:A.<;:b7:A.<;:_:A.<alt7||;:'_:A.<alt7||1.1.1.2.2?>>||1.1.2?>||1.2?>> *)
+(* expected-site: 1.1.1.2.2 goal lhs A *)
+(* expected-site: 1.1.2 goal lhs A *)
+(* expected-site: 1.2 goal lhs A *)
+(* refused: step 5 `moxia b7.`: b7 is neither in your hypothesis nor in your conclusion. *)
+(* refused: step 8 `moxia b7.`: b7 is neither in your hypothesis nor in your conclusion. *)
+lj.
+full.
+declare A,B,C:bool.
+antitheorem typecheck_r1_6 : (A).
+cut (A) alt7.
+cut (A) b7.
+cut (A) _.
+axiom alt7.
+moxia b7.
+cut (A) _.
+axiom alt7.
+moxia b7.
+(* discard theorem. *)

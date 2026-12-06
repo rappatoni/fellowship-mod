@@ -12,4 +12,4 @@ declare B : bool.
 deny nb__nob : (B).
 antitheorem nb__term : (B).
 moxia nb__nob.
-discard theorem.
+(* discard theorem. *)

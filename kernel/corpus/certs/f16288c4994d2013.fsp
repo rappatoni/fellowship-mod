@@ -1,0 +1,18 @@
+(* aida-certificate 0 *)
+(* id: f16288c4994d2013 *)
+(* outcome: accepted *)
+(* side: proof; logic: lj; fragment: first-order *)
+(* first recorded by: variant:5eaac210f81aff32#lj *)
+(* expected-term: ;:thesis:r.<;:k:r.<?1.1||1.2!>||thesis> *)
+(* expected-site: 1.1 goal rhs exists x:iota,farmer x *)
+(* expected-site: 1.2 delegation lhs exists x:iota,farmer x *)
+lj.
+full.
+declare iota : type.
+declare q, r : bool.
+declare farmer : iota -> bool.
+theorem c : (r).
+cut (exists x:iota, farmer [x]) k.
+next.
+by default.
+(* discard theorem. *)

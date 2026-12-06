@@ -14,4 +14,4 @@ elim x.
 elim.
 elim.
 moxia x.
-discard theorem.
+(* discard theorem. *)

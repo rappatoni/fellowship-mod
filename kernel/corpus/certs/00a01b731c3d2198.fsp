@@ -1,0 +1,13 @@
+(* aida-certificate 0 *)
+(* id: 00a01b731c3d2198 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lj; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/rules/07-sites.fsp#lj *)
+(* expected-term: ;:'thesis:A.<thesis||1!> *)
+(* expected-site: 1 delegation lhs A *)
+lj.
+full.
+declare A, B, C : bool.
+antitheorem g2 : (A).
+by default.
+(* discard theorem. *)

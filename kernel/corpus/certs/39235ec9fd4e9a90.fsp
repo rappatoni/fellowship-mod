@@ -37,4 +37,4 @@ next.
 elim.
 prev.
 axiom.
-discard theorem.
+(* discard theorem. *)

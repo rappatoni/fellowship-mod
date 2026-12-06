@@ -1,0 +1,13 @@
+aida-certificate 1
+id 7acf5afc09ad4a78
+logic lk full
+declare Pub : type.
+declare c : Pub.
+declare Dr : Pub -> bool.
+statement theorem typecheck_issue_z_Pub_Dr_z : [?z:Pub] (Dr[?z]).
+side proof
+term ;:thesis:Dr ?z.<;:alt1:Dr ?z.<!1.1:Dr ?z:;:'b1:Dr ?z.<;:_:Dr ?z.<b1:Dr ?z:alt1>:Dr ?z:;:'_:Dr ?z.<b1:Dr ?z:alt1>>>:Dr ?z:thesis>
+verdict accepted
+site 1.1 delegation right : hyps  ; ccls alt1:Dr ?z ; vars ?z:Pub ; Dr ?z
+sent-term μalt1:Dr ?z.<!1:Dr ?z||μ'b1:Dr ?z.<μ_:Dr ?z.<b1:Dr ?z||alt1:Dr ?z>||μ'_:Dr ?z.<b1:Dr ?z||alt1:Dr ?z>>>
+sent-term-explicit μalt1:Dr ?z.<!1:Dr ?z|Dr ?z|μ'b1:Dr ?z.<μ_:Dr ?z.<b1:Dr ?z|Dr ?z|alt1:Dr ?z>|Dr ?z|μ'_:Dr ?z.<b1:Dr ?z|Dr ?z|alt1:Dr ?z>>>

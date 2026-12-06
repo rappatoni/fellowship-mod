@@ -1,0 +1,19 @@
+aida-certificate 1
+id 70a0ba1e3e97e429
+logic lk full
+declare N, M : type.
+declare c, y : N.
+declare m : M.
+declare f : N -> N.
+declare P, Q : N -> bool.
+declare R : N -> N -> bool.
+declare q1 : (forall x:N, P[x] -> P[x]).
+declare q2 : (forall x:N, P[x] -> P[x]).
+declare q3 : (forall x,z:N, R[x][z] -> R[x][z]).
+declare q4 : (forall x,z:N, R[x][z] -> R[x][z]).
+declare q5 : ((forall x:N, P[x]) -> exists z:N, P[z]).
+declare q6 : ((forall x:N, R[x][x]) -> exists x,z:N, R[x][z]).
+statement theorem q7 : ((exists x:N, P[x]) -> exists z:N, P[z]).
+side proof
+term ;:thesis:(exists x:N,P x)->(exists z:N,P z).<\h:exists x:N,P x.;:k:exists z:N,P z.<h:exists x:N,P x:(w:N).;:'n:P w.<(w,n):exists z:N,P z:k>>:(exists x:N,P x)->(exists z:N,P z):thesis>
+verdict accepted strict

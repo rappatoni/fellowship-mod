@@ -1,0 +1,9 @@
+aida-certificate 1
+id d30ce01da07501e6
+logic lk minimal
+declare A, B, C : bool.
+statement theorem g3 : (A).
+side proof
+term ;:thesis:A.<!1:A:thesis>
+verdict accepted
+site 1 delegation right : hyps  ; ccls  ; vars  ; A

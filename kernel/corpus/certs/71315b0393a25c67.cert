@@ -1,0 +1,12 @@
+aida-certificate 1
+id 71315b0393a25c67
+logic lk full
+declare Pub : type.
+declare Q : Pub -> bool.
+statement theorem typecheck_issue_x_Pub_Q_x : [?x:Pub] (Q[?x]).
+side proof
+term ;:thesis:Q ?x.<?1:Q ?x:thesis>
+verdict accepted
+site 1 obligation right : hyps  ; ccls  ; vars ?x:Pub ; Q ?x
+sent-term μx2:Q ?x.<?1:Q ?x||x2:Q ?x>
+sent-term-explicit μx2:Q ?x.<?1:Q ?x|Q ?x|x2:Q ?x>

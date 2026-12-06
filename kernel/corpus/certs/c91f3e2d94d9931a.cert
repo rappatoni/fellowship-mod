@@ -1,0 +1,10 @@
+aida-certificate 1
+id c91f3e2d94d9931a
+logic lk full
+declare P:bool.
+statement theorem t: ((P -> P) -> (P -> P)).
+side proof
+term ;:thesis:(P->P)->P->P.<\_:P->P.?1.1:(P->P)->P->P:thesis>
+verdict accepted
+site 1.1 obligation right : hyps  ; ccls  ; vars  ; P->P
+refused-step 2 Hyp_ccl_match `axiom _.` : _ is neither in your hypothesis nor in your conclusion.

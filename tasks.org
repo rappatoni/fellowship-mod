@@ -11898,7 +11898,8 @@ Implementation by Opus, one milestone at a time; each gate is reviewed by
 Fable (=kernel/reviews/G<n>-review.md=) before work continues. Realises
 [[id:aida-certificate-checking-architecture]] (closed at M5 with its evidence).
 
-*** DOING Kernel M0: worktree, reference Fellowship, golden corpus, baselines
+*** DONE Kernel M0: worktree, reference Fellowship, golden corpus, baselines
+CLOSED: [2026-12-06 Sun]
 :PROPERTIES:
 :ID:             aida-kernel-ground-truth
 :AREA:           phd
@@ -11927,9 +11928,10 @@ Evidence (2026-12-06, Opus; details and every command in =kernel/reviews/G0-pack
 - Rocq 9.3.0 and Vampire 5.1.2 (Homebrew). Export trial: 17 of 200 accepted certificates
   compile as exported, 162 with a one-line header fix (=kernel/reviews/G0-export-trial/=).
 - Baselines: =bench/kernel-2026-12/baselines-m0.org=.
-Waiting for the review of gate G0.
+Gate G0: PASS WITH CONDITIONS (=kernel/reviews/G0-review.md=, Fable, 2026-12-06); the
+conditions are carried into M1 and checked at G1.
 
-*** BACKLOG Kernel M1: the specification of the calculus the kernel checks
+*** DOING Kernel M1: the specification of the calculus the kernel checks
 :PROPERTIES:
 :ID:             aida-kernel-spec
 :AREA:           phd
@@ -11945,6 +11947,25 @@ Waiting for the review of gate G0.
 :OUTCOME:        =kernel/SPEC.org= states the checker's rules (Part A, each with the line of Fellowship it copies and an accepting and a rejecting certificate), the proof steps (B), the syntax (C), the error codes with Fellowship's wording (D), the certificate and tuple-tree formats (E) and what the reader infers (F); =kernel/DIVERGENCES.org= is seeded.
 :VERIFY:         Every example certificate of SPEC runs through Fellowship with the stated verdict; gate G1 recorded as PASS.
 :END:
+
+Progress (2026-12-06, Opus; details and every command in =kernel/reviews/G1-packet.md=):
+- =kernel/SPEC.org= Parts A-F, a source line per rule (checked; five corrected); amendment 7
+  applied (=fresh₁=, =inst=); commands written =<t:P:e>= (author's decision).
+  =kernel/DIVERGENCES.org= D-01 to D-17; D-15 and D-16 decided by the author (the kernel is
+  stricter), D-17 and a repeated-name case of D-16 found looking for more (amendment 8).
+- G0 conditions: census (12 scripts, 229 expectations; =kernel/corpus/CENSUS.org= 113 rows, every
+  message fragment recorded or classified; 159 cited raise lines checked by
+  =tests/test_corpus_src_citations.py=); every rule in four logics (10 scripts, 40 runs, 1,728
+  expectations); session replay of every step (full corpus 17,991 of 17,991; compile mode 13,418
+  OK, 4,573 not replayed, 0 failed); pinned builds: the reference and, by the author's decision,
+  a Mac Mini build of the same sources, pinned after 1,596 attempts replayed on it without a
+  difference; the notice and amendments 7, 8 committed unchanged.
+- Corpus (Mac Mini build =0e4c7aa2…=): 28,935 attempts, 17,991 distinct, about 4,400 per logic
+  setting; 12,156 replays in other logics (4,354 refused at a step); ILTP: 112 problems, 288
+  scripts, 110 verdicts agree with ILTP, none disagrees, every predicted refusal given (62 lj,
+  286 lk-minimal, 242 lj-minimal). Committed subset: 690 attempts, 4.96 MB, replays on both builds.
+- Suite on the Mac Mini build: 5,049 passed, the 10 failures of G0, 62 skipped (s(CASP) absent).
+Gate G1: packet written (=kernel/reviews/G1-packet.md=); awaiting the review.
 
 *** BACKLOG Kernel M2: the syntax layer (store, parser, printer, substitution)
 :PROPERTIES:

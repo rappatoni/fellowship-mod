@@ -1,0 +1,17 @@
+(* aida-certificate 0 *)
+(* id: 23ce14390df78a12 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lj; fragment: first-order *)
+(* first recorded by: variant:c561b2873e178be6#lj *)
+(* expected-term: ;:thesis:P0 c1.<?1||thesis> *)
+(* expected-site: 1 goal rhs P0 c1 *)
+(* refused: step 1 `next.`: There is only one goal, impossible to switch. *)
+lj.
+full.
+declare person : type.
+declare c0, c1, c2, c3 : person.
+declare P0, P1 : person -> bool.
+declare Q : person -> bool.
+theorem f1_0 : (P0[c1]).
+next.
+(* discard theorem. *)

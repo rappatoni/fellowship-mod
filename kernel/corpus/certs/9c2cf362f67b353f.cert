@@ -1,0 +1,14 @@
+aida-certificate 1
+id 9c2cf362f67b353f
+logic lj full
+declare P,Q:bool.
+declare pRule : (Q->P).
+statement antitheorem typecheck_x : (Q).
+side refutation
+term ;:'thesis:Q.<thesis:Q:;:'alt1:Q.<;:b1:Q.<;:_:Q.<alt1:Q:;:'_:Q.<alt1:Q:1.1.1.2.2!>>:Q:1.1.2?>:Q:1.2?>>
+verdict accepted
+site 1.1.1.2.2 delegation left : hyps alt1:Q ; ccls  ; vars  ; Q
+site 1.1.2 obligation left : hyps alt1:Q ; ccls b1:Q ; vars  ; Q
+site 1.2 obligation left : hyps alt1:Q ; ccls  ; vars  ; Q
+refused-step 5 Hyp_ccl_match `moxia b1.` : b1 is neither in your hypothesis nor in your conclusion.
+refused-step 8 Hyp_ccl_match `moxia b1.` : b1 is neither in your hypothesis nor in your conclusion.

@@ -1,0 +1,11 @@
+aida-certificate 1
+id 2b187d66cbcd1ad4
+logic lk full
+declare iota : type.
+declare pedro : iota.
+declare farmer : iota -> bool.
+statement antitheorem c : (farmer[!y]).
+side refutation
+term ;:'thesis:farmer !y.<thesis:farmer !y:1!>
+verdict accepted
+site 1 delegation left : hyps  ; ccls  ; vars !y:iota ; farmer !y

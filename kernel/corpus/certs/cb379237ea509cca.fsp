@@ -1,0 +1,13 @@
+(* aida-certificate 0 *)
+(* id: cb379237ea509cca *)
+(* outcome: accepted *)
+(* side: proof; logic: lj; fragment: first-order *)
+(* first recorded by: variant:71315b0393a25c67#lj *)
+(* expected-term: ;:thesis:Q ?x.<?1||thesis> *)
+(* expected-site: 1 goal rhs Q ?x *)
+lj.
+full.
+declare Pub : type.
+declare Q : Pub -> bool.
+theorem typecheck_issue_x_Pub_Q_x : [?x:Pub] (Q[?x]).
+(* discard theorem. *)

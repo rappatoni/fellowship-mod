@@ -1,0 +1,19 @@
+aida-certificate 1
+id 4a572ab7fab6386a
+logic lj full
+declare A, B, C : bool.
+declare axC : (C).
+deny d : (B).
+deny dAB : (A -> B).
+declare c1 : ((A -> B) -> A -> B).
+deny c2 : (B).
+declare c3 : (B -> A).
+statement theorem cutl : (A).
+side proof
+term ;:thesis:A.<;:c:A.<axC:C:;:'h:C.<\q:A.;:z:B.<q:A:1.2.1.1.2?>:A->B:1.2.2?>>:A:thesis>
+verdict accepted
+site 1.2.1.1.2 obligation left : hyps q:A, h:C ; ccls z:B ; vars  ; A
+site 1.2.2 obligation left : hyps h:C ; ccls c:A ; vars  ; A->B
+refused-step 7 Hyp_ccl_match `axiom c.` : c is neither in your hypothesis nor in your conclusion.
+refused-step 8 Not_trivial `moxia dAB.` : This is not trivial. Work some more.
+refused-step 9 Instr_misuse `qed.` : Tut tut tut. Finish the proof before issuing instructions!

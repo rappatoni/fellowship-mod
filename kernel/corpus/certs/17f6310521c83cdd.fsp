@@ -1,0 +1,13 @@
+(* aida-certificate 0 *)
+(* id: 17f6310521c83cdd *)
+(* outcome: accepted *)
+(* side: proof; logic: lj minimal; fragment: propositional *)
+(* first recorded by: variant:c651a483699748de#lj-minimal *)
+(* expected-term: ;:thesis:A.<!1||thesis> *)
+(* expected-site: 1 delegation rhs A *)
+lj.
+minimal.
+declare A : bool.
+theorem a : (A).
+by default.
+(* discard theorem. *)

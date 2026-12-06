@@ -1,0 +1,15 @@
+aida-certificate 1
+id c3c7401002e5b15b
+logic lj full
+declare Pub : type.
+declare c : Pub.
+declare Dr : Pub -> bool.
+statement theorem typecheck_issue_z_Pub_Dr_z : [?z:Pub] (Dr[?z]).
+side proof
+term ;:thesis:Dr ?z.<;:alt1:Dr ?z.<!1.1:Dr ?z:;:'b1:Dr ?z.<;:_:Dr ?z.<b1:Dr ?z:;:'_:Dr ?z.<b1:Dr ?z:1.2.1.2.2?>>:Dr ?z:1.2.2?>>:Dr ?z:thesis>
+verdict accepted
+site 1.1 delegation right : hyps  ; ccls  ; vars ?z:Pub ; Dr ?z
+site 1.2.1.2.2 obligation left : hyps b1:Dr ?z ; ccls  ; vars ?z:Pub ; Dr ?z
+site 1.2.2 obligation left : hyps b1:Dr ?z ; ccls alt1:Dr ?z ; vars ?z:Pub ; Dr ?z
+refused-step 7 Hyp_ccl_match `moxia alt1.` : alt1 is neither in your hypothesis nor in your conclusion.
+refused-step 10 Hyp_ccl_match `moxia alt1.` : alt1 is neither in your hypothesis nor in your conclusion.

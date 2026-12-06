@@ -1,0 +1,18 @@
+(* aida-certificate 0 *)
+(* id: 33eb5a92a8fcf7fb *)
+(* outcome: proved *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/rules/03-implication.fsp#lk *)
+(* expected-term: ;:thesis:A->(A->B)->B.<\a:A.\f:A->B.;:k:B.<f||a*k>||thesis> *)
+lk.
+full.
+declare A, B, C : bool.
+theorem mp : (A -> (A -> B) -> B).
+elim a.
+elim f.
+cut (A -> B) k.
+axiom f.
+elim.
+axiom a.
+axiom k.
+qed.

@@ -1,0 +1,10 @@
+aida-certificate 1
+id f0b7f07fb1d5fcc6
+logic lk minimal
+declare iota : type.
+declare pedro : iota.
+declare farmer : iota -> bool.
+statement theorem inh : (exists x:iota, true).
+side proof
+term ;:thesis:exists x:iota,true.<(pedro,_T_):exists x:iota,true:thesis>
+verdict accepted strict

@@ -1,0 +1,11 @@
+aida-certificate 1
+id 2fe21f0923c0d96e
+logic lk minimal
+declare Pub : type.
+declare Dr : Pub -> bool.
+statement antitheorem c : (Dr[?x] -> false).
+side refutation
+term ;:'thesis:Dr ?x->false.<thesis:Dr ?x->false:!1.1*1.2?>
+verdict accepted
+site 1.1 delegation right : hyps  ; ccls  ; vars ?x:Pub ; Dr ?x
+site 1.2 obligation left : hyps  ; ccls  ; vars ?x:Pub ; false

@@ -1,0 +1,15 @@
+aida-certificate 1
+id 43771941bf1281f9
+logic lj minimal
+declare A,B,C:bool.
+declare rule1 : (B -> A).
+deny rule2 : (B - C).
+declare rule3 : (A -> C).
+declare rule4: (A -> C -> false).
+statement antitheorem olonMaker : (C).
+side refutation
+term ;:'thesis:C.<thesis:C:;:'rule:C.<rule4:A->C->false:!1.2.1*rule*1.2.2.2?>>
+verdict accepted
+site 1.2.1 delegation right : hyps rule:C ; ccls  ; vars  ; A
+site 1.2.2.2 obligation left : hyps rule:C ; ccls  ; vars  ; false
+refused-step 8 Minimal_undef `elim.` : Nothing to do in minimal logic.

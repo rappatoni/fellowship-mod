@@ -1,0 +1,32 @@
+(* aida-certificate 0 *)
+(* id: 69e93fc6f7db70cc *)
+(* outcome: refused-step *)
+(* side: refutation; logic: lj; fragment: propositional *)
+(* first recorded by: kernel/corpus-full/generated/iltp/SYN389_1-1-cm-anti.fsp#lj *)
+(* expected-term: ;:'thesis:(((p_p->p_q)->p_p)->p_p)->false.<thesis||\h1:(p_p->p_q)->p_p.;:y2:p_p.<h1||\h3:p_p.;:y4:p_q.<h3||;:'x5:p_p.<x5||1.1.1.2.1.1.2.2?>>*1.1.1.2.2?>*1.2?> *)
+(* expected-site: 1.1.1.2.1.1.2.2 goal lhs p_p *)
+(* expected-site: 1.1.1.2.2 goal lhs p_p *)
+(* expected-site: 1.2 goal lhs false *)
+(* refused: step 9 `axiom y2.`: y2 is neither in your hypothesis nor in your conclusion. *)
+(* refused: step 12 `axiom y2.`: y2 is neither in your hypothesis nor in your conclusion. *)
+(* refused: step 13 `elim.`: Nothing to elim. *)
+(* refused: step 14 `qed.`: Tut tut tut. Finish the proof before issuing instructions! *)
+lj.
+full.
+declare p_p, p_q : bool.
+antitheorem SYN389_1_1_cm_anti : ((((p_p -> p_q) -> p_p) -> p_p) -> false).
+elim.
+elim h1.
+cut ((p_p -> p_q) -> p_p) y2.
+axiom h1.
+elim.
+elim h3.
+cut (p_p) y4.
+axiom h3.
+axiom y2.
+cut (p_p) x5.
+axiom x5.
+axiom y2.
+elim.
+qed.
+(* discard theorem. *)

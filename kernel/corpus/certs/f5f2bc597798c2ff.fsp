@@ -1,0 +1,15 @@
+(* aida-certificate 0 *)
+(* id: f5f2bc597798c2ff *)
+(* outcome: proved *)
+(* side: proof; logic: lj; fragment: propositional *)
+(* first recorded by: variant:f0cbba6f75da99f0#lj *)
+(* expected-term: ;:thesis:Z.<z||thesis> *)
+lj.
+full.
+declare Bird, Flies, Z : bool.
+declare bird : (Bird).
+declare z : (Z).
+deny not_z : (Z).
+theorem zpro : (Z).
+axiom z.
+qed.

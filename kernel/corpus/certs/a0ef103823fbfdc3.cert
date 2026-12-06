@@ -1,0 +1,15 @@
+aida-certificate 1
+id a0ef103823fbfdc3
+logic lk full
+declare P : bool.
+declare Q : bool.
+declare S : bool.
+declare pRule : (Q -> P).
+declare sq : (S -> Q).
+statement theorem yQ : (Q).
+side proof
+term ;:thesis:Q.<;:r:Q.<sq:S->Q:!1.2.1*r>:Q:thesis>
+verdict accepted
+site 1.2.1 delegation right : hyps  ; ccls r:Q ; vars  ; S
+sent-term μyQ:Q.<μr:Q.<sq:S->Q||!1.2.1:S*r:Q>||yQ:Q>
+sent-term-explicit μyQ:Q.<μr:Q.<sq:S->Q|S->Q|!1.2.1:S*r:Q>|Q|yQ:Q>

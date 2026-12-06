@@ -1,0 +1,25 @@
+aida-certificate 1
+id 986903bf99b6502d
+logic lk full
+declare N, M : type.
+declare c : N.
+declare m : M.
+declare f : N -> N.
+declare P : N -> bool.
+declare A : bool.
+declare z : c.
+statement theorem t : ((forall x:N, P[x]) -> exists y:N, P[y]).
+side proof
+term ;:thesis:(forall x:N,P x)->(exists y:N,P y).<\h:forall x:N,P x.;:k:exists y:N,P y.<h:forall x:N,P x:f c*1.1.2.1?>:(forall x:N,P x)->(exists y:N,P y):thesis>
+verdict accepted
+site 1.1.2.1 obligation left : hyps h:forall x:N,P x ; ccls k:exists y:N,P y ; vars  ; P (f c)
+refused-step 2 Prop_kind `cut (N) k.` : Proposition N of type type is not a boolean.
+refused-step 3 Undefined `cut (Q) k.` : Symbol Q undefined
+refused-step 4 Pred_apply_err `cut (P[m]) k.` : Predicate P of type N->bool cannot be applied to m of type M.
+refused-step 5 Type_mismatch `elim [m].` : Term m of type M does not match the type N.
+refused-step 6 Undefined `elim [q].` : Symbol q undefined
+refused-step 7 Fun_apply_err `elim [f m].` : Function f of type N->N cannot be applied to m of type M.
+refused-step 8 Not_a_fun `elim [c m].` : Term c of type N is not a function, it cannot be applied.
+refused-step 11 Type_mismatch `elim [m].` : Term m of type M does not match the type N.
+refused-step 12 Undefined `elim [q].` : Symbol q undefined
+refused-step 13 Not_a_fun `elim [c c].` : Term c of type N is not a function, it cannot be applied.

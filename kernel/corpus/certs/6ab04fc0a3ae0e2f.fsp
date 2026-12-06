@@ -89,4 +89,4 @@ moxia alt6.
 moxia alt3.
 moxia he.
 moxia alt2.
-discard theorem.
+(* discard theorem. *)

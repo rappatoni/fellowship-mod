@@ -25,4 +25,4 @@ elim p.
 axiom p.
 moxia t.
 moxia alt1.
-discard theorem.
+(* discard theorem. *)

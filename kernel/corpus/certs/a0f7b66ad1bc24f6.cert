@@ -1,0 +1,17 @@
+aida-certificate 1
+id a0f7b66ad1bc24f6
+logic lj full
+declare Ev, Fact : type.
+declare e1 : Ev.
+declare f1 : Fact.
+declare M, D : Ev -> bool.
+declare Correct : Fact -> bool.
+declare InForce, Passed : bool.
+declare bridge : (forall e:Ev, M [e] -> D [e]).
+deny dn : (exists e:Ev, M [e] - InForce).
+deny n_cor : (exists f:Fact, Passed - Correct [f]).
+statement antitheorem no_cor : (Passed).
+side refutation
+term ;:'thesis:Passed.<thesis:Passed:;:'th:Passed.<(f1,1.1.1.1?*th):exists f:Fact,Passed-Correct f:n_cor>>
+verdict accepted
+site 1.1.1.1 obligation left : hyps th:Passed ; ccls  ; vars  ; Correct f1

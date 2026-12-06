@@ -1,0 +1,14 @@
+aida-certificate 1
+id 3866d8855bc7aeb8
+logic lk full
+declare A, B : bool.
+declare N : type.
+declare c : N.
+declare P : N -> bool.
+declare R : N -> N -> bool.
+statement antitheorem m : (A - B).
+side refutation
+term ;:'thesis:A-B.<thesis:A-B:1?>
+verdict accepted
+site 1 obligation left : hyps  ; ccls  ; vars  ; A-B
+refused-step 1 Name_clash `elim A.` : A symbol named A is already defined. Be more imaginative !

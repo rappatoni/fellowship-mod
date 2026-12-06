@@ -1,0 +1,10 @@
+aida-certificate 1
+id a903318667c52456
+logic lk full
+declare P,Q:bool.
+statement theorem affine_parent : (P).
+side proof
+term ;:thesis:P.<;:_:P.<?1.1:P:1.2?>:P:thesis>
+verdict accepted
+site 1.1 obligation right : hyps  ; ccls  ; vars  ; P
+site 1.2 obligation left : hyps  ; ccls  ; vars  ; P

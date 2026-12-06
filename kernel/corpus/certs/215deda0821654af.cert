@@ -1,0 +1,16 @@
+aida-certificate 1
+id 215deda0821654af
+logic lj minimal
+declare D : type.
+declare a, b : D.
+declare P : D -> bool.
+declare S1, S2, S3 : bool.
+declare src_all : (S1 -> (forall x:D, P [x])).
+declare src_npa : (S2 -> P [a] -> false).
+declare src_pb : (S3 -> P [b]).
+statement antitheorem not_all : (forall x:D, P[x]).
+side refutation
+term ;:'thesis:forall x:D,P x.<thesis:forall x:D,P x:a*1.1?>
+verdict accepted
+site 1.1 obligation left : hyps  ; ccls  ; vars  ; P a
+refused-step 2 No_switch `next.` : There is only one goal, impossible to switch.

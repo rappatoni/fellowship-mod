@@ -12,4 +12,4 @@ declare pedro : iota.
 declare farmer : iota -> bool.
 antitheorem c : (farmer[!y]).
 by default.
-discard theorem.
+(* discard theorem. *)

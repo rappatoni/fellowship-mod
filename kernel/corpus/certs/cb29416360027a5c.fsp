@@ -14,4 +14,4 @@ declare c : Pub.
 declare Dr : Pub -> bool.
 declare b : (forall z:Pub, (Dr[z] -> false) -> (exists x:Pub, Dr[x] -> (forall y:Pub, Dr[y]))).
 theorem typecheck_peirce : (forall z:Pub, ((Dr[z] -> false) -> Dr[z]) -> Dr[z]).
-discard theorem.
+(* discard theorem. *)

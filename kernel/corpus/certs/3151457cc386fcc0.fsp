@@ -1,0 +1,32 @@
+(* aida-certificate 0 *)
+(* id: 3151457cc386fcc0 *)
+(* outcome: proved *)
+(* side: proof; logic: lk minimal; fragment: first-order *)
+(* first recorded by: kernel/corpus-src/rules/06-quantifiers.fsp#lk-minimal *)
+(* expected-term: ;:thesis:(exists x,z:N,R x z)->(exists u:N,exists v:N,R u v).<\h:exists x,z:N,R x z.;:k:exists u:N,exists v:N,R u v.<h||(x:N).(z:N).;:'n:R x z.<(x,(z,n))||k>>||thesis> *)
+lk.
+minimal.
+declare N, M : type.
+declare c, y : N.
+declare m : M.
+declare f : N -> N.
+declare P, Q : N -> bool.
+declare R : N -> N -> bool.
+declare q1 : (forall x:N, P[x] -> P[x]).
+declare q2 : (forall x:N, P[x] -> P[x]).
+declare q3 : (forall x,z:N, R[x][z] -> R[x][z]).
+declare q4 : (forall x,z:N, R[x][z] -> R[x][z]).
+declare q5 : ((forall x:N, P[x]) -> exists z:N, P[z]).
+declare q6 : ((forall x:N, R[x][x]) -> exists x,z:N, R[x][z]).
+declare q7 : ((exists x:N, P[x]) -> exists z:N, P[z]).
+theorem q8 : ((exists x,z:N, R[x][z]) -> exists u:N, exists v:N, R[u][v]).
+elim h.
+cut (exists x,z:N, R[x][z]) k.
+axiom h.
+elim.
+cut (exists u:N, exists v:N, R[u][v]) n.
+elim [x].
+elim [z].
+axiom n.
+axiom k.
+qed.

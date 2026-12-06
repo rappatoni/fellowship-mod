@@ -1,0 +1,11 @@
+aida-certificate 1
+id f4678c1494c19748
+logic lk full
+declare N : type.
+declare R : N -> N -> bool.
+declare ax : (forall z:N, R [z] [z]).
+statement theorem bad : (forall x:N, forall y:N, R [x] [y]).
+side proof
+term ;:thesis:forall x:N,forall y:N,R x y.<\_:N.\_:N.;:k:R _ _.<ax:forall z:N,R z z:_*k>:forall x:N,forall y:N,R x y:thesis>
+verdict refused Affine_first_order_binder at step 1
+divergence D-15 fellowship accepted strict

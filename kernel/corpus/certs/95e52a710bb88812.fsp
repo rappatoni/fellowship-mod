@@ -1,0 +1,24 @@
+(* aida-certificate 0 *)
+(* id: 95e52a710bb88812 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk minimal; fragment: propositional *)
+(* first recorded by: variant:a8c4d1b79368cec4#lk-minimal *)
+(* expected-term: ;:thesis:false.<;:th:false.<metro_down||?1.2.1*1.2.2!>||thesis> *)
+(* expected-site: 1.2.1 goal rhs EfficientMetro *)
+(* expected-site: 1.2.2 delegation lhs false *)
+(* refused: step 5 `elim.`: Nothing to do in minimal logic. *)
+lk.
+minimal.
+declare EfficientMetro, StrikeMetro, UseMetro: bool.
+declare r1: (EfficientMetro -> UseMetro).
+declare r2: (StrikeMetro -> EfficientMetro -> false).
+declare a2: (StrikeMetro).
+declare metro_down : (EfficientMetro -> false).
+theorem clash : (false).
+cut (EfficientMetro -> false) th.
+axiom metro_down.
+elim.
+next.
+elim.
+by default.
+(* discard theorem. *)

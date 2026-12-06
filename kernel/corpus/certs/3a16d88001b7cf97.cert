@@ -1,0 +1,13 @@
+aida-certificate 1
+id 3a16d88001b7cf97
+logic lk minimal
+declare A, B : bool.
+declare axA : (A).
+declare axAB : (A - B).
+deny dA : (A).
+deny dB : (B).
+declare s1 : (A - B).
+statement antitheorem s2 : (A - B).
+side refutation
+term ;:'thesis:A-B.<thesis:A-B:\x:B.dA>
+verdict accepted strict

@@ -1,0 +1,28 @@
+(* aida-certificate 0 *)
+(* id: d6bf54c49dfd9d67 *)
+(* outcome: refused-step *)
+(* side: refutation; logic: lk minimal; fragment: first-order *)
+(* first recorded by: variant:59db4f7128db7acb#lk-minimal *)
+(* expected-term: ;:'thesis:donkey !b->false.<thesis||;:'alt1:donkey !b->false.<;:b1:donkey !b->false.<;:_:donkey !b->false.<alt1||!1.1.1.2.1*;:'_:false.<alt1||b1>>||1.1.2?>||1.2?>> *)
+(* expected-site: 1.1.1.2.1 delegation rhs donkey !b *)
+(* expected-site: 1.1.2 goal lhs donkey !b->false *)
+(* expected-site: 1.2 goal lhs donkey !b->false *)
+(* refused: step 8 `elim.`: Nothing to do in minimal logic. *)
+lk.
+minimal.
+declare iota : type.
+declare farmer, donkey : iota -> bool.
+declare has, bites : iota -> iota -> bool.
+antitheorem typecheck_issue_b_iota_donkey_b : [!a:iota, !b:iota] (donkey[!b] -> false).
+cut (donkey[!b] -> false) alt1.
+cut (donkey[!b] -> false) b1.
+cut (donkey[!b] -> false) _.
+axiom alt1.
+elim.
+by default.
+next.
+elim.
+cut (donkey[!b] -> false) _.
+axiom alt1.
+moxia b1.
+(* discard theorem. *)

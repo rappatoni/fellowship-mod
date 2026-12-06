@@ -1,0 +1,15 @@
+(* aida-certificate 0 *)
+(* id: 8774c531b87475f4 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk minimal; fragment: propositional *)
+(* first recorded by: variant:df07a4814d23c8ee#lk-minimal *)
+(* expected-term: ;:thesis:A->A.<\x:A.;:a:A.<x||a>||thesis> *)
+lk.
+minimal.
+declare A, B, C, P, Q : bool.
+theorem typecheck_original : (A -> A).
+elim x.
+cut (A) a.
+axiom x.
+moxia a.
+(* discard theorem. *)

@@ -12,4 +12,4 @@ full.
 declare A : bool.
 declare B : bool.
 theorem p1 : (A -> B -> A).
-discard theorem.
+(* discard theorem. *)

@@ -22,4 +22,4 @@ by default.
 next.
 moxia b.
 by default.
-discard theorem.
+(* discard theorem. *)

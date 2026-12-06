@@ -1,0 +1,11 @@
+aida-certificate 1
+id 0e3d64830f1f189e
+logic lk minimal
+declare A, B : bool.
+statement theorem nc : (((true - A) -> false) -> A).
+side proof
+term ;:thesis:((true-A)->false)->A.<\h:(true-A)->false.;:k:A.<h:(true-A)->false:(k*_T_)*1.1.2.2?>:((true-A)->false)->A:thesis>
+verdict accepted
+site 1.1.2.2 obligation left : hyps h:(true-A)->false ; ccls k:A ; vars  ; false
+refused-step 8 Minimal_undef `elim.` : Nothing to do in minimal logic.
+refused-step 9 Instr_misuse `qed.` : Tut tut tut. Finish the proof before issuing instructions!

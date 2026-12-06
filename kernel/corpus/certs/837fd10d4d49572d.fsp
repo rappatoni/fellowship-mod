@@ -1,0 +1,37 @@
+(* aida-certificate 0 *)
+(* id: 837fd10d4d49572d *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk minimal; fragment: first-order *)
+(* first recorded by: variant:964cc1d565bd467a#lk-minimal *)
+(* expected-term: ;:thesis:exists x:iota,exists y:iota,farmer x-donkey y->false-has x y->false.<(!a,(!b,(!1.1.1.1.1*1.1.1.1.2!)*!1.1.1.2))||thesis> *)
+(* expected-site: 1.1.1.1.1 delegation rhs has !a !b *)
+(* expected-site: 1.1.1.1.2 delegation lhs false *)
+(* expected-site: 1.1.1.2 delegation rhs farmer !a-donkey !b->false *)
+(* refused: step 6 `elim.`: Nothing to do in minimal logic. *)
+(* refused: step 10 `elim.`: Nothing to elim. *)
+(* refused: step 11 `elim.`: Nothing to elim. *)
+(* refused: step 13 `elim.`: Nothing to do in minimal logic. *)
+lk.
+minimal.
+declare iota : type.
+declare farmer, donkey : iota -> bool.
+declare has, bites : iota -> iota -> bool.
+theorem a_farmer_has_a_donkey : [!a:iota, !b:iota] (exists x:iota, exists y:iota, farmer[x]-donkey[y] -> false-has[x][y] -> false).
+elim [!a].
+elim [!b].
+elim.
+elim.
+next.
+elim.
+next.
+by default.
+next.
+elim.
+elim.
+next.
+elim.
+prev.
+by default.
+next.
+by default.
+(* discard theorem. *)

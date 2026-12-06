@@ -15,4 +15,4 @@ declare has, beat, kick, bite : iota -> iota -> bool.
 declare a_farmer_has_a_donkey: (exists x:iota, exists y:iota, farmer[x]-donkey[y] -> false-has[x][y] -> false).
 deny no_farmer_bites_a_donkey : (exists x:iota, exists y:iota, farmer[x]-donkey[y] -> false-bite[x][y] -> false).
 theorem typecheck_issue_v_iota_donkey_v : [?v:iota] (donkey[?v]).
-discard theorem.
+(* discard theorem. *)

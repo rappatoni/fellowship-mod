@@ -2,7 +2,7 @@
 (* id: 4271894747084bd1 *)
 (* outcome: accepted *)
 (* side: proof; logic: lk; fragment: first-order *)
-(* first recorded by: tests/discourse/counter_instance.fspy *)
+(* first recorded by: tests/minicourse/test_first_order_course.py::test_lesson3_a_generic_argument_as_its_own_issue_is_a_value *)
 (* expected-term: ;:thesis:P ?z.<!1||thesis> *)
 (* expected-site: 1 delegation rhs P ?z *)
 lk.
@@ -13,4 +13,4 @@ declare P : iota -> bool.
 deny not_pc : (P [c]).
 theorem gen : (P[?z]).
 by default.
-discard theorem.
+(* discard theorem. *)

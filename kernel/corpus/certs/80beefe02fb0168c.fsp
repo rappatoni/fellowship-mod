@@ -15,4 +15,4 @@ declare axA : (A).
 declare aArg : (A).
 antitheorem typecheck_x : (B -> C).
 by default.
-discard theorem.
+(* discard theorem. *)

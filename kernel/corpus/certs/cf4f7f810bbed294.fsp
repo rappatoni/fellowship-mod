@@ -20,4 +20,4 @@ moxia alt2.
 cut (A) _.
 axiom b2.
 moxia alt2.
-discard theorem.
+(* discard theorem. *)

@@ -1,0 +1,13 @@
+(* aida-certificate 0 *)
+(* id: 90df88babf77854b *)
+(* outcome: accepted *)
+(* side: proof; logic: lk minimal; fragment: propositional *)
+(* first recorded by: variant:c651a483699748de#lk-minimal *)
+(* expected-term: ;:thesis:A.<!1||thesis> *)
+(* expected-site: 1 delegation rhs A *)
+lk.
+minimal.
+declare A : bool.
+theorem a : (A).
+by default.
+(* discard theorem. *)

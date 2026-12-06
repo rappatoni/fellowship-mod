@@ -15,4 +15,4 @@ elim h.
 cut (A) k.
 axiom h.
 next.
-discard theorem.
+(* discard theorem. *)

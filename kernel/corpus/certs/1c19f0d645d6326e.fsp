@@ -29,4 +29,4 @@ next.
 cut (B) _.
 axiom alt4.
 moxia b4.
-discard theorem.
+(* discard theorem. *)

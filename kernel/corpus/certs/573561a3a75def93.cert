@@ -1,0 +1,10 @@
+aida-certificate 1
+id 573561a3a75def93
+logic lk minimal
+declare A : bool.
+statement antitheorem f : (false).
+side refutation
+term ;:'thesis:false.<thesis:false:1?>
+verdict accepted
+site 1 obligation left : hyps  ; ccls  ; vars  ; false
+refused-step 1 Minimal_undef `elim.` : Nothing to do in minimal logic.

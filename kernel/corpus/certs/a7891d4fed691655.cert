@@ -1,0 +1,15 @@
+aida-certificate 1
+id a7891d4fed691655
+logic lj minimal
+declare iota : type.
+declare conrad, peter, pedro : iota.
+declare beat : iota -> iota -> bool.
+statement antitheorem typecheck_issue_x_iota_beat_x_conrad : [?x:iota] (beat[?x][conrad]).
+side refutation
+term ;:'thesis:beat ?x conrad.<thesis:beat ?x conrad:;:'alt1:beat ?x conrad.<;:b1:beat ?x conrad.<;:_:beat ?x conrad.<alt1:beat ?x conrad:;:'_:beat ?x conrad.<alt1:beat ?x conrad:1.1.1.2.2!>>:beat ?x conrad:1.1.2?>:beat ?x conrad:1.2?>>
+verdict accepted
+site 1.1.1.2.2 delegation left : hyps alt1:beat ?x conrad ; ccls  ; vars ?x:iota ; beat ?x conrad
+site 1.1.2 obligation left : hyps alt1:beat ?x conrad ; ccls b1:beat ?x conrad ; vars ?x:iota ; beat ?x conrad
+site 1.2 obligation left : hyps alt1:beat ?x conrad ; ccls  ; vars ?x:iota ; beat ?x conrad
+refused-step 5 Hyp_ccl_match `moxia b1.` : b1 is neither in your hypothesis nor in your conclusion.
+refused-step 8 Hyp_ccl_match `moxia b1.` : b1 is neither in your hypothesis nor in your conclusion.

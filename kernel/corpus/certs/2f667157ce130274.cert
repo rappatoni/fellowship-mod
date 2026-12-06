@@ -1,0 +1,13 @@
+aida-certificate 1
+id 2f667157ce130274
+logic lj minimal
+declare B:bool.
+statement theorem typecheck_attacked_3 : (B).
+side proof
+term ;:thesis:B.<;:alt6:B.<!1.1:B:;:'b6:B.<;:_:B.<b6:B:;:'_:B.<b6:B:1.2.1.2.2?>>:B:1.2.2?>>:B:thesis>
+verdict accepted
+site 1.1 delegation right : hyps  ; ccls  ; vars  ; B
+site 1.2.1.2.2 obligation left : hyps b6:B ; ccls  ; vars  ; B
+site 1.2.2 obligation left : hyps b6:B ; ccls alt6:B ; vars  ; B
+refused-step 7 Hyp_ccl_match `moxia alt6.` : alt6 is neither in your hypothesis nor in your conclusion.
+refused-step 10 Hyp_ccl_match `moxia alt6.` : alt6 is neither in your hypothesis nor in your conclusion.

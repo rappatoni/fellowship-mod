@@ -1,0 +1,15 @@
+(* aida-certificate 0 *)
+(* id: 1b7cb118fbf03274 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk minimal; fragment: first-order *)
+(* first recorded by: variant:d7686f3e8cc5a4df#lk-minimal *)
+(* expected-term: ;:thesis:Dr ?x->Dr ?x.<\p:Dr ?x.p||thesis> *)
+lk.
+minimal.
+declare Pub : type.
+declare c : Pub.
+declare Dr : Pub -> bool.
+theorem t : (Dr[?x] -> Dr[?x]).
+elim p.
+axiom p.
+(* discard theorem. *)

@@ -19,4 +19,4 @@ declare penguins_dont_fly : (Penguin -> Flies -> false).
 declare photos_show : (Photo -> Penguin -> false).
 theorem sings : (Sings).
 by default.
-discard theorem.
+(* discard theorem. *)

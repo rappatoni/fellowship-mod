@@ -1,0 +1,10 @@
+aida-certificate 1
+id 2f8cc5d62329ffb1
+logic lj full
+declare A, B, C, P, Q : bool.
+statement antitheorem typecheck_dual : (A-B-A).
+side refutation
+term ;:'thesis:A-B-A.<thesis:A-B-A:\x:A.\y:B.;:'a:A.<a:A:1.1.1.2?>>
+verdict accepted
+site 1.1.1.2 obligation left : hyps a:A ; ccls y:B ; vars  ; A
+refused-step 5 Hyp_ccl_match `moxia x.` : x is neither in your hypothesis nor in your conclusion.

@@ -2,7 +2,7 @@
 (* id: c73638756ae70098 *)
 (* outcome: proved *)
 (* side: refutation; logic: lk; fragment: first-order *)
-(* first recorded by: tests/discourse/counter_instance.fspy *)
+(* first recorded by: tests/minicourse/test_first_order_course.py::test_lesson3_a_generic_argument_as_its_own_issue_is_a_value *)
 (* expected-term: ;:'thesis:P c.<thesis||not_pc> *)
 lk.
 full.

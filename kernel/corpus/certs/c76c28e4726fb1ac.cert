@@ -1,0 +1,15 @@
+aida-certificate 1
+id c76c28e4726fb1ac
+logic lk full
+declare A,B,C,D:bool.
+declare r1: (A -> B).
+declare r2: (C -> A).
+declare r3: (D -> A).
+deny r4: (B - A).
+deny r5: (A - C).
+deny r6: (A - D).
+declare r7: (A - D).
+statement theorem admaltest : (A).
+side proof
+term ;:thesis:A.<;:th:A.<r7:A-D:\alpha:D.th>:A:thesis>
+verdict accepted

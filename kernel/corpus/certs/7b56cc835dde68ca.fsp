@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: 7b56cc835dde68ca *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk minimal; fragment: first-order *)
+(* first recorded by: variant:9eb4dc934ea1c34d#lk-minimal *)
+(* expected-term: ;:thesis:exists x:iota,farmer x.<(?x,?1.1)||thesis> *)
+(* expected-site: 1.1 goal rhs farmer ?x *)
+(* refused: step 2 `next.`: There is only one goal, impossible to switch. *)
+lk.
+minimal.
+declare iota : type.
+declare farmer : iota -> bool.
+theorem some : [?x:iota] (exists x:iota, farmer[x]).
+elim [?x].
+next.
+(* discard theorem. *)

@@ -13,4 +13,4 @@ declare ax : (A).
 declare r : (A -> B).
 theorem wrong : (A).
 axiom guess.
-discard theorem.
+(* discard theorem. *)

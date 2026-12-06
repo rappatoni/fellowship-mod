@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: 47ea2ff1b1518f30 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/census/10-parse.fsp *)
+(* expected-term: ;:thesis:A->A.<?1||thesis> *)
+(* expected-site: 1 goal rhs A->A *)
+(* refused: step 1 `elim [.`: Line 1, character 6: Parse error: syntactical analysis. *)
+(* refused: step 2 `cut A x.`: You need to specify a proposition. *)
+lk.
+full.
+declare A : bool.
+theorem t : (A -> A).
+elim [.
+cut A x.
+(* discard theorem. *)

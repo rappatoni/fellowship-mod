@@ -2,7 +2,7 @@
 (* id: a903318667c52456 *)
 (* outcome: accepted *)
 (* side: proof; logic: lk; fragment: propositional *)
-(* first recorded by: tests/thetaexpander_bureaucratic_cases.fspy *)
+(* first recorded by: tests/test_discipline.py::test_fixture_census[thetaexpander_bureaucratic_cases.fspy] *)
 (* expected-term: ;:thesis:P.<;:_:P.<?1.1||1.2?>||thesis> *)
 (* expected-site: 1.1 goal rhs P *)
 (* expected-site: 1.2 goal lhs P *)
@@ -11,4 +11,4 @@ full.
 declare P,Q:bool.
 theorem affine_parent : (P).
 cut (P) _.
-discard theorem.
+(* discard theorem. *)

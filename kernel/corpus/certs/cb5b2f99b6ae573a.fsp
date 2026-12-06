@@ -28,4 +28,4 @@ moxia alt7.
 cut (P0 -> P1) _.
 cut (P0 -> P1) alt8.
 axiom r2_0.
-discard theorem.
+(* discard theorem. *)

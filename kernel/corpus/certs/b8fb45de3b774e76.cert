@@ -1,0 +1,15 @@
+aida-certificate 1
+id b8fb45de3b774e76
+logic lk minimal
+declare iota : type.
+declare pedro : iota.
+declare bites : iota -> iota -> bool.
+statement antitheorem self_biting_is_odd : (bites[?z][?z]).
+side refutation
+term ;:'thesis:bites ?z ?z.<thesis:bites ?z ?z:;:'n:bites ?z ?z.<!1.1:bites ?z ?z->false:?1.2.1*1.2.2?>>
+verdict accepted
+site 1.1 delegation right : hyps n:bites ?z ?z ; ccls  ; vars ?z:iota ; bites ?z ?z->false
+site 1.2.1 obligation right : hyps n:bites ?z ?z ; ccls  ; vars ?z:iota ; bites ?z ?z
+site 1.2.2 obligation left : hyps n:bites ?z ?z ; ccls  ; vars ?z:iota ; false
+refused-step 6 Minimal_undef `elim.` : Nothing to do in minimal logic.
+refused-step 8 Not_trivial `axiom.` : This is not trivial. Work some more.

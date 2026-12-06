@@ -1,0 +1,33 @@
+(* aida-certificate 0 *)
+(* id: 9f3c0348aaa16f56 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk minimal; fragment: first-order *)
+(* first recorded by: variant:e6b4dd68dcfe1813#lk-minimal *)
+(* expected-term: ;:thesis:farmer ?c-donkey ?d->false.<;:alt1:farmer ?c-donkey ?d->false.<?1.1||;:'b1:farmer ?c-donkey ?d->false.<;:_:farmer ?c-donkey ?d->false.<b1||alt1>||;:'_:farmer ?c-donkey ?d->false.<(?1.2.2.1.1.1*1.2.2.1.1.2?)*?1.2.2.1.2||1.2.2.2?>>>||thesis> *)
+(* expected-site: 1.1 goal rhs farmer ?c-donkey ?d->false *)
+(* expected-site: 1.2.2.1.1.1 goal rhs donkey ?d *)
+(* expected-site: 1.2.2.1.1.2 goal lhs false *)
+(* expected-site: 1.2.2.1.2 goal rhs farmer ?c *)
+(* expected-site: 1.2.2.2 goal lhs farmer ?c-donkey ?d->false *)
+(* refused: step 11 `elim.`: Nothing to do in minimal logic. *)
+(* refused: step 13 `moxia alt1.`: This is not trivial. Work some more. *)
+lk.
+minimal.
+declare iota : type.
+declare farmer, donkey : iota -> bool.
+declare has, bites : iota -> iota -> bool.
+theorem typecheck_issue_c_iota_d_iota_farmer_c_donkey_d : [?c:iota, ?d:iota] (farmer[?c]-donkey[?d] -> false).
+cut (farmer[?c]-donkey[?d] -> false) alt1.
+next.
+cut (farmer[?c]-donkey[?d] -> false) b1.
+cut (farmer[?c]-donkey[?d] -> false) _.
+axiom b1.
+moxia alt1.
+cut (farmer[?c]-donkey[?d] -> false) _.
+elim.
+elim.
+next.
+elim.
+next.
+moxia alt1.
+(* discard theorem. *)

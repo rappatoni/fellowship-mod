@@ -1,0 +1,12 @@
+aida-certificate 1
+id c74d22c4150e10e2
+logic lk full
+declare Pub : type.
+declare Dr : Pub -> bool.
+statement antitheorem typecheck_issue_Dr_x : [?x:Pub] (Dr[?x]).
+side refutation
+term ;:'thesis:Dr ?x.<thesis:Dr ?x:1!>
+verdict accepted
+site 1 delegation left : hyps  ; ccls  ; vars ?x:Pub ; Dr ?x
+sent-term μ'x2:Dr ?x.<x2:Dr ?x||1:Dr ?x!>
+sent-term-explicit μ'x2:Dr ?x.<x2:Dr ?x|Dr ?x|1:Dr ?x!>

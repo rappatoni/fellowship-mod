@@ -1,0 +1,20 @@
+(* aida-certificate 0 *)
+(* id: 255d9fb5fb12450b *)
+(* outcome: proved *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/rules/02-cut.fsp#lk *)
+(* expected-term: ;:thesis:B->A.<\b:B.;:_:A.<b||d>||thesis> *)
+lk.
+full.
+declare A, B, C : bool.
+declare axC : (C).
+deny d : (B).
+deny dAB : (A -> B).
+declare c1 : ((A -> B) -> A -> B).
+deny c2 : (B).
+theorem c3 : (B -> A).
+elim b.
+cut (B) _.
+axiom b.
+moxia d.
+qed.

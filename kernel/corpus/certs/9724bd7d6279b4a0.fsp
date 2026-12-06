@@ -28,4 +28,4 @@ elim.
 next.
 axiom th.
 moxia r5.
-discard theorem.
+(* discard theorem. *)

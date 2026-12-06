@@ -1,0 +1,8 @@
+aida-certificate 1
+id 8774c531b87475f4
+logic lk minimal
+declare A, B, C, P, Q : bool.
+statement theorem typecheck_original : (A -> A).
+side proof
+term ;:thesis:A->A.<\x:A.;:a:A.<x:A:a>:A->A:thesis>
+verdict accepted

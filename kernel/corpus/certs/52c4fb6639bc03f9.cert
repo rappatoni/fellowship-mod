@@ -1,0 +1,13 @@
+aida-certificate 1
+id 52c4fb6639bc03f9
+logic lj minimal
+declare Pub : type.
+declare Dr : Pub -> bool.
+declare c : Pub.
+deny not_dc : (Dr [c] -> false).
+deny not_c : (Dr[c] -> false).
+statement antitheorem typecheck_not_c_1 : (Dr[c] -> false).
+side refutation
+term ;:'thesis:Dr c->false.<thesis:Dr c->false:;:'alt1:Dr c->false.<;:b1:Dr c->false.<;:_:Dr c->false.<alt1:Dr c->false:;:'not_c:Dr c->false.<not_c:Dr c->false:not_dc>>:Dr c->false:;:'_:Dr c->false.<alt1:Dr c->false:b1>>:Dr c->false:1.2?>>
+verdict accepted
+site 1.2 obligation left : hyps alt1:Dr c->false ; ccls  ; vars  ; Dr c->false

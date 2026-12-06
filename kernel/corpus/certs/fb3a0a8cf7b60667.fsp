@@ -18,4 +18,4 @@ declare D : bool.
 declare r3 : (D -> (A -> B) -> false).
 theorem typecheck_x : (D).
 by default.
-discard theorem.
+(* discard theorem. *)

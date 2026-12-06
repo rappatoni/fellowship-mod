@@ -1,0 +1,11 @@
+aida-certificate 1
+id eb2e7eb25053031d
+logic lk full
+declare A,B,C:bool.
+statement antitheorem typecheck_s1_4 : (A).
+side refutation
+term ;:'thesis:A.<thesis:A:;:'alt5:A.<;:b5:A.<;:_:A.<alt5:A:b5>:A:;:'_:A.<alt5:A:b5>>:A:1.2?>>
+verdict accepted
+site 1.2 obligation left : hyps alt5:A ; ccls  ; vars  ; A
+sent-term μ'alt5:A.<μb5:A.<μ_:A.<alt5:A||b5:A>||μ'_:A.<alt5:A||b5:A>>||1:A?>
+sent-term-explicit μ'alt5:A.<μb5:A.<μ_:A.<alt5:A|A|b5:A>|A|μ'_:A.<alt5:A|A|b5:A>>|A|1:A?>

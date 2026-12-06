@@ -1,0 +1,13 @@
+aida-certificate 1
+id 0dd0649789ed6826
+logic lk full
+declare iota : type.
+declare conrad, peter : iota.
+declare beat : iota -> iota -> bool.
+statement antitheorem typecheck_issue_beat_conrad_peter_1 : (beat[conrad][peter]).
+side refutation
+term ;:'thesis:beat conrad peter.<thesis:beat conrad peter:;:'alt1:beat conrad peter.<;:b1:beat conrad peter.<;:_:beat conrad peter.<alt1:beat conrad peter:b1>:beat conrad peter:;:'_:beat conrad peter.<alt1:beat conrad peter:b1>>:beat conrad peter:1.2!>>
+verdict accepted
+site 1.2 delegation left : hyps alt1:beat conrad peter ; ccls  ; vars  ; beat conrad peter
+sent-term μ'alt1:beat conrad peter.<μb1:beat conrad peter.<μ_:beat conrad peter.<alt1:beat conrad peter||b1:beat conrad peter>||μ'_:beat conrad peter.<alt1:beat conrad peter||b1:beat conrad peter>>||1:beat conrad peter!>
+sent-term-explicit μ'alt1:beat conrad peter.<μb1:beat conrad peter.<μ_:beat conrad peter.<alt1:beat conrad peter|beat conrad peter|b1:beat conrad peter>|beat conrad peter|μ'_:beat conrad peter.<alt1:beat conrad peter|beat conrad peter|b1:beat conrad peter>>|beat conrad peter|1:beat conrad peter!>

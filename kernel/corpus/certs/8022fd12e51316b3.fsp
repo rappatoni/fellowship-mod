@@ -13,4 +13,4 @@ declare r : (A -> B).
 declare a2 : (A -> B).
 theorem a3 : (B).
 elim x.
-discard theorem.
+(* discard theorem. *)

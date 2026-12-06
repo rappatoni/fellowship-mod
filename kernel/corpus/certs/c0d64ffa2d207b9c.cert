@@ -1,0 +1,10 @@
+aida-certificate 1
+id c0d64ffa2d207b9c
+logic lk full
+declare A : bool.
+declare k1 : (true).
+declare k2 : (A -> true).
+statement theorem k3 : (false -> A).
+side proof
+term ;:thesis:false->A.<\f:false.;:x:A.<f:false:_F_>:false->A:thesis>
+verdict accepted strict

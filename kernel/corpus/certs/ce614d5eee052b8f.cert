@@ -1,0 +1,10 @@
+aida-certificate 1
+id ce614d5eee052b8f
+logic lk full
+declare A, B, C, P, Q : bool.
+statement antitheorem typecheck_dual : (true -> A-A).
+side refutation
+term ;:'thesis:true->A-A.<thesis:true->A-A:\x:A.(_T_*x)>
+verdict accepted
+sent-term μ'thesis:true->A-A.<thesis:true->A-A||λx:A.(_T_*x:A)>
+sent-term-explicit μ'thesis:true->A-A.<thesis:true->A-A|true->A-A|λx:A.(_T_*x:A)>

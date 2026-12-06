@@ -1,0 +1,12 @@
+(* aida-certificate 0 *)
+(* id: b5829fd7f081a261 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lj; fragment: propositional *)
+(* first recorded by: variant:e972675306195708#lj *)
+(* expected-term: ;:'thesis:P.<thesis||1?> *)
+(* expected-site: 1 goal lhs P *)
+lj.
+full.
+declare P,Q:bool.
+antitheorem atomic_context : (P).
+(* discard theorem. *)

@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: 3c85bd263c25d03d *)
+(* outcome: proved *)
+(* side: proof; logic: lj minimal; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/rules/08-outside.fsp#lj-minimal *)
+(* expected-term: ;:thesis:A\/B->A\/B.<\h:A\/B.h||thesis> *)
+lj.
+minimal.
+declare A, B : bool.
+declare cj : (A /\ B).
+declare dj : (A \/ B).
+declare o1 : (A /\ B).
+theorem o2 : ((A \/ B) -> A \/ B).
+elim h.
+axiom h.
+qed.

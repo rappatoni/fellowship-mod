@@ -1,0 +1,7 @@
+aida-certificate 1
+id b89a95cc6748641c
+logic lj full
+statement theorem SYN915_1_1_im : (true).
+side proof
+term ;:thesis:true.<_T_:true:thesis>
+verdict accepted strict

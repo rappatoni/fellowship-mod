@@ -16,4 +16,4 @@ theorem g0 : (P0[?x]).
 cut (Q [?x]) h.
 by default.
 next.
-discard theorem.
+(* discard theorem. *)

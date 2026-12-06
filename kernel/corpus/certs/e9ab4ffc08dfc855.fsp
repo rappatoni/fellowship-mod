@@ -27,4 +27,4 @@ elim.
 axiom bird_tweety.
 moxia b3.
 moxia tweety_flies.
-discard theorem.
+(* discard theorem. *)

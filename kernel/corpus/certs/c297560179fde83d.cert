@@ -1,0 +1,20 @@
+aida-certificate 1
+id c297560179fde83d
+logic lk full
+declare A, B : bool.
+statement theorem t : (A -> A).
+side proof
+term ;:thesis:A->A.<\a:A.a:A->A:thesis>
+verdict accepted strict
+refused-step 1 No_switch `next.` : There is only one goal, impossible to switch.
+refused-step 2 No_switch `prev.` : There is only one goal, impossible to switch.
+refused-step 3 Instr_misuse `declare C : bool.` : Tut tut tut. Finish the proof before issuing instructions!
+refused-step 4 Instr_misuse `deny d : (A).` : Tut tut tut. Finish the proof before issuing instructions!
+refused-step 5 Instr_misuse `theorem t2 : (A).` : Tut tut tut. Finish the proof before issuing instructions!
+refused-step 6 Instr_misuse `antitheorem t3 : (A).` : Tut tut tut. Finish the proof before issuing instructions!
+refused-step 7 Instr_misuse `qed.` : Tut tut tut. Finish the proof before issuing instructions!
+refused-step 10 No_args `qed t.` : You don't need to specify any argument.
+refused-step 11 Goal_exists_false `elim.` : Where is the goal ?
+refused-step 12 Goal_exists_false `next.` : Where is the goal ?
+refused-step 13 Goal_exists_false `prev.` : Where is the goal ?
+refused-step 14 Instr_misuse `qed t.` : Tut tut tut. Finish the proof before issuing instructions!

@@ -1,0 +1,7 @@
+aida-certificate 1
+id 3f399ef449844b60
+logic lk minimal
+statement theorem SYN915_1_1_im : (true).
+side proof
+term ;:thesis:true.<_T_:true:thesis>
+verdict accepted strict

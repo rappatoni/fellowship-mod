@@ -1,0 +1,15 @@
+aida-certificate 1
+id c3afc6c51ac2eacc
+logic lk full
+declare C,D,E:bool.
+declare f1:(C).
+declare r2:(C -> (E->false) -> D).
+declare a1_c : (C).
+statement theorem a2_d : (D).
+side proof
+term ;:thesis:D.<;:a2_d:D.<r2:C->(E->false)->D:?1.2.1*\x:E.;:z:false.<x:E:1.2.2.1.1.2!>*a2_d>:D:thesis>
+verdict accepted
+site 1.2.1 obligation right : hyps  ; ccls a2_d:D ; vars  ; C
+site 1.2.2.1.1.2 delegation left : hyps x:E ; ccls z:false, a2_d:D ; vars  ; E
+sent-term μa2_d:D.<r2:C->(E->false)->D||?1:C*λx:E.μz:false.<x:E||2:E!>*a2_d:D>
+sent-term-explicit μa2_d:D.<r2:C->(E->false)->D|C->(E->false)->D|?1:C*λx:E.μz:false.<x:E|E|2:E!>*a2_d:D>

@@ -1,0 +1,20 @@
+aida-certificate 1
+id 670fd2936075c861
+logic lj minimal
+declare A,B,C:bool.
+declare rule1 : (B -> A).
+deny rule2 : (B - C).
+declare rule3 : (A -> C).
+declare rule4: (A -> C -> false).
+deny elur1: (true - A - B).
+statement theorem tester : (A).
+side proof
+term ;:thesis:A.<;:elur:A.<1.1.1!*1.1.2.1?*?1.1.2.2:true-A-B:1.2?>:A:thesis>
+verdict accepted
+site 1.1.1 delegation left : hyps  ; ccls  ; vars  ; B
+site 1.1.2.1 obligation left : hyps  ; ccls  ; vars  ; A
+site 1.1.2.2 obligation right : hyps  ; ccls  ; vars  ; true
+site 1.2 obligation left : hyps  ; ccls elur:A ; vars  ; true-A-B
+refused-step 6 Not_trivial `axiom.` : This is not trivial. Work some more.
+refused-step 7 No_elim `elim.` : Nothing to elim.
+refused-step 8 Not_trivial `moxia elur1.` : This is not trivial. Work some more.

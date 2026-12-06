@@ -14,4 +14,4 @@ elim x.
 elim.
 elim.
 axiom x.
-discard theorem.
+(* discard theorem. *)

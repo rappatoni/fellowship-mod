@@ -12,5 +12,5 @@ declare P:bool.
 theorem t: ((P -> P) -> (P -> P)).
 elim _.
 axiom _.
-discard all.
-discard theorem.
+(* discard all. *)
+(* discard theorem. *)

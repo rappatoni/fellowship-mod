@@ -1,0 +1,22 @@
+(* aida-certificate 0 *)
+(* id: 846cbcd35a8aea75 *)
+(* outcome: refused-step *)
+(* side: refutation; logic: lj; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/rules/02-cut.fsp#lj *)
+(* expected-term: ;:'thesis:A.<thesis||;:'_:A.<axC||1.2?>> *)
+(* expected-site: 1.2 goal lhs C *)
+(* refused: step 3 `moxia.`: This is not trivial. Work some more. *)
+lj.
+full.
+declare A, B, C : bool.
+declare axC : (C).
+deny d : (B).
+deny dAB : (A -> B).
+declare c1 : ((A -> B) -> A -> B).
+deny c2 : (B).
+declare c3 : (B -> A).
+antitheorem c4 : (A).
+cut (C) _.
+axiom axC.
+moxia.
+(* discard theorem. *)

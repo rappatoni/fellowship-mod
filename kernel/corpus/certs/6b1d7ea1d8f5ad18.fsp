@@ -18,4 +18,4 @@ deny a_abnormal : (Ab[a] -> false).
 antitheorem not_all_normal : (forall x:Block, Ab[x] -> false).
 elim [a].
 next.
-discard theorem.
+(* discard theorem. *)

@@ -1,0 +1,13 @@
+aida-certificate 1
+id 81436f4dae1a6005
+logic lk minimal
+declare A, B : bool.
+declare cj : (A /\ B).
+declare dj : (A \/ B).
+declare o1 : (A /\ B).
+declare o2 : ((A \/ B) -> A \/ B).
+declare o3 : (A /\ B -> A \/ B -> A /\ B).
+statement theorem x1 : (A -> B -> A /\ B).
+side proof
+term ;:thesis:A->B->A/\B.<\a:A.\b:B.(a,b):A->B->A/\B:thesis>
+verdict accepted strict

@@ -1,0 +1,42 @@
+(* aida-certificate 0 *)
+(* id: 85ddbbbb819ed644 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk minimal; fragment: propositional *)
+(* first recorded by: variant:9d666be9b840904e#lk-minimal *)
+(* expected-term: ;:thesis:C.<;:alt1:C.<!1.1||;:'b1:C.<;:_:C.<b1||;:'alt2:C.<;:b2:C.<;:_:C.<alt2||;:'killC:C.<killC||;:'x:C.<nc||x*;:'_:false.<alt2||b2>>>>||alt1>||;:'_:C.<b1||alt1>>>||1.2.2?>>||thesis> *)
+(* expected-site: 1.1 delegation rhs C *)
+(* expected-site: 1.2.2 goal lhs C *)
+(* refused: step 17 `elim.`: Nothing to do in minimal logic. *)
+lk.
+minimal.
+declare A,B,C:bool.
+declare r1: (A -> B).
+declare r2: (C -> A -> false).
+declare nc: (C -> false).
+deny killC : (C).
+theorem typecheck_x : (C).
+cut (C) alt1.
+by default.
+next.
+cut (C) b1.
+cut (C) _.
+axiom b1.
+cut (C) alt2.
+cut (C) b2.
+cut (C) _.
+axiom alt2.
+cut (C) killC.
+axiom killC.
+cut (C -> false) x.
+axiom nc.
+elim.
+axiom x.
+elim.
+cut (C) _.
+axiom alt2.
+moxia b2.
+moxia alt1.
+cut (C) _.
+axiom b1.
+moxia alt1.
+(* discard theorem. *)

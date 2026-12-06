@@ -22,4 +22,4 @@ cut (beat[conrad][peter]) _.
 axiom alt1.
 moxia b1.
 by default.
-discard theorem.
+(* discard theorem. *)

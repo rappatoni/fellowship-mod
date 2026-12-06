@@ -16,4 +16,4 @@ declare wf : (forall x:Animal, Wings [x] -> Flies [x]).
 declare bird_tweety : (Bird [tweety]).
 theorem typecheck_wings : (forall x:Animal, Bird[x] -> Wings[x]).
 by default.
-discard theorem.
+(* discard theorem. *)

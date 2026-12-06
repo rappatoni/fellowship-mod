@@ -1,0 +1,10 @@
+aida-certificate 1
+id 55ac5fcc8f3f69ae
+logic lj full
+declare iota : type.
+declare rich : iota -> bool.
+statement theorem foo : (rich[?a]).
+side proof
+term ;:thesis:rich ?a.<!1:rich ?a:thesis>
+verdict accepted
+site 1 delegation right : hyps  ; ccls  ; vars ?a:iota ; rich ?a

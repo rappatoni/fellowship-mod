@@ -12,4 +12,4 @@ declare Dr : Pub -> bool.
 theorem t : (Dr[?x] -> Dr[?x]).
 elim p.
 axiom p.
-discard theorem.
+(* discard theorem. *)

@@ -1,0 +1,12 @@
+aida-certificate 1
+id c1e8a1bbab48f98f
+logic lk full
+declare Pub : type.
+declare Dr : Pub -> bool.
+declare c : Pub.
+deny not_dc : (Dr [c] -> false).
+statement theorem a : (forall z:Pub, ((Dr[z] -> false) -> Dr[z]) -> Dr[z]).
+side proof
+term ;:thesis:forall z:Pub,((Dr z->false)->Dr z)->Dr z.<\z:Pub.\f:(Dr z->false)->Dr z.;:g:Dr z.<f:(Dr z->false)->Dr z:;:u:Dr z->false.<?1.1.1.2.1.1:forall x:Pub,Dr x->false:z*u>*g>:forall z:Pub,((Dr z->false)->Dr z)->Dr z:thesis>
+verdict accepted
+site 1.1.1.2.1.1 obligation right : hyps f:(Dr z->false)->Dr z ; ccls u:Dr z->false, g:Dr z ; vars z:Pub ; forall x:Pub,Dr x->false

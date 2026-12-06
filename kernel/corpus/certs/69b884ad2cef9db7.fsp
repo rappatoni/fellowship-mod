@@ -16,4 +16,4 @@ cut (exists x:iota, true) s.
 elim [x].
 elim.
 by default.
-discard theorem.
+(* discard theorem. *)

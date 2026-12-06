@@ -1,0 +1,22 @@
+(* aida-certificate 0 *)
+(* id: b1bddcaffef5c9fe *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk minimal; fragment: first-order *)
+(* first recorded by: variant:23f43b04a8c2dde2#lk-minimal *)
+(* expected-term: ;:'thesis:Dr c.<thesis||;:'alt1:Dr c.<;:b1:Dr c.<;:_:Dr c.<alt1||b1>||;:'_:Dr c.<alt1||b1>>||1.2?>> *)
+(* expected-site: 1.2 goal lhs Dr c *)
+lk.
+minimal.
+declare Pub : type.
+declare c : Pub.
+declare Dr : Pub -> bool.
+antitheorem typecheck_issue_Dr_c_1 : (Dr[c]).
+cut (Dr[c]) alt1.
+cut (Dr[c]) b1.
+cut (Dr[c]) _.
+axiom alt1.
+moxia b1.
+cut (Dr[c]) _.
+axiom alt1.
+moxia b1.
+(* discard theorem. *)

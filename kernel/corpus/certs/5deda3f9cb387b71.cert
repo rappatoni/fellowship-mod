@@ -1,0 +1,11 @@
+aida-certificate 1
+id 5deda3f9cb387b71
+logic lk full
+declare A:bool.
+declare a:(A).
+statement theorem from_stub : (A).
+side proof
+term ;:thesis:A.<a:A:thesis>
+verdict accepted strict
+sent-term μalpha1:A.<a:A||alpha1:A>
+sent-term-explicit μalpha1:A.<a:A|A|alpha1:A>

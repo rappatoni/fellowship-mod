@@ -1,0 +1,11 @@
+aida-certificate 1
+id b53075ee26dcfa9e
+logic lj minimal
+declare A : bool.
+deny nofalse : (false).
+statement theorem p3 : (A -> false).
+side proof
+term ;:thesis:A->false.<\h:A.;:k:false.<h:A:1.1.2?>:A->false:thesis>
+verdict accepted
+site 1.1.2 obligation left : hyps h:A ; ccls k:false ; vars  ; A
+refused-step 4 No_switch `next.` : There is only one goal, impossible to switch.

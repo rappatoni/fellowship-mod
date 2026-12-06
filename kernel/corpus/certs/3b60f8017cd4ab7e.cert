@@ -1,0 +1,12 @@
+aida-certificate 1
+id 3b60f8017cd4ab7e
+logic lj full
+declare Go, OGo, OTell, ONotTell, Violated : bool.
+deny not_go : (Go).
+declare tell_if_go : (Go -> OTell).
+declare excl : (ONotTell -> OTell -> false).
+statement theorem o_go : (OGo).
+side proof
+term ;:thesis:OGo.<!1:OGo:thesis>
+verdict accepted
+site 1 delegation right : hyps  ; ccls  ; vars  ; OGo

@@ -1,0 +1,25 @@
+(* aida-certificate 0 *)
+(* id: 303f90ce9673c4e3 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk minimal; fragment: first-order *)
+(* first recorded by: variant:afecc06fefee95d9#lk-minimal *)
+(* expected-term: ;:thesis:rich (father conrad)-happy (father conrad)->false.<(?1.1.1*1.1.2?)*!1.2||thesis> *)
+(* expected-site: 1.1.1 goal rhs happy (father conrad) *)
+(* expected-site: 1.1.2 goal lhs false *)
+(* expected-site: 1.2 delegation rhs rich (father conrad) *)
+(* refused: step 4 `elim.`: Nothing to do in minimal logic. *)
+lk.
+minimal.
+declare person : type.
+declare conrad : person.
+declare father : person -> person.
+declare rich, happy : person -> bool.
+theorem h : (rich[father conrad]-happy[father conrad] -> false).
+elim.
+elim.
+next.
+elim.
+next.
+by default.
+next.
+(* discard theorem. *)

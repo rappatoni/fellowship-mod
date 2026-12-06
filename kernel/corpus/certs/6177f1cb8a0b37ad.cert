@@ -1,0 +1,10 @@
+aida-certificate 1
+id 6177f1cb8a0b37ad
+logic lj minimal
+declare Pub : type.
+declare c : Pub.
+declare Dr : Pub -> bool.
+statement theorem t : (Dr[?x] -> Dr[?x]).
+side proof
+term ;:thesis:Dr ?x->Dr ?x.<\p:Dr ?x.p:Dr ?x->Dr ?x:thesis>
+verdict accepted

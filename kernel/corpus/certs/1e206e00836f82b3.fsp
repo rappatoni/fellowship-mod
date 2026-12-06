@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: 1e206e00836f82b3 *)
+(* outcome: refused-step *)
+(* side: refutation; logic: lk minimal; fragment: propositional *)
+(* first recorded by: variant:29ef619601ad5770#lk-minimal *)
+(* expected-term: ;:'thesis:false.<thesis||1?> *)
+(* expected-site: 1 goal lhs false *)
+(* refused: step 1 `elim.`: Nothing to do in minimal logic. *)
+(* refused: step 2 `qed.`: Tut tut tut. Finish the proof before issuing instructions! *)
+lk.
+minimal.
+declare A : bool.
+antitheorem nofalse : (false).
+elim.
+qed.
+(* discard theorem. *)

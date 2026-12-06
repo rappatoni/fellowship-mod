@@ -1,0 +1,10 @@
+aida-certificate 1
+id df07a4814d23c8ee
+logic lk full
+declare A, B, C, P, Q : bool.
+statement theorem typecheck_original : (A -> A).
+side proof
+term ;:thesis:A->A.<\x:A.;:a:A.<x:A:a>:A->A:thesis>
+verdict accepted
+sent-term μthesis:A->A.<λx:A.μa:A.<x:A||a:A>||thesis:A->A>
+sent-term-explicit μthesis:A->A.<λx:A.μa:A.<x:A|A|a:A>|A->A|thesis:A->A>

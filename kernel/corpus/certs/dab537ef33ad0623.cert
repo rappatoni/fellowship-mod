@@ -1,0 +1,11 @@
+aida-certificate 1
+id dab537ef33ad0623
+logic lj minimal
+declare iota : type.
+declare pedro : iota.
+declare farmer : iota -> bool.
+statement theorem fp : (farmer[pedro]).
+side proof
+term ;:thesis:farmer pedro.<!1:farmer pedro:thesis>
+verdict accepted
+site 1 delegation right : hyps  ; ccls  ; vars  ; farmer pedro

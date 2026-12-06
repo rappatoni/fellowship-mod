@@ -15,4 +15,4 @@ declare B : bool.
 declare d__b : (B).
 theorem d__term : (A).
 axiom d__b.
-discard theorem.
+(* discard theorem. *)

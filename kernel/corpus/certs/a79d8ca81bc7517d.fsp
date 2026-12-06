@@ -1,0 +1,26 @@
+(* aida-certificate 0 *)
+(* id: a79d8ca81bc7517d *)
+(* outcome: accepted *)
+(* side: proof; logic: lk minimal; fragment: first-order *)
+(* first recorded by: variant:8d7c09232d5ca6a3#lk-minimal *)
+(* expected-term: ;:thesis:Dr ?x->Dr ?x.<;:alt1:Dr ?x->Dr ?x.<?1.1||;:'b1:Dr ?x->Dr ?x.<;:_:Dr ?x->Dr ?x.<b1||alt1>||;:'_:Dr ?x->Dr ?x.<;:t:Dr ?x->Dr ?x.<\p:Dr ?x.p||t>||alt1>>>||thesis> *)
+(* expected-site: 1.1 goal rhs Dr ?x->Dr ?x *)
+lk.
+minimal.
+declare Pub : type.
+declare c : Pub.
+declare Dr : Pub -> bool.
+theorem typecheck_t : [?x:Pub] (Dr[?x] -> Dr[?x]).
+cut (Dr[?x] -> Dr[?x]) alt1.
+next.
+cut (Dr[?x] -> Dr[?x]) b1.
+cut (Dr[?x] -> Dr[?x]) _.
+axiom b1.
+moxia alt1.
+cut (Dr[?x] -> Dr[?x]) _.
+cut (Dr[?x] -> Dr[?x]) t.
+elim p.
+axiom p.
+moxia t.
+moxia alt1.
+(* discard theorem. *)

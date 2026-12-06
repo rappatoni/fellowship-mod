@@ -1,0 +1,17 @@
+aida-certificate 1
+id 6d12ae39e2b0c5ea
+logic lk full
+declare N, M : type.
+declare c : N.
+declare m : M.
+declare f : N -> N.
+declare P : N -> bool.
+declare A : bool.
+declare z : c.
+statement antitheorem u : (P[c]).
+side refutation
+term ;:'thesis:P c.<thesis:P c:1?>
+verdict accepted
+site 1 obligation left : hyps  ; ccls  ; vars  ; P c
+refused-step 1 Prop_kind `cut (c) k.` : Proposition c of type N is not a boolean.
+refused-step 2 Undefined `cut (Q) k.` : Symbol Q undefined

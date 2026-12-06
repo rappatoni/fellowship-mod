@@ -1,0 +1,42 @@
+(* aida-certificate 0 *)
+(* id: 986903bf99b6502d *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: kernel/corpus-src/census/07-sorts.fsp *)
+(* expected-term: ;:thesis:(forall x:N,P x)->(exists y:N,P y).<\h:forall x:N,P x.;:k:exists y:N,P y.<h||f c*1.1.2.1?>||thesis> *)
+(* expected-site: 1.1.2.1 goal lhs P (f c) *)
+(* refused: step 2 `cut (N) k.`: Proposition N of type type is not a boolean. *)
+(* refused: step 3 `cut (Q) k.`: Symbol Q undefined *)
+(* refused: step 4 `cut (P[m]) k.`: Predicate P of type N->bool cannot be applied to m of type M. *)
+(* refused: step 5 `elim [m].`: Term m of type M does not match the type N. *)
+(* refused: step 6 `elim [q].`: Symbol q undefined *)
+(* refused: step 7 `elim [f m].`: Function f of type N->N cannot be applied to m of type M. *)
+(* refused: step 8 `elim [c m].`: Term c of type N is not a function, it cannot be applied. *)
+(* refused: step 11 `elim [m].`: Term m of type M does not match the type N. *)
+(* refused: step 12 `elim [q].`: Symbol q undefined *)
+(* refused: step 13 `elim [c c].`: Term c of type N is not a function, it cannot be applied. *)
+lk.
+full.
+declare N, M : type.
+declare c : N.
+declare m : M.
+declare f : N -> N.
+declare P : N -> bool.
+declare A : bool.
+declare z : c.
+theorem t : ((forall x:N, P[x]) -> exists y:N, P[y]).
+elim h.
+cut (N) k.
+cut (Q) k.
+cut (P[m]) k.
+elim [m].
+elim [q].
+elim [f m].
+elim [c m].
+cut (forall x:N, P[x]) k.
+axiom h.
+elim [m].
+elim [q].
+elim [c c].
+elim [f c].
+(* discard theorem. *)

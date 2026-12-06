@@ -1,0 +1,18 @@
+(* aida-certificate 0 *)
+(* id: b2f3b79f2ec7c582 *)
+(* outcome: proved *)
+(* side: refutation; logic: lj minimal; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/rules/02-cut.fsp#lj-minimal *)
+(* expected-term: ;:'thesis:B.<thesis||;:'x:B.<x||d>> *)
+lj.
+minimal.
+declare A, B, C : bool.
+declare axC : (C).
+deny d : (B).
+deny dAB : (A -> B).
+declare c1 : ((A -> B) -> A -> B).
+antitheorem c2 : (B).
+cut (B) x.
+axiom x.
+moxia d.
+qed.

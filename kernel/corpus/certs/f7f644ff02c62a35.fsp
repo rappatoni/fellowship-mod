@@ -18,4 +18,4 @@ declare src_pb : (S3 -> P [b]).
 antitheorem not_all : (forall x:D, P[x]).
 elim [a].
 next.
-discard theorem.
+(* discard theorem. *)

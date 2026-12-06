@@ -13,4 +13,4 @@ theorem attacked : (B-B).
 elim.
 next.
 by default.
-discard theorem.
+(* discard theorem. *)

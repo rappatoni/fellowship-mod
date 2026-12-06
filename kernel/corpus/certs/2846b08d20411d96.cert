@@ -1,0 +1,18 @@
+aida-certificate 1
+id 2846b08d20411d96
+logic lj full
+declare D : type.
+declare c : D.
+declare Pr, Q : D -> bool.
+declare pr_c : (Pr [c]).
+declare pq : (forall x:D, Pr [x] -> Q [x]).
+declare exp : (exists x:D, Pr[x]).
+statement theorem typecheck_issue_Pr_c_1 : (Pr[c]).
+side proof
+term ;:thesis:Pr c.<;:alt1:Pr c.<?1.1:Pr c:;:'b1:Pr c.<;:_:Pr c.<b1:Pr c:;:'_:Pr c.<pr_c:Pr c:1.2.1.2.2?>>:Pr c:1.2.2?>>:Pr c:thesis>
+verdict accepted
+site 1.1 obligation right : hyps  ; ccls  ; vars  ; Pr c
+site 1.2.1.2.2 obligation left : hyps b1:Pr c ; ccls  ; vars  ; Pr c
+site 1.2.2 obligation left : hyps b1:Pr c ; ccls alt1:Pr c ; vars  ; Pr c
+refused-step 6 Hyp_ccl_match `moxia alt1.` : alt1 is neither in your hypothesis nor in your conclusion.
+refused-step 9 Hyp_ccl_match `moxia alt1.` : alt1 is neither in your hypothesis nor in your conclusion.

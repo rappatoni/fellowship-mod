@@ -1,0 +1,17 @@
+aida-certificate 1
+id ddc0299ea0934c16
+logic lj full
+declare A, B, C : bool.
+declare axC : (C).
+deny d : (B).
+deny dAB : (A -> B).
+declare c1 : ((A -> B) -> A -> B).
+deny c2 : (B).
+declare c3 : (B -> A).
+statement theorem c5 : (A -> A).
+side proof
+term ;:thesis:A->A.<\a:A.?1.1:A->A:thesis>
+verdict accepted
+site 1.1 obligation right : hyps a:A ; ccls  ; vars  ; A
+refused-step 2 Name_clash `cut (A) a.` : A symbol named a is already defined. Be more imaginative !
+refused-step 3 Not_a_pred `cut (A[a]) y.` : Proposition A of type bool is not a predicate, it cannot be applied.

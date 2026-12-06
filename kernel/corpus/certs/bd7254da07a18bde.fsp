@@ -2,7 +2,7 @@
 (* id: bd7254da07a18bde *)
 (* outcome: accepted *)
 (* side: refutation; logic: lk; fragment: first-order *)
-(* first recorded by: tests/test_registered_debate.py::TestRegistration::test_the_other_imports[tests/import/simple_pred.fspy-Bird_list[List_tweety_clumsy]] *)
+(* first recorded by: tests/test_roundtrip.py::test_an_import_parts_at_the_entry_point[simple_pred] *)
 (* expected-term: ;:'thesis:d__H_Bird_list_List_tweety_clumsy.<thesis||;:'x4:d__H_Bird_list_List_tweety_clumsy.<1.1.1!*x4||d__h_H_Bird_list_List_tweety_clumsy_Bird_Clumsy>> *)
 (* expected-site: 1.1.1 delegation lhs Bird Clumsy *)
 (* sent-term (register): μ'x4:d__H_Bird_list_List_tweety_clumsy.<1:Bird Clumsy!*x4:d__H_Bird_list_List_tweety_clumsy||d__h_H_Bird_list_List_tweety_clumsy_Bird_Clumsy:d__H_Bird_list_List_tweety_clumsy-Bird Clumsy> *)
@@ -28,4 +28,4 @@ by default.
 next.
 axiom x4.
 moxia d__h_H_Bird_list_List_tweety_clumsy_Bird_Clumsy.
-discard theorem.
+(* discard theorem. *)

@@ -25,4 +25,4 @@ by default.
 next.
 axiom x4.
 moxia d__h_H_A_C.
-discard theorem.
+(* discard theorem. *)

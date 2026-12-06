@@ -1,0 +1,15 @@
+aida-certificate 1
+id 0c6be095f0f4e6c8
+logic lk full
+declare D : type.
+declare c : D.
+declare Pr, Q : D -> bool.
+declare pr_c : (Pr [c]).
+declare pq : (forall x:D, Pr [x] -> Q [x]).
+declare exp : (exists x:D, Pr[x]).
+statement theorem typecheck_nf_exp : (exists x:D, Pr[x]).
+side proof
+term ;:thesis:exists x:D,Pr x.<(c,pr_c):exists x:D,Pr x:thesis>
+verdict accepted
+sent-term μexp:exists x:D,Pr x.<(c,pr_c:Pr c)||exp:exists x:D,Pr x>
+sent-term-explicit μexp:exists x:D,Pr x.<(c,pr_c:Pr c)|exists x:D,Pr x|exp:exists x:D,Pr x>

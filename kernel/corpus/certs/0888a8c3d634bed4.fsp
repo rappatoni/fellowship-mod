@@ -1,0 +1,12 @@
+(* aida-certificate 0 *)
+(* id: 0888a8c3d634bed4 *)
+(* outcome: proved *)
+(* side: refutation; logic: lj; fragment: propositional *)
+(* first recorded by: variant:29ef619601ad5770#lj *)
+(* expected-term: ;:'thesis:false.<thesis||_F_> *)
+lj.
+full.
+declare A : bool.
+antitheorem nofalse : (false).
+elim.
+qed.

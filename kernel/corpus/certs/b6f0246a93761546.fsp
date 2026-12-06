@@ -22,4 +22,4 @@ declare again__d__f_H_Bird_list_List_tweety_clumsy_Bird_list_List_tweety_clumsy 
 deny again__d__h_H_Bird_list_List_tweety_clumsy_Bird_Clumsy : (again__d__H_Bird_list_List_tweety_clumsy-Bird[Clumsy]).
 deny again__d__h_H_Bird_list_List_tweety_clumsy_Bird_Tweety : (again__d__H_Bird_list_List_tweety_clumsy-Bird[Tweety]).
 theorem again__a1 : (Bird_list[List_tweety_clumsy]).
-discard theorem.
+(* discard theorem. *)

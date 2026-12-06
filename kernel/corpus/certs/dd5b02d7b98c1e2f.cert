@@ -1,0 +1,25 @@
+aida-certificate 1
+id dd5b02d7b98c1e2f
+logic lk full
+declare A, B : bool.
+declare N : type.
+declare c : N.
+declare P : N -> bool.
+statement theorem t : (A -> (forall x:N, P[x]) -> exists y:N, P[y]).
+side proof
+term ;:thesis:A->(forall x:N,P x)->(exists y:N,P y).<\a:A.\h:forall x:N,P x.;:k:exists y:N,P y.<h:forall x:N,P x:c*1.1.1.2.1?>:A->(forall x:N,P x)->(exists y:N,P y):thesis>
+verdict accepted
+site 1.1.1.2.1 obligation left : hyps h:forall x:N,P x, a:A ; ccls k:exists y:N,P y ; vars  ; P c
+refused-step 1 Need_args `elim.` : You need to specify an identifier. 
+refused-step 2 Need_args `elim a b.` : You need to specify an identifier. 
+refused-step 3 Need_args `axiom a b.` : You need to specify at most one identifier. 
+refused-step 4 Need_args `cut x.` : You need to specify a proposition. 
+refused-step 5 Need_args `cut (A).` : You need to specify a proposition. 
+refused-step 6 No_args `by default x.` : You don't need to specify any argument.
+refused-step 7 No_args `idtac x.` : You don't need to specify any argument.
+refused-step 8 Need_args `moxia a b.` : You need to specify at most one identifier. 
+refused-step 9 No_args `next x.` : You don't need to specify any argument.
+refused-step 10 No_args `prev x.` : You don't need to specify any argument.
+refused-step 15 Need_args `elim.` : You need to specify a term. 
+refused-step 16 Need_args `elim x.` : You need to specify a term. 
+refused-step 18 Instr_misuse `qed.` : Tut tut tut. Finish the proof before issuing instructions!

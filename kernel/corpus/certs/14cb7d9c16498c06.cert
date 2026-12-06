@@ -1,0 +1,8 @@
+aida-certificate 1
+id 14cb7d9c16498c06
+logic lj minimal
+declare A, B : bool.
+statement theorem dni : (A -> (A -> false) -> false).
+side proof
+term ;:thesis:A->(A->false)->false.<\a:A.\n:A->false.;:k:false.<n:A->false:a*k>:A->(A->false)->false:thesis>
+verdict accepted strict

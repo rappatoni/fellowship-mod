@@ -9,4 +9,4 @@ lk.
 full.
 declare A, B : bool.
 theorem p2 : (A).
-discard theorem.
+(* discard theorem. *)

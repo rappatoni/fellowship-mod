@@ -1,0 +1,12 @@
+aida-certificate 1
+id 10ec76abaa7e853c
+logic lk minimal
+declare A : bool.
+deny nofalse : (false).
+statement antitheorem typecheck_p1_6 : (false).
+side refutation
+term ;:'thesis:false.<thesis:false:;:'alt9:false.<;:b9:false.<;:_:false.<alt9:false:;:'nofalse:false.<nofalse:false:;:'_:false.<alt9:false:b9>>>:false:1.1.2?>:false:1.2?>>
+verdict accepted
+site 1.1.2 obligation left : hyps alt9:false ; ccls b9:false ; vars  ; false
+site 1.2 obligation left : hyps alt9:false ; ccls  ; vars  ; false
+refused-step 7 Minimal_undef `elim.` : Nothing to do in minimal logic.

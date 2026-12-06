@@ -17,4 +17,4 @@ declare exp : (exists x:D, Pr[x]).
 theorem typecheck_nf_exp : (exists x:D, Pr[x]).
 elim [c].
 axiom pr_c.
-discard theorem.
+(* discard theorem. *)

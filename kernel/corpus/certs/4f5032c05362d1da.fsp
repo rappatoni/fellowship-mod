@@ -11,4 +11,4 @@ declare iota : type.
 declare farmer : iota -> bool.
 antitheorem empty : (exists x:iota, true).
 by default.
-discard theorem.
+(* discard theorem. *)

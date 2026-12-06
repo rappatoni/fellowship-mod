@@ -1,0 +1,17 @@
+(* aida-certificate 0 *)
+(* id: 99eb909120e8b7e2 *)
+(* outcome: proved *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: kernel/corpus-src/divergences/05-several-names-witness.fsp *)
+(* expected-term: ;:thesis:exists a,x:N,R a x.<(x,(x,h))||thesis> *)
+lk.
+full.
+declare N : type.
+declare R : N -> N -> bool.
+declare x : N.
+declare h : (R [x] [x]).
+theorem w : (exists a,x:N, R [a] [x]).
+elim [x].
+elim [x].
+axiom h.
+qed.

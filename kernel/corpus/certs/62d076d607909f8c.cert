@@ -1,0 +1,10 @@
+aida-certificate 1
+id 62d076d607909f8c
+logic lj minimal
+declare A, B : bool.
+deny c1 : (A-A).
+statement antitheorem c3 : (B-B).
+side refutation
+term ;:'thesis:B-B.<thesis:B-B:1?>
+verdict accepted
+site 1 obligation left : hyps  ; ccls  ; vars  ; B-B

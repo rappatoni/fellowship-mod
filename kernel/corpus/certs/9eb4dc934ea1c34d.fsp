@@ -13,4 +13,4 @@ declare farmer : iota -> bool.
 theorem some : [?x:iota] (exists x:iota, farmer[x]).
 elim [?x].
 next.
-discard theorem.
+(* discard theorem. *)

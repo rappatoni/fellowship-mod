@@ -1,0 +1,11 @@
+aida-certificate 1
+id 1e7da148d82ca2e1
+logic lk minimal
+declare N: type.
+declare O: N.
+declare P: N -> bool.
+declare ax: (forall n:N, P [n]).
+statement theorem t: (P[O]).
+side proof
+term ;:thesis:P O.<;:th:P O.<ax:forall n:N,P n:O*th>:P O:thesis>
+verdict accepted strict

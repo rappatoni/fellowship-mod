@@ -27,4 +27,4 @@ next.
 by default.
 next.
 moxia alt1.
-discard theorem.
+(* discard theorem. *)

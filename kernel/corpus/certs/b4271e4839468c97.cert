@@ -1,0 +1,15 @@
+aida-certificate 1
+id b4271e4839468c97
+logic lj full
+declare A, B : bool.
+statement theorem nc : (((true - A) -> false) -> A).
+side proof
+term ;:thesis:((true-A)->false)->A.<\h:(true-A)->false.;:k:A.<h:(true-A)->false:(1.1.2.1.1?*?1.1.2.1.2)*1.1.2.2?>:((true-A)->false)->A:thesis>
+verdict accepted
+site 1.1.2.1.1 obligation left : hyps h:(true-A)->false ; ccls  ; vars  ; A
+site 1.1.2.1.2 obligation right : hyps h:(true-A)->false ; ccls  ; vars  ; true
+site 1.1.2.2 obligation left : hyps h:(true-A)->false ; ccls k:A ; vars  ; false
+refused-step 6 Hyp_ccl_match `axiom k.` : k is neither in your hypothesis nor in your conclusion.
+refused-step 7 No_elim `elim.` : Nothing to elim.
+refused-step 8 No_elim `elim.` : Nothing to elim.
+refused-step 9 Instr_misuse `qed.` : Tut tut tut. Finish the proof before issuing instructions!

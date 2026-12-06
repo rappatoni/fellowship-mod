@@ -2,7 +2,7 @@
 (* id: f9e812dcd307399f *)
 (* outcome: accepted *)
 (* side: proof; logic: lk; fragment: first-order *)
-(* first recorded by: tests/test_registered_debate.py::TestRegistration::test_the_other_imports[tests/import/orphans.fspy-Orphan[Bob]] *)
+(* first recorded by: tests/test_roundtrip.py::test_an_import_parts_at_the_entry_point[orphans] *)
 (* expected-term: ;:thesis:Orphan Bob.<;:alpha25:Orphan Bob.<d__f_H_Orphan_Bob_Orphan_Bob||!1.2.1*alpha25>||thesis> *)
 (* expected-site: 1.2.1 delegation rhs d__H_Orphan_Bob *)
 (* sent-term (register): μalpha25:Orphan Bob.<d__f_H_Orphan_Bob_Orphan_Bob:d__H_Orphan_Bob->Orphan Bob||!1:d__H_Orphan_Bob*alpha25:Orphan Bob> *)
@@ -40,4 +40,4 @@ elim.
 by default.
 next.
 moxia alpha25.
-discard theorem.
+(* discard theorem. *)

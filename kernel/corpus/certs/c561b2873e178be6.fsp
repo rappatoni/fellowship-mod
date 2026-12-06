@@ -14,4 +14,4 @@ declare P0, P1 : person -> bool.
 declare Q : person -> bool.
 theorem f1_0 : (P0[c1]).
 next.
-discard theorem.
+(* discard theorem. *)

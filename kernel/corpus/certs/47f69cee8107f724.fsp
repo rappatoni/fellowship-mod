@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: 47f69cee8107f724 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/census/04-elim.fsp *)
+(* expected-term: ;:thesis:A.<?1||thesis> *)
+(* expected-site: 1 goal rhs A *)
+(* refused: step 1 `elim.`: Nothing to elim. *)
+lk.
+full.
+declare A : bool.
+declare N : type.
+declare P : N -> bool.
+theorem t : (A).
+elim.
+(* discard theorem. *)

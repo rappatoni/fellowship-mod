@@ -1,0 +1,23 @@
+(* aida-certificate 0 *)
+(* id: 4c34f744026f1c79 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lj; fragment: propositional *)
+(* first recorded by: variant:2ce4f68f36fa585e#lj *)
+(* expected-term: ;:'thesis:P.<thesis||;:'alt:P.<;:b:P.<;:_:P.<alt||1.1.1.2!>||;:'_:P.<alt||b>>||1.2!>> *)
+(* expected-site: 1.1.1.2 delegation lhs P *)
+(* expected-site: 1.2 delegation lhs P *)
+lj.
+full.
+declare P:bool.
+antitheorem s2 : (P).
+cut (P) alt.
+cut (P) b.
+cut (P) _.
+axiom alt.
+by default.
+next.
+cut (P) _.
+axiom alt.
+moxia b.
+by default.
+(* discard theorem. *)

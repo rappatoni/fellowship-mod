@@ -10,4 +10,4 @@ declare A, B : bool.
 declare r : (A -> B).
 theorem a2 : (A -> B).
 axiom r.
-discard theorem.
+(* discard theorem. *)

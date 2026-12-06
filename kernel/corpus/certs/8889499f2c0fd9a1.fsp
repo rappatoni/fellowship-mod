@@ -1,0 +1,20 @@
+(* aida-certificate 0 *)
+(* id: 8889499f2c0fd9a1 *)
+(* outcome: accepted *)
+(* side: proof; logic: lj minimal; fragment: propositional *)
+(* first recorded by: variant:54201f986fec27ec#lj-minimal *)
+(* expected-term: ;:thesis:A.<?1||thesis> *)
+(* expected-site: 1 goal rhs A *)
+lj.
+minimal.
+declare A : bool.
+declare B : bool.
+declare C : bool.
+declare again__d__H_A : bool.
+declare again__d__b : (B).
+declare again__d__c : (C).
+declare again__d__f_H_A_A : (again__d__H_A -> A).
+deny again__d__h_H_A_B : (again__d__H_A-B).
+deny again__d__h_H_A_C : (again__d__H_A-C).
+theorem again__a1 : (A).
+(* discard theorem. *)

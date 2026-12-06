@@ -13,4 +13,4 @@ declare Pub : type.
 declare Dr : Pub -> bool.
 antitheorem typecheck_issue_Dr_x : [?x:Pub] (Dr[?x]).
 by default.
-discard theorem.
+(* discard theorem. *)

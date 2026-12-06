@@ -1,0 +1,18 @@
+(* aida-certificate 0 *)
+(* id: f471ab09ef8bf7fe *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: kernel/corpus-src/census/08-referents.fsp *)
+(* expected-term: ;:thesis:Dr ?x->Dr !y->Dr ?x.<\p:Dr ?x.\q:Dr !y.p||thesis> *)
+(* refused: step 4 `qed.`: This proof is about the discourse referents ?x, !y, a pseudo-constant: it cannot be registered. Discard it (discard theorem). *)
+lk.
+full.
+declare Pub : type.
+declare Dr : Pub -> bool.
+declare c : Pub.
+theorem r2 : [?x, !y:Pub] (Dr [?x] -> Dr [!y] -> Dr [?x]).
+elim p.
+elim q.
+axiom p.
+qed.
+(* discard theorem. *)

@@ -1,0 +1,17 @@
+aida-certificate 1
+id 6b182fbc60633a17
+logic lk minimal
+declare Animal : type.
+declare tweety, pingu : Animal.
+declare Bird, Flies : Animal -> bool.
+declare bird_tweety : (Bird [tweety]).
+declare bird_pingu : (Bird [pingu]).
+declare grounded_pingu : (Flies [pingu] -> false).
+deny penguin : (forall x:Animal, Bird[x] -> Flies[x]).
+statement antitheorem typecheck_issue_Flies_pingu_1 : (Flies[pingu]).
+side refutation
+term ;:'thesis:Flies pingu.<thesis:Flies pingu:;:'alt1:Flies pingu.<;:b1:Flies pingu.<;:_:Flies pingu.<alt1:Flies pingu:;:'g:Flies pingu.<grounded_pingu:Flies pingu->false:g*;:'_:false.<alt1:Flies pingu:b1>>>:Flies pingu:1.1.2?>:Flies pingu:1.2?>>
+verdict accepted
+site 1.1.2 obligation left : hyps alt1:Flies pingu ; ccls b1:Flies pingu ; vars  ; Flies pingu
+site 1.2 obligation left : hyps alt1:Flies pingu ; ccls  ; vars  ; Flies pingu
+refused-step 9 Minimal_undef `elim.` : Nothing to do in minimal logic.

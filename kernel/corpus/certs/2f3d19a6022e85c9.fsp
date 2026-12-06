@@ -10,4 +10,4 @@ full.
 declare S : type.
 declare Q : S -> bool.
 theorem referent_guard : (Q [?x] -> Q [?x]).
-discard theorem.
+(* discard theorem. *)

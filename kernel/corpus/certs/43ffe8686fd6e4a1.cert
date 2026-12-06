@@ -1,0 +1,11 @@
+aida-certificate 1
+id 43ffe8686fd6e4a1
+logic lk minimal
+declare Pub : type.
+declare c : Pub.
+declare Dr : Pub -> bool.
+statement antitheorem typecheck_issue_z_Pub_Dr_z : [?z:Pub] (Dr[?z]).
+side refutation
+term ;:'thesis:Dr ?z.<thesis:Dr ?z:;:'alt1:Dr ?z.<;:b1:Dr ?z.<;:_:Dr ?z.<alt1:Dr ?z:b1>:Dr ?z:;:'_:Dr ?z.<alt1:Dr ?z:b1>>:Dr ?z:1.2?>>
+verdict accepted
+site 1.2 obligation left : hyps alt1:Dr ?z ; ccls  ; vars ?z:Pub ; Dr ?z

@@ -14,4 +14,4 @@ declare r:(A -> A -> B).
 declare rc:(C -> A).
 theorem typecheck_x : (C).
 by default.
-discard theorem.
+(* discard theorem. *)

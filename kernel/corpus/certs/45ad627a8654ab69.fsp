@@ -1,0 +1,15 @@
+(* aida-certificate 0 *)
+(* id: 45ad627a8654ab69 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lj; fragment: propositional *)
+(* first recorded by: variant:c47bc66bca49318f#lj *)
+(* expected-term: ;:thesis:A->B.<r||thesis> *)
+(* refused: step 1 `axiom nonsense.`: nonsense is neither in your hypothesis nor in your conclusion. *)
+lj.
+full.
+declare A, B : bool.
+declare r : (A -> B).
+theorem a : (A -> B).
+axiom nonsense.
+axiom r.
+(* discard theorem. *)

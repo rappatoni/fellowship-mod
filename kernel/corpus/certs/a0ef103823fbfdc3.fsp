@@ -21,4 +21,4 @@ elim.
 by default.
 next.
 moxia r.
-discard theorem.
+(* discard theorem. *)

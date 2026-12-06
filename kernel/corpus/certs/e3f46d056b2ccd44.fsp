@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: e3f46d056b2ccd44 *)
+(* outcome: accepted *)
+(* side: proof; logic: lj minimal; fragment: first-order *)
+(* first recorded by: variant:4271894747084bd1#lj-minimal *)
+(* expected-term: ;:thesis:P ?z.<!1||thesis> *)
+(* expected-site: 1 delegation rhs P ?z *)
+lj.
+minimal.
+declare iota : type.
+declare c : iota.
+declare P : iota -> bool.
+deny not_pc : (P [c]).
+theorem gen : (P[?z]).
+by default.
+(* discard theorem. *)

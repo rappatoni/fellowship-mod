@@ -1,0 +1,9 @@
+aida-certificate 1
+id 3a108195f91d9e28
+logic lk full
+declare A, B : bool.
+declare r : (A -> B).
+statement theorem a2 : (A -> B).
+side proof
+term ;:thesis:A->B.<r:A->B:thesis>
+verdict accepted

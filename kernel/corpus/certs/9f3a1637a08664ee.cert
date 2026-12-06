@@ -1,0 +1,9 @@
+aida-certificate 1
+id 9f3a1637a08664ee
+logic lj minimal
+declare P,Q:bool.
+statement antitheorem atomic_context : (P).
+side refutation
+term ;:'thesis:P.<thesis:P:1?>
+verdict accepted
+site 1 obligation left : hyps  ; ccls  ; vars  ; P

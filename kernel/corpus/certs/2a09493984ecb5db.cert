@@ -1,0 +1,16 @@
+aida-certificate 1
+id 2a09493984ecb5db
+logic lj minimal
+declare A, B : bool.
+declare ax : (A).
+deny d : (B).
+declare t1 : (A -> A).
+declare t2 : (A -> A).
+declare t3 : (A).
+declare t4 : (B -> B).
+declare t5 : (A -> A).
+deny u1 : (B).
+statement antitheorem u2 : (B).
+side refutation
+term ;:'thesis:B.<thesis:B:u1>
+verdict accepted strict

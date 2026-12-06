@@ -1,0 +1,24 @@
+aida-certificate 1
+id f6782ce803da9f21
+logic lj full
+declare A, B : bool.
+declare ax : (A).
+deny d : (B).
+declare t1 : (A -> A).
+declare t2 : (A -> A).
+declare t3 : (A).
+declare t4 : (B -> B).
+declare t5 : (A -> A).
+deny u1 : (B).
+deny u2 : (B).
+deny u3 : (B).
+declare s2 : (B -> B).
+declare ax2 : (A).
+declare ax2 : (B).
+declare w1 : (B).
+statement theorem w2 : (A).
+side proof
+term ;:thesis:A.<?1:A:thesis>
+verdict accepted
+site 1 obligation right : hyps  ; ccls  ; vars  ; A
+refused-step 1 Not_trivial `axiom ax2.` : This is not trivial. Work some more.

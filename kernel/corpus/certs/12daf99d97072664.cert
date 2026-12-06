@@ -1,0 +1,14 @@
+aida-certificate 1
+id 12daf99d97072664
+logic lj minimal
+declare Block : type.
+declare a, b : Block.
+declare Heavy, OnTable, Ab : Block -> bool.
+declare heavy_a : (Heavy [a]).
+declare rule : (forall x:Block, Heavy [x] -> (Ab [x] -> false) -> OnTable [x]).
+deny not_on_a : (OnTable [a]).
+statement theorem normal : (forall x:Block, Ab[x] -> false).
+side proof
+term ;:thesis:forall x:Block,Ab x->false.<!1:forall x:Block,Ab x->false:thesis>
+verdict accepted
+site 1 delegation right : hyps  ; ccls  ; vars  ; forall x:Block,Ab x->false

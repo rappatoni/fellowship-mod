@@ -1,0 +1,32 @@
+(* aida-certificate 0 *)
+(* id: 45af60ed03123ecf *)
+(* outcome: proved *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: kernel/corpus-src/divergences/03-underscore-exists-left.fsp *)
+(* expected-term: ;:thesis:exists w:N,P w-Q w->false.<;:a:exists w:N,P w-Q w->false.<h1||(_:N).;:'hp:P _.<hp||;:'b:P _.<h2||(_:N).;:'hq:Q _.<hq||;:'fin:Q _.<(_,(hq*_F_)*hp)||a>>>>>||thesis> *)
+lk.
+full.
+declare N : type.
+declare P,Q : N -> bool.
+declare h1 : (exists x:N, P [x]).
+declare h2 : (exists y:N, Q [y]).
+theorem bad5 : (exists w:N, (P [w] - (Q [w] -> false))).
+cut (exists x:N, P [x]) a.
+axiom h1.
+elim _.
+cut (P [_]) hp.
+axiom.
+cut (exists y:N, Q [y]) b.
+axiom h2.
+elim _.
+cut (Q [_]) hq.
+axiom.
+cut (exists w:N, (P [w] - (Q [w] -> false))) fin.
+elim [_].
+elim.
+elim.
+axiom hq.
+elim.
+axiom hp.
+axiom a.
+qed.

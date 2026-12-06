@@ -1,0 +1,12 @@
+aida-certificate 1
+id b6603fac6880c5fa
+logic lj full
+declare A, B : bool.
+declare cj : (A /\ B).
+declare dj : (A \/ B).
+declare o1 : (A /\ B).
+declare o2 : ((A \/ B) -> A \/ B).
+statement theorem o3 : (A /\ B -> A \/ B -> A /\ B).
+side proof
+term ;:thesis:A/\B->A\/B->A/\B.<\h:A/\B.\_:A\/B.h:A/\B->A\/B->A/\B:thesis>
+verdict accepted strict

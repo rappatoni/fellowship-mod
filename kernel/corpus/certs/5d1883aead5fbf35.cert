@@ -1,0 +1,12 @@
+aida-certificate 1
+id 5d1883aead5fbf35
+logic lk full
+declare P:bool.
+declare r1:((P->false) -> P).
+statement antitheorem cwa_p : (P).
+side refutation
+term ;:'thesis:P.<thesis:P:1!>
+verdict accepted
+site 1 delegation left : hyps  ; ccls  ; vars  ; P
+sent-term μ'cwa_p:P.<cwa_p:P||1:P!>
+sent-term-explicit μ'cwa_p:P.<cwa_p:P|P|1:P!>

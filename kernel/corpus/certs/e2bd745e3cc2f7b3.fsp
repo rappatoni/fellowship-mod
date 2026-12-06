@@ -25,4 +25,4 @@ elim.
 cut (beat[peter][pedro] -> false) _.
 axiom alt1.
 moxia b1.
-discard theorem.
+(* discard theorem. *)

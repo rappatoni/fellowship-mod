@@ -1,0 +1,18 @@
+(* aida-certificate 0 *)
+(* id: 8ac86bda12577afd *)
+(* outcome: accepted *)
+(* side: proof; logic: lj minimal; fragment: first-order *)
+(* first recorded by: variant:0c6be095f0f4e6c8#lj-minimal *)
+(* expected-term: ;:thesis:exists x:D,Pr x.<(c,pr_c)||thesis> *)
+lj.
+minimal.
+declare D : type.
+declare c : D.
+declare Pr, Q : D -> bool.
+declare pr_c : (Pr [c]).
+declare pq : (forall x:D, Pr [x] -> Q [x]).
+declare exp : (exists x:D, Pr[x]).
+theorem typecheck_nf_exp : (exists x:D, Pr[x]).
+elim [c].
+axiom pr_c.
+(* discard theorem. *)

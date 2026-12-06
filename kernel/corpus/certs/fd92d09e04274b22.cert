@@ -1,0 +1,17 @@
+aida-certificate 1
+id fd92d09e04274b22
+logic lk full
+declare A, B : bool.
+declare N : type.
+declare c : N.
+declare P : N -> bool.
+declare R : N -> N -> bool.
+statement theorem t : (A -> A -> A).
+side proof
+term ;:thesis:A->A->A.<\a:A.\b:A.?1.1.1:A->A->A:thesis>
+verdict accepted
+site 1.1.1 obligation right : hyps b:A, a:A ; ccls  ; vars  ; A
+refused-step 2 Name_clash `elim a.` : A symbol named a is already defined. Be more imaginative !
+refused-step 3 Name_clash `elim c.` : A symbol named c is already defined. Be more imaginative !
+refused-step 5 Name_clash `cut (A) b.` : A symbol named b is already defined. Be more imaginative !
+refused-step 6 Name_clash `cut (A) N.` : A symbol named N is already defined. Be more imaginative !

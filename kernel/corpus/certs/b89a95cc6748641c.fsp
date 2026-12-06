@@ -1,0 +1,11 @@
+(* aida-certificate 0 *)
+(* id: b89a95cc6748641c *)
+(* outcome: proved *)
+(* side: proof; logic: lj; fragment: propositional *)
+(* first recorded by: kernel/corpus-full/generated/iltp/SYN915_1-1-im.fsp#lj *)
+(* expected-term: ;:thesis:true.<_T_||thesis> *)
+lj.
+full.
+theorem SYN915_1_1_im : (true).
+elim.
+qed.

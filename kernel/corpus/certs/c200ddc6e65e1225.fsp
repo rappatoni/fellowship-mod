@@ -10,4 +10,4 @@ full.
 declare A, B : bool.
 deny c1 : (A-A).
 antitheorem c3 : (B-B).
-discard theorem.
+(* discard theorem. *)

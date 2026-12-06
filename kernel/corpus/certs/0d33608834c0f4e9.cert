@@ -1,0 +1,10 @@
+aida-certificate 1
+id 0d33608834c0f4e9
+logic lk full
+declare B:bool.
+statement theorem attacked : (B-B).
+side proof
+term ;:thesis:B-B.<1.1?*!1.2:B-B:thesis>
+verdict accepted
+site 1.1 obligation left : hyps  ; ccls  ; vars  ; B
+site 1.2 delegation right : hyps  ; ccls  ; vars  ; B

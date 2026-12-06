@@ -1,0 +1,34 @@
+aida-certificate 1
+id 0033a8b91eece152
+logic lk full
+declare Aim_t1_1, Alive_t1_0, Alive_t1_1, Alive_t1_2, Alive_t1_3, Alive_t2_0, Alive_t2_1, Alive_t2_2, Alive_t2_3, Load_0, Loaded_0, Loaded_1, Loaded_2, Loaded_3, Shoot_2, Target_t1_0, Target_t1_1, Target_t1_2, Target_t1_3, Target_t2_0, Target_t2_1, Target_t2_2, Target_t2_3 : bool.
+declare init_alive_t1_rule : (Alive_t1_0).
+declare init_alive_t2_rule : (Alive_t2_0).
+declare init_unloaded_rule : (Loaded_0 -> false).
+declare init_t1_rule : (Target_t1_0 -> false).
+declare init_t2_rule : (Target_t2_0 -> false).
+declare do_load_rule : (Load_0).
+declare do_aim_rule : (Aim_t1_1).
+declare do_shoot_rule : (Shoot_2).
+declare one_target_2_rule : (Target_t1_2 -> Target_t2_2 -> false).
+declare one_target_3_rule : (Target_t1_3 -> Target_t2_3 -> false).
+declare load_loads_rule : (Load_0 -> Loaded_1).
+declare load_untargets_t1_rule : (Load_0 -> Target_t1_1 -> false).
+declare load_untargets_t2_rule : (Load_0 -> Target_t2_1 -> false).
+declare aim_targets_rule : (Aim_t1_1 -> Target_t1_2).
+declare shoot_kills_t1_rule : (Shoot_2 -> Target_t1_2 -> Alive_t1_3 -> false).
+declare shoot_unloads_rule : (Shoot_2 -> Loaded_3 -> false).
+declare init_alive_t1 : (Alive_t1_0).
+declare init_alive_t2 : (Alive_t2_0).
+deny init_unloaded : (Loaded_0).
+deny init_t1 : (Target_t1_0).
+deny init_t2 : (Target_t2_0).
+declare do_load : (Load_0).
+declare do_aim : (Aim_t1_1).
+declare do_shoot : (Shoot_2).
+statement theorem inertia_alive_t2_2 : (Alive_t2_3).
+side proof
+term ;:thesis:Alive_t2_3.<;:th:Alive_t2_3.<!1.1:Alive_t2_2->Alive_t2_3:?1.2.1*th>:Alive_t2_3:thesis>
+verdict accepted
+site 1.1 delegation right : hyps  ; ccls th:Alive_t2_3 ; vars  ; Alive_t2_2->Alive_t2_3
+site 1.2.1 obligation right : hyps  ; ccls th:Alive_t2_3 ; vars  ; Alive_t2_2

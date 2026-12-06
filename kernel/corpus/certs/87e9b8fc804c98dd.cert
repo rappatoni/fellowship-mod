@@ -1,0 +1,12 @@
+aida-certificate 1
+id 87e9b8fc804c98dd
+logic lj minimal
+declare A, B : bool.
+declare axA : (A).
+declare axAB : (A - B).
+deny dA : (A).
+deny dB : (B).
+statement theorem s1 : (A - B).
+side proof
+term ;:thesis:A-B.<dB*axA:A-B:thesis>
+verdict accepted strict

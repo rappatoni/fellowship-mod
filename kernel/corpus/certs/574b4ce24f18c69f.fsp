@@ -1,0 +1,21 @@
+(* aida-certificate 0 *)
+(* id: 574b4ce24f18c69f *)
+(* outcome: refused-step *)
+(* side: refutation; logic: lj minimal; fragment: propositional *)
+(* first recorded by: variant:05344fdd54835c00#lj-minimal *)
+(* expected-term: ;:'thesis:A->false.<thesis||?1.1*1.2?> *)
+(* expected-site: 1.1 goal rhs A *)
+(* expected-site: 1.2 goal lhs false *)
+(* refused: step 3 `elim.`: Nothing to do in minimal logic. *)
+lj.
+minimal.
+declare A,B,C:bool.
+declare rule1 : (B -> A).
+deny rule2 : (B - C).
+declare rule3 : (A -> C).
+declare rule4: (A -> C -> false).
+antitheorem neg_tester : (A -> false).
+elim.
+next.
+elim.
+(* discard theorem. *)

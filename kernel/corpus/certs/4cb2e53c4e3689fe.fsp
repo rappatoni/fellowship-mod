@@ -1,0 +1,22 @@
+(* aida-certificate 0 *)
+(* id: 4cb2e53c4e3689fe *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk minimal; fragment: propositional *)
+(* first recorded by: variant:8464973f9f9c4dda#lk-minimal *)
+(* expected-term: ;:'thesis:Q.<thesis||;:'alt1:Q.<;:b1:Q.<;:_:Q.<alt1||b1>||;:'_:Q.<alt1||b1>>||1.2!>> *)
+(* expected-site: 1.2 delegation lhs Q *)
+lk.
+minimal.
+declare P,Q:bool.
+declare pRule : (Q->P).
+antitheorem typecheck_x : (Q).
+cut (Q) alt1.
+cut (Q) b1.
+cut (Q) _.
+axiom alt1.
+moxia b1.
+cut (Q) _.
+axiom alt1.
+moxia b1.
+by default.
+(* discard theorem. *)

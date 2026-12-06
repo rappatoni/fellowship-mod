@@ -1,0 +1,13 @@
+aida-certificate 1
+id 1b21a8fa6e0d82df
+logic lk full
+declare P,Q,R:bool.
+declare pRule : (Q->P).
+declare qRule : ((R->false)->Q).
+statement antitheorem typecheck_dctx : (P).
+side refutation
+term ;:'thesis:P.<thesis:P:1?>
+verdict accepted
+site 1 obligation left : hyps  ; ccls  ; vars  ; P
+sent-term μ'x2:P.<x2:P||1:P?>
+sent-term-explicit μ'x2:P.<x2:P|P|1:P?>

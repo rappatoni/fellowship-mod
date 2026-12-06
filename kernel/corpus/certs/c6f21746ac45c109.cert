@@ -1,0 +1,12 @@
+aida-certificate 1
+id c6f21746ac45c109
+logic lk full
+declare A, B : bool.
+declare axA : (A).
+declare axAB : (A - B).
+deny dA : (A).
+deny dB : (B).
+statement theorem s1 : (A - B).
+side proof
+term ;:thesis:A-B.<dB*axA:A-B:thesis>
+verdict accepted strict

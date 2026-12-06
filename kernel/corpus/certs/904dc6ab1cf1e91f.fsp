@@ -1,0 +1,15 @@
+(* aida-certificate 0 *)
+(* id: 904dc6ab1cf1e91f *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk minimal; fragment: propositional *)
+(* first recorded by: variant:9522e447423e14e0#lk-minimal *)
+(* expected-term: ;:thesis:A->B.<?1||thesis> *)
+(* expected-site: 1 goal rhs A->B *)
+(* refused: step 1 `axiom nonsense.`: nonsense is neither in your hypothesis nor in your conclusion. *)
+lk.
+minimal.
+declare A, B : bool.
+declare r : (A -> B).
+theorem a : (A -> B).
+axiom nonsense.
+(* discard theorem. *)

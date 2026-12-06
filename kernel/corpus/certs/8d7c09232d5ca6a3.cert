@@ -1,0 +1,13 @@
+aida-certificate 1
+id 8d7c09232d5ca6a3
+logic lk full
+declare Pub : type.
+declare c : Pub.
+declare Dr : Pub -> bool.
+statement theorem typecheck_t : [?x:Pub] (Dr[?x] -> Dr[?x]).
+side proof
+term ;:thesis:Dr ?x->Dr ?x.<;:alt1:Dr ?x->Dr ?x.<?1.1:Dr ?x->Dr ?x:;:'b1:Dr ?x->Dr ?x.<;:_:Dr ?x->Dr ?x.<b1:Dr ?x->Dr ?x:alt1>:Dr ?x->Dr ?x:;:'_:Dr ?x->Dr ?x.<;:t:Dr ?x->Dr ?x.<\p:Dr ?x.p:Dr ?x->Dr ?x:t>:Dr ?x->Dr ?x:alt1>>>:Dr ?x->Dr ?x:thesis>
+verdict accepted
+site 1.1 obligation right : hyps  ; ccls alt1:Dr ?x->Dr ?x ; vars ?x:Pub ; Dr ?x->Dr ?x
+sent-term μalt1:Dr ?x->Dr ?x.<?1:Dr ?x->Dr ?x||μ'b1:Dr ?x->Dr ?x.<μ_:Dr ?x->Dr ?x.<b1:Dr ?x->Dr ?x||alt1:Dr ?x->Dr ?x>||μ'_:Dr ?x->Dr ?x.<μt:Dr ?x->Dr ?x.<λp:Dr ?x.p:Dr ?x||t:Dr ?x->Dr ?x>||alt1:Dr ?x->Dr ?x>>>
+sent-term-explicit μalt1:Dr ?x->Dr ?x.<?1:Dr ?x->Dr ?x|Dr ?x->Dr ?x|μ'b1:Dr ?x->Dr ?x.<μ_:Dr ?x->Dr ?x.<b1:Dr ?x->Dr ?x|Dr ?x->Dr ?x|alt1:Dr ?x->Dr ?x>|Dr ?x->Dr ?x|μ'_:Dr ?x->Dr ?x.<μt:Dr ?x->Dr ?x.<λp:Dr ?x.p:Dr ?x|Dr ?x->Dr ?x|t:Dr ?x->Dr ?x>|Dr ?x->Dr ?x|alt1:Dr ?x->Dr ?x>>>

@@ -23,4 +23,4 @@ moxia alt1.
 cut (Dr[?z]) _.
 axiom b1.
 moxia alt1.
-discard theorem.
+(* discard theorem. *)

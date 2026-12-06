@@ -1,0 +1,12 @@
+(* aida-certificate 0 *)
+(* id: 95c3c69d958a2712 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk minimal; fragment: propositional *)
+(* first recorded by: variant:e972675306195708#lk-minimal *)
+(* expected-term: ;:'thesis:P.<thesis||1?> *)
+(* expected-site: 1 goal lhs P *)
+lk.
+minimal.
+declare P,Q:bool.
+antitheorem atomic_context : (P).
+(* discard theorem. *)

@@ -1,0 +1,27 @@
+(* aida-certificate 0 *)
+(* id: 20a69c0de284f10a *)
+(* outcome: accepted *)
+(* side: refutation; logic: lj minimal; fragment: propositional *)
+(* first recorded by: variant:a1eecd1e5c2d6b49#lj-minimal *)
+(* expected-term: ;:'thesis:A18.<thesis||1!> *)
+(* expected-site: 1 delegation lhs A18 *)
+lj.
+minimal.
+declare A0, A1, A10, A11, A12, A13, A14, A15, A16, A17, A18, A19, A2, A20, A21, A22, A23, A24, A25, A26, A27, A28, A29, A3, A30, A31, A32, A33, A34, A5, A6, A7, A8, A9 : bool.
+declare k5_rule : (A30 -> false).
+declare k12_rule : ((A6 -> false) -> A11 -> false).
+declare k15_rule : (A18 -> false).
+declare k26_rule : ((A28 -> false) -> A31).
+declare k32_rule : (A21).
+declare k34_rule : (A25).
+declare k49_rule : ((A25 -> false) -> A14).
+declare k52_rule : (A10).
+declare k54_rule : (A34).
+declare k68_rule : ((A12 -> false) -> A20 -> false).
+declare k73_rule : (A31).
+declare k86_rule : (A23 -> A8 -> false).
+declare k87_rule : (A25 -> A2).
+deny k5 : (A30).
+antitheorem p14 : (A18).
+by default.
+(* discard theorem. *)

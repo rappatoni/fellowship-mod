@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: b9e8c54f2e5f7ec2 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lj; fragment: first-order *)
+(* first recorded by: variant:9eb4dc934ea1c34d#lj *)
+(* expected-term: ;:thesis:exists x:iota,farmer x.<(?x,?1.1)||thesis> *)
+(* expected-site: 1.1 goal rhs farmer ?x *)
+(* refused: step 2 `next.`: There is only one goal, impossible to switch. *)
+lj.
+full.
+declare iota : type.
+declare farmer : iota -> bool.
+theorem some : [?x:iota] (exists x:iota, farmer[x]).
+elim [?x].
+next.
+(* discard theorem. *)

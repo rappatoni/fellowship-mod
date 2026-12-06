@@ -1,0 +1,29 @@
+(* aida-certificate 0 *)
+(* id: e1a55b1c846b671b *)
+(* outcome: refused-step *)
+(* side: proof; logic: lj minimal; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/rules/09-classical.fsp#lj-minimal *)
+(* expected-term: ;:thesis:(A->B)->((A->false)->B)->B.<\f:A->B.\g:(A->false)->B.;:k:B.<g||\a:A.;:m:false.<f||a*1.1.1.2.1.1.2.2?>*1.1.1.2.2?>||thesis> *)
+(* expected-site: 1.1.1.2.1.1.2.2 goal lhs B *)
+(* expected-site: 1.1.1.2.2 goal lhs B *)
+(* refused: step 11 `axiom k.`: k is neither in your hypothesis nor in your conclusion. *)
+(* refused: step 12 `axiom k.`: k is neither in your hypothesis nor in your conclusion. *)
+(* refused: step 13 `qed.`: Tut tut tut. Finish the proof before issuing instructions! *)
+lj.
+minimal.
+declare A, B : bool.
+theorem cases : ((A -> B) -> ((A -> false) -> B) -> B).
+elim f.
+elim g.
+cut ((A -> false) -> B) k.
+axiom g.
+elim.
+elim a.
+cut (A -> B) m.
+axiom f.
+elim.
+axiom a.
+axiom k.
+axiom k.
+qed.
+(* discard theorem. *)

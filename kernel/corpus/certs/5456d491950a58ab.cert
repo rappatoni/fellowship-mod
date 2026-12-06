@@ -1,0 +1,12 @@
+aida-certificate 1
+id 5456d491950a58ab
+logic lk full
+declare S : type.
+declare c : S.
+declare P, Q : S -> bool.
+statement antitheorem typecheck_dual : ((forall x:S, P[x])-P[c]).
+side refutation
+term ;:'thesis:(forall x:S,P x)-P c.<thesis:(forall x:S,P x)-P c:\h:P c.(c*h)>
+verdict accepted
+sent-term μ'thesis:(forall x:S,P x)-P c.<thesis:(forall x:S,P x)-P c||λh:P c.(c*h:P c)>
+sent-term-explicit μ'thesis:(forall x:S,P x)-P c.<thesis:(forall x:S,P x)-P c|(forall x:S,P x)-P c|λh:P c.(c*h:P c)>

@@ -1,0 +1,16 @@
+aida-certificate 1
+id a9cf7421c8dade98
+logic lk full
+declare D : type.
+declare c : D.
+declare Pr, Q : D -> bool.
+declare pr_c : (Pr [c]).
+declare pq : (forall x:D, Pr [x] -> Q [x]).
+declare exp : (exists x:D, Pr[x]).
+statement theorem typecheck_issue_Pr_c_1 : (Pr[c]).
+side proof
+term ;:thesis:Pr c.<;:alt1:Pr c.<?1.1:Pr c:;:'b1:Pr c.<;:_:Pr c.<b1:Pr c:alt1>:Pr c:;:'_:Pr c.<pr_c:Pr c:alt1>>>:Pr c:thesis>
+verdict accepted
+site 1.1 obligation right : hyps  ; ccls alt1:Pr c ; vars  ; Pr c
+sent-term μalt1:Pr c.<?1:Pr c||μ'b1:Pr c.<μ_:Pr c.<b1:Pr c||alt1:Pr c>||μ'_:Pr c.<pr_c:Pr c||alt1:Pr c>>>
+sent-term-explicit μalt1:Pr c.<?1:Pr c|Pr c|μ'b1:Pr c.<μ_:Pr c.<b1:Pr c|Pr c|alt1:Pr c>|Pr c|μ'_:Pr c.<pr_c:Pr c|Pr c|alt1:Pr c>>>

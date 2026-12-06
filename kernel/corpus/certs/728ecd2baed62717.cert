@@ -1,0 +1,10 @@
+aida-certificate 1
+id 728ecd2baed62717
+logic lk full
+declare A, B : bool.
+declare dni : (A -> (A -> false) -> false).
+declare cp : ((A -> B) -> (B -> false) -> A -> false).
+statement theorem nnem : ((((A -> false) -> false) -> false) -> A -> false).
+side proof
+term ;:thesis:(((A->false)->false)->false)->A->false.<\h:((A->false)->false)->false.\a:A.;:k:false.<h:((A->false)->false)->false:\n:A->false.;:m:false.<n:A->false:a*m>*k>:(((A->false)->false)->false)->A->false:thesis>
+verdict accepted strict

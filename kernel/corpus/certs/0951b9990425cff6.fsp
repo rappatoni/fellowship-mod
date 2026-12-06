@@ -1,0 +1,39 @@
+(* aida-certificate 0 *)
+(* id: 0951b9990425cff6 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk minimal; fragment: first-order *)
+(* first recorded by: variant:323d1392ce7070e5#lk-minimal *)
+(* expected-term: ;:thesis:((exists x:D,P x)->false)->(forall x:D,P x->false).<;:alt1:((exists x:D,P x)->false)->(forall x:D,P x->false).<?1.1||;:'b1:((exists x:D,P x)->false)->(forall x:D,P x->false).<;:_:((exists x:D,P x)->false)->(forall x:D,P x->false).<b1||alt1>||;:'_:((exists x:D,P x)->false)->(forall x:D,P x->false).<;:a:((exists x:D,P x)->false)->(forall x:D,P x->false).<\f:(exists x:D,P x)->false.\x:D.\p:P x.;:g:false.<f||(x,p)*1.2.2.1.1.1.1.1.2.2?>||1.2.2.1.2?>||1.2.2.2?>>>||thesis> *)
+(* expected-site: 1.1 goal rhs ((exists x:D,P x)->false)->(forall x:D,P x->false) *)
+(* expected-site: 1.2.2.1.1.1.1.1.2.2 goal lhs false *)
+(* expected-site: 1.2.2.1.2 goal lhs ((exists x:D,P x)->false)->(forall x:D,P x->false) *)
+(* expected-site: 1.2.2.2 goal lhs ((exists x:D,P x)->false)->(forall x:D,P x->false) *)
+(* refused: step 17 `elim.`: Nothing to do in minimal logic. *)
+(* refused: step 18 `moxia a.`: This is not trivial. Work some more. *)
+(* refused: step 19 `moxia alt1.`: This is not trivial. Work some more. *)
+lk.
+minimal.
+declare D : type.
+declare P : D -> bool.
+declare a : (((exists x:D, P[x]) -> false) -> (forall x:D, P[x] -> false)).
+theorem typecheck_a : (((exists x:D, P[x]) -> false) -> (forall x:D, P[x] -> false)).
+cut (((exists x:D, P[x]) -> false) -> (forall x:D, P[x] -> false)) alt1.
+next.
+cut (((exists x:D, P[x]) -> false) -> (forall x:D, P[x] -> false)) b1.
+cut (((exists x:D, P[x]) -> false) -> (forall x:D, P[x] -> false)) _.
+axiom b1.
+moxia alt1.
+cut (((exists x:D, P[x]) -> false) -> (forall x:D, P[x] -> false)) _.
+cut (((exists x:D, P[x]) -> false) -> (forall x:D, P[x] -> false)) a.
+elim f.
+elim x.
+elim p.
+cut ((exists x:D, P[x]) -> false) g.
+axiom f.
+elim.
+elim [x].
+axiom p.
+elim.
+moxia a.
+moxia alt1.
+(* discard theorem. *)

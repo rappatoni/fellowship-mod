@@ -1,0 +1,11 @@
+aida-certificate 1
+id 47ea2ff1b1518f30
+logic lk full
+declare A : bool.
+statement theorem t : (A -> A).
+side proof
+term ;:thesis:A->A.<?1:A->A:thesis>
+verdict accepted
+site 1 obligation right : hyps  ; ccls  ; vars  ; A->A
+refused-step 1 Parse_error `elim [.` : Line 1, character 6: Parse error: syntactical analysis.
+refused-step 2 Need_args `cut A x.` : You need to specify a proposition. 

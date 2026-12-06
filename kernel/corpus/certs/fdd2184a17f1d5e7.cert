@@ -1,0 +1,15 @@
+aida-certificate 1
+id fdd2184a17f1d5e7
+logic lk minimal
+declare A,B,C:bool.
+declare rule1 : (B -> A).
+deny rule2 : (B - C).
+declare rule3 : (A -> C).
+declare rule4: (A -> C -> false).
+statement antitheorem neg_tester : (A -> false).
+side refutation
+term ;:'thesis:A->false.<thesis:A->false:?1.1*1.2?>
+verdict accepted
+site 1.1 obligation right : hyps  ; ccls  ; vars  ; A
+site 1.2 obligation left : hyps  ; ccls  ; vars  ; false
+refused-step 3 Minimal_undef `elim.` : Nothing to do in minimal logic.

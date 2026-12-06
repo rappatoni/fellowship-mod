@@ -1,0 +1,18 @@
+(* aida-certificate 0 *)
+(* id: 12daf99d97072664 *)
+(* outcome: accepted *)
+(* side: proof; logic: lj minimal; fragment: first-order *)
+(* first recorded by: variant:c7f889a4da39b9e0#lj-minimal *)
+(* expected-term: ;:thesis:forall x:Block,Ab x->false.<!1||thesis> *)
+(* expected-site: 1 delegation rhs forall x:Block,Ab x->false *)
+lj.
+minimal.
+declare Block : type.
+declare a, b : Block.
+declare Heavy, OnTable, Ab : Block -> bool.
+declare heavy_a : (Heavy [a]).
+declare rule : (forall x:Block, Heavy [x] -> (Ab [x] -> false) -> OnTable [x]).
+deny not_on_a : (OnTable [a]).
+theorem normal : (forall x:Block, Ab[x] -> false).
+by default.
+(* discard theorem. *)

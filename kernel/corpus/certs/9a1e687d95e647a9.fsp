@@ -13,4 +13,4 @@ declare tell_if_go : (Go -> OTell).
 declare excl : (ONotTell -> OTell -> false).
 theorem o_go : (OGo).
 by default.
-discard theorem.
+(* discard theorem. *)

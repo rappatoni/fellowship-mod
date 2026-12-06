@@ -1,0 +1,25 @@
+(* aida-certificate 0 *)
+(* id: 2e3d149665e48a0c *)
+(* outcome: proved *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/rules/09-classical.fsp#lk *)
+(* expected-term: ;:thesis:(A->B)->((A->false)->B)->B.<\f:A->B.\g:(A->false)->B.;:k:B.<g||\a:A.;:m:false.<f||a*k>*k>||thesis> *)
+lk.
+full.
+declare A, B : bool.
+declare dne : (((A -> false) -> false) -> A).
+declare nc : (((true - A) -> false) -> A).
+theorem cases : ((A -> B) -> ((A -> false) -> B) -> B).
+elim f.
+elim g.
+cut ((A -> false) -> B) k.
+axiom g.
+elim.
+elim a.
+cut (A -> B) m.
+axiom f.
+elim.
+axiom a.
+axiom k.
+axiom k.
+qed.

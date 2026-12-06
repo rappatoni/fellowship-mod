@@ -2,7 +2,7 @@
 (* id: c76c28e4726fb1ac *)
 (* outcome: accepted *)
 (* side: proof; logic: lk; fragment: propositional *)
-(* first recorded by: tests/alternative_arguments.fspy *)
+(* first recorded by: tests/test_site_names.py::test_every_printed_term_of_a_fixture_parses_back[tests/alternative_arguments.fspy] *)
 (* expected-term: ;:thesis:A.<;:th:A.<r7||\alpha:D.th>||thesis> *)
 lk.
 full.
@@ -19,4 +19,4 @@ cut (A-D) th.
 axiom r7.
 elim alpha.
 axiom th.
-discard theorem.
+(* discard theorem. *)

@@ -1,0 +1,11 @@
+aida-certificate 1
+id ac9136c433a6738a
+logic lk full
+declare B:bool.
+statement theorem typecheck_attacked_3 : (B).
+side proof
+term ;:thesis:B.<;:alt6:B.<!1.1:B:;:'b6:B.<;:_:B.<b6:B:alt6>:B:;:'_:B.<b6:B:alt6>>>:B:thesis>
+verdict accepted
+site 1.1 delegation right : hyps  ; ccls alt6:B ; vars  ; B
+sent-term μalt6:B.<!1:B||μ'b6:B.<μ_:B.<b6:B||alt6:B>||μ'_:B.<b6:B||alt6:B>>>
+sent-term-explicit μalt6:B.<!1:B|B|μ'b6:B.<μ_:B.<b6:B|B|alt6:B>|B|μ'_:B.<b6:B|B|alt6:B>>>

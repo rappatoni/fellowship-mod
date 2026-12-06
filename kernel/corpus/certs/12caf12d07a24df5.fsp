@@ -1,0 +1,19 @@
+(* aida-certificate 0 *)
+(* id: 12caf12d07a24df5 *)
+(* outcome: proved *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: kernel/corpus-src/divergences/04-several-names-capture.fsp *)
+(* expected-term: ;:thesis:forall a,x:N,R a x.<\x:N.\y:N.;:k:R y y.<ax||y*k>||thesis> *)
+lk.
+full.
+declare N : type.
+declare R : N -> N -> bool.
+declare ax : (forall z:N, R [z] [z]).
+theorem bad2 : (forall a,x:N, R [a] [x]).
+elim x.
+elim y.
+cut (forall z:N, R [z] [z]) k.
+axiom ax.
+elim [y].
+axiom k.
+qed.
