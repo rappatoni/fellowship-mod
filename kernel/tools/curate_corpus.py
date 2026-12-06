@@ -6,6 +6,7 @@
 FULL_DIR is what build_corpus.py wrote.  OUT_DIR receives the same layout
 for a subset of at most BUDGET bytes (default 5 MB): every attempt of the
 corpus scripts (kernel/corpus-src/: the census, the rules, the divergences),
+every certificate that kernel/SPEC.org or kernel/DIVERGENCES.org names,
 every refused top-level command, the smallest attempt of every combination
 of features (side, logic, fragment, referents, kinds of site, affine
 binders, denials, who sent the term, outcome); then the rejections (refused
@@ -16,6 +17,7 @@ attempts of every combination in turn until the budget is spent.
 import argparse
 import collections
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -78,6 +80,15 @@ def main() -> int:
     # the corpus scripts of conditions 1 and 2 (census, rules in every logic) first, all of them
     for e in sorted((e for e in index if "corpus-src" in e.get("origins", [])), key=lambda e: sizes[e["id"]]):
         take(e)
+    # then every certificate SPEC or DIVERGENCES names as an example
+    cited = set()
+    for doc in ("SPEC.org", "DIVERGENCES.org"):
+        path = Path(__file__).resolve().parents[1] / doc
+        if path.exists():
+            cited |= set(re.findall(r"\b[0-9a-f]{16}\b", path.read_text(encoding="utf-8")))
+    for e in index:
+        if e["id"] in cited:
+            take(e)
     groups = collections.defaultdict(list)
     for e in sorted(index, key=lambda e: sizes[e["id"]]):
         groups[signature(e)].append(e)
