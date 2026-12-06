@@ -1,2 +1,4 @@
 # reference of gate G0: built on the MacBook (Apple A18 Pro, macOS 27), OCaml 5.5.2
 fd2f50b4113d93661c4e84deb5b9be303c869e234523d54eb24c746db8bd03e1  wrap/fellowship/fsp
+# Mac Mini build (Apple M4, macOS 26.1, which cannot run the macOS 27 build), OCaml 5.5.2, the same sources; pinned 2026-12-06 after 1,596 attempts recorded with the reference (the G0 subset; M1's census, rules, divergence and ILTP recordings) replayed on it without a difference (kernel/reviews/G1-mini-equivalence/)
+0e4c7aa2e034d58f18a049ee63c5eae2f05eab08be59d512c3698a51d55b7d6f  wrap/fellowship/fsp
