@@ -38,7 +38,7 @@ Terms used here:
 
 | Item | Definition | Source |
 |---|---|---|
-| Sort | =type=, =bool=, a name, =S -> T= (right associative) | =core.ml:105-109= |
+| Sort | =type=, =bool=, a name, =S -> T= (right associative) | =core.ml:110-114= |
 | Sort identity | structural: same constructors, same names | =core.ml:128-146= (=eq_sort=) |
 | First-order term | a name, or an application =u v= (left associative, curried) | =core.ml:157-159= |
 | Proposition | =true=, =false=, a name, an application =P[u]= of a proposition to a term, =A -> B=, =A - B=, =A /\ B=, =A \/ B=, =~A=, =forall x1,..,xn:S, A=, =exists x1,..,xn:S, A= (a quantifier binds a list of names of one sort) | =core.ml:198-207= |
@@ -121,7 +121,7 @@ Conventions:
 
 | Term =t= against =A= | Conditions and premises | Source | Examples (accepting; refusing) |
 |---|---|---|---|
-| =x= | =x= names a visible hypothesis of Γ (the most recent one of that name), else an entry of =thms=; its proposition =A' == A=. A first-order variable of that name is never a candidate: in =\ax:N.ax= the leaf is the axiom =ax= (D-17) | =tactics.ml:258-264=, =core.ml:15-19= (=search=) | =rules/01-identity.fsp:t1=, =:t2=, =:t3=; =census/03-axiom-moxia.fsp:17= (a denial looked up on the right), =:19= (another proposition), =rules/01-identity.fsp:s1= (hidden by a hypothesis), =:r1= (a denial is not a term) |
+| =x= | =x= names a visible hypothesis of Γ (the most recent one of that name), else an entry of =thms=; its proposition =A' == A=. A first-order variable of that name is never a candidate: in =\ax:N.ax= the leaf is the axiom =ax= (D-17) | =tactics.ml:258-264=, =core.ml:19-23= (=search=) | =rules/01-identity.fsp:t1=, =:t2=, =:t3=; =census/03-axiom-moxia.fsp:17= (a denial looked up on the right), =:19= (another proposition), =rules/01-identity.fsp:s1= (hidden by a hypothesis), =:r1= (a denial is not a term) |
 | =μx:A'.<t‖e>= with formula =P= | =A' ≡ A=; =fresh(x)=; =P= of sort =bool=; =t= proves =P= under Γ with conclusions =Δ↓,x:A= (=lk=: =Δ,x:A=; =lj=: none); =e= refutes =P= under Γ with =Δ,x:A= | =tactics.ml:330-343= | =rules/02-cut.fsp:c1=, =:c3= (affine); =rules/02-cut.fsp:c5= (taken name, not a proposition), =:cutr= (=lj= drops x) |
 | =λx:A'.t= | =A = A1 -> A2=; =A' ≡ A1=; =fresh(x)=; =t= proves =A2= under =Γ,x:A1=, Δ | =tactics.ml:365-375= | =rules/03-implication.fsp:mp=, =:af= (affine); =census/02-names.fsp:16= (taken name), =rules/03-implication.fsp:af2= (=_= cannot be used) |
 | =e*t= | =A = A1 - A2=; =e= refutes =A2= under Γ, Δ; =t= proves =A1= under Γ, Δ | =tactics.ml:386-394= | =rules/04-subtraction.fsp:s1= |
@@ -152,7 +152,7 @@ No rule decomposes =true= on the left or =false= on the right (=tactics.ml:631-6
   the body proves =P= with Γ and Δ empty and Ξ = R. An antitheorem: the body refutes =P=
   likewise (=instructions.ml:185-209=).
 - Fellowship's term of a theorem is =μthesis:P.<t‖thesis>=; of an antitheorem
-  =μ'thesis:P.<thesis‖e>= (=instructions.ml:201-203=). =thesis= is not added to Γ or Δ (the first
+  =μ'thesis:P.<thesis‖e>= (=instructions.ml:198-200=). =thesis= is not added to Γ or Δ (the first
   goal has none, =core.ml:771=), so it cannot occur in =t= or =e=. The reader peels this wrapper
   (Part F.5); the checker sees =t= or =e=.
 - R: the referents given (=[?x:S, ?y]=) or, if none are given, those of =P=; a sort left out is
@@ -252,7 +252,7 @@ Propositions, loosest first: quantifiers (their body extends as far as possible)
 interactive loop (compile mode refuses them: the certificates write the closing
 =discard theorem.= as a comment).
 
-** C.3 Printing (=core.ml:111-122=, =:161-166=, =:221-267=, =:599-670=)
+** C.3 Printing (=core.ml:116-126=, =:161-166=, =:221-267=, =:601-668=)
 
 Fellowship prints in ASCII in machine payloads (=machine.ml:91=): =\= for λ, =;:= for μ, =;:'= for
 μ', =->= for implication, =true=, =false=. Propositions: priorities =-= 4, =->= 6, =\/= 8, =/\= 10,
