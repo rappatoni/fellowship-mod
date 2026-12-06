@@ -37,7 +37,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build_corpus import goal_fields, goals_of, unquote  # noqa: E402
+from build_corpus import goal_fields, goals_of, unquote
 
 _TERM_SITE = re.compile(r"(?<![\w])([?!])(\d+(?:\.\d+)*)")
 _CONTEXT_SITE = re.compile(r"(?<![\w?!])(?<!\d\.)(\d+(?:\.\d+)*)([?!])(?![\w])")
@@ -131,12 +131,13 @@ def site_token(meta: str, kind: str, side: str) -> str:
 
 
 def find_site(text: str, meta: str, kind: str, side: str):
-    """The span of the site in a printed term; it occurs once."""
-    mark = "?" if kind == "goal" else "!"
+    """The span of the site in a printed term; it occurs once.  Its number
+    and side find it: below a delegated goal Fellowship's mark is not the
+    term's (D-19), and site numbers are unique."""
     if side == "rhs":
-        spans = [m.span() for m in _TERM_SITE.finditer(text) if m.group(1) == mark and m.group(2) == meta]
+        spans = [m.span() for m in _TERM_SITE.finditer(text) if m.group(2) == meta]
     else:
-        spans = [m.span() for m in _CONTEXT_SITE.finditer(text) if m.group(2) == mark and m.group(1) == meta]
+        spans = [m.span() for m in _CONTEXT_SITE.finditer(text) if m.group(1) == meta]
     if len(spans) != 1:
         raise NotBuilt(f"site {site_token(meta, kind, side)} occurs {len(spans)} times")
     return spans[0]
@@ -254,8 +255,9 @@ def sent_lines(sent: dict, steps: list) -> list:
     """A term the wrapper sent, in the kernel's syntax, with a verdict of
     its own: refused at the first step the replay refused, else accepted
     (G1 review, condition 4).  The wrapper's own spelling is kept too."""
-    from core.ac.syntax import parse_proof_term
     from kernel_syntax import formulas_of, kernel_text
+
+    from core.ac.syntax import parse_proof_term
     lines = [f"sent-term {sent.get('term')}"]
     try:
         text = kernel_text(parse_proof_term(sent["term"]), formulas_of(sent.get("verbose") or ""))

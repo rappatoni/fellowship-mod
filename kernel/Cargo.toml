@@ -1,0 +1,24 @@
+# The type-checking kernel that is to replace Fellowship (kernel/PLAN.md, section 4.1).
+# AI-written (Claude Opus 5.5), from kernel/SPEC.org; GPL-3.0-only.
+[workspace]
+members = ["crates/aida-kernel", "crates/aida-elab", "crates/aida-kernel-cli"]
+exclude = ["fuzz"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+
+[profile.release]
+debug = 1

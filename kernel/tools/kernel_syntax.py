@@ -16,8 +16,22 @@ readings, so nothing has to be resolved here.
 import re
 
 from core.ac.ast import (
-    Admal, Cons, ConsFO, DI, Deleg, DestructTermsPairFO, Geled, Goal, ID, Lamda, LamdaFO, Laog, Mu,
-    Mutilde, Sonc, TermsPairFO,
+    DI,
+    ID,
+    Admal,
+    Cons,
+    ConsFO,
+    Deleg,
+    DestructTermsPairFO,
+    Geled,
+    Goal,
+    Lamda,
+    LamdaFO,
+    Laog,
+    Mu,
+    Mutilde,
+    Sonc,
+    TermsPairFO,
 )
 
 _SEPARATOR = re.compile(r"\|([^|]*)\|")
@@ -31,6 +45,13 @@ def formulas_of(verbose: str) -> list:
     """The formula of each command of a verbose term, in text order (empty
     where the wrapper had none)."""
     return [m.group(1) for m in _SEPARATOR.finditer(verbose)]
+
+
+def ends_in_destruct(n) -> bool:
+    """A co-abstraction whose body ends in a first-order destructor."""
+    while isinstance(n, Admal):
+        n = n.context
+    return isinstance(n, DestructTermsPairFO)
 
 
 def kernel_text(node, formulas=()) -> str:
@@ -64,7 +85,9 @@ def kernel_text(node, formulas=()) -> str:
         if isinstance(n, Cons):                       # t*e, a context
             return paren(go(n.term), isinstance(n.term, Sonc)) + "*" + go(n.context)
         if isinstance(n, Sonc):                       # e*t, a term
-            left = paren(go(n.context), isinstance(n.context, (Cons, ConsFO, DestructTermsPairFO)))
+            # unlike Fellowship, a co-abstraction ending in a destructor too (SPEC C.3, C.4)
+            left = paren(go(n.context), isinstance(n.context, (Cons, ConsFO, DestructTermsPairFO))
+                         or ends_in_destruct(n.context))
             return left + "*" + go(n.term)
         if isinstance(n, ConsFO):
             return f"{n.fo_term}*{go(n.context)}"

@@ -88,3 +88,7 @@ eval/tweety/.tweety/
 kernel/target/
 kernel/corpus-full/
 kernel/third-party/
+kernel/fuzz/target/
+kernel/fuzz/corpus/
+kernel/fuzz/artifacts/
+kernel/fuzz/coverage/

@@ -4,7 +4,7 @@ Work in progress on branch `kernel-rewrite` (worktree `../fellowship-mod-kernel`
 following `PLAN.md` (AI-written plan, Claude Fable 5.2, 2026-12-06) one milestone at a
 time; each gate is reviewed in `reviews/G<n>-review.md` before work continues.
 
-What is here so far (M0, M1):
+What is here so far (M0, M1, M2):
 
 - `PLAN.md` — the plan; section 15 holds the amendments of the gate reviews.
 - `SPEC.org` — the calculus the kernel checks, read off Fellowship's OCaml (M1).
@@ -45,6 +45,27 @@ What is here so far (M0, M1):
     recorded;
   - `export_trial.py` runs the Rocq check of PLAN section 7 on accepted certificates;
   - `compare_junit.py` compares the per-test outcomes of two suite runs.
+  - `kernel_syntax.py` writes a wrapper proof term in the kernel's syntax (`<t:P:e>`, SPEC
+    C.4), for the sent terms of the certificates;
+  - `parse_diff.py` compares the kernel's reader with the wrapper's grammar
+    (`core/ac/syntax.py`: the same trees) and with Fellowship's printing (byte for byte), on
+    the traces and on generated text, and its command parser with Fellowship's;
+  - `m2_checks.py` compares the kernel's substitution with `core/ac/prop.py` and with
+    Fellowship's instances at `elim [t]` (recorded steps and live probes, fresh names
+    included), and its sort and referent errors with Fellowship's.
+- `Cargo.toml`, `crates/` — the kernel (Rust, GPL-3.0-only, written from SPEC.org):
+  - `aida-kernel`, the checker: interned names, sorts, first-order terms and propositions,
+    Fellowship's substitution and the instance of a quantifier (amendment 7), sort
+    inference, the environment's declarations (M2; the rules come in M3). Only `std`; no
+    `unsafe`, no `unwrap`, `expect`, `panic` or indexing (clippy denies them);
+  - `aida-elab`, the reader: lexer and parsers of Fellowship's command language and of
+    printed propositions, sorts, terms and proof terms (Fellowship's `<t||e>` and the
+    kernel's `<t:P:e>`), the printer (Fellowship's printing byte for byte), referent sorts,
+    `~A` replaced by `A -> false`, Fellowship's wording of the refusals;
+  - `aida-kernel-cli`, the `aida-kernel` binary: a line protocol for the tests
+    (`parse`, `print`, `subst`, `inst`, `script`; see its source).
+  `make kernel-reader` runs the Rust tests and lints and the comparisons on the committed
+  corpus; `fuzz/` holds the `cargo fuzz` target `read_print` (run on the Mac Mini, nightly).
 - `corpus/` — the committed subset of the golden corpus (at most 5 MB).
   `make kernel-corpus` regenerates the whole corpus in `corpus-full/` (not tracked)
   and the subset from it.

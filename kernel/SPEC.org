@@ -188,7 +188,8 @@ No rule decomposes =true= on the left or =false= on the right (=tactics.ml:631-6
     With referents given: each referent of =P= must be listed, else Referent_unlisted(r); each
     listed one takes its given sort, which must equal the one found if any (else
     Referent_conflict(r, given, found)), or the one found, or else Referent_sort(r).
-  - Then, in the order of R, each name of each referent's sort must be in =sign= (Undefined), and
+  - Then, in the order of R, each name of each referent's sort (from the last to the first
+    occurring, as in A.7) must be in =sign= (Undefined), and
     the sort's result (after all arrows) may not be =bool= or =type= (Referent_kind(r, sort)).
 - *Strict*: a term with no site and R empty may enter =thms= (theorem) or =mox= (antitheorem)
   under the statement's name; Fellowship's =qed= requires no goal left and no referent
@@ -198,7 +199,7 @@ No rule decomposes =true= on the left or =false= on the right (=tactics.ml:631-6
 
 | Operation | Accepted when | Effect | Source | Examples |
 |---|---|---|---|---|
-| =declare x1,..,xn : S.= | no theorem open; every name in =S= is in =sign= and not of sort =bool= (checked first: when the sort and a name are both wrong, the sort is reported, =instructions.ml:142-161=); no =xi= in =sign= (the first taken one is reported) | =sign += =xi : S= | =instructions.ml:140-163= | =census/02-names.fsp:9-13=, =census/07-sorts.fsp:10-14= |
+| =declare x1,..,xn : S.= | no theorem open; every name in =S= is in =sign= and not of sort =bool= (checked first, the names of =S= by first occurrence from the last to the first, =core.ml:149-153=: =declare f : X -> Y.= with neither declared reports =Y=; when the sort and a name are both wrong, the sort is reported, =instructions.ml:142-161=); no =xi= in =sign= (the first taken one is reported) | =sign += =xi : S= | =instructions.ml:140-163= | =census/02-names.fsp:9-13=, =census/07-sorts.fsp:10-14= |
 | =declare a : (P).= | =P= of sort =bool= | =thms(a) := P= (silently replaces) | =instructions.ml:129-139= | =rules/01-identity.fsp:w1=, =:w2= |
 | =deny d : (P).= | =P= of sort =bool= | =mox(d) := P= (silently replaces) | =instructions.ml:168-180= | =rules/01-identity.fsp:u1= |
 | =lk.= =lj.= =minimal.= =full.= | before the first other instruction since the start or =discard all=; later, refused with a note; an open proof is kept by the kernel, abandoned by Fellowship (Part B, D-18) | sets the logic | =instructions.ml:115-125=, =:381-385= | =census/09-logic.fsp= |
@@ -320,7 +321,11 @@ interactive loop (compile mode refuses them: the certificates write the closing
 Fellowship prints in ASCII in machine payloads (=machine.ml:91=): =\= for λ, =;:= for μ, =;:'= for
 μ', =->= for implication, =true=, =false=. Propositions: priorities =-= 4, =->= 6, =\/= 8, =/\= 10,
 =~= 12; a quantifier is parenthesised when it is a strict subformula; an application prints
-=P x=, =P (f x)= (no brackets: the printed form is not the input form). Terms: =λx:A.t= with a
+=P x=, =P (f x)= (no brackets: the printed form is not the input form); the head of an
+application is printed bare, which is ambiguous only for a head that is not a name or an
+application, =(~P) x= or =(forall x:N,R x) x=: such a proposition is ill-sorted, Fellowship
+refuses it before printing it (its messages print the head alone), and the kernel's printer
+parenthesises that head. Terms: =λx:A.t= with a
 body that is a subtraction introduction parenthesised; =e*t= with a left operand built with =*=
 or a first-order destructor parenthesised; =t*e= likewise; a co-abstraction =λx:A.e= whose body
 is built with =*= has the body parenthesised (=core.ml:654-658=); sites =?k=, =!k= (terms), =k?=,
@@ -329,6 +334,12 @@ in parentheses, =(A->B)->C=, although the input groups sorts with brackets, =[A 
 (=core.ml:116-126=). The proof term and every proposition of a machine payload use
 this printing; the kernel's printer reproduces it byte for byte (M2 tests it against the step
 traces), and the =proof-term-hash= of a payload is the MD5 of the printed term.
+
+This printing has two readings in one place. A co-abstraction whose body ends in a first-order
+destructor (=λy:A.(x:S).e=, through any number of co-abstractions and destructors), on the left
+of =*= in a proof, is not parenthesised, and the destructor's body extends as far as possible:
+=λy:A.(x:S).a*b*t= is =(λy:A.(x:S).a)*(b*t)= or =(λy:A.(x:S).a*b)*t=. No term of the corpus has
+this shape; generated ones do (=kernel/tools/parse_diff.py=). How the kernel reads it: C.4.
 
 ** C.4 The kernel's explicit terms
 
@@ -348,6 +359,15 @@ Such annotations exist only in the tuple trees (E.2, D-03).
 Fellowship's own printing =<t||e>= stays what it is in payloads and step traces (C.3); the
 reader reads it as =<t::e>=. (Proposed here for the author to confirm: the kernel's printer has
 a mode that reproduces Fellowship's printing, for the comparisons of M2 and M7.)
+
+The kernel's syntax parenthesises the shape of C.3 that has two readings,
+=(λy:A.(x:S).a*b)*t=, and reads a text in which it is left bare as follows: the destructor's
+body is shortened until a refutation stands on the left of =*= and a proof on its right; of
+those readings the reader takes the one printed as the text read (by Fellowship's printing, or
+by Fellowship's printing with the commands' formulas, as =kernel/tools/trace_to_cert.py= writes
+certificate terms from Fellowship's text), and otherwise the one with the longest body. A
+text printed by Fellowship from either reading is read back as that reading unless both print
+the same, in which case the trees differ only by parentheses Fellowship leaves out.
 
 * Part D. Refusals: codes and Fellowship's wording
 

@@ -6,7 +6,7 @@ PIP := $(VENV)/bin/pip
 ADF_BDD_VERSION := 0.3.0
 ADF_BDD := $(VENV)/bin/adf-bdd
 
-.PHONY: venv install reset-venv cli test test-all test-perf test-tm lint format typecheck binlink clean adf-bdd fsp kernel-corpus
+.PHONY: venv install reset-venv cli test test-all test-perf test-tm lint format typecheck binlink clean adf-bdd fsp kernel-corpus kernel-reader
 
 # Create the venv only if none exists: re-running `python3 -m venv` over a
 # venv made by a different interpreter (e.g. uv's 3.12 vs Homebrew's 3.14)
@@ -95,6 +95,22 @@ kernel-corpus: install
 	$(PY) kernel/tools/curate_corpus.py kernel/corpus-full kernel/corpus
 	$(PY) kernel/tools/census_table.py $(KERNEL_RECORD) kernel/corpus-full > kernel/corpus/CENSUS.org
 	$(PY) kernel/tools/census_table.py --examples kernel/corpus-full > kernel/corpus/EXAMPLES.org
+
+# The kernel's reader (kernel/PLAN.md, M2): the Rust tests and lints, then the
+# reader against the wrapper's grammar and printing, prop.py's substitution and
+# Fellowship's answers, on the committed corpus, and live elim [t] probes through
+# the pinned Fellowship.  On kernel/corpus-full (the
+# Mac Mini) pass KERNEL_TRACES and KERNEL_TOPLEVEL.  The fuzz target is run by
+# hand: cd kernel/fuzz && cargo +nightly fuzz run read_print -- -max_total_time=600
+KERNEL_BIN := kernel/target/release/aida-kernel
+KERNEL_TRACES ?= kernel/corpus/traces
+KERNEL_TOPLEVEL ?= kernel/corpus/toplevel.jsonl
+kernel-reader:
+	cd kernel && cargo clippy --workspace --all-targets -- -D warnings && cargo test -q && cargo build --release -q
+	$(PY) kernel/tools/parse_diff.py $(KERNEL_BIN) $(KERNEL_TRACES) $(KERNEL_TOPLEVEL)
+	$(PY) kernel/tools/m2_checks.py $(KERNEL_BIN) subst $(KERNEL_TRACES)
+	$(PY) kernel/tools/m2_checks.py $(KERNEL_BIN) sorts $(KERNEL_TRACES) $(KERNEL_TOPLEVEL)
+	$(PY) kernel/tools/m2_checks.py $(KERNEL_BIN) probe --generated 5000
 
 lint: install
 	$(VENV)/bin/ruff check core pres wrap tests
