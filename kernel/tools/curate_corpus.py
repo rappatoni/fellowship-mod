@@ -5,11 +5,13 @@
 
 FULL_DIR is what build_corpus.py wrote.  OUT_DIR receives the same layout
 for a subset of at most BUDGET bytes (default 5 MB): every attempt of the
-corpus scripts (kernel/corpus-src/: the census and the rules), every rejection
-(refused step, rejected term, shape mismatch) and every refused top-level
-command first, then, for every combination of features (side, logic,
-fragment, referents, kinds of site, affine binders, denials, who sent the
-term, outcome), its smallest attempts in turn until the budget is spent.
+corpus scripts (kernel/corpus-src/: the census, the rules, the divergences),
+every refused top-level command, the smallest attempt of every combination
+of features (side, logic, fragment, referents, kinds of site, affine
+binders, denials, who sent the term, outcome); then the rejections (refused
+step, rejected term, shape mismatch, crash), those from the suite and the
+scripts before those from replays in other logics; then the smallest
+attempts of every combination in turn until the budget is spent.
 """
 import argparse
 import collections
@@ -69,11 +71,19 @@ def main() -> int:
     # the corpus scripts of conditions 1 and 2 (census, rules in every logic) first, all of them
     for e in sorted((e for e in index if "corpus-src" in e.get("origins", [])), key=lambda e: sizes[e["id"]]):
         take(e)
-    for e in sorted((e for e in index if e["outcome"] in REJECTIONS), key=lambda e: sizes[e["id"]]):
-        take(e)
     groups = collections.defaultdict(list)
     for e in sorted(index, key=lambda e: sizes[e["id"]]):
         groups[signature(e)].append(e)
+    # then the smallest attempt of every feature combination
+    for g in groups.values():
+        for e in g:
+            if take(e):
+                break
+    # then the rejections, those recorded from the suite and the scripts before those of the
+    # replays in other logics (logic_variants.py makes thousands)
+    for e in sorted((e for e in index if e["outcome"] in REJECTIONS),
+                    key=lambda e: (e.get("origins") == ["variant"], sizes[e["id"]])):
+        take(e)
     queues = [collections.deque(g) for g in groups.values()]
     while queues:
         progressed = False
