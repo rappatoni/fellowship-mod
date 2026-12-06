@@ -66,7 +66,9 @@ test-tm: install
 # several commands is not answered over pipes):
 #   1. the whole suite and every tracked .fspy script;
 #   2. the corpus scripts of kernel/corpus-src/ (the refusal census, the rules
-#      in every logic), whose expectations must all be met;
+#      in every logic, the divergences) and the reviewers' adversarial step
+#      scripts of kernel/tests/adversarial/steps, whose expectations must all
+#      be met;
 #   3. proofs of ILTP problems found by kernel/tools/iltp.py (the library is
 #      downloaded once into kernel/third-party/, pinned by SHA-256, not tracked);
 #   4. every attempt of 1-3 with at most 40 commands replayed in the other
@@ -82,7 +84,7 @@ kernel-corpus: install
 	rm -rf kernel/corpus-full
 	-$(KERNEL_RECORD_ENV) $(VENV)/bin/pytest -q -n auto -m "slow or not slow" tests
 	$(KERNEL_RECORD_ENV) $(PY) kernel/tools/record_scripts.py $(KERNEL_RECORD)
-	$(PY) kernel/tools/run_corpus_src.py $(KERNEL_RECORD) kernel/corpus-src
+	$(PY) kernel/tools/run_corpus_src.py $(KERNEL_RECORD) kernel/corpus-src kernel/tests/adversarial/steps
 	$(PY) -I kernel/tools/iltp.py fetch $(KERNEL_THIRD_PARTY)
 	$(PY) -I kernel/tools/iltp.py generate $(KERNEL_THIRD_PARTY)/ILTP-v1.1.2-propositional kernel/corpus-full/generated/iltp
 	$(PY) kernel/tools/run_corpus_src.py $(KERNEL_RECORD) kernel/corpus-full/generated/iltp

@@ -282,6 +282,8 @@ def origin(source: str) -> str:
         return "iltp"
     if source.startswith("kernel/corpus-src/"):
         return "corpus-src"
+    if source.startswith("kernel/tests/adversarial/"):
+        return "adversarial"
     return "script" if source.split("#")[0].endswith(".fspy") else "test"
 
 
@@ -347,7 +349,8 @@ def main() -> int:
     for key, feats in index.items():
         feats["sources"] = len(sources[key])
         feats["origins"] = sorted({origin(src) for src in sources[key]})
-        feats["corpus_src"] = sorted(src for src in sources[key] if src.startswith("kernel/corpus-src/"))
+        feats["corpus_src"] = sorted(src for src in sources[key]
+                                     if src.startswith(("kernel/corpus-src/", "kernel/tests/adversarial/")))
         entries.append(feats)
     with (out / "index.jsonl").open("w", encoding="utf-8") as f:
         for e in entries:

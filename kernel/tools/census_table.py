@@ -125,7 +125,7 @@ def examples(corpus: Path) -> None:
     table = {}
     for line in (corpus / "index.jsonl").read_text().splitlines():
         e = json.loads(line)
-        for src in e.get("corpus_src", []):
+        for src in e.get("corpus_src", []):          # corpus scripts and adversarial step scripts
             script, _, logic = src.partition("#")
             header = json.loads((corpus / "traces" / f"{e['id']}.jsonl").open(encoding="utf-8").readline())
             words = header["statement"].split()
@@ -172,6 +172,8 @@ def main() -> int:
     for e in expectations:
         if e["kind"] not in ("refused", "crash") or not e["ok"] or not e["where"]:
             continue
+        if not e["script"].startswith("kernel/corpus-src/") and not e["script"].startswith("kernel/tests/"):
+            continue                    # generated scripts (ILTP) are not part of the census
         source = e["script"] + (f"#{e['logic']}" if e["logic"] else "")
         found = by_source.get((source, e["command"]), [])
         # one command can be sent twice in a script and refused for different reasons ...

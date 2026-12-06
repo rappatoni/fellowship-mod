@@ -19,8 +19,11 @@ Fellowship's printing is kept (SPEC Part C.3) except for commands, which
 are written ``<t:P:e>``, or ``<t::e>`` where no formula is known (SPEC
 Part C.4).
 
-A refused step does not change the term; it is listed with its code (SPEC
-Part D) for the proof-state engine.  An attempt recorded from a corpus
+A site's kind is the one the term shows (``?m`` or ``!m``), which below a
+delegated goal can differ from the goal's mark.  A refused step does not
+change the term; it is listed with its code (SPEC Part D) for the
+proof-state engine.  A term the wrapper sent is written in the kernel's
+syntax with a verdict of its own (``sent-term-kernel``, ``sent-verdict``).  An attempt recorded from a corpus
 script whose theorem carries a divergence directive (``(* divergence D-NN:
 kernel refuses at step N with CODE *)`` or ``(* divergence D-NN: kernel
 goals differ from step N *)``, DIVERGENCES.org) is marked as a listed
@@ -32,6 +35,7 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_corpus import goal_fields, goals_of, unquote  # noqa: E402
 
@@ -75,6 +79,10 @@ CODES = [
 
 class NotBuilt(Exception):
     pass
+
+
+#: (certificate, site) where the kind the term shows differs from the goal's mark.
+KIND_DIFFERS = []
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -229,6 +237,40 @@ def explicit_term(header, steps, final):
     return explicit(annotated, formulas), fellowship, unknown
 
 
+def term_kind(term: str, meta: str, side: str):
+    """The kind of a site as the term shows it: ``?m``/``m?`` an obligation,
+    ``!m``/``m!`` a delegation (SPEC Part B: below a delegated goal the
+    goal's mark can differ)."""
+    if side == "rhs":
+        marks = [m.group(1) for m in _TERM_SITE.finditer(term) if m.group(2) == meta]
+    else:
+        marks = [m.group(2) for m in _CONTEXT_SITE.finditer(term) if m.group(1) == meta]
+    if len(marks) != 1:
+        return None
+    return "obligation" if marks[0] == "?" else "delegation"
+
+
+def sent_lines(sent: dict, steps: list) -> list:
+    """A term the wrapper sent, in the kernel's syntax, with a verdict of
+    its own: refused at the first step the replay refused, else accepted
+    (G1 review, condition 4).  The wrapper's own spelling is kept too."""
+    from core.ac.syntax import parse_proof_term
+    from kernel_syntax import formulas_of, kernel_text
+    lines = [f"sent-term {sent.get('term')}"]
+    try:
+        text = kernel_text(parse_proof_term(sent["term"]), formulas_of(sent.get("verbose") or ""))
+    except Exception as e:                       # the wrapper's term does not parse or print
+        return lines + [f"# the sent term has no kernel spelling: {type(e).__name__}: {str(e)[:200]}"]
+    lines.append(f"sent-term-kernel {text}")
+    for i, step in enumerate(steps, 1):
+        errors = step["state"].get("errors") or []
+        if errors:
+            lines.append(f"sent-verdict refused {code_of(errors[0])} at step {i}")
+            return lines
+    lines.append("sent-verdict accepted")
+    return lines
+
+
 def sequent(entries):
     """Visible entries of a goal's hypotheses, conclusions or variables, as
     name:proposition (or name:sort), most recent first."""
@@ -262,7 +304,11 @@ def certificate(header, steps, final, sources=()):
         if divergence:
             lines.append(f"divergence {divergence[0]} goals differ from step {divergence[1]}")
     for s in sites:
-        lines.append(f"site {s['meta']} {'obligation' if s['kind'] == 'goal' else 'delegation'} "
+        mark = "obligation" if s["kind"] == "goal" else "delegation"
+        kind = term_kind(fellowship, s["meta"], s["side"]) or mark
+        if kind != mark:
+            KIND_DIFFERS.append((header["id"], s["meta"]))
+        lines.append(f"site {s['meta']} {kind} "
                      f"{'right' if s['side'] == 'rhs' else 'left'} : hyps {sequent(s['hyps'])} ; "
                      f"ccls {sequent(s['ccls'])} ; vars {sequent(s['env'])} ; {s['prop']}")
     for i, step in enumerate(steps, 1):
@@ -270,11 +316,8 @@ def certificate(header, steps, final, sources=()):
         errors = state.get("errors") or ([f"the process ended: {state['lost']}"] if state.get("lost") else [])
         if errors:
             lines.append(f"refused-step {i} {code_of(errors[0])} `{step['command']}` : {errors[0]}")
-    sent = header.get("sent")
-    if sent:
-        lines.append(f"sent-term {sent.get('term')}")
-        if sent.get("verbose"):
-            lines.append(f"sent-term-explicit {sent['verbose']}")
+    if header.get("sent"):
+        lines += sent_lines(header["sent"], steps)
     return "\n".join(lines) + "\n"
 
 
@@ -306,8 +349,12 @@ def main() -> int:
         written += 1
     for cid, why in failed:
         print(f"FAIL {cid}: {why}")
-    print(f"{written} certificate(s) written ({outside} outside the fragment, {marked} listed divergences), "
-          f"{len(failed)} failed")
+    sent = sum(1 for cid in ids if (corpus / "certs" / f"{cid}.cert").exists()
+               and "sent-term-kernel " in (corpus / "certs" / f"{cid}.cert").read_text(encoding="utf-8"))
+    print(f"{written} certificate(s) written ({outside} outside the fragment, {marked} listed divergences, "
+          f"{sent} with a sent term in the kernel's syntax), {len(failed)} failed; "
+          f"{len(KIND_DIFFERS)} site(s) whose kind in the term differs from the goal's mark "
+          f"in {len({c for c, _ in KIND_DIFFERS})} certificate(s)")
     return 1 if failed else 0
 
 

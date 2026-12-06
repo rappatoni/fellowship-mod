@@ -5,8 +5,11 @@
 
 FULL_DIR is what build_corpus.py wrote.  OUT_DIR receives the same layout
 for a subset of at most BUDGET bytes (default 5 MB): every attempt of the
-corpus scripts (kernel/corpus-src/: the census, the rules, the divergences),
-every certificate that kernel/SPEC.org or kernel/DIVERGENCES.org names,
+corpus scripts (kernel/corpus-src/: the census, the rules, the divergences)
+and of the reviewers' adversarial step scripts (kernel/tests/adversarial/steps),
+every certificate that kernel/SPEC.org or kernel/DIVERGENCES.org names
+(never an attempt recorded from an ILTP problem: their redistribution is not
+clearly permitted, plan item 17; they stay in FULL_DIR, reproducible),
 every refused top-level command, the smallest attempt of every combination
 of features (side, logic, fragment, referents, kinds of site, affine
 binders, denials, who sent the term, outcome); then the rejections (refused
@@ -77,8 +80,12 @@ def main() -> int:
         return True
 
     picked = set()
+    # the attempts recorded from ILTP problems are not redistributed: the TPTP's terms require
+    # permission for modified versions and ILTP states none (plan item 17; the G2 packet)
+    index = [e for e in index if "iltp" not in e.get("origins", [])]
     # the corpus scripts of conditions 1 and 2 (census, rules in every logic) first, all of them
-    for e in sorted((e for e in index if "corpus-src" in e.get("origins", [])), key=lambda e: sizes[e["id"]]):
+    for e in sorted((e for e in index if {"corpus-src", "adversarial"} & set(e.get("origins", []))),
+                    key=lambda e: sizes[e["id"]]):
         take(e)
     # then every certificate SPEC or DIVERGENCES names as an example
     cited = set()
