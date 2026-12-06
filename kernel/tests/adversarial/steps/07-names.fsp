@@ -1,0 +1,12 @@
+(* Adversarial (G1 review): what a name is (lexer.mll:75-78): a letter followed by letters,
+   digits and _, or the single character _.  No apostrophe; a name does not start with _
+   (`_x` is two names).  SPEC C.1 says [a-zA-Z_][a-zA-Z0-9_']*. *)
+lk.
+(* expect: accepted *)
+declare x_1 : bool.
+(* expect: refused @main.ml:85 | Parse error: ' *)
+declare y' : bool.
+(* expect: refused @instructions.ml:164 | You need to specify either a type and some variables *)
+declare _z : bool.
+(* expect: refused @main.ml:85 | Parse error: ? *)
+declare ?_ : bool.

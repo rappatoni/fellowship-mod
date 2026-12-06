@@ -1,0 +1,22 @@
+(* Adversarial (G1 review): one term, two orders of the first-order variables.  `elim.` on
+   forall x,y:N puts x before y in the goal's variables (tactics.ml:526, names @ env); `elim x.`
+   then `elim y.` puts y before x (:539).  Both make the term \x:N.\y:N.?m.  A checker that
+   reads the term cannot tell which was used: the variables of a site are comparable only as a
+   set (or the checker fixes one order and the comparison tools know it). *)
+lk.
+declare N : type.
+declare R : N -> N -> bool.
+(* expect: accepted *)
+theorem o1 : (forall x,y:N, R [x] [y]).
+(* expect: accepted *)
+elim.
+(* expect: accepted *)
+discard theorem.
+(* expect: accepted *)
+theorem o2 : (forall x,y:N, R [x] [y]).
+(* expect: accepted *)
+elim x.
+(* expect: accepted *)
+elim y.
+(* expect: accepted *)
+discard theorem.

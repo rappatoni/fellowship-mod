@@ -1,0 +1,18 @@
+(* Adversarial (G1 review): a quantifier over bool whose variable occurs only under another
+   quantifier.  prop_free does not count propositional symbols (core.ml:308-314), so the
+   substitution stops at the inner quantifier (:342) and nothing is substituted: after `elim x.`
+   the goal is forall q:N, p with p no longer bound and x:bool in the variables.  No crash (the
+   crash of D-07 needs the symbol outside every quantifier).  The kernel's goal here is not a
+   well-sorted proposition; SPEC A.3 describes the stop but not this consequence. *)
+lk.
+declare N : type.
+(* expect: accepted *)
+theorem b1 : (forall p:bool, forall q:N, p).
+(* expect: accepted *)
+elim x.
+(* expect: accepted *)
+elim.
+(* expect: refused @tactics.ml:343 | Symbol p undefined *)
+cut (p) k.
+(* expect: accepted *)
+discard theorem.

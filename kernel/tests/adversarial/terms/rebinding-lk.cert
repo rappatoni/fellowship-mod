@@ -1,0 +1,8 @@
+aida-certificate 1
+id rebinding-lk
+logic lk full
+declare A : bool.
+statement theorem r1 : (A -> A).
+side proof
+term ;:thesis:A->A.<;:k:A->A.<\k:A.k:A->A:k>:A->A:thesis>
+verdict refused Name_clash

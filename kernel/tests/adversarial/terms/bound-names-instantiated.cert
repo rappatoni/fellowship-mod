@@ -1,0 +1,10 @@
+aida-certificate 1
+id bound-names-instantiated
+logic lk full
+declare N : type.
+declare P : N -> bool.
+declare ax : (forall x:N, P [x]).
+statement theorem t : (forall y:N, P [y]).
+side proof
+term ;:thesis:forall y:N,P y.<\y:N.;:k:P y.<ax:forall x:N,P x:y*k>:forall y:N,P y:thesis>
+verdict accepted strict

@@ -1,0 +1,28 @@
+(* Adversarial (G1 review): a step at a delegated goal.  The new goal inherits the mark
+   "delegation" ({g with ...}, tactics.ml:373), but the term fragment is built with an
+   obligation site (TermMeta, :374): after `elim x.` the payload's goal 1.1 has kind
+   delegation while the term reads \x:A.?1.1.  SPEC Part B says only that `by default` marks
+   the goal.  The engine must copy both; the checker, reading the term, sees an obligation. *)
+(* logics: lk lj *)
+declare A, B, C : bool.
+(* expect: accepted *)
+theorem t : (A -> B -> C).
+(* expect: accepted *)
+by default.
+(* expect: accepted *)
+elim x.
+(* expect: accepted *)
+elim y.
+(* expect: refused @instructions.ml:273 | Tut tut tut *)
+qed.
+(* expect: accepted *)
+discard theorem.
+(* the same on the left *)
+(* expect: accepted *)
+antitheorem s : (A -> B).
+(* expect: accepted *)
+by default.
+(* expect: accepted *)
+elim.
+(* expect: accepted *)
+discard theorem.

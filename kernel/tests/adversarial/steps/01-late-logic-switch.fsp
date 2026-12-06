@@ -1,0 +1,25 @@
+(* Adversarial (G1 review): a logic switch inside a proof.  Fellowship refuses it with a note and
+   returns to the idle mode although the theorem is still open (instructions.ml:120 answers with
+   Idle whatever the state): the proof is abandoned without a message, the next step finds no
+   goal, and a new theorem can be opened and registered.  SPEC Part B and DIVERGENCES do not say
+   this. *)
+lk.
+declare A, B : bool.
+(* expect: accepted *)
+theorem t : (A -> B -> A).
+(* expect: accepted *)
+elim x.
+(* expect: refused @instructions.ml:120 | Only the first instructions can be used to specify a logical setting. *)
+lj.
+(* expect: refused @tactics.ml:227 | Where is the goal ? *)
+elim y.
+(* expect: refused @instructions.ml:272 | Quid erat demonstrandum? *)
+qed.
+(* expect: accepted *)
+theorem u : (A -> A).
+(* expect: accepted *)
+elim z.
+(* expect: accepted *)
+axiom z.
+(* expect: accepted *)
+qed.

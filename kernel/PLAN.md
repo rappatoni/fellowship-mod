@@ -745,3 +745,19 @@ above. Each is explained in the review named.
 8. **Looking for more.** The M1 packet reports, under its own heading, the search for
    further cases of the same shape (a test that exempts a name; a substitution applied to
    a part of a node), found or not. Rule 10 is unchanged.
+
+### From G1 (`kernel/reviews/G1-review.md`, 2026-12-06)
+
+9. **The corpus cannot test refusals of terms.** Fellowship never checks a term, so every
+   corpus certificate's verdict is "accepted" except the listed divergences. M3's
+   "identical verdicts" on the corpus tests acceptance and site sequents. Refusals are
+   tested by the comparison through the replay (`diff_fuzz.py`), by
+   `kernel/tests/adversarial/terms/`, and by the terms the wrapper sent: `trace_to_cert.py`
+   writes each sent term in the kernel's syntax with a verdict line of its own (M3).
+10. **Sites.** The variables of a site are compared as a set (one term can come from steps
+    that list them in different orders). The kind of a site is the one the term shows; the
+    mark of a goal in the proof-state engine is copied from Fellowship and may differ.
+11. **Conditions carried into M2 and M3** (checked at G2): the corrections of SPEC and
+    DIVERGENCES listed in the review, section 4; `make kernel-corpus` runs
+    `kernel/tests/adversarial/steps`; expected verdicts under `kernel/tests/adversarial/`
+    are never edited.
