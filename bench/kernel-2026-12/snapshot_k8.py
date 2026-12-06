@@ -18,7 +18,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
-REFERENCE = ROOT / "wrap" / "fellowship" / "fsp"
+sys.path.insert(0, str(ROOT / "kernel" / "tools"))
+import reference  # noqa: E402
+
+#: The pinned reference build of this checkout (kernel/reference-fsp.sha256);
+#: refused if this checkout's binary is not it.
+REFERENCE, _SHA, _ = reference.resolve()
 LARGEST = re.compile(r"largest reply: '([^']*)' (\d+) chars ([\d.]+)s")
 
 

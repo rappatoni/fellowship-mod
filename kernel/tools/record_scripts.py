@@ -19,6 +19,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import reference  # noqa: E402
 
 
 def tracked_scripts() -> list[str]:
@@ -28,10 +30,9 @@ def tracked_scripts() -> list[str]:
 
 
 def run(script: str, directory: Path, timeout: float, extra_env: dict) -> dict:
-    # the reference build of this checkout, whatever ACDC_FSP says elsewhere
+    # the pinned reference build of this checkout, whatever ACDC_FSP says
     env = dict(os.environ, ACDC_RECORD=str(directory), ACDC_RECORD_SOURCE=script,
-               ACDC_NO_RENDER="1", ACDC_NO_OPEN="1", ACDC_FSP=str(ROOT / "wrap/fellowship/fsp"),
-               **extra_env)
+               ACDC_NO_RENDER="1", ACDC_NO_OPEN="1", **extra_env)
     started = time.perf_counter()
     try:
         done = subprocess.run([str(ROOT / ".venv/bin/acdc"), "--script", script, "--log-level", "WARNING"],
@@ -50,10 +51,17 @@ def main() -> int:
     ap.add_argument("scripts", nargs="*")
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument("--timeout", type=float, default=600)
+    reference.add_argument(ap)
     args = ap.parse_args()
+    try:
+        fsp, digest, is_reference = reference.resolve(args.fsp)
+    except reference.NotTheReference as e:
+        print(e, file=sys.stderr)
+        return 1
+    print(reference.describe(fsp, digest, is_reference), flush=True)
     args.directory.mkdir(parents=True, exist_ok=True)
     scripts = args.scripts or tracked_scripts()
-    extra = {}
+    extra = {"ACDC_FSP": str(fsp)}
     log = args.directory / "scripts.jsonl"
     failed = 0
     with ThreadPoolExecutor(args.jobs) as pool, log.open("a", encoding="utf-8") as out:
@@ -62,7 +70,8 @@ def main() -> int:
             out.flush()
             failed += result["status"] != 0
             print(f"{result['status']!s:>7} {result['seconds']:8.2f}s  {result['script']}", flush=True)
-    print(f"{len(scripts)} script(s), {failed} not exiting 0", flush=True)
+    print(f"{len(scripts)} script(s), {failed} not exiting 0; {reference.describe(fsp, digest, is_reference)}",
+          flush=True)
     return 0
 
 

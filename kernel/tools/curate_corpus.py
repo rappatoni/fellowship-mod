@@ -4,7 +4,8 @@
     kernel/tools/curate_corpus.py FULL_DIR OUT_DIR [--budget BYTES]
 
 FULL_DIR is what build_corpus.py wrote.  OUT_DIR receives the same layout
-for a subset of at most BUDGET bytes (default 5 MB): every rejection
+for a subset of at most BUDGET bytes (default 5 MB): every attempt of the
+corpus scripts (kernel/corpus-src/: the census and the rules), every rejection
 (refused step, rejected term, shape mismatch) and every refused top-level
 command first, then, for every combination of features (side, logic,
 fragment, referents, kinds of site, affine binders, denials, who sent the
@@ -16,7 +17,7 @@ import json
 import shutil
 from pathlib import Path
 
-REJECTIONS = {"refused-step", "rejected-term", "shape-mismatch"}
+REJECTIONS = {"refused-step", "rejected-term", "shape-mismatch", "crashed"}
 
 
 def signature(e):
@@ -40,7 +41,9 @@ def slim_trace(full: Path, cid: str) -> str:
 
 
 def size(full: Path, cid: str) -> int:
-    return (full / "certs" / f"{cid}.fsp").stat().st_size + len(slim_trace(full, cid).encode())
+    cert = full / "certs" / f"{cid}.cert"
+    return ((full / "certs" / f"{cid}.fsp").stat().st_size + len(slim_trace(full, cid).encode())
+            + (cert.stat().st_size if cert.exists() else 0))
 
 
 def main() -> int:
@@ -63,6 +66,9 @@ def main() -> int:
         return True
 
     picked = set()
+    # the corpus scripts of conditions 1 and 2 (census, rules in every logic) first, all of them
+    for e in sorted((e for e in index if "corpus-src" in e.get("origins", [])), key=lambda e: sizes[e["id"]]):
+        take(e)
     for e in sorted((e for e in index if e["outcome"] in REJECTIONS), key=lambda e: sizes[e["id"]]):
         take(e)
     groups = collections.defaultdict(list)
@@ -86,6 +92,8 @@ def main() -> int:
     (args.out / "traces").mkdir(parents=True, exist_ok=True)
     for e in chosen:
         shutil.copy(args.full / "certs" / f"{e['id']}.fsp", args.out / "certs")
+        if (args.full / "certs" / f"{e['id']}.cert").exists():
+            shutil.copy(args.full / "certs" / f"{e['id']}.cert", args.out / "certs")
         (args.out / "traces" / f"{e['id']}.jsonl").write_text(slim_trace(args.full, e["id"]), encoding="utf-8")
     with (args.out / "index.jsonl").open("w", encoding="utf-8") as f:
         for e in chosen:

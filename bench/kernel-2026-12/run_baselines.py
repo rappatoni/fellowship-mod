@@ -27,7 +27,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 #: The reference build of this checkout, whatever ACDC_FSP says elsewhere.
-REFERENCE = ROOT / "wrap" / "fellowship" / "fsp"
+sys.path.insert(0, str(ROOT / "kernel" / "tools"))
+import reference  # noqa: E402
+
+#: The pinned reference build of this checkout (kernel/reference-fsp.sha256);
+#: refused if this checkout's binary is not it.
+REFERENCE, _SHA, _ = reference.resolve()
 LINE = re.compile(r"k=\s*(\d+) nodes=\s*(\d+) steps=\s*(\d+) total=\s*([\d.]+)s fsp=\s*([\d.]+)s "
                   r"\(\s*(\d+) us/step\) parse_back=\s*([\d.]+)s round trip us start/middle/end=(\d+)/(\d+)/(\d+)")
 
