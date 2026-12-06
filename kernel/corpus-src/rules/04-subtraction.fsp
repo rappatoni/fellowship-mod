@@ -39,7 +39,7 @@ qed.
 antitheorem s4 : (A - B).
 (* expect: refused @tactics.ml:409 | You need to specify an identifier *)
 elim.
-(* expect: refused @tactics.ml:399 | A symbol named A is already defined *)
+(* expect: refused @tactics.ml:400 | A symbol named A is already defined *)
 elim A.
 (* expect: accepted *)
 discard theorem.

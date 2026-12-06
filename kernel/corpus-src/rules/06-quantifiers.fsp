@@ -174,7 +174,7 @@ qed.
 (* rejections: a taken name, a witness of the wrong sort *)
 (* expect: accepted *)
 theorem q11 : (forall x:N, P[x] -> P[x]).
-(* expect: refused @tactics.ml:531 | A symbol named c is already defined *)
+(* expect: refused @tactics.ml:541 | A symbol named c is already defined *)
 elim c.
 (* expect: accepted *)
 discard theorem.
