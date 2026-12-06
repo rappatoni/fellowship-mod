@@ -1,0 +1,23 @@
+(* aida-certificate 0 *)
+(* id: afecc06fefee95d9 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_discourse_referents.py::test_a_parameter_receives_a_term_built_from_supplied_individuals *)
+(* expected-term: ;:thesis:rich (father conrad)-happy (father conrad)->false.<(!1.1.1*_F_)*?1.2||thesis> *)
+(* expected-site: 1.1.1 delegation rhs happy (father conrad) *)
+(* expected-site: 1.2 goal rhs rich (father conrad) *)
+lk.
+full.
+declare person : type.
+declare conrad : person.
+declare father : person -> person.
+declare rich, happy : person -> bool.
+theorem h : (rich[father conrad]-happy[father conrad] -> false).
+elim.
+elim.
+next.
+elim.
+next.
+by default.
+next.
+discard theorem.

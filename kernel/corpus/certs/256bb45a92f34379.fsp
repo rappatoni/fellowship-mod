@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: 256bb45a92f34379 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_adequacy.py::test_an_issue_in_under_the_witness_evaluates_to_a_value[discourse/anaphora_silent.fspy] *)
+(* expected-term: ;:'thesis:whistles !a.<thesis||1!> *)
+(* expected-site: 1 delegation lhs whistles !a *)
+(* sent-term (typecheck): μ'x2:whistles !a.<x2:whistles !a||1:whistles !a!> *)
+(* sent-term-explicit: μ'x2:whistles !a.<x2:whistles !a|whistles !a|1:whistles !a!> *)
+lk.
+full.
+declare iota : type.
+declare knight,queen,whistles,walks : iota -> bool.
+antitheorem typecheck_issue_a_iota_whistles_a : [!a:iota] (whistles[!a]).
+by default.
+discard theorem.

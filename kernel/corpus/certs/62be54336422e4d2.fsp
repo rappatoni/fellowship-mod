@@ -1,0 +1,23 @@
+(* aida-certificate 0 *)
+(* id: 62be54336422e4d2 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_prover_substitution.py::test_the_false_theorem_is_refused *)
+(* expected-term: ;:thesis:(forall z:iota,R z z)->(forall y:iota,exists x:iota,forall y:iota,R x y).<\h:forall z:iota,R z z.\y:iota.(y,\w:iota.;:k:R y w.<h||w*1.1.1.1.1.2.1?>)||thesis> *)
+(* expected-site: 1.1.1.1.1.2.1 goal lhs R w w *)
+(* refused: step 8 `axiom.`: This is not trivial. Work some more. *)
+lk.
+full.
+declare iota : type.
+declare c : iota.
+declare R : iota -> iota -> bool.
+theorem bad : ((forall z:iota, R [z] [z]) -> forall y:iota, exists x:iota, forall y:iota, R [x] [y]).
+elim h.
+elim y.
+elim [y].
+elim w.
+cut (forall z:iota, R [z] [z]) k.
+axiom h.
+elim [w].
+axiom.
+discard theorem.

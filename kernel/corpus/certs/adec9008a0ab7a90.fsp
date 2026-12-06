@@ -1,0 +1,25 @@
+(* aida-certificate 0 *)
+(* id: adec9008a0ab7a90 *)
+(* outcome: proved *)
+(* side: refutation; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_extends.py::TestExtension::test_an_extension_of_an_extension *)
+(* expected-term: ;:'thesis:B.<thesis||s3__nb> *)
+(* sent-term (register): μ'x:B.<x:B||s3__nb:B> *)
+(* sent-term-explicit: μ'x:B.<x:B|B|s3__nb:B> *)
+lk.
+full.
+declare A : bool.
+declare B : bool.
+declare C : bool.
+declare simple__H_A : bool.
+declare simple__b : (B).
+declare simple__c : (C).
+declare simple__f_H_A_A : (simple__H_A -> A).
+deny simple__h_H_A_B : (simple__H_A-B).
+deny simple__h_H_A_C : (simple__H_A-C).
+deny s3__nb : (B).
+declare simple__a3 : (C).
+declare simple__a5 : (B).
+antitheorem s3__nb_arg : (B).
+moxia s3__nb.
+qed.

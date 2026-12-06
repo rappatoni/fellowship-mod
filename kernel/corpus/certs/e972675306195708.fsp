@@ -1,0 +1,12 @@
+(* aida-certificate 0 *)
+(* id: e972675306195708 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: propositional *)
+(* first recorded by: tests/thetaexpander_bureaucratic_cases.fspy *)
+(* expected-term: ;:'thesis:P.<thesis||1?> *)
+(* expected-site: 1 goal lhs P *)
+lk.
+full.
+declare P,Q:bool.
+antitheorem atomic_context : (P).
+discard theorem.

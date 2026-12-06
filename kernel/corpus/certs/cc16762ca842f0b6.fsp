@@ -1,0 +1,17 @@
+(* aida-certificate 0 *)
+(* id: cc16762ca842f0b6 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_referents_perf.py::test_instance_edges_are_bounded_by_generics_times_written[2-4] *)
+(* expected-term: ;:thesis:P1 c3.<?1||thesis> *)
+(* expected-site: 1 goal rhs P1 c3 *)
+(* refused: step 1 `next.`: There is only one goal, impossible to switch. *)
+lk.
+full.
+declare person : type.
+declare c0, c1, c2, c3 : person.
+declare P0, P1 : person -> bool.
+declare Q : person -> bool.
+theorem f3_1 : (P1[c3]).
+next.
+discard theorem.

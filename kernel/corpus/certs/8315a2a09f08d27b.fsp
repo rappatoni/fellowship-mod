@@ -1,0 +1,15 @@
+(* aida-certificate 0 *)
+(* id: 8315a2a09f08d27b *)
+(* outcome: proved *)
+(* side: refutation; logic: lk; fragment: first-order *)
+(* first recorded by: tests/discourse/peirce_fo_closed_counter.fspy *)
+(* expected-term: ;:'thesis:Dr c->false.<thesis||not_dc> *)
+lk.
+full.
+declare Pub : type.
+declare Dr : Pub -> bool.
+declare c : Pub.
+deny not_dc : (Dr [c] -> false).
+antitheorem not_c : (Dr[c] -> false).
+moxia not_dc.
+qed.

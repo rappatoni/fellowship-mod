@@ -1,0 +1,24 @@
+(* aida-certificate 0 *)
+(* id: 33ab3c9c5b844f68 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_unfold.py::test_unfolded_terms_typecheck[tests/rationality/contested.fspy] *)
+(* expected-term: ;:'thesis:Q.<thesis||;:'alt1:Q.<;:b1:Q.<;:_:Q.<alt1||b1>||;:'_:Q.<alt1||b1>>||1.2!>> *)
+(* expected-site: 1.2 delegation lhs Q *)
+(* sent-term (typecheck): μ'alt1:Q.<μb1:Q.<μ_:Q.<alt1:Q||b1:Q>||μ'_:Q.<alt1:Q||b1:Q>>||1:Q!> *)
+(* sent-term-explicit: μ'alt1:Q.<μb1:Q.<μ_:Q.<alt1:Q|Q|b1:Q>|Q|μ'_:Q.<alt1:Q|Q|b1:Q>>|Q|1:Q!> *)
+lk.
+full.
+declare P,Q:bool.
+declare pRule : (Q->P).
+antitheorem typecheck_check : (Q).
+cut (Q) alt1.
+cut (Q) b1.
+cut (Q) _.
+axiom alt1.
+moxia b1.
+cut (Q) _.
+axiom alt1.
+moxia b1.
+by default.
+discard theorem.

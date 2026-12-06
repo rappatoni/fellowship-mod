@@ -1,0 +1,18 @@
+(* aida-certificate 0 *)
+(* id: b7597c9c5d19d789 *)
+(* outcome: proved *)
+(* side: proof; logic: lj minimal; fragment: first-order *)
+(* first recorded by: tests/fo_forall.fspy *)
+(* expected-term: ;:thesis:P O.<;:th:P O.<ax||O*th>||thesis> *)
+lj.
+minimal.
+declare N: type.
+declare O: N.
+declare P: N -> bool.
+declare ax: (forall n:N, P [n]).
+theorem fo_forall : (P[O]).
+cut (forall n:N, P [n]) th.
+axiom ax.
+elim [O].
+axiom.
+qed.

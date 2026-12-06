@@ -273,6 +273,11 @@ let launch_prover0 prover ofile_prefix keep_ofile input file_generator =
 	   file_generator Coq ohandle input ;
 	   pp_print_string ohandle.frm (gen_command.endfile Coq); 
 	   flush_all ();
+	   (* AIDA modification: with FSP_EXPORT_BATCH=1 the file is written and
+	      kept, and neither a terminal nor coqtop is started; the caller
+	      checks the file (kernel/PLAN.md, decision 4: the audit's Rocq
+	      check). *)
+	   if Sys.getenv_opt "FSP_EXPORT_BATCH" = Some "1" then close_out ohandle.chl else begin
 	   let evalue =
 	    let exit =
 	     Sys.command ("xterm -e \"" ^ (call_prover Coq) ^ coq_ofile ^
@@ -281,8 +286,9 @@ let launch_prover0 prover ofile_prefix keep_ofile input file_generator =
 	     with _ -> exit) in
 	   if evalue <> 0 then
 	    (eprintf "External prover failure"; exit evalue) ;
-	   close_out ohandle.chl ; 
-	   if not keep_ofile then Sys.remove coq_ofile 
+	   close_out ohandle.chl ;
+	   if not keep_ofile then Sys.remove coq_ofile
+	   end
 	  )
     | Pvs -> 
 	let pvs_ofile = ofile_prefix ^ ".pvs" in

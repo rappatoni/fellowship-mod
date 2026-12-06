@@ -1,0 +1,14 @@
+(* aida-certificate 0 *)
+(* id: 373f41abe5ba8700 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: eval/literature3/fo_t_drinker.fspy *)
+(* expected-term: ;:thesis:exists x:Pub,Dr x->(forall y:Pub,Dr y).<?1||thesis> *)
+(* expected-site: 1 goal rhs exists x:Pub,Dr x->(forall y:Pub,Dr y) *)
+lk.
+full.
+declare Pub : type.
+declare c : Pub.
+declare Dr : Pub -> bool.
+theorem p1 : (exists x:Pub, Dr[x] -> (forall y:Pub, Dr[y])).
+discard theorem.

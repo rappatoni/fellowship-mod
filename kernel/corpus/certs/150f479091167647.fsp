@@ -1,0 +1,20 @@
+(* aida-certificate 0 *)
+(* id: 150f479091167647 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/minicourse/first_order_steps.fspy *)
+(* expected-term: ;:thesis:(exists x:Pub,Dr x)->Dr c.<\h:exists x:Pub,Dr x.;:k:Dr c.<h||(x:Pub).1.1.2.1?>||thesis> *)
+(* expected-site: 1.1.2.1 goal lhs Dr x *)
+(* refused: step 5 `next.`: There is only one goal, impossible to switch. *)
+lk.
+full.
+declare Pub : type.
+declare c : Pub.
+declare Dr : Pub -> bool.
+theorem from_someone : ((exists x:Pub, Dr[x]) -> Dr[c]).
+elim h.
+cut (exists x:Pub, Dr [x]) k.
+axiom h.
+elim.
+next.
+discard theorem.

@@ -1,0 +1,56 @@
+Tests that depend on Fellowship's wording or goal display (gate G0 inventory).
+AI-generated, 2026-12-06, by a static scan of tests/**/*.py: a line counts when it
+contains a fragment of a Fellowship message (kernel/tools/fellowship-message-fragments.txt,
+taken from the string literals of wrap/fellowship/*.ml; command names left out) or reads
+Fellowship's text (_ui, .ui, include_ui=True). A static scan misses assertions built from
+variables; the shadow runs of M5-M7 compare every reply and find the rest.
+
+10 test files; 24 lines with Fellowship's wording; 4 lines reading Fellowship's text (_ui, .ui, include_ui)
+
+tests/minicourse/test_api_course.py
+    110 wording  [is neither in your hypothesis nor in you] (50, "dixi", "refused", "nothing is neither in your hypothesis nor in your conclusion."),
+
+tests/script_test.py
+     37 wording  [Parse error] assert ("Parse error" in msg) or ("syntactical analysis" in msg), f"Expected parse error text in: {msg}"
+
+tests/test_discourse_referents.py
+     84 wording  [cannot be registered] assert "discourse referent ?x" in refusal and "cannot be registered" in refusal
+     92 wording  [Symbol ] ("declare ax : (Dr [?x]).", "Symbol ?x undefined"),
+     93 wording  [Parse error] ("declare ?x : Pub.", "Parse error"),
+     94 wording  [used with the sort] ("theorem k : [?x:Pub -> Pub] (Dr [?x]).", "used with the sort"),
+     95 wording  [referent environment] ("theorem k : [?y:Pub] (Dr [?x]).", "missing from the theorem's referent environment"),
+     96 wording  [cannot be inferred] ("theorem k : [?w] (Dr [c]).", "cannot be inferred"),
+     98 wording  [Symbol ] ("theorem k : [?x:Nope] (Dr [c]).", "Symbol Nope undefined"),
+    217 wording  [The referent] """The referents a displayed term mentions; AIDA numbers its open
+   1071 wording  [Symbol ] b's environment ("Symbol !x undefined").  Which spelling of b.p1 is right
+
+tests/test_fo_rendering.py
+    130 wording  [consider an arbitrary but fixed] "consider an arbitrary but fixed x of type N",   # universal introduction
+
+tests/test_interactive_mode.py
+     18 wording  [Parse error:] raise ProverError("Parse error: unexpected token")
+     23 wording  [ defined."] return {"_ui": "> A defined."} if include_ui else {}
+
+tests/test_prover_timeout.py
+     28 ui-text  state = p.send_command("theorem t : (A -> A).", include_ui=True)
+     34 ui-text  state = p.send_command("theorem u : (B -> B).", include_ui=True)
+
+tests/test_pt_normalisation.py
+     49 wording  [an identifier] "μfalsehood:A.<a||falsehood>",     # `false` inside an identifier
+
+tests/test_service.py
+    333 ui-text  state = s.send_command(f"theorem long : ({prop}).", include_ui=True)   # Fellowship itself
+
+tests/test_sessions.py
+     50 ui-text  state = p.send_command("declare bird : (Bird).", include_ui=True)
+     51 wording  [Symbol ] assert "Symbol Bird undefined" in state["_ui"] and "bird" not in p.declarations
+
+tests/test_syntax.py
+    176 wording  [not a sort] assert "not a sort" in out[2].message
+    223 wording  [is a proposition, not a sort.] assert lines[i - 3:i] == ["% error:", "% 'r' not declared: B is a proposition, not a sort.",
+    224 wording  [is a proposition, not a sort.] "% > B is a proposition, not a sort."]
+    228 wording  [Nothing to elim.] assert "Nothing to elim." in "\n".join(refusal)            # Fellowship's own reply
+    250 wording  [is neither in your hypothesis nor in you] assert "nonsense is neither in your hypothesis nor in your conclusion." in step.message
+    251 wording  [goal yet to prove] assert "1 goal yet to prove!" in step.message              # the goals, as Fellowship shows them
+    315 wording  [goal yet to prove] assert "1 goal yet to prove!" in verbose                           # the goals
+    378 wording  [Where is the goal ?] assert "Where is the goal ?" in out[2].message           # Fellowship's reply, in the REPL

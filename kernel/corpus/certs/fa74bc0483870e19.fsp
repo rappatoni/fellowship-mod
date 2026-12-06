@@ -1,0 +1,24 @@
+(* aida-certificate 0 *)
+(* id: fa74bc0483870e19 *)
+(* outcome: proved *)
+(* side: proof; logic: lj minimal; fragment: first-order *)
+(* first recorded by: tests/fo_exists_forall.fspy *)
+(* expected-term: ;:thesis:(exists y:N,forall x:N,P x y)->(forall x:N,exists y:N,P x y).<\H:exists y:N,forall x:N,P x y.\x:N.;:th:exists y:N,P x y.<H||(y:N).;:'K:forall x:N,P x y.<(y,;:K2:P x y.<K||x*K2>)||th>>||thesis> *)
+lj.
+minimal.
+declare N: type.
+declare P: N -> N -> bool.
+theorem fo_exists_forall : ((exists y:N, forall x:N, P[x][y]) -> (forall x:N, exists y:N, P[x][y])).
+elim H.
+elim.
+cut (exists y:N, forall x:N, P [x] [y]) th.
+axiom H.
+elim.
+cut (exists y:N, P [x] [y]) K.
+elim [y].
+cut (forall x:N, P [x] [y]) K2.
+axiom K.
+elim [x].
+axiom.
+axiom th.
+qed.

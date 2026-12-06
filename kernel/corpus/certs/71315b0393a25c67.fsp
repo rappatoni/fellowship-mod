@@ -1,0 +1,15 @@
+(* aida-certificate 0 *)
+(* id: 71315b0393a25c67 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_adequacy.py::test_an_issue_in_under_the_witness_evaluates_to_a_value[discourse/witness_import.fspy] *)
+(* expected-term: ;:thesis:Q ?x.<?1||thesis> *)
+(* expected-site: 1 goal rhs Q ?x *)
+(* sent-term (typecheck): μx2:Q ?x.<?1:Q ?x||x2:Q ?x> *)
+(* sent-term-explicit: μx2:Q ?x.<?1:Q ?x|Q ?x|x2:Q ?x> *)
+lk.
+full.
+declare Pub : type.
+declare Q : Pub -> bool.
+theorem typecheck_issue_x_Pub_Q_x : [?x:Pub] (Q[?x]).
+discard theorem.

@@ -1,0 +1,21 @@
+(* aida-certificate 0 *)
+(* id: a6158786666effc9 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_unfold_exposure.py::test_every_unfolded_term_replays_through_fellowship[minicourse/lesson8a_attackrule.fspy] *)
+(* expected-term: ;:thesis:D.<!1||thesis> *)
+(* expected-site: 1 delegation rhs D *)
+(* sent-term (typecheck): μx2:D.<!1:D||x2:D> *)
+(* sent-term-explicit: μx2:D.<!1:D|D|x2:D> *)
+lk.
+full.
+declare A,B,C:bool.
+declare r1: (A -> B).
+declare r2: (C -> A -> false).
+declare nc: (C -> false).
+deny killC : (C).
+declare D : bool.
+declare r3 : (D -> (A -> B) -> false).
+theorem typecheck_replay : (D).
+by default.
+discard theorem.

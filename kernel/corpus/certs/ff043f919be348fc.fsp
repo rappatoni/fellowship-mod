@@ -1,0 +1,17 @@
+(* aida-certificate 0 *)
+(* id: ff043f919be348fc *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: eval/literature/bug_negation_edge_name.fspy *)
+(* expected-term: ;:thesis:A->false.<\H2:A.;:H3:false.<H2||1.1.2?>||thesis> *)
+(* expected-site: 1.1.2 goal lhs A *)
+(* refused: step 4 `next.`: There is only one goal, impossible to switch. *)
+lk.
+full.
+declare A : bool.
+theorem negA : (A -> false).
+elim H2.
+cut (A) H3.
+axiom H2.
+next.
+discard theorem.

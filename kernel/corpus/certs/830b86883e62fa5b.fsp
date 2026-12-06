@@ -1,0 +1,44 @@
+(* aida-certificate 0 *)
+(* id: 830b86883e62fa5b *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_adequacy.py::test_an_issue_in_under_the_witness_evaluates_to_a_value[rationality/cyclic_undercut.fspy] *)
+(* expected-term: ;:'thesis:R.<thesis||;:'alt3:R.<;:b3:R.<;:_:R.<alt3||b3>||;:'_:R.<alt3||b3>>||;:'alt1:R.<;:b1:R.<;:_:R.<alt1||;:'cR:R.<cR||;:'th:R.<anr||!1.2.1.1.2.2.2.1*th*_F_>>>||;:'_:R.<alt1||b1>>||1.2.2?>>> *)
+(* expected-site: 1.2.1.1.2.2.2.1 delegation rhs A *)
+(* expected-site: 1.2.2 goal lhs R *)
+(* sent-term (typecheck): μ'alt3:R.<μb3:R.<μ_:R.<alt3:R||b3:R>||μ'_:R.<alt3:R||b3:R>>||μ'alt1:R.<μb1:R.<μ_:R.<alt1:R||μ'cR:R.<cR:R||μ'th:R.<anr:A->~R||!1:A*th:R*_F_>>>||μ'_:R.<alt1:R||b1:R>>||2:R?>> *)
+(* sent-term-explicit: μ'alt3:R.<μb3:R.<μ_:R.<alt3:R|R|b3:R>|R|μ'_:R.<alt3:R|R|b3:R>>|R|μ'alt1:R.<μb1:R.<μ_:R.<alt1:R|R|μ'cR:R.<cR:R|R|μ'th:R.<anr:A->~R|A->~R|!1:A*th:R*_F_>>>|R|μ'_:R.<alt1:R|R|b1:R>>|R|2:R?>> *)
+lk.
+full.
+declare A,B,Q,R:bool.
+declare qa : (Q->A).
+declare rb : (R->B).
+declare bnq : (B -> Q -> false).
+declare anr : (A -> R -> false).
+antitheorem typecheck_cR_1 : (R).
+cut (R) alt3.
+cut (R) b3.
+cut (R) _.
+axiom alt3.
+moxia b3.
+cut (R) _.
+axiom alt3.
+moxia b3.
+cut (R) alt1.
+cut (R) b1.
+cut (R) _.
+axiom alt1.
+cut (R) cR.
+axiom cR.
+cut (A -> R -> false) th.
+axiom anr.
+elim.
+by default.
+next.
+elim.
+axiom th.
+elim.
+cut (R) _.
+axiom alt1.
+moxia b1.
+discard theorem.

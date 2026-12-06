@@ -1,0 +1,18 @@
+(* aida-certificate 0 *)
+(* id: 6ce73f246c98c8bc *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/minicourse/test_first_order_course.py::test_lesson9_no_chain_through_a_generic_argument *)
+(* expected-term: ;:thesis:exists x:person,Rich x.<(?u,?1.1)||thesis> *)
+(* expected-site: 1.1 goal rhs Rich ?u *)
+(* refused: step 2 `next.`: There is only one goal, impossible to switch. *)
+lk.
+full.
+declare person : type.
+declare conrad : person.
+declare father : person -> person.
+declare Rich : person -> bool.
+theorem w : [?u:person] (exists x:person, Rich[x]).
+elim [?u].
+next.
+discard theorem.

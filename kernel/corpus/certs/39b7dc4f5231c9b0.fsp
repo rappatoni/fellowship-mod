@@ -1,0 +1,32 @@
+(* aida-certificate 0 *)
+(* id: 39b7dc4f5231c9b0 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_first_order.py::test_every_value_replays_through_fellowship[birds_fly-targets0] *)
+(* expected-term: ;:thesis:forall x:Animal,Bird x->Flies x.<\x:Animal.\b:Bird x.;:r:Flies x.<wf||x*;:w:Wings x.<!1.1.1.2.1.1.1||x*b*w>*r>||thesis> *)
+(* expected-site: 1.1.1.2.1.1.1 delegation rhs forall x:Animal,Bird x->Wings x *)
+(* sent-term (typecheck): μbirds_fly:forall x:Animal,Bird x->Flies x.<λx:Animal.λb:Bird x.μr:Flies x.<wf:forall x:Animal,Wings x->Flies x||x*μw:Wings x.<!IN:forall x:Animal,Bird x->Wings x||x*b:Bird x*w:Wings x>*r:Flies x>||birds_fly:forall x:Animal,Bird x->Flies x> *)
+(* sent-term-explicit: μbirds_fly:forall x:Animal,Bird x->Flies x.<λx:Animal.λb:Bird x.μr:Flies x.<wf:forall x:Animal,Wings x->Flies x|forall x:Animal,Wings x->Flies x|x*μw:Wings x.<!IN:forall x:Animal,Bird x->Wings x|forall x:Animal,Bird x->Wings x|x*b:Bird x*w:Wings x>*r:Flies x>|forall x:Animal,Bird x->Flies x|birds_fly:forall x:Animal,Bird x->Flies x> *)
+lk.
+full.
+declare Animal : type.
+declare tweety : Animal.
+declare Bird, Wings, Flies : Animal -> bool.
+declare wf : (forall x:Animal, Wings [x] -> Flies [x]).
+declare bird_tweety : (Bird [tweety]).
+theorem typecheck_nf_birds_fly : (forall x:Animal, Bird[x] -> Flies[x]).
+elim x.
+elim b.
+cut (forall x:Animal, Wings[x] -> Flies[x]) r.
+axiom wf.
+elim [x].
+elim.
+cut (forall x:Animal, Bird[x] -> Wings[x]) w.
+by default.
+next.
+elim [x].
+elim.
+axiom b.
+moxia w.
+moxia r.
+discard theorem.

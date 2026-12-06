@@ -27,6 +27,7 @@ from core.comp.enrich import PropEnrichmentVisitor
 from core.dc.argument import Argument
 from core.dc.debate_graph import canonical_prop, _peel_eta
 from core.logging_util import TRACE, artifact
+from wrap.backends.record import note_result, note_sent_term
 from wrap.prover import ProverError
 
 logger = logging.getLogger(__name__)
@@ -151,6 +152,9 @@ def typecheck(prover, term: ProofTerm, name: str, conclusion: str, is_anti: bool
     # the steps encode a term: Fellowship's rules as the term applies them,
     # not the user's steps the derived connectives' tactics govern
     check.steps_from_term = True
+    # the golden-corpus recorder, when on, keeps the term this replay checks
+    # (wrap/backends/record.py; kernel/PLAN.md, 6.1)
+    note_sent_term(prover, body, "typecheck")
     levels = [lg.level for lg in quiet]
     for lg in quiet:
         lg.setLevel(logging.WARNING)
@@ -185,6 +189,7 @@ def typecheck(prover, term: ProofTerm, name: str, conclusion: str, is_anti: bool
         detail = ""
         if where is not None:
             detail = f" The shapes first differ at {_path_text(where[0])}."
+        note_result(prover, "shape-mismatch", detail.strip())
         raise TypeCheckFailed(
             f"Fellowship reconstructed a different term for '{name}' than the one unfolded; "
             f"the instructions do not encode the term.{detail}"

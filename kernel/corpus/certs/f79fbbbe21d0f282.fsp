@@ -1,0 +1,15 @@
+(* aida-certificate 0 *)
+(* id: f79fbbbe21d0f282 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: first-order *)
+(* first recorded by: tests/discourse/strict_owed_choice.fspy *)
+(* expected-term: ;:'thesis:exists x:iota,Q x.<thesis||1!> *)
+(* expected-site: 1 delegation lhs exists x:iota,Q x *)
+lk.
+full.
+declare iota : type.
+declare Q : iota -> bool.
+declare ax : (forall x:iota, Q [x]).
+antitheorem n : (exists x:iota, Q[x]).
+by default.
+discard theorem.

@@ -6,7 +6,7 @@ PIP := $(VENV)/bin/pip
 ADF_BDD_VERSION := 0.3.0
 ADF_BDD := $(VENV)/bin/adf-bdd
 
-.PHONY: venv install reset-venv cli test test-all test-perf test-tm lint format typecheck binlink clean adf-bdd
+.PHONY: venv install reset-venv cli test test-all test-perf test-tm lint format typecheck binlink clean adf-bdd fsp kernel-corpus
 
 # Create the venv only if none exists: re-running `python3 -m venv` over a
 # venv made by a different interpreter (e.g. uv's 3.12 vs Homebrew's 3.14)
@@ -15,9 +15,16 @@ venv:
 	@[ -x $(PY) ] || $(PYTHON) -m venv $(VENV)
 	$(PY) -m pip install -U pip wheel
 
-install: venv adf-bdd
+install: venv adf-bdd fsp
 	$(PIP) install -e .
 	$(PIP) install -r requirements-dev.txt
+
+# Fellowship (wrap/fellowship/Makefile): native code where ocamlopt exists,
+# bytecode otherwise (tasks.org, aida-fsp-native-build).  Without an OCaml
+# compiler at all the tracked binary is kept, with a message.
+fsp:
+	@if command -v ocamlc >/dev/null 2>&1; then $(MAKE) -C wrap/fellowship; \
+	else echo "ocamlc not found: keeping the tracked wrap/fellowship/fsp"; fi
 
 # The ADF solver used as the primary labeller (see tasks.org,
 # aida-adf-bdd-primary). Installed into the venv next to `acdc`, pinned.
@@ -51,6 +58,22 @@ test-perf: install
 # course's and GLIF's implementations run by path, see tests/tm/tmlib.py.
 test-tm: install
 	$(VENV)/bin/pytest -q -m 'tm and not slow' tests/tm
+
+# The kernel's golden corpus (kernel/PLAN.md, 6.1): the whole suite and every
+# tracked script run with the recorder on (ACDC_RECORD) against this
+# checkout's Fellowship, one command at a time with every step's full state
+# (FSP_BATCH_REPLAY=0 FSP_QUIET_REPLAY=0; a batch of several commands is not
+# answered over pipes).  kernel/corpus-full/ is regenerated and not tracked;
+# kernel/corpus/ is the committed subset (at most 5 MB).  A failing test or
+# script does not stop it: its refusals are corpus too.
+KERNEL_RECORD := $(CURDIR)/kernel/corpus-full/record
+KERNEL_RECORD_ENV := ACDC_RECORD=$(KERNEL_RECORD) ACDC_FSP=$(CURDIR)/wrap/fellowship/fsp FSP_BATCH_REPLAY=0 FSP_QUIET_REPLAY=0
+kernel-corpus: install
+	rm -rf kernel/corpus-full
+	-$(KERNEL_RECORD_ENV) $(VENV)/bin/pytest -q -n auto -m "slow or not slow" tests
+	$(KERNEL_RECORD_ENV) $(PY) kernel/tools/record_scripts.py $(KERNEL_RECORD)
+	$(PY) kernel/tools/build_corpus.py $(KERNEL_RECORD) kernel/corpus-full
+	$(PY) kernel/tools/curate_corpus.py kernel/corpus-full kernel/corpus
 
 lint: install
 	$(VENV)/bin/ruff check core pres wrap tests

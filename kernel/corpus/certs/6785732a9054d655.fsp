@@ -1,0 +1,22 @@
+(* aida-certificate 0 *)
+(* id: 6785732a9054d655 *)
+(* outcome: proved *)
+(* side: refutation; logic: lk; fragment: first-order *)
+(* first recorded by: eval/literature3/fo_il.fspy *)
+(* expected-term: ;:'thesis:forall x:D,Pr x.<thesis||d*;:'g:Pr d.<not_pd||g*_F_>> *)
+lk.
+full.
+declare D : type.
+declare a, b, c, d : D.
+declare Pr : D -> bool.
+declare pa : (Pr [a]).
+declare pb : (Pr [b]).
+declare not_pd : (Pr [d] -> false).
+antitheorem refuted : (forall x:D, Pr[x]).
+elim [d].
+cut (Pr [d] -> false) g.
+axiom not_pd.
+elim g.
+axiom.
+elim.
+qed.

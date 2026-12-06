@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: c74d22c4150e10e2 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_discourse_referents.py::test_a_presumption_about_a_parameter_is_a_generic_presumption *)
+(* expected-term: ;:'thesis:Dr ?x.<thesis||1!> *)
+(* expected-site: 1 delegation lhs Dr ?x *)
+(* sent-term (typecheck): μ'x2:Dr ?x.<x2:Dr ?x||1:Dr ?x!> *)
+(* sent-term-explicit: μ'x2:Dr ?x.<x2:Dr ?x|Dr ?x|1:Dr ?x!> *)
+lk.
+full.
+declare Pub : type.
+declare Dr : Pub -> bool.
+antitheorem typecheck_issue_Dr_x : [?x:Pub] (Dr[?x]).
+by default.
+discard theorem.

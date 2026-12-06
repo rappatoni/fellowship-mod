@@ -1,0 +1,21 @@
+(* aida-certificate 0 *)
+(* id: 73a453e9cf8c7713 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: tests/marius_example.fspy *)
+(* expected-term: ;:thesis:A.<;:h:A.<f_h||?1.2.1*h>||thesis> *)
+(* expected-site: 1.2.1 goal rhs A_h *)
+lk.
+full.
+declare A,A_h,B,C,D:bool.
+declare f : (B -> A).
+declare f_h : (A_h -> A).
+deny alpha : (A_h-C).
+deny beta : (A_h-D).
+theorem arg1 : (A).
+cut (A_h -> A) h.
+axiom f_h.
+elim.
+next.
+axiom.
+discard theorem.

@@ -1,0 +1,15 @@
+(* aida-certificate 0 *)
+(* id: 5deda3f9cb387b71 *)
+(* outcome: proved *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_service.py::test_an_import_is_checked_with_its_provenance *)
+(* expected-term: ;:thesis:A.<a||thesis> *)
+(* sent-term (register): μalpha1:A.<a:A||alpha1:A> *)
+(* sent-term-explicit: μalpha1:A.<a:A|A|alpha1:A> *)
+lk.
+full.
+declare A:bool.
+declare a:(A).
+theorem from_stub : (A).
+axiom a.
+qed.

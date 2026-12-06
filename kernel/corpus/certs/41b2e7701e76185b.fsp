@@ -1,0 +1,28 @@
+(* aida-certificate 0 *)
+(* id: 41b2e7701e76185b *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_debate_session.py::TestSameResults::test_fixture_debates[tests/rationality/cyclic_undercut.fspy-d] *)
+(* expected-term: ;:'thesis:Q.<thesis||;:'th:Q.<bnq||?1.2.1*th*_F_>> *)
+(* expected-site: 1.2.1 goal rhs B *)
+(* sent-term (register): μ'cQ:Q.<cQ:Q||μ'th:Q.<bnq:B->~Q||?1.2.1:B*th:Q*_F_>> *)
+(* sent-term-explicit: μ'cQ:Q.<cQ:Q|Q|μ'th:Q.<bnq:B->~Q|B->~Q|?1.2.1:B*th:Q*_F_>> *)
+lk.
+full.
+declare A : bool.
+declare B : bool.
+declare Q : bool.
+declare R : bool.
+declare qa : (Q -> A).
+declare rb : (R -> B).
+declare bnq : (B -> Q -> false).
+declare anr : (A -> R -> false).
+antitheorem cQ : (Q).
+cut (B -> Q -> false) th.
+axiom bnq.
+elim.
+next.
+elim.
+axiom th.
+elim.
+discard theorem.

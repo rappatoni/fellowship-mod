@@ -1,0 +1,13 @@
+(* aida-certificate 0 *)
+(* id: 8ef95c0f54707ae9 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: eval/tweety/hand/deductive_kb.fspy *)
+(* expected-term: ;:thesis:S.<!1||thesis> *)
+(* expected-site: 1 delegation rhs S *)
+lk.
+full.
+declare F, H, S, V : bool.
+theorem arg_s : (S).
+by default.
+discard theorem.

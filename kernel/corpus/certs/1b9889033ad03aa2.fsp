@@ -1,0 +1,22 @@
+(* aida-certificate 0 *)
+(* id: 1b9889033ad03aa2 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: propositional *)
+(* first recorded by: tests/tableaux/modus_ponens.fspy *)
+(* expected-term: ;:'thesis:B.<thesis||;:'alt6:B.<;:b6:B.<;:_:B.<alt6||b6>||;:'_:B.<alt6||b6>>||1.2?>> *)
+(* expected-site: 1.2 goal lhs B *)
+(* sent-term (typecheck): μ'alt6:B.<μb6:B.<μ_:B.<alt6:B||b6:B>||μ'_:B.<alt6:B||b6:B>>||1:B?> *)
+(* sent-term-explicit: μ'alt6:B.<μb6:B.<μ_:B.<alt6:B|B|b6:B>|B|μ'_:B.<alt6:B|B|b6:B>>|B|1:B?> *)
+lk.
+full.
+declare A,B,C:bool.
+antitheorem typecheck_r1_5 : (B).
+cut (B) alt6.
+cut (B) b6.
+cut (B) _.
+axiom alt6.
+moxia b6.
+cut (B) _.
+axiom alt6.
+moxia b6.
+discard theorem.

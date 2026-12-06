@@ -1,0 +1,15 @@
+(* aida-certificate 0 *)
+(* id: c73638756ae70098 *)
+(* outcome: proved *)
+(* side: refutation; logic: lk; fragment: first-order *)
+(* first recorded by: tests/discourse/counter_instance.fspy *)
+(* expected-term: ;:'thesis:P c.<thesis||not_pc> *)
+lk.
+full.
+declare iota : type.
+declare c : iota.
+declare P : iota -> bool.
+deny not_pc : (P [c]).
+antitheorem not_c : (P[c]).
+moxia not_pc.
+qed.

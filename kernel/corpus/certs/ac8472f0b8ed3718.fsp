@@ -1,0 +1,27 @@
+(* aida-certificate 0 *)
+(* id: ac8472f0b8ed3718 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_adequacy.py::test_an_issue_in_under_the_witness_evaluates_to_a_value[minicourse/lesson16_spelling.fspy] *)
+(* expected-term: ;:thesis:S.<;:alt3:S.<?1.1||;:'b3:S.<;:_:S.<b3||alt3>||;:'_:S.<!1.2.2.1||alt3>>>||thesis> *)
+(* expected-site: 1.1 goal rhs S *)
+(* expected-site: 1.2.2.1 delegation rhs S *)
+(* sent-term (typecheck): μalt3:S.<?1:S||μ'b3:S.<μ_:S.<b3:S||alt3:S>||μ'_:S.<!2:S||alt3:S>>> *)
+(* sent-term-explicit: μalt3:S.<?1:S|S|μ'b3:S.<μ_:S.<b3:S|S|alt3:S>|S|μ'_:S.<!2:S|S|alt3:S>>> *)
+lk.
+full.
+declare P, Q, S : bool.
+declare r : ((Q -> false) -> P).
+declare n : (S -> (Q -> false)).
+theorem typecheck_nq_1 : (S).
+cut (S) alt3.
+next.
+cut (S) b3.
+cut (S) _.
+axiom b3.
+moxia alt3.
+cut (S) _.
+by default.
+next.
+moxia alt3.
+discard theorem.

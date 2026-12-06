@@ -98,10 +98,10 @@ _PAYLOAD = """
 
 
 def _state_from(payload):
-    pw = ProverWrapper.__new__(ProverWrapper)
-    pw._sexp = SexpParser()
-    # SexpParser tokenizes bytes, matching how the payload arrives off the PTY.
-    return pw._from_machine_payload(pw._sexp.parse(payload.encode()))
+    # The backend reads payloads (wrap/backends/fellowship.py); SexpParser
+    # tokenizes bytes, matching how the payload arrives off the PTY.
+    from wrap.backends.fellowship import state_from_payload
+    return state_from_payload(payload)
 
 
 def _parse_into_argument(payload):

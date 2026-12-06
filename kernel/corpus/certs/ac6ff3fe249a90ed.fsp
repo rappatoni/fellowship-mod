@@ -1,0 +1,34 @@
+(* aida-certificate 0 *)
+(* id: ac6ff3fe249a90ed *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: eval/literature3/fo_rio.fspy *)
+(* expected-term: ;:thesis:Violated ctrl subj.<;:r:Violated ctrl subj.<violation_rule||ctrl*subj*?1.2.1.1.1*\h:exists e:Ev,RInform e ctrl subj.;:k:false.<h||1.2.1.1.2.1.1.2!>*r>||thesis> *)
+(* expected-site: 1.2.1.1.1 goal rhs Obliged ctrl subj *)
+(* expected-site: 1.2.1.1.2.1.1.2 delegation lhs exists e:Ev,RInform e ctrl subj *)
+lk.
+full.
+declare Ev, Ag : type.
+declare e1, e2 : Ev.
+declare ctrl, subj : Ag.
+declare Process, RInform : Ev -> Ag -> Ag -> bool.
+declare Obliged, Violated : Ag -> Ag -> bool.
+declare process : (Process [e1] [ctrl] [subj]).
+declare norm : (forall e:Ev, forall x:Ag, forall y:Ag, Process [e] [x] [y] -> Obliged [x] [y]).
+declare violation_rule : (forall x:Ag, forall y:Ag, Obliged [x] [y] -> ((exists e:Ev, RInform [e] [x] [y]) -> false) -> Violated [x] [y]).
+declare obliged : (Obliged[ctrl][subj]).
+theorem violated : (Violated[ctrl][subj]).
+cut (forall x:Ag, forall y:Ag, Obliged [x] [y] -> ((exists e:Ev, RInform [e] [x] [y]) -> false) -> Violated [x] [y]) r.
+axiom violation_rule.
+elim [ctrl].
+elim [subj].
+elim.
+next.
+elim.
+elim h.
+cut (exists e:Ev, RInform [e] [ctrl] [subj]) k.
+axiom h.
+by default.
+next.
+axiom r.
+discard theorem.

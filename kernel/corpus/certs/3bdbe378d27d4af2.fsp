@@ -1,0 +1,15 @@
+(* aida-certificate 0 *)
+(* id: 3bdbe378d27d4af2 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_discourse_referents.py::test_a_choice_under_an_existential_binder_completes_the_argument *)
+(* expected-term: ;:thesis:farmer ?x.<!1||thesis> *)
+(* expected-site: 1 delegation rhs farmer ?x *)
+lk.
+full.
+declare iota : type.
+declare pedro : iota.
+declare farmer : iota -> bool.
+theorem foo : (farmer[?x]).
+by default.
+discard theorem.

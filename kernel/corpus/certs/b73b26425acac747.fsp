@@ -1,0 +1,14 @@
+(* aida-certificate 0 *)
+(* id: b73b26425acac747 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: eval/literature/bug_underscore_binder.fspy *)
+(* expected-term: ;:thesis:P.<;:_:P.<?1.1||1.2?>||thesis> *)
+(* expected-site: 1.1 goal rhs P *)
+(* expected-site: 1.2 goal lhs P *)
+lk.
+full.
+declare P : bool.
+theorem a : (P).
+cut (P) _.
+discard theorem.

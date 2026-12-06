@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Select the committed subset of the golden corpus (kernel/PLAN.md, 6.1).
+
+    kernel/tools/curate_corpus.py FULL_DIR OUT_DIR [--budget BYTES]
+
+FULL_DIR is what build_corpus.py wrote.  OUT_DIR receives the same layout
+for a subset of at most BUDGET bytes (default 5 MB): every rejection
+(refused step, rejected term, shape mismatch) and every refused top-level
+command first, then, for every combination of features (side, logic,
+fragment, referents, kinds of site, affine binders, denials, who sent the
+term, outcome), its smallest attempts in turn until the budget is spent.
+"""
+import argparse
+import collections
+import json
+import shutil
+from pathlib import Path
+
+REJECTIONS = {"refused-step", "rejected-term", "shape-mismatch"}
+
+
+def signature(e):
+    return (e["side"], e["logic"], e["minimal"], e["fragment"], e["referents"], e["obligations"] > 0,
+            e["delegations"] > 0, e["affine"], e["deny"], e["sent"], e["outcome"])
+
+
+def slim_trace(full: Path, cid: str) -> str:
+    """The step trace with each step's proof term replaced by its hash
+    (``proof-term-hash``, Fellowship's MD5 of the printed term); the term of
+    the opening and the final state is kept in full."""
+    out = []
+    for line in (full / "traces" / f"{cid}.jsonl").read_text(encoding="utf-8").splitlines():
+        record = json.loads(line)
+        state = record.get("state")
+        if isinstance(state, dict) and "proof-term" in state:
+            state.pop("proof-term")
+            state["proof-term-omitted"] = True
+        out.append(json.dumps(record, ensure_ascii=False))
+    return "\n".join(out) + "\n"
+
+
+def size(full: Path, cid: str) -> int:
+    return (full / "certs" / f"{cid}.fsp").stat().st_size + len(slim_trace(full, cid).encode())
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("full", type=Path)
+    ap.add_argument("out", type=Path)
+    ap.add_argument("--budget", type=int, default=5_000_000)
+    args = ap.parse_args()
+    index = [json.loads(line) for line in (args.full / "index.jsonl").read_text().splitlines() if line]
+    sizes = {e["id"]: size(args.full, e["id"]) for e in index}
+    chosen, spent = [], 0
+    toplevel = (args.full / "toplevel.jsonl").read_bytes()
+    spent += len(toplevel)
+
+    def take(e):
+        nonlocal spent
+        if e["id"] in picked or spent + sizes[e["id"]] > args.budget:
+            return False
+        picked.add(e["id"]); chosen.append(e); spent += sizes[e["id"]]
+        return True
+
+    picked = set()
+    for e in sorted((e for e in index if e["outcome"] in REJECTIONS), key=lambda e: sizes[e["id"]]):
+        take(e)
+    groups = collections.defaultdict(list)
+    for e in sorted(index, key=lambda e: sizes[e["id"]]):
+        groups[signature(e)].append(e)
+    queues = [collections.deque(g) for g in groups.values()]
+    while queues:
+        progressed = False
+        for q in queues:
+            while q:
+                if take(q.popleft()):
+                    progressed = True
+                    break
+        queues = [q for q in queues if q]
+        if not progressed:
+            break
+    if args.out.exists():
+        shutil.rmtree(args.out / "certs", ignore_errors=True)
+        shutil.rmtree(args.out / "traces", ignore_errors=True)
+    (args.out / "certs").mkdir(parents=True, exist_ok=True)
+    (args.out / "traces").mkdir(parents=True, exist_ok=True)
+    for e in chosen:
+        shutil.copy(args.full / "certs" / f"{e['id']}.fsp", args.out / "certs")
+        (args.out / "traces" / f"{e['id']}.jsonl").write_text(slim_trace(args.full, e["id"]), encoding="utf-8")
+    with (args.out / "index.jsonl").open("w", encoding="utf-8") as f:
+        for e in chosen:
+            f.write(json.dumps(e, ensure_ascii=False) + "\n")
+    (args.out / "toplevel.jsonl").write_bytes(toplevel)
+    shutil.copy(args.full / "COVERAGE.org", args.out / "COVERAGE-full.org")
+    covered = {signature(e) for e in chosen}
+    print(f"{len(chosen)} of {len(index)} attempts, {spent} bytes; {len(covered)} of {len(groups)} "
+          f"feature combinations -> {args.out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

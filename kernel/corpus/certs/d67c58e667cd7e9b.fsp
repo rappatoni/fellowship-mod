@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: d67c58e667cd7e9b *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_statements_and_citations.py::TestCitation::test_axiom_is_reserved_for_strict_content *)
+(* expected-term: ;:thesis:A.<?1||thesis> *)
+(* expected-site: 1 goal rhs A *)
+(* refused: step 1 `axiom guess.`: guess is neither in your hypothesis nor in your conclusion. *)
+lk.
+full.
+declare A, B : bool.
+declare ax : (A).
+declare r : (A -> B).
+theorem wrong : (A).
+axiom guess.
+discard theorem.

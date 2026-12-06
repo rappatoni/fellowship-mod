@@ -1,0 +1,19 @@
+(* aida-certificate 0 *)
+(* id: 69b884ad2cef9db7 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_discourse_referents.py::test_inhabitation_is_disputed_by_an_attack_the_critic_writes[strict empty with no_farmer] *)
+(* expected-term: ;:'thesis:exists x:iota,farmer x.<thesis||(x:iota).;:'s:farmer x.<(x,_T_)||1.1.2!>> *)
+(* expected-site: 1.1.2 delegation lhs exists x:iota,true *)
+lk.
+full.
+declare iota : type.
+declare farmer : iota -> bool.
+deny none : (exists x:iota, true).
+antitheorem no_farmer : (exists x:iota, farmer[x]).
+elim x.
+cut (exists x:iota, true) s.
+elim [x].
+elim.
+by default.
+discard theorem.

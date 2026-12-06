@@ -1,0 +1,15 @@
+(* aida-certificate 0 *)
+(* id: d7686f3e8cc5a4df *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_discourse_referents.py::test_a_parameter_argument_without_sites_is_strict_as_a_target *)
+(* expected-term: ;:thesis:Dr ?x->Dr ?x.<\p:Dr ?x.p||thesis> *)
+lk.
+full.
+declare Pub : type.
+declare c : Pub.
+declare Dr : Pub -> bool.
+theorem t : (Dr[?x] -> Dr[?x]).
+elim p.
+axiom p.
+discard theorem.

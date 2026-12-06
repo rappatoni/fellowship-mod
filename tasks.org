@@ -11876,6 +11876,212 @@ encodes rather than a debate move. Where a tactic is registered:
 
 * Performance and architecture
 
+** NEXT Replace Fellowship with a purpose-built type-checking kernel
+:PROPERTIES:
+:ID:             aida-kernel-rewrite
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         80:00
+:DEFERRALS:      0
+:OUTCOME:        A kernel written for AIDA (=kernel/=, Rust, loaded into Python) checks proof terms directly and carries out the primitive proof steps; the document model is wholly in the wrapper; Fellowship remains as the reference route (=acdc --backend fellowship=) and as one of three independent checks of a background audit (Fellowship, Rocq, Vampire).
+:VERIFY:         The commands of section 13 of =kernel/PLAN.md= run in =../fellowship-mod-kernel= with the results stated there; gate G7 recorded as PASS in =kernel/reviews/G7-review.md=; the author decides the merge.
+:END:
+
+Plan: =kernel/PLAN.md= (AI-written, Claude Fable 5.2, 2026-12-06), on
+branch =kernel-rewrite= in the worktree =../fellowship-mod-kernel=.
+Implementation by Opus, one milestone at a time; each gate is reviewed by
+Fable (=kernel/reviews/G<n>-review.md=) before work continues. Realises
+[[id:aida-certificate-checking-architecture]] (closed at M5 with its evidence).
+
+*** DOING Kernel M0: worktree, reference Fellowship, golden corpus, baselines
+:PROPERTIES:
+:ID:             aida-kernel-ground-truth
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         8:00
+:DEFERRALS:      0
+:OUTCOME:        The worktree and its venv exist; the reference Fellowship is a native path-copying build with its SHA-256 recorded; =wrap/prover.py= is split into the session and a =FellowshipBackend= with no change of behaviour; a recorder (=ACDC_RECORD=DIR=) writes step traces and certificates, from which =make kernel-corpus= builds the golden corpus with a coverage report; Rocq and Vampire are installed and an export trial reports how many of 200 accepted certificates compile in Rocq; replay and suite baselines are measured five times.
+:VERIFY:         =kernel/reviews/G0-packet.md= lists every command run with its result: the suite against the native build and after the refactor (identical per-test outcomes), the corpus coverage table, the export-trial table, the baselines; gate G0 recorded as PASS.
+:END:
+
+Evidence (2026-12-06, Opus; details and every command in =kernel/reviews/G0-packet.md=):
+- Reference build: native, path copying, batch Coq output (=FSP_EXPORT_BATCH=1=);
+  =fsp= SHA-256 =fd2f50b4113d93661c4e84deb5b9be303c869e234523d54eb24c746db8bd03e1=.
+  The full suite against it has the same per-test outcomes as against =main='s bytecode
+  build (5313 passed, the 10 failures already on =main=, 105 skipped, 4 xfailed).
+- =wrap/prover.py= split into the session and =wrap/backends/fellowship.py=: per-test
+  outcomes identical before and after on the same build.
+- Golden corpus: 14,349 attempts recorded from the suite and 335 scripts, 4,415 distinct;
+  every one replays through =fsp= as recorded (=kernel/tools/replay_cert.py=); committed
+  subset =kernel/corpus/= (390 attempts, 5.0 MB, all 127 feature combinations).
+- Rocq 9.3.0 and Vampire 5.1.2 (Homebrew). Export trial: 17 of 200 accepted certificates
+  compile as exported, 162 with a one-line header fix (=kernel/reviews/G0-export-trial/=).
+- Baselines: =bench/kernel-2026-12/baselines-m0.org=.
+Waiting for the review of gate G0.
+
+*** BACKLOG Kernel M1: the specification of the calculus the kernel checks
+:PROPERTIES:
+:ID:             aida-kernel-spec
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         8:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-kernel-ground-truth
+:OUTCOME:        =kernel/SPEC.org= states the checker's rules (Part A, each with the line of Fellowship it copies and an accepting and a rejecting certificate), the proof steps (B), the syntax (C), the error codes with Fellowship's wording (D), the certificate and tuple-tree formats (E) and what the reader infers (F); =kernel/DIVERGENCES.org= is seeded.
+:VERIFY:         Every example certificate of SPEC runs through Fellowship with the stated verdict; gate G1 recorded as PASS.
+:END:
+
+*** BACKLOG Kernel M2: the syntax layer (store, parser, printer, substitution)
+:PROPERTIES:
+:ID:             aida-kernel-syntax
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         8:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-kernel-spec
+:OUTCOME:        =aida-kernel= holds the interned data; =aida-elab= parses and prints propositions, sorts, first-order terms and proof terms as Fellowship does, substitutes as Fellowship does, infers sorts and referent sorts and replaces =~A= and =-A= by their definitions.
+:VERIFY:         Parser trees identical to Lark's on the corpus and on generated text; print-then-parse identity; printed text identical to Fellowship's in the step traces; substitution identical to =core/ac/prop.py= and to Fellowship's =elim [t]=; =cargo fuzz= 10 minutes without a panic.
+:END:
+
+*** BACKLOG Kernel M3: the checker for the propositional fragment
+:PROPERTIES:
+:ID:             aida-kernel-checker-propositional
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         8:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-kernel-syntax
+:OUTCOME:        =check= decides =->=, =-=, =true=, =false=, cuts, sites, lk/lj/minimal, affine binders, theorems and antitheorems with look-up in theorems and denials; cut formulas are inferred; =aida-kernel check FILE.cert= runs.
+:VERIFY:         Identical verdicts, sites and site sequents on every propositional corpus certificate; at least 20,000 generated certificates through =kernel/tools/diff_fuzz.py= with no untriaged disagreement; the reference-free checks of PLAN section 6.4; =cargo mutants= survivors killed or explained; gate G2 recorded as PASS.
+:END:
+
+*** BACKLOG Kernel M4: the checker for the first-order fragment
+:PROPERTIES:
+:ID:             aida-kernel-checker-first-order
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         8:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-kernel-checker-propositional
+:OUTCOME:        The checker decides quantifier rules, first-order terms, sorts and discourse referents, with the =λ=/=*=/pair ambiguities resolved by the reader; the TPTP writer exists.
+:VERIFY:         Identical verdicts on the first-order corpus certificates and on generated ones stressing capture and freshness; mutation testing again; every accepted corpus certificate triple-verified (Fellowship, Rocq within the scope agreed at G0, Vampire) and tabulated; gate G3 recorded as PASS.
+:END:
+
+*** BACKLOG Kernel M5: Python binding, parser switch, direct type check
+:PROPERTIES:
+:ID:             aida-kernel-python-binding
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         8:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-kernel-checker-first-order
+:OUTCOME:        The PyO3 module =aida_kernel= is built by =make kernel= and =make install=; =ACDC_PARSER= and =ACDC_TYPECHECK_ROUTE= switch the parser and the type check between Lark/replay, the kernel, and a shadow run that compares both.
+:VERIFY:         =make test-all= green with both switches on =shadow= and zero mismatches; the benchmark table of PLAN section 8 measured five times; gate G4 recorded as PASS.
+:END:
+
+*** BACKLOG Kernel M6: the environment moves to the kernel
+:PROPERTIES:
+:ID:             aida-kernel-environment
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         8:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-kernel-python-binding
+:OUTCOME:        =Document.env= holds the declarations, denials, theorems and logic; =declare=, =deny=, the logic head, =register=, =adopt=, registered debates and =qed= go through it; debate sessions use derived environments, with no child process under the kernel backend.
+:VERIFY:         =make test-all= green under =ACDC_BACKEND=shadow= with zero mismatches.
+:END:
+
+*** BACKLOG Kernel M7: the proof-state engine and the kernel backend
+:PROPERTIES:
+:ID:             aida-kernel-proof-steps
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         16:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-kernel-environment
+:OUTCOME:        =aida-proofstate= carries out the primitive steps; =KernelBackend= runs every command in process; goal display and messages come from the wrapper's tables; recordings hold proof states.
+:VERIFY:         Every step trace of the corpus replayed state by state; random step sequences agree with Fellowship; the suite and all scripts pass under =ACDC_BACKEND=kernel= with no =fsp= started and under =shadow= with zero mismatches; gate G5 recorded as PASS.
+:END:
+
+*** BACKLOG Kernel M8: the background audit
+:PROPERTIES:
+:ID:             aida-kernel-audit
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         8:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-kernel-proof-steps
+:OUTCOME:        =wrap/audit/= selects certificates by hash, queues them, and a detached worker checks them with Fellowship, Rocq and Vampire, logging outcomes and raising alarms on contradictions; README.md documents it.
+:VERIFY:         Unit tests per part; an end-to-end test at rate 1; three deliberately wrong kernels are each caught; a stalled worker never blocks a session; gate G6 recorded as PASS.
+:END:
+
+*** BACKLOG Kernel M9: cut-over to the kernel
+:PROPERTIES:
+:ID:             aida-kernel-cutover
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         8:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-kernel-audit
+:OUTCOME:        The kernel backend, the direct type check, the kernel parser and the audit are the defaults; =fsp=, =pexpect= and =lark= are optional; =acdc --backend fellowship= keeps the old route whole and =make test-fellowship= tests it; the documentation says so.
+:VERIFY:         The suite passes under all three backends; final benchmarks and triple verification of the whole corpus recorded; gate G7 recorded as PASS; the author decides the merge.
+:END:
+
 ** BACKLOG Replace stepwise proof replay with certificate-oriented checking
 :PROPERTIES:
 :ID:             aida-certificate-checking-architecture
@@ -12580,7 +12786,8 @@ Questions the design has to answer:
 - delivery: a standalone HTML file opened like the PNGs today, or a view
   in the document UI.
 
-** BACKLOG Fellowship: fill a metavariable by path copying, not by rebuilding the proof term
+** DONE Fellowship: fill a metavariable by path copying, not by rebuilding the proof term
+CLOSED: [2026-12-06 Sun]
 :PROPERTIES:
 :ID:             aida-fsp-instantiate-path-copying
 :AREA:           phd
@@ -12595,6 +12802,18 @@ Questions the design has to answer:
 :OUTCOME:        =instantiate_in_t3rm= / =instantiate_in_context= / =instantiate_in_command= (wrap/fellowship/core.ml) return a node unchanged when nothing below it changed, so a tactic step allocates only along the path to the filled metavariable and the time per replay step no longer grows with the size of the proof term.
 :VERIFY:         bench/perf-2026-11/scripts/replay_scale.py 7 8 9 shows round trips per step that stay flat between the start and the middle of the replay (measured with the prototype: 275 -> 289 µs at k = 8, against 302 -> 636 µs before); every replay still passes the type check; Fellowship's tests and the AIDA suite pass with the rebuilt fsp.
 :END:
+
+Evidence against VERIFY (2026-12-06, branch =kernel-rewrite=, kernel M0;
+=kernel/reviews/G0-packet.md=, =bench/kernel-2026-12/baselines-m0.org=):
+- =core-pathcopy.patch= applied to =wrap/fellowship/core.ml=; native build
+  =fsp= SHA-256 =fd2f50b4113d93661c4e84deb5b9be303c869e234523d54eb24c746db8bd03e1=.
+- replay_scale.py 4 ... 9, five runs: round trips per step at the start / middle
+  of the k = 8 replay 330 / 351 µs (wrapper defaults) and 329 / 353 µs (=PX_FIX=1=),
+  against 302 / 636 µs before; Fellowship's part at k = 9 18.1 s with =PX_FIX=1=.
+- Every replay passed the type check (node and step counts identical in all runs).
+- The full suite against the rebuilt =fsp= has the same per-test outcomes as against
+  =main='s bytecode build (5313 passed; the 10 failures already on =main=). Fellowship
+  has no test directory in this tree (=wrap/fellowship/Makefile= =tests= finds none).
 
 Found 2026-11-13 (bench/perf-2026-11/REPORT.org, section 2). The function fills one
 metavariable but walks the whole proof term and allocates a new copy of
@@ -12611,7 +12830,8 @@ position. Related: the per-step list work over all open goals
 grows with the number of open goals (1,021 at k = 8); not separately
 measured.
 
-** BACKLOG Build fsp as native code
+** DONE Build fsp as native code
+CLOSED: [2026-12-06 Sun]
 :PROPERTIES:
 :ID:             aida-fsp-native-build
 :AREA:           phd
@@ -12626,6 +12846,19 @@ measured.
 :OUTCOME:        =make -C wrap/fellowship= (and =make install=) build Fellowship with ocamlopt (=make nc=) wherever a native compiler is available, falling back to bytecode with a message otherwise; README.md says which build is used.
 :VERIFY:         =head -c 2 wrap/fellowship/fsp= is no longer =#!=; the final 8.2 MB snapshot of replay_scale.py at k = 8 takes ~1.4 s instead of ~9 s; Fellowship's tests and the AIDA suite pass with the native fsp.
 :END:
+
+Evidence against VERIFY (2026-12-06, branch =kernel-rewrite=, kernel M0;
+=kernel/reviews/G0-packet.md=):
+- =wrap/fellowship/Makefile='s default target builds native code when =ocamlopt= is
+  found, bytecode with a message otherwise; =make install= builds it (=make fsp=,
+  kept as tracked when no OCaml compiler exists); README.md says which build is made.
+- =head -c 2 wrap/fellowship/fsp= is the Mach-O magic, not =#!=.
+- The final 8.2 MB snapshot of replay_scale.py at k = 8: 0.93 s (0.92 - 1.00, five
+  runs) with the pexpect fix (=PX_FIX=1=), as in the report's 0.9 s for native with
+  path copying; 12.6 s with the wrapper's defaults, where pexpect's read dominates
+  ([[id:aida-pexpect-read-window]] stays open).
+- The suite passes against it with the same per-test outcomes as against the
+  bytecode build; two clean rebuilds give the same SHA-256.
 
 Found 2026-11-13 (bench/perf-2026-11/REPORT.org): OCamlMakefile's default target is
 =byte-code=, so =fsp= runs under =ocamlrun= (=#!/opt/homebrew/bin/ocamlrun-a104=).

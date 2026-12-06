@@ -1,0 +1,18 @@
+(* aida-certificate 0 *)
+(* id: 84c2a72d16ef4065 *)
+(* outcome: proved *)
+(* side: refutation; logic: lk; fragment: first-order *)
+(* first recorded by: eval/literature4/lif_a1.fspy *)
+(* expected-term: ;:'thesis:OnTable a.<thesis||not_on_a> *)
+lk.
+full.
+declare Block : type.
+declare a, b : Block.
+declare Heavy, OnTable, Red : Block -> bool.
+declare heavy_a : (Heavy [a]).
+declare heavy_b : (Heavy [b]).
+declare red_b : (Red [b]).
+deny not_on_a : (OnTable [a]).
+antitheorem a_off : (OnTable[a]).
+moxia not_on_a.
+qed.

@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: 1ddd6a763cffb423 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/discourse/open_choice.fspy *)
+(* expected-term: ;:thesis:exists y:Ind,donkey y.<(?w,?1.1)||thesis> *)
+(* expected-site: 1.1 goal rhs donkey ?w *)
+lk.
+full.
+declare Ind : type.
+declare pedro : Ind.
+declare farmer : Ind -> bool.
+declare donkey : Ind -> bool.
+theorem some_donkey : [?w:Ind] (exists y:Ind, donkey[y]).
+elim [?w].
+discard theorem.

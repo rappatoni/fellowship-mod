@@ -1,0 +1,13 @@
+(* aida-certificate 0 *)
+(* id: b02398e438db28ff *)
+(* outcome: proved *)
+(* side: refutation; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_extends.py::TestExtension::test_a_document_argument_is_brought_in *)
+(* expected-term: ;:'thesis:B.<thesis||nob> *)
+lk.
+full.
+declare A, B, C : bool.
+deny nob : (B).
+antitheorem nob_arg : (B).
+moxia nob.
+qed.

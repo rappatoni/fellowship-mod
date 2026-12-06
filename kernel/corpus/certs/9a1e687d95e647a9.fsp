@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: 9a1e687d95e647a9 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: eval/literature4/chisholm.fspy *)
+(* expected-term: ;:thesis:OGo.<!1||thesis> *)
+(* expected-site: 1 delegation rhs OGo *)
+lk.
+full.
+declare Go, OGo, OTell, ONotTell, Violated : bool.
+deny not_go : (Go).
+declare tell_if_go : (Go -> OTell).
+declare excl : (ONotTell -> OTell -> false).
+theorem o_go : (OGo).
+by default.
+discard theorem.

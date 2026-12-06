@@ -1,0 +1,17 @@
+(* aida-certificate 0 *)
+(* id: 1b8c29814415465e *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_duality.py::test_the_dual_of_a_proof_is_a_refutation_of_the_dual[false->A-\u03bbp:false.\u03bca:A.<p:false||_F_>] *)
+(* expected-term: ;:'thesis:A-true.<thesis||\p:true.;:'a:A.<_T_||p>> *)
+(* sent-term (typecheck): μ'thesis:A-true.<thesis:A-true||λp:true.μ'a:A.<_T_||p:true>> *)
+(* sent-term-explicit: μ'thesis:A-true.<thesis:A-true|A-true|λp:true.μ'a:A.<_T_|true|p:true>> *)
+lk.
+full.
+declare A, B, C, P, Q : bool.
+antitheorem typecheck_dual : (A-true).
+elim p.
+cut (true) a.
+elim.
+moxia p.
+discard theorem.

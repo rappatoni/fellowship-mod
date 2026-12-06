@@ -1,0 +1,20 @@
+(* aida-certificate 0 *)
+(* id: 027f86c7485cb8fc *)
+(* outcome: proved *)
+(* side: proof; logic: lj; fragment: propositional *)
+(* first recorded by: tests/test_derived_connectives.py::test_tactic_neg_in_other_logics[lj] *)
+(* expected-term: ;:thesis:(A->false)->false.<\H2:A->false.;:H3:false.<H2||a*_F_>||thesis> *)
+lj.
+full.
+declare A, B, C, D : bool.
+declare a : (A).
+declare na : (A -> false).
+theorem nna : ((A -> false) -> false).
+elim H2.
+cut (A -> false) H3.
+axiom H2.
+elim.
+next.
+elim.
+axiom a.
+qed.

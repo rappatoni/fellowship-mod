@@ -1,0 +1,14 @@
+(* aida-certificate 0 *)
+(* id: a903318667c52456 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: tests/thetaexpander_bureaucratic_cases.fspy *)
+(* expected-term: ;:thesis:P.<;:_:P.<?1.1||1.2?>||thesis> *)
+(* expected-site: 1.1 goal rhs P *)
+(* expected-site: 1.2 goal lhs P *)
+lk.
+full.
+declare P,Q:bool.
+theorem affine_parent : (P).
+cut (P) _.
+discard theorem.

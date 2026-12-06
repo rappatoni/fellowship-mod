@@ -1,0 +1,30 @@
+(* aida-certificate 0 *)
+(* id: 7b1e98a457ad4277 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_discourse_referents.py::test_the_choice_of_an_argument_with_parameters_is_no_antecedent *)
+(* expected-term: ;:thesis:exists x:iota,whistles x.<;:alt1:exists x:iota,whistles x.<?1.1||;:'b1:exists x:iota,whistles x.<;:_:exists x:iota,whistles x.<b1||alt1>||;:'_:exists x:iota,whistles x.<;:he:exists x:iota,whistles x.<(?c,!1.2.2.1.1.1)||he>||alt1>>>||thesis> *)
+(* expected-site: 1.1 goal rhs exists x:iota,whistles x *)
+(* expected-site: 1.2.2.1.1.1 delegation rhs whistles ?c *)
+(* sent-term (typecheck): μalt1:exists x:iota,whistles x.<?1:exists x:iota,whistles x||μ'b1:exists x:iota,whistles x.<μ_:exists x:iota,whistles x.<b1:exists x:iota,whistles x||alt1:exists x:iota,whistles x>||μ'_:exists x:iota,whistles x.<μhe:exists x:iota,whistles x.<(?c,!2:whistles ?c)||he:exists x:iota,whistles x>||alt1:exists x:iota,whistles x>>> *)
+(* sent-term-explicit: μalt1:exists x:iota,whistles x.<?1:exists x:iota,whistles x|exists x:iota,whistles x|μ'b1:exists x:iota,whistles x.<μ_:exists x:iota,whistles x.<b1:exists x:iota,whistles x|exists x:iota,whistles x|alt1:exists x:iota,whistles x>|exists x:iota,whistles x|μ'_:exists x:iota,whistles x.<μhe:exists x:iota,whistles x.<(?c,!2:whistles ?c)|exists x:iota,whistles x|he:exists x:iota,whistles x>|exists x:iota,whistles x|alt1:exists x:iota,whistles x>>> *)
+lk.
+full.
+declare iota : type.
+declare man,walks,whistles : iota -> bool.
+declare R : iota -> iota -> bool.
+theorem typecheck_he : [?c:iota] (exists x:iota, whistles[x]).
+cut (exists x:iota, whistles[x]) alt1.
+next.
+cut (exists x:iota, whistles[x]) b1.
+cut (exists x:iota, whistles[x]) _.
+axiom b1.
+moxia alt1.
+cut (exists x:iota, whistles[x]) _.
+cut (exists x:iota, whistles[x]) he.
+elim [?c].
+by default.
+next.
+moxia he.
+moxia alt1.
+discard theorem.

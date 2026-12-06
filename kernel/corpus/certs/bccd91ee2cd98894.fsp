@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: bccd91ee2cd98894 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_syntax.py::test_prove_reopens_a_first_order_argument_in_the_repl *)
+(* expected-term: ;:thesis:upd c B.<?1||thesis> *)
+(* expected-site: 1 goal rhs upd c B *)
+lk.
+full.
+declare i : type.
+declare P, Q : i -> bool.
+declare upd : i -> bool -> bool.
+declare c : i.
+declare B : bool.
+theorem u : (upd[c][B]).
+discard theorem.

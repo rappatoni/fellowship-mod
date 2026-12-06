@@ -1,0 +1,20 @@
+(* aida-certificate 0 *)
+(* id: 2a3116ed0b0c7042 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk minimal; fragment: propositional *)
+(* first recorded by: tests/test_derived_connectives.py::test_tactic_neg_in_other_logics[minimal] *)
+(* expected-term: ;:thesis:B.<;:g:B.<na||a*1.2.2?>||thesis> *)
+(* expected-site: 1.2.2 goal lhs false *)
+(* refused: step 5 `next.`: There is only one goal, impossible to switch. *)
+lk.
+minimal.
+declare A, B, C, D : bool.
+declare a : (A).
+declare na : (A -> false).
+theorem x : (B).
+cut (A -> false) g.
+axiom na.
+elim.
+axiom a.
+next.
+discard theorem.

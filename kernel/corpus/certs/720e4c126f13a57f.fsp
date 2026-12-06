@@ -1,0 +1,26 @@
+(* aida-certificate 0 *)
+(* id: 720e4c126f13a57f *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: first-order *)
+(* first recorded by: tests/debate_generic_mover.fspy *)
+(* expected-term: ;:'thesis:Passed.<thesis||;:'th:Passed.<(f1,1.1.1.1?*th)||n_cor>> *)
+(* expected-site: 1.1.1.1 goal lhs Correct f1 *)
+lk.
+full.
+declare Ev, Fact : type.
+declare e1 : Ev.
+declare f1 : Fact.
+declare M, D : Ev -> bool.
+declare Correct : Fact -> bool.
+declare InForce, Passed : bool.
+declare bridge : (forall e:Ev, M [e] -> D [e]).
+deny dn : (exists e:Ev, M [e] - InForce).
+deny n_cor : (exists f:Fact, Passed - Correct [f]).
+antitheorem no_cor : (Passed).
+cut (exists f:Fact, Passed - Correct [f]) th.
+elim [f1].
+elim.
+next.
+axiom th.
+moxia n_cor.
+discard theorem.

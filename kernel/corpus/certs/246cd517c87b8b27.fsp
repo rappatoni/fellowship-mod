@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: 246cd517c87b8b27 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_syntax.py::test_prove_reopens_a_first_order_argument_in_the_repl *)
+(* expected-term: ;:thesis:forall x:i,P x->P x.<?1||thesis> *)
+(* expected-site: 1 goal rhs forall x:i,P x->P x *)
+lk.
+full.
+declare i : type.
+declare P, Q : i -> bool.
+declare upd : i -> bool -> bool.
+declare c : i.
+declare B : bool.
+theorem w : (forall x:i, P[x] -> P[x]).
+discard theorem.

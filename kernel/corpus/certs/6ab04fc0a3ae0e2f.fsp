@@ -1,0 +1,92 @@
+(* aida-certificate 0 *)
+(* id: 6ab04fc0a3ae0e2f *)
+(* outcome: rejected-term *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_discourse_referents.py::test_a_placed_argument_binding_a_taken_name_replays *)
+(* expected-term: ;:thesis:forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z).<;:alt1:forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z).<?1.1||;:'b1:forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z).<;:_:forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z).<b1||alt1>||;:'_:forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z).<;:greeting:forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z).<\x:iota.\y:iota.\hx:farmer x.\hy:visitor y.;:alt2:exists z:iota,smiles z.<?1.2.2.1.1.1.1.1.1.1||;:'b2:exists z:iota,smiles z.<;:_:exists z:iota,smiles z.<b2||alt2>||;:'_:exists z:iota,smiles z.<;:he:exists x:iota,smiles x.<;:alt3:exists x:iota,smiles x.<(?c,!1.2.2.1.1.1.1.1.1.2.2.1.1.1.1)||;:'b3:exists x:iota,smiles x.<;:_:exists x:iota,smiles x.<b3||alt3>||;:'_:exists x:iota,smiles x.<;:alt6:exists x:iota,smiles x.<;:alt5:exists x:iota,smiles x.<;:alt4:exists x:iota,smiles x.<(!a,!1.2.2.1.1.1.1.1.1.2.2.1.1.2.2.1.1.1.1.1)||;:'b4:exists x:iota,smiles x.<;:_:exists x:iota,smiles x.<b4||alt4>||;:'_:exists x:iota,smiles x.<(pedro,!1.2.2.1.1.1.1.1.1.2.2.1.1.2.2.1.1.1.2.2.1.1)||alt4>>>||;:'b5:exists x:iota,smiles x.<;:_:exists x:iota,smiles x.<b5||alt5>||;:'_:exists x:iota,smiles x.<(x,!1.2.2.1.1.1.1.1.1.2.2.1.1.2.2.1.1.2.2.1.1)||alt5>>>||;:'b6:exists x:iota,smiles x.<;:_:exists x:iota,smiles x.<b6||alt6>||;:'_:exists x:iota,smiles x.<(y,!1.2.2.1.1.1.1.1.1.2.2.1.1.2.2.1.2.2.1.1)||alt6>>>||alt3>>>||he>||1.2.2.1.1.1.1.1.1.2.2.2?>>>||1.2.2.1.2?>||1.2.2.2?>>>||thesis> *)
+(* expected-site: 1.1 goal rhs forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z) *)
+(* expected-site: 1.2.2.1.1.1.1.1.1.1 goal rhs exists z:iota,smiles z *)
+(* expected-site: 1.2.2.1.1.1.1.1.1.2.2.1.1.1.1 delegation rhs smiles ?c *)
+(* expected-site: 1.2.2.1.1.1.1.1.1.2.2.1.1.2.2.1.1.1.1.1 delegation rhs smiles !a *)
+(* expected-site: 1.2.2.1.1.1.1.1.1.2.2.1.1.2.2.1.1.1.2.2.1.1 delegation rhs smiles pedro *)
+(* expected-site: 1.2.2.1.1.1.1.1.1.2.2.1.1.2.2.1.1.2.2.1.1 delegation rhs smiles x *)
+(* expected-site: 1.2.2.1.1.1.1.1.1.2.2.1.1.2.2.1.2.2.1.1 delegation rhs smiles y *)
+(* expected-site: 1.2.2.1.1.1.1.1.1.2.2.2 goal lhs exists x:iota,smiles x *)
+(* expected-site: 1.2.2.1.2 goal lhs forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z) *)
+(* expected-site: 1.2.2.2 goal lhs forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z) *)
+(* sent-term (typecheck): μalt1:forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z).<?1:forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z)||μ'b1:forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z).<μ_:forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z).<b1:forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z)||alt1:forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z)>||μ'_:forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z).<μgreeting:forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z).<λx:iota.λy:iota.λhx:farmer x.λhy:visitor y.μalt2:exists z:iota,smiles z.<?2:exists z:iota,smiles z||μ'b2:exists z:iota,smiles z.<μ_:exists z:iota,smiles z.<b2:exists z:iota,smiles z||alt2:exists z:iota,smiles z>||μ'_:exists z:iota,smiles z.<μhe:exists x:iota,smiles x.<μalt3:exists x:iota,smiles x.<(?c,!3:smiles ?c)||μ'b3:exists x:iota,smiles x.<μ_:exists x:iota,smiles x.<b3:exists x:iota,smiles x||alt3:exists x:iota,smiles x>||μ'_:exists x:iota,smiles x.<μalt6:exists x:iota,smiles x.<μalt5:exists x:iota,smiles x.<μalt4:exists x:iota,smiles x.<(!a,!4:smiles !a)||μ'b4:exists x:iota,smiles x.<μ_:exists x:iota,smiles x.<b4:exists x:iota,smiles x||alt4:exists x:iota,smiles x>||μ'_:exists x:iota,smiles x.<(pedro,!5:smiles pedro)||alt4:exists x:iota,smiles x>>>||μ'b5:exists x:iota,smiles x.<μ_:exists x:iota,smiles x.<b5:exists x:iota,smiles x||alt5:exists x:iota,smiles x>||μ'_:exists x:iota,smiles x.<(x,!6:smiles x)||alt5:exists x:iota,smiles x>>>||μ'b6:exists x:iota,smiles x.<μ_:exists x:iota,smiles x.<b6:exists x:iota,smiles x||alt6:exists x:iota,smiles x>||μ'_:exists x:iota,smiles x.<(y,!7:smiles y)||alt6:exists x:iota,smiles x>>>||alt3:exists x:iota,smiles x>>>||he:exists x:iota,smiles x>||alt2:exists z:iota,smiles z>>>||greeting:forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z)>||alt1:forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z)>>> *)
+(* sent-term-explicit: μalt1:forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z).<?1:forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z)|forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z)|μ'b1:forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z).<μ_:forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z).<b1:forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z)|forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z)|alt1:forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z)>|forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z)|μ'_:forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z).<μgreeting:forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z).<λx:iota.λy:iota.λhx:farmer x.λhy:visitor y.μalt2:exists z:iota,smiles z.<?2:exists z:iota,smiles z|exists z:iota,smiles z|μ'b2:exists z:iota,smiles z.<μ_:exists z:iota,smiles z.<b2:exists z:iota,smiles z|exists z:iota,smiles z|alt2:exists z:iota,smiles z>|exists z:iota,smiles z|μ'_:exists z:iota,smiles z.<μhe:exists x:iota,smiles x.<μalt3:exists x:iota,smiles x.<(?c,!3:smiles ?c)|exists x:iota,smiles x|μ'b3:exists x:iota,smiles x.<μ_:exists x:iota,smiles x.<b3:exists x:iota,smiles x|exists x:iota,smiles x|alt3:exists x:iota,smiles x>|exists x:iota,smiles x|μ'_:exists x:iota,smiles x.<μalt6:exists x:iota,smiles x.<μalt5:exists x:iota,smiles x.<μalt4:exists x:iota,smiles x.<(!a,!4:smiles !a)|exists x:iota,smiles x|μ'b4:exists x:iota,smiles x.<μ_:exists x:iota,smiles x.<b4:exists x:iota,smiles x|exists x:iota,smiles x|alt4:exists x:iota,smiles x>|exists x:iota,smiles x|μ'_:exists x:iota,smiles x.<(pedro,!5:smiles pedro)|exists x:iota,smiles x|alt4:exists x:iota,smiles x>>>|exists x:iota,smiles x|μ'b5:exists x:iota,smiles x.<μ_:exists x:iota,smiles x.<b5:exists x:iota,smiles x|exists x:iota,smiles x|alt5:exists x:iota,smiles x>|exists x:iota,smiles x|μ'_:exists x:iota,smiles x.<(x,!6:smiles x)|exists x:iota,smiles x|alt5:exists x:iota,smiles x>>>|exists x:iota,smiles x|μ'b6:exists x:iota,smiles x.<μ_:exists x:iota,smiles x.<b6:exists x:iota,smiles x|exists x:iota,smiles x|alt6:exists x:iota,smiles x>|exists x:iota,smiles x|μ'_:exists x:iota,smiles x.<(y,!7:smiles y)|exists x:iota,smiles x|alt6:exists x:iota,smiles x>>>|exists x:iota,smiles x|alt3:exists x:iota,smiles x>>>|exists x:iota,smiles x|he:exists x:iota,smiles x>|exists x:iota,smiles x|alt2:exists z:iota,smiles z>>>|forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z)|greeting:forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z)>|forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z)|alt1:forall x:iota,forall y:iota,farmer x->visitor y->(exists z:iota,smiles z)>>> *)
+(* refused: step 65 `moxia alt2.`: This is not trivial. Work some more. *)
+lk.
+full.
+declare iota : type.
+declare plumber, knight, man, walks, whistles, surprised, camein, sad, smiles, farmer, visitor : iota -> bool.
+declare loves, talks : iota -> iota -> bool.
+declare pedro : iota.
+theorem typecheck_greeting : [!a:iota, ?c:iota] (forall x:iota, forall y:iota, farmer[x] -> visitor[y] -> (exists z:iota, smiles[z])).
+cut (forall x:iota, forall y:iota, farmer[x] -> visitor[y] -> (exists z:iota, smiles[z])) alt1.
+next.
+cut (forall x:iota, forall y:iota, farmer[x] -> visitor[y] -> (exists z:iota, smiles[z])) b1.
+cut (forall x:iota, forall y:iota, farmer[x] -> visitor[y] -> (exists z:iota, smiles[z])) _.
+axiom b1.
+moxia alt1.
+cut (forall x:iota, forall y:iota, farmer[x] -> visitor[y] -> (exists z:iota, smiles[z])) _.
+cut (forall x:iota, forall y:iota, farmer[x] -> visitor[y] -> (exists z:iota, smiles[z])) greeting.
+elim x.
+elim y.
+elim hx.
+elim hy.
+cut (exists z:iota, smiles[z]) alt2.
+next.
+cut (exists z:iota, smiles[z]) b2.
+cut (exists z:iota, smiles[z]) _.
+axiom b2.
+moxia alt2.
+cut (exists x:iota, smiles[x]) _.
+cut (exists x:iota, smiles[x]) he.
+cut (exists x:iota, smiles[x]) alt3.
+elim [?c].
+by default.
+next.
+cut (exists x:iota, smiles[x]) b3.
+cut (exists x:iota, smiles[x]) _.
+axiom b3.
+moxia alt3.
+cut (exists x:iota, smiles[x]) _.
+cut (exists x:iota, smiles[x]) alt6.
+cut (exists x:iota, smiles[x]) alt5.
+cut (exists x:iota, smiles[x]) alt4.
+elim [!a].
+by default.
+next.
+cut (exists x:iota, smiles[x]) b4.
+cut (exists x:iota, smiles[x]) _.
+axiom b4.
+moxia alt4.
+cut (exists x:iota, smiles[x]) _.
+elim [pedro].
+by default.
+next.
+moxia alt4.
+cut (exists x:iota, smiles[x]) b5.
+cut (exists x:iota, smiles[x]) _.
+axiom b5.
+moxia alt5.
+cut (exists x:iota, smiles[x]) _.
+elim [x].
+by default.
+next.
+moxia alt5.
+cut (exists x:iota, smiles[x]) b6.
+cut (exists x:iota, smiles[x]) _.
+axiom b6.
+moxia alt6.
+cut (exists x:iota, smiles[x]) _.
+elim [y].
+by default.
+next.
+moxia alt6.
+moxia alt3.
+moxia he.
+moxia alt2.
+discard theorem.

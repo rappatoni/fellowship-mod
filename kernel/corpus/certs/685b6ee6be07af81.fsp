@@ -1,0 +1,17 @@
+(* aida-certificate 0 *)
+(* id: 685b6ee6be07af81 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_adequacy.py::test_an_issue_in_under_the_witness_evaluates_to_a_value[discourse/open_choice.fspy] *)
+(* expected-term: ;:thesis:donkey ?w.<?1||thesis> *)
+(* expected-site: 1 goal rhs donkey ?w *)
+(* sent-term (typecheck): μx2:donkey ?w.<?1:donkey ?w||x2:donkey ?w> *)
+(* sent-term-explicit: μx2:donkey ?w.<?1:donkey ?w|donkey ?w|x2:donkey ?w> *)
+lk.
+full.
+declare Ind : type.
+declare pedro : Ind.
+declare farmer : Ind -> bool.
+declare donkey : Ind -> bool.
+theorem typecheck_issue_w_Ind_donkey_w : [?w:Ind] (donkey[?w]).
+discard theorem.

@@ -1,0 +1,15 @@
+(* aida-certificate 0 *)
+(* id: 2c6dc99505bc763f *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/minicourse/test_first_order_course.py::test_lesson7_the_identification_rule *)
+(* expected-term: ;:thesis:man pedro.<!1||thesis> *)
+(* expected-site: 1 delegation rhs man pedro *)
+lk.
+full.
+declare iota : type.
+declare pedro : iota.
+declare man, walks, farmer, whistles : iota -> bool.
+theorem pm : (man[pedro]).
+by default.
+discard theorem.

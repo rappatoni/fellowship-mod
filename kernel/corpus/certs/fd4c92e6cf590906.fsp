@@ -1,0 +1,17 @@
+(* aida-certificate 0 *)
+(* id: fd4c92e6cf590906 *)
+(* outcome: proved *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_unfold.py::test_an_argument_named_apart_from_its_binder_gets_no_duplicate_edge[shared] *)
+(* expected-term: ;:thesis:P.<q||thesis> *)
+(* sent-term (register): μz:P.<q:P||z:P> *)
+(* sent-term-explicit: μz:P.<q:P|P|z:P> *)
+lk.
+full.
+declare P : bool.
+declare p : (P).
+declare q : (P).
+declare x : (P).
+theorem z : (P).
+axiom q.
+qed.

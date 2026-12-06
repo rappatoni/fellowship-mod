@@ -1,0 +1,32 @@
+(* aida-certificate 0 *)
+(* id: 9b9201cb9fb28d88 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_registered_debate.py::TestRegistration::test_the_other_imports[tests/import/simple_pred.fspy-Bird_list[List_tweety_clumsy]] *)
+(* expected-term: ;:'thesis:d__H_Bird_list_List_tweety_clumsy.<thesis||;:'x7:d__H_Bird_list_List_tweety_clumsy.<1.1.1!*x7||d__h_H_Bird_list_List_tweety_clumsy_Bird_Tweety>> *)
+(* expected-site: 1.1.1 delegation lhs Bird Tweety *)
+(* sent-term (register): μ'x7:d__H_Bird_list_List_tweety_clumsy.<1:Bird Tweety!*x7:d__H_Bird_list_List_tweety_clumsy||d__h_H_Bird_list_List_tweety_clumsy_Bird_Tweety:d__H_Bird_list_List_tweety_clumsy-Bird Tweety> *)
+(* sent-term-explicit: μ'x7:d__H_Bird_list_List_tweety_clumsy.<1:Bird Tweety!*x7:d__H_Bird_list_List_tweety_clumsy|d__H_Bird_list_List_tweety_clumsy-Bird Tweety|d__h_H_Bird_list_List_tweety_clumsy_Bird_Tweety:d__H_Bird_list_List_tweety_clumsy-Bird Tweety> *)
+lk.
+full.
+declare iota : type.
+declare Clumsy : iota.
+declare List_tweety_clumsy : iota.
+declare Tweety : iota.
+declare Bird : iota->bool.
+declare Bird_list : iota->bool.
+declare d__H_Bird_list_List_tweety_clumsy : bool.
+declare d__bird_clumsy : (Bird[Clumsy]).
+declare d__bird_tweety : (Bird[Tweety]).
+declare d__f_H_Bird_list_List_tweety_clumsy_Bird_list_List_tweety_clumsy : (d__H_Bird_list_List_tweety_clumsy -> Bird_list[List_tweety_clumsy]).
+deny d__h_H_Bird_list_List_tweety_clumsy_Bird_Clumsy : (d__H_Bird_list_List_tweety_clumsy-Bird[Clumsy]).
+deny d__h_H_Bird_list_List_tweety_clumsy_Bird_Tweety : (d__H_Bird_list_List_tweety_clumsy-Bird[Tweety]).
+declare d__a3 : (Bird[Clumsy]).
+antitheorem d__a4 : (d__H_Bird_list_List_tweety_clumsy).
+cut (d__H_Bird_list_List_tweety_clumsy-Bird[Tweety]) x7.
+elim.
+by default.
+next.
+axiom x7.
+moxia d__h_H_Bird_list_List_tweety_clumsy_Bird_Tweety.
+discard theorem.

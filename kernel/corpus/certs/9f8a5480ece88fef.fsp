@@ -1,0 +1,17 @@
+(* aida-certificate 0 *)
+(* id: 9f8a5480ece88fef *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: tests/minicourse/test_api_course.py::test_lesson4_check *)
+(* expected-term: ;:thesis:Flies.<?1||thesis> *)
+(* expected-site: 1 goal rhs Flies *)
+(* refused: step 1 `axiom nothing.`: nothing is neither in your hypothesis nor in your conclusion. *)
+lk.
+full.
+declare Bird, Penguin, Flies, Photo, Sings : bool.
+declare bird : (Bird).
+declare penguins_dont_fly : (Penguin -> Flies -> false).
+declare photos_show : (Photo -> Penguin -> false).
+theorem broken : (Flies).
+axiom nothing.
+discard theorem.

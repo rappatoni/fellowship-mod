@@ -1,0 +1,18 @@
+(* aida-certificate 0 *)
+(* id: 949d3becc1693762 *)
+(* outcome: rejected-term *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_registered_debate.py::TestRefusals::test_an_ill_typed_term_is_refused_and_leaves_nothing *)
+(* expected-term: ;:thesis:A.<?1||thesis> *)
+(* expected-site: 1 goal rhs A *)
+(* sent-term (register): μa:A.<d__b:B||a:A> *)
+(* sent-term-explicit: μa:A.<d__b:B|B|a:A> *)
+(* refused: step 1 `axiom d__b.`: This is not trivial. Work some more. *)
+lk.
+full.
+declare A : bool.
+declare B : bool.
+declare d__b : (B).
+theorem d__term : (A).
+axiom d__b.
+discard theorem.

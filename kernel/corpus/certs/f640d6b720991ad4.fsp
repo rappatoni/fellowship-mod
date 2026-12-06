@@ -1,0 +1,19 @@
+(* aida-certificate 0 *)
+(* id: f640d6b720991ad4 *)
+(* outcome: refused-step *)
+(* side: refutation; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_discourse_referents.py::test_a_counter_instance_reaches_the_closed_universal_whatever_the_order[!-binders on top] *)
+(* expected-term: ;:'thesis:forall x:Pub,Dr x->false.<thesis||!c*1.1?> *)
+(* expected-site: 1.1 goal lhs Dr !c->false *)
+(* refused: step 2 `next.`: There is only one goal, impossible to switch. *)
+lk.
+full.
+declare Pub : type.
+declare Dr : Pub -> bool.
+declare c : Pub.
+deny not_dc : (Dr [c] -> false).
+deny not_c : (Dr[c] -> false).
+antitheorem no : [!c:Pub] (forall x:Pub, Dr[x] -> false).
+elim [!c].
+next.
+discard theorem.

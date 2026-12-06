@@ -1,0 +1,29 @@
+(* aida-certificate 0 *)
+(* id: 040a3d9dd96ad993 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_adequacy.py::test_an_issue_in_under_the_witness_evaluates_to_a_value[discourse/donkey.fspy] *)
+(* expected-term: ;:'thesis:donkey ?v->false.<thesis||;:'alt1:donkey ?v->false.<;:b1:donkey ?v->false.<;:_:donkey ?v->false.<alt1||?1.1.1.2.1*_F_>||;:'_:donkey ?v->false.<alt1||b1>>||1.2?>> *)
+(* expected-site: 1.1.1.2.1 goal rhs donkey ?v *)
+(* expected-site: 1.2 goal lhs donkey ?v->false *)
+(* sent-term (typecheck): μ'alt1:~donkey ?v.<μb1:~donkey ?v.<μ_:~donkey ?v.<alt1:~donkey ?v||?2:donkey ?v*_F_>||μ'_:~donkey ?v.<alt1:~donkey ?v||b1:~donkey ?v>>||1:~donkey ?v?> *)
+(* sent-term-explicit: μ'alt1:~donkey ?v.<μb1:~donkey ?v.<μ_:~donkey ?v.<alt1:~donkey ?v|~donkey ?v|?2:donkey ?v*_F_>|~donkey ?v|μ'_:~donkey ?v.<alt1:~donkey ?v|~donkey ?v|b1:~donkey ?v>>|~donkey ?v|1:~donkey ?v?> *)
+lk.
+full.
+declare iota : type.
+declare farmer, donkey : iota -> bool.
+declare has, beat, kick, bite : iota -> iota -> bool.
+declare a_farmer_has_a_donkey: (exists x:iota, exists y:iota, farmer[x]-donkey[y] -> false-has[x][y] -> false).
+deny no_farmer_bites_a_donkey : (exists x:iota, exists y:iota, farmer[x]-donkey[y] -> false-bite[x][y] -> false).
+antitheorem typecheck_issue_v_iota_donkey_v : [?u:iota, ?v:iota] (donkey[?v] -> false).
+cut (donkey[?v] -> false) alt1.
+cut (donkey[?v] -> false) b1.
+cut (donkey[?v] -> false) _.
+axiom alt1.
+elim.
+next.
+elim.
+cut (donkey[?v] -> false) _.
+axiom alt1.
+moxia b1.
+discard theorem.

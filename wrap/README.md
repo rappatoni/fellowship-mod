@@ -2,17 +2,28 @@
 
 Files
 - prover.py
-  - ProverWrapper, the session: one Fellowship process, spoken to over pipes
-    (pexpect; `ACDC_TRANSPORT=pty` for a terminal), its settings and a
+  - ProverWrapper, the session: its backend (below), its settings and a
     re-entrant lock every send holds. It holds one document at a time
     (`doc`) and `new_document()` replaces it.
-  - send_command(), machine payload parsing; the logic toggles, valid at the
-    head of a document only.
-  - Exceptions: ProverError, MachinePayloadError.
-  - Env: ACDC_TIMEOUT (seconds per command before a warning, default 5), ACDC_GRACE (seconds more, default 300); FSP_MACHINE=1
-    enables machine mode; FSP_ECHO_NOTES toggles note logging;
-    ACDC_NO_RENDER=1 stops `graph ... show` and `tree` writing image/DOT files
-    (ACDC_NO_OPEN=1 only stops the viewer).
+  - send_command(): the derived connectives elaborated, the reply's
+    warnings, notes and refusals applied, the declarations taken over; the
+    logic toggles, valid at the head of a document only.
+  - Exceptions: ProverError, MachinePayloadError (defined in backends/base.py).
+  - Env: FSP_ECHO_NOTES toggles note logging; ACDC_NO_RENDER=1 stops
+    `graph ... show` writing image/DOT files (ACDC_NO_OPEN=1 only stops the
+    viewer).
+- backends/
+  - What executes the session's commands (kernel/PLAN.md, 4.4).
+    fellowship.py: FellowshipBackend, one Fellowship process spoken to over
+    pipes (pexpect; `ACDC_TRANSPORT=pty` for a terminal), and the reader of
+    its machine payloads. Env: ACDC_TIMEOUT (seconds per command before a
+    warning, default 5), ACDC_GRACE (seconds more, default 300);
+    FSP_MACHINE=1 enables machine mode.
+  - record.py: the golden-corpus recorder of the kernel rewrite. With
+    ACDC_RECORD=DIR every backend writes each proof attempt (environment,
+    statement, every command with its state, how it ended) and each refused
+    top-level command to DIR/raw/; `make kernel-corpus` builds the corpus
+    from them (kernel/tools/).
 - sexp_parser.py
   - The S-expression reader for Fellowship's machine payloads.
 - document.py

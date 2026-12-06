@@ -1,0 +1,14 @@
+(* aida-certificate 0 *)
+(* id: 3f31785a38351057 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/discourse/pair_under_binder.fspy *)
+(* expected-term: ;:thesis:rich ?a.<!1||thesis> *)
+(* expected-site: 1 delegation rhs rich ?a *)
+lk.
+full.
+declare iota : type.
+declare rich : iota -> bool.
+theorem foo : (rich[?a]).
+by default.
+discard theorem.

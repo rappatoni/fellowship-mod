@@ -1,0 +1,21 @@
+(* aida-certificate 0 *)
+(* id: f7f644ff02c62a35 *)
+(* outcome: refused-step *)
+(* side: refutation; logic: lk; fragment: first-order *)
+(* first recorded by: eval/literature3/fo_seq.fspy *)
+(* expected-term: ;:'thesis:forall x:D,P x.<thesis||a*1.1?> *)
+(* expected-site: 1.1 goal lhs P a *)
+(* refused: step 2 `next.`: There is only one goal, impossible to switch. *)
+lk.
+full.
+declare D : type.
+declare a, b : D.
+declare P : D -> bool.
+declare S1, S2, S3 : bool.
+declare src_all : (S1 -> (forall x:D, P [x])).
+declare src_npa : (S2 -> P [a] -> false).
+declare src_pb : (S3 -> P [b]).
+antitheorem not_all : (forall x:D, P[x]).
+elim [a].
+next.
+discard theorem.

@@ -1,0 +1,15 @@
+(* aida-certificate 0 *)
+(* id: b091ce5b3c0343d5 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_discourse_referents.py::test_a_bang_parameter_is_never_instantiated_and_is_scoped_to_its_argument *)
+(* expected-term: ;:thesis:farmer pedro.<!1||thesis> *)
+(* expected-site: 1 delegation rhs farmer pedro *)
+lk.
+full.
+declare iota : type.
+declare pedro : iota.
+declare farmer : iota -> bool.
+theorem fp : (farmer[pedro]).
+by default.
+discard theorem.

@@ -1,0 +1,27 @@
+(* aida-certificate 0 *)
+(* id: fbd7f66a658213be *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_unfold_exposure.py::test_every_unfolded_term_is_closed[first_order/generalisation.fspy] *)
+(* expected-term: ;:thesis:Pr d->false.<;:alt1:Pr d->false.<?1.1||;:'b1:Pr d->false.<;:_:Pr d->false.<b1||alt1>||;:'_:Pr d->false.<not_pd||alt1>>>||thesis> *)
+(* expected-site: 1.1 goal rhs Pr d->false *)
+(* sent-term (typecheck): μalt1:Pr d->false.<?1:Pr d->false||μ'b1:Pr d->false.<μ_:Pr d->false.<b1:Pr d->false||alt1:Pr d->false>||μ'_:Pr d->false.<not_pd:Pr d->false||alt1:Pr d->false>>> *)
+(* sent-term-explicit: μalt1:Pr d->false.<?1:Pr d->false|Pr d->false|μ'b1:Pr d->false.<μ_:Pr d->false.<b1:Pr d->false|Pr d->false|alt1:Pr d->false>|Pr d->false|μ'_:Pr d->false.<not_pd:Pr d->false|Pr d->false|alt1:Pr d->false>>> *)
+lk.
+full.
+declare D : type.
+declare c, d : D.
+declare Pr : D -> bool.
+declare not_pd : (Pr [d] -> false).
+deny refuted : (forall x:D, Pr[x]).
+theorem typecheck_issue_Pr_d_false_1 : (Pr[d] -> false).
+cut (Pr[d] -> false) alt1.
+next.
+cut (Pr[d] -> false) b1.
+cut (Pr[d] -> false) _.
+axiom b1.
+moxia alt1.
+cut (Pr[d] -> false) _.
+axiom not_pd.
+moxia alt1.
+discard theorem.

@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: 1b21a8fa6e0d82df *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_debate_graph_integration.py::test_context_side_support_debate_compiles *)
+(* expected-term: ;:'thesis:P.<thesis||1?> *)
+(* expected-site: 1 goal lhs P *)
+(* sent-term (typecheck): μ'x2:P.<x2:P||1:P?> *)
+(* sent-term-explicit: μ'x2:P.<x2:P|P|1:P?> *)
+lk.
+full.
+declare P,Q,R:bool.
+declare pRule : (Q->P).
+declare qRule : ((R->false)->Q).
+antitheorem typecheck_dctx : (P).
+discard theorem.

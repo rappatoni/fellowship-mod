@@ -1,0 +1,17 @@
+(* aida-certificate 0 *)
+(* id: 22b8112e7fcdb4e3 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_syntax.py::test_a_refused_live_step_carries_fellowships_reply *)
+(* expected-term: ;:thesis:A->B.<?1||thesis> *)
+(* expected-site: 1 goal rhs A->B *)
+(* refused: step 1 `axiom nonsense.`: nonsense is neither in your hypothesis nor in your conclusion. *)
+(* refused: step 2 `frobnicate.`: Line 1, character 0: Parse error: syntactical analysis. *)
+lk.
+full.
+declare A, B : bool.
+theorem a : (A -> B).
+axiom nonsense.
+frobnicate.
+discard all.
+discard theorem.

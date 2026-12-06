@@ -1,0 +1,18 @@
+(* aida-certificate 0 *)
+(* id: c7f889a4da39b9e0 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: eval/literature4/lif_a4_open.fspy *)
+(* expected-term: ;:thesis:forall x:Block,Ab x->false.<!1||thesis> *)
+(* expected-site: 1 delegation rhs forall x:Block,Ab x->false *)
+lk.
+full.
+declare Block : type.
+declare a, b : Block.
+declare Heavy, OnTable, Ab : Block -> bool.
+declare heavy_a : (Heavy [a]).
+declare rule : (forall x:Block, Heavy [x] -> (Ab [x] -> false) -> OnTable [x]).
+deny not_on_a : (OnTable [a]).
+theorem normal : (forall x:Block, Ab[x] -> false).
+by default.
+discard theorem.

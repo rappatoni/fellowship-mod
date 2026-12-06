@@ -1,0 +1,17 @@
+(* aida-certificate 0 *)
+(* id: c999646601556521 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/discourse/pair_under_binder.fspy *)
+(* expected-term: ;:thesis:forall x:iota,exists y:iota,rich y.<\x:iota.(?w,?1.1.1)||thesis> *)
+(* expected-site: 1.1.1 goal rhs rich ?w *)
+(* refused: step 3 `next.`: There is only one goal, impossible to switch. *)
+lk.
+full.
+declare iota : type.
+declare rich : iota -> bool.
+theorem r : [?w:iota] (forall x:iota, exists y:iota, rich[y]).
+elim x.
+elim [?w].
+next.
+discard theorem.

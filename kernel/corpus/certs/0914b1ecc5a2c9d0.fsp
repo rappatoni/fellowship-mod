@@ -1,0 +1,17 @@
+(* aida-certificate 0 *)
+(* id: 0914b1ecc5a2c9d0 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_unfold_exposure.py::TestALemmaStaysInItsScope::test_the_term_is_closed_replays_and_agrees_with_the_label[exposure/lemma_scope_io.fspy-claim] *)
+(* expected-term: ;:thesis:A.<?1||thesis> *)
+(* expected-site: 1 goal rhs A *)
+(* sent-term (typecheck): μx2:A.<?1:A||x2:A> *)
+(* sent-term-explicit: μx2:A.<?1:A|A|x2:A> *)
+lk.
+full.
+declare A, B, Ox : bool.
+declare input : ((A -> false) -> B).
+declare n_a : (A -> Ox).
+declare n_b : (B -> Ox).
+theorem typecheck_scope : (A).
+discard theorem.

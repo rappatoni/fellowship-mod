@@ -1,0 +1,22 @@
+(* aida-certificate 0 *)
+(* id: ee6d5207104eaece *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: eval/tweety/asp/krue2008_ex1_union.fspy *)
+(* expected-term: ;:thesis:A.<;:th:A.<r2_rule||?1.2.1*th>||thesis> *)
+(* expected-site: 1.2.1 goal rhs B *)
+lk.
+full.
+declare A, B : bool.
+declare r0_rule : (B).
+declare r1_rule : (A -> false).
+declare r2_rule : (B -> A).
+declare r0 : (B).
+deny r1 : (A).
+theorem r2 : (A).
+cut (B -> A) th.
+axiom r2_rule.
+elim.
+next.
+axiom th.
+discard theorem.

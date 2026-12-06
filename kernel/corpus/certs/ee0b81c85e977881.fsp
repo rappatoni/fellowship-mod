@@ -1,0 +1,26 @@
+(* aida-certificate 0 *)
+(* id: ee0b81c85e977881 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: propositional *)
+(* first recorded by: eval/literature2/dl_ambiguity.fspy *)
+(* expected-term: ;:'thesis:HasGun.<thesis||;:'r:HasGun.<!1.1||?1.2.1*r*_F_>> *)
+(* expected-site: 1.1 delegation rhs Pacifist->HasGun->false *)
+(* expected-site: 1.2.1 goal rhs Pacifist *)
+lk.
+full.
+declare Quaker, Republican, Chicago, Pacifist, HasGun : bool.
+declare quaker : (Quaker).
+declare republican : (Republican).
+declare chicago : (Chicago).
+antitheorem r3 : (HasGun).
+cut (Pacifist -> HasGun -> false) r.
+by default.
+next.
+elim.
+next.
+elim.
+next.
+elim.
+prev.
+axiom.
+discard theorem.

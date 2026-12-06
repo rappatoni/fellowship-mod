@@ -1,0 +1,15 @@
+(* aida-certificate 0 *)
+(* id: 145fb1b2f8df90b2 *)
+(* outcome: proved *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_discourse_referents.py::test_a_choice_under_an_existential_binder_completes_the_argument *)
+(* expected-term: ;:thesis:exists x:iota,true.<(pedro,_T_)||thesis> *)
+lk.
+full.
+declare iota : type.
+declare pedro : iota.
+declare farmer : iota -> bool.
+theorem inh : (exists x:iota, true).
+elim [pedro].
+elim.
+qed.

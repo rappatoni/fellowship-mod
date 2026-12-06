@@ -1,0 +1,12 @@
+(* aida-certificate 0 *)
+(* id: 7dabb561943e5de2 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: tests/thetaexpander_bureaucratic_cases.fspy *)
+(* expected-term: ;:thesis:P.<?1||thesis> *)
+(* expected-site: 1 goal rhs P *)
+lk.
+full.
+declare P,Q:bool.
+theorem supporter : (P).
+discard theorem.

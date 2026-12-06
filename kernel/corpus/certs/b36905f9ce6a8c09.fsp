@@ -1,0 +1,13 @@
+(* aida-certificate 0 *)
+(* id: b36905f9ce6a8c09 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_debate_context.py::test_an_open_debate_hears_the_document_in_its_order *)
+(* expected-term: ;:'thesis:B.<thesis||1!> *)
+(* expected-site: 1 delegation lhs B *)
+lk.
+full.
+declare B:bool.
+antitheorem attacker : (B).
+by default.
+discard theorem.

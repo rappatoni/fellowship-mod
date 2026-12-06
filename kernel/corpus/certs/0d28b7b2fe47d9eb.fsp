@@ -1,0 +1,20 @@
+(* aida-certificate 0 *)
+(* id: 0d28b7b2fe47d9eb *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_duality.py::test_the_dual_of_a_first_order_proof_is_a_refutation_of_the_dual[(forall x:S, P x) -> P c-\u03bbh:(forall x:S,P x).\u03bca:P c.<h:(forall x:S,P x)||c*a:P c>] *)
+(* expected-term: ;:'thesis:P c-(exists x:S,P x).<thesis||\h:exists x:S,P x.;:'a:P c.<(c,a)||h>> *)
+(* sent-term (typecheck): μ'thesis:P c-(exists x:S,P x).<thesis:P c-(exists x:S,P x)||λh:exists x:S,P x.μ'a:P c.<(c,a:P c)||h:exists x:S,P x>> *)
+(* sent-term-explicit: μ'thesis:P c-(exists x:S,P x).<thesis:P c-(exists x:S,P x)|P c-(exists x:S,P x)|λh:exists x:S,P x.μ'a:P c.<(c,a:P c)|exists x:S,P x|h:exists x:S,P x>> *)
+lk.
+full.
+declare S : type.
+declare c : S.
+declare P, Q : S -> bool.
+antitheorem typecheck_dual : (P[c]-(exists x:S, P[x])).
+elim h.
+cut (exists x:S, P[x]) a.
+elim [c].
+axiom a.
+moxia h.
+discard theorem.

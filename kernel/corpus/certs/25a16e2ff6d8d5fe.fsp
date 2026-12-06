@@ -1,0 +1,23 @@
+(* aida-certificate 0 *)
+(* id: 25a16e2ff6d8d5fe *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: tests/tableaux/s_axiom.fspy *)
+(* expected-term: ;:thesis:C.<;:alt12:C.<?1.1||;:'b12:C.<;:_:C.<b12||alt12>||;:'_:C.<b12||alt12>>>||thesis> *)
+(* expected-site: 1.1 goal rhs C *)
+(* sent-term (typecheck): μalt12:C.<?1:C||μ'b12:C.<μ_:C.<b12:C||alt12:C>||μ'_:C.<b12:C||alt12:C>>> *)
+(* sent-term-explicit: μalt12:C.<?1:C|C|μ'b12:C.<μ_:C.<b12:C|C|alt12:C>|C|μ'_:C.<b12:C|C|alt12:C>>> *)
+lk.
+full.
+declare A,B,C:bool.
+theorem typecheck_s1_9 : (C).
+cut (C) alt12.
+next.
+cut (C) b12.
+cut (C) _.
+axiom b12.
+moxia alt12.
+cut (C) _.
+axiom b12.
+moxia alt12.
+discard theorem.

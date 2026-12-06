@@ -1,0 +1,19 @@
+(* aida-certificate 0 *)
+(* id: 52adae4fcaacbe4a *)
+(* outcome: accepted *)
+(* side: refutation; logic: lj; fragment: propositional *)
+(* first recorded by: tests/test_discipline.py::test_a_contraction_refutation_is_refused *)
+(* expected-term: ;:'thesis:A.<thesis||;:'h:A.<rr||h*h*1.2.2.2?>> *)
+(* expected-site: 1.2.2.2 goal lhs false *)
+lj.
+full.
+declare A:bool.
+declare rr: (A -> A -> false).
+antitheorem twice : (A).
+cut (A -> A -> false) h.
+axiom rr.
+elim.
+axiom.
+elim.
+axiom.
+discard theorem.

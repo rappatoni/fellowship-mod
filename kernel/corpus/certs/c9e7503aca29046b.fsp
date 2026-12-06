@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: c9e7503aca29046b *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_discourse_referents.py::test_an_open_choice_is_no_individual_for_another_argument *)
+(* expected-term: ;:thesis:exists x:Pub,Q x.<(c,?1.1)||thesis> *)
+(* expected-site: 1.1 goal rhs Q c *)
+lk.
+full.
+declare Pub : type.
+declare Q : Pub -> bool.
+declare Other : type.
+declare c : Pub.
+theorem v : [?o:Other] (exists x:Pub, Q[x]).
+elim [c].
+discard theorem.

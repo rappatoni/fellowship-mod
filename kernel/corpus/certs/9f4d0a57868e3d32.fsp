@@ -1,0 +1,22 @@
+(* aida-certificate 0 *)
+(* id: 9f4d0a57868e3d32 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_neg_elim_shortcut.py::test_each_shape_replays_through_fellowship[\u03bcalt:Q->false.<\u03bbh:Q.\u03bca:false.<h:Q||1:Q?>||\u03bc'b:Q->false.<b:Q->false||alt:Q->false>>] *)
+(* expected-term: ;:thesis:Q->false.<;:alt:Q->false.<\h:Q.;:a:false.<h||1.1.1.2?>||;:'b:Q->false.<b||alt>>||thesis> *)
+(* expected-site: 1.1.1.2 goal lhs Q *)
+(* sent-term (typecheck): μalt:Q->false.<λh:Q.μa:false.<h:Q||1:Q?>||μ'b:Q->false.<b:Q->false||alt:Q->false>> *)
+(* sent-term-explicit: μalt:Q->false.<λh:Q.μa:false.<h:Q|Q|1:Q?>|Q->false|μ'b:Q->false.<b:Q->false|Q->false|alt:Q->false>> *)
+lk.
+full.
+declare Q : bool.
+theorem typecheck_shortcut : (Q -> false).
+cut (Q -> false) alt.
+elim h.
+cut (Q) a.
+axiom h.
+next.
+cut (Q -> false) b.
+axiom b.
+moxia alt.
+discard theorem.

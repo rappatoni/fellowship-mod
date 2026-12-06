@@ -1,0 +1,20 @@
+(* aida-certificate 0 *)
+(* id: 0c6be095f0f4e6c8 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_first_order.py::test_every_value_replays_through_fellowship[witness-targets1] *)
+(* expected-term: ;:thesis:exists x:D,Pr x.<(c,pr_c)||thesis> *)
+(* sent-term (typecheck): μexp:exists x:D,Pr x.<(c,pr_c:Pr c)||exp:exists x:D,Pr x> *)
+(* sent-term-explicit: μexp:exists x:D,Pr x.<(c,pr_c:Pr c)|exists x:D,Pr x|exp:exists x:D,Pr x> *)
+lk.
+full.
+declare D : type.
+declare c : D.
+declare Pr, Q : D -> bool.
+declare pr_c : (Pr [c]).
+declare pq : (forall x:D, Pr [x] -> Q [x]).
+declare exp : (exists x:D, Pr[x]).
+theorem typecheck_nf_exp : (exists x:D, Pr[x]).
+elim [c].
+axiom pr_c.
+discard theorem.

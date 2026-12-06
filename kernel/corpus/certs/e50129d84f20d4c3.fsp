@@ -1,0 +1,14 @@
+(* aida-certificate 0 *)
+(* id: e50129d84f20d4c3 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: propositional *)
+(* first recorded by: eval/literature/t_subtraction.fspy *)
+(* expected-term: ;:'thesis:A-B.<thesis||\h:B.1.1?> *)
+(* expected-site: 1.1 goal lhs A *)
+lk.
+full.
+declare A, B : bool.
+deny c1 : (A-A).
+antitheorem c2 : (A-B).
+elim h.
+discard theorem.

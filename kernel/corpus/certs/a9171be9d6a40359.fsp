@@ -1,0 +1,25 @@
+(* aida-certificate 0 *)
+(* id: a9171be9d6a40359 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_adequacy.py::test_an_issue_in_under_the_witness_evaluates_to_a_value[discourse/beat_lattice.fspy] *)
+(* expected-term: ;:'thesis:beat conrad conrad.<thesis||;:'alt1:beat conrad conrad.<;:b1:beat conrad conrad.<;:_:beat conrad conrad.<alt1||b1>||;:'_:beat conrad conrad.<alt1||b1>>||1.2!>> *)
+(* expected-site: 1.2 delegation lhs beat conrad conrad *)
+(* sent-term (typecheck): μ'alt1:beat conrad conrad.<μb1:beat conrad conrad.<μ_:beat conrad conrad.<alt1:beat conrad conrad||b1:beat conrad conrad>||μ'_:beat conrad conrad.<alt1:beat conrad conrad||b1:beat conrad conrad>>||1:beat conrad conrad!> *)
+(* sent-term-explicit: μ'alt1:beat conrad conrad.<μb1:beat conrad conrad.<μ_:beat conrad conrad.<alt1:beat conrad conrad|beat conrad conrad|b1:beat conrad conrad>|beat conrad conrad|μ'_:beat conrad conrad.<alt1:beat conrad conrad|beat conrad conrad|b1:beat conrad conrad>>|beat conrad conrad|1:beat conrad conrad!> *)
+lk.
+full.
+declare iota : type.
+declare conrad, peter, pedro : iota.
+declare beat : iota -> iota -> bool.
+antitheorem typecheck_issue_beat_conrad_conrad_1 : (beat[conrad][conrad]).
+cut (beat[conrad][conrad]) alt1.
+cut (beat[conrad][conrad]) b1.
+cut (beat[conrad][conrad]) _.
+axiom alt1.
+moxia b1.
+cut (beat[conrad][conrad]) _.
+axiom alt1.
+moxia b1.
+by default.
+discard theorem.

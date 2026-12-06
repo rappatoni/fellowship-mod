@@ -1,0 +1,22 @@
+(* aida-certificate 0 *)
+(* id: 68dee72d9b354eaa *)
+(* outcome: proved *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_import_debate.py::TestImport::test_from_json_relative_to_the_script *)
+(* expected-term: ;:thesis:C.<s__c||thesis> *)
+(* sent-term (register): μalpha2:C.<s__c:C||alpha2:C> *)
+(* sent-term-explicit: μalpha2:C.<s__c:C|C|alpha2:C> *)
+lk.
+full.
+declare A : bool.
+declare B : bool.
+declare C : bool.
+declare s__H_A : bool.
+declare s__b : (B).
+declare s__c : (C).
+declare s__f_H_A_A : (s__H_A -> A).
+deny s__h_H_A_B : (s__H_A-B).
+deny s__h_H_A_C : (s__H_A-C).
+theorem s__a3 : (C).
+axiom s__c.
+qed.

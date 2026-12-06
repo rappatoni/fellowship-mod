@@ -93,15 +93,20 @@ From the repository root:
 
 ```bash
 make install
-make -C wrap/fellowship
 ```
 
 This creates a local virtual environment in `.venv/`, installs the Python
-package in editable mode, and builds the native prover binary at:
+package in editable mode, and builds the prover binary (`make -C
+wrap/fellowship` builds it alone) at:
 
 ```text
 wrap/fellowship/fsp
 ```
+
+The build is native code (`ocamlopt`) wherever a native compiler is found;
+without one it falls back to OCaml bytecode, with a message, which runs
+several times slower (bench/perf-2026-11/REPORT.org). `head -c 2
+wrap/fellowship/fsp` prints `#!` for a bytecode build.
 
 You can then run:
 

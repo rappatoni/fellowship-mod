@@ -1,0 +1,17 @@
+(* aida-certificate 0 *)
+(* id: da56a25f5797a3d0 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_discourse_referents.py::test_fellowship_holds_a_referent_in_the_goal_environment_and_refuses_qed *)
+(* expected-term: ;:thesis:Dr ?x->Dr ?x.<\p:Dr ?x.p||thesis> *)
+(* refused: step 3 `qed.`: This proof is about the discourse referent ?x, a pseudo-constant: it cannot be registered. Discard it (discard theorem). *)
+lk.
+full.
+declare Pub : type.
+declare c : Pub.
+declare Dr : Pub -> bool.
+theorem t : (Dr [?x] -> Dr [?x]).
+elim p.
+axiom p.
+qed.
+discard theorem.

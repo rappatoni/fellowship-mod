@@ -1,0 +1,18 @@
+(* aida-certificate 0 *)
+(* id: 80beefe02fb0168c *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_share.py::TestTypeCheckPerDefinition::test_both_checks_agree_on_fixtures[tests/exposure/curried_cell.fspy] *)
+(* expected-term: ;:'thesis:B->C.<thesis||1!> *)
+(* expected-site: 1 delegation lhs B->C *)
+(* sent-term (typecheck): μ'x2:B->C.<x2:B->C||1:B->C!> *)
+(* sent-term-explicit: μ'x2:B->C.<x2:B->C|B->C|1:B->C!> *)
+lk.
+full.
+declare A,B,C:bool.
+declare abc : (A->(B->C)).
+declare axA : (A).
+declare aArg : (A).
+antitheorem typecheck_x : (B -> C).
+by default.
+discard theorem.

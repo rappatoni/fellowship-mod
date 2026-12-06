@@ -19,11 +19,11 @@ class _SpawnFakeChild:
 
 def test_prover_wrapper_disables_pexpect_send_delay_after_initial_prompt(monkeypatch):
     child = _SpawnFakeChild()
-    monkeypatch.setattr("wrap.prover._spawn", lambda *args, **kwargs: child)
+    monkeypatch.setattr("wrap.backends.fellowship._spawn", lambda *args, **kwargs: child)
 
     ProverWrapper("fsp")
 
-    from wrap.prover import REPLY_END
+    from wrap.backends.fellowship import REPLY_END
     assert child.expected == [REPLY_END]
     assert child.delaybeforesend is None
 
@@ -132,14 +132,18 @@ def _machine_output(messages: str = "(errors) (warnings) (notes)") -> str:
 
 
 def test_send_commands_surfaces_intermediate_errors():
+    from wrap.backends.fellowship import FellowshipBackend
     wrapper = object.__new__(ProverWrapper)
     wrapper.lock = threading.RLock()
-    wrapper.prover = _PromptFakeChild([
+    backend = object.__new__(FellowshipBackend)
+    backend.process = _PromptFakeChild([
         _machine_output(),
         _machine_output('(errors "boom") (warnings) (notes)'),
         _machine_output(),
     ])
-    wrapper._sexp = SexpParser()
+    backend._sexp = SexpParser()
+    backend.recorder = None
+    wrapper.backend = backend
     wrapper.echo_notes = False
     wrapper.doc = Document()
     wrapper.lock = threading.RLock()

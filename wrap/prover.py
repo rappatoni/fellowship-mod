@@ -1,9 +1,12 @@
 import os, re, logging, threading, warnings
 from typing import Any, List, Tuple, Optional, Dict
-import pexpect
-from pexpect.exceptions import EOF as PexpectEOF, TIMEOUT as PexpectTIMEOUT
-from .sexp_parser import SexpParser
 from core.ac.signature import Declaration
+# The process, its transport and its payloads are the backend's
+# (wrap/backends/fellowship.py); the names below stay importable from here.
+from wrap.backends.base import MachinePayloadError, ProverError
+from wrap.backends.fellowship import (  # noqa: F401  (REPLY_END, human_reply: re-exported)
+    MACHINE_BLOCK_RE, REPLY_END, FellowshipBackend, IncompleteReply, human_reply,
+)
 from wrap.document import Document
 from wrap.prefix import SEPARATOR, prefix
 from core.dc.debate_graph import (
@@ -16,18 +19,6 @@ from core.ac.derived import elaborate_command, has_derived, written_propositions
 from core.ac.prop import Prop, PropError
 
 logger = logging.getLogger('fsp.wrapper')
-
-class ProverError(Exception):
-    """A refusal.  ``ui`` is Fellowship's human-facing reply, without the
-    machine block, when Fellowship gave one ("" otherwise)."""
-
-    def __init__(self, *args, ui: str = ""):
-        super().__init__(*args)
-        self.ui = ui
-
-class MachinePayloadError(ProverError):
-    pass
-
 
 class NameClash(ProverError):
     """A name is already taken in this document (tasks.org,
@@ -84,23 +75,6 @@ RESERVED_PREFIXES = ("typecheck_", SYNTHETIC_PREFIX, ANON_PREFIX)
 #: statement's enthymeme becomes its witness.  Anything else is a clash.
 _REFINABLE = {"recording", "statement"}
 
-MACHINE_BLOCK_RE = re.compile(r";;BEGIN_ML_DATA;;(.*?);;END_ML_DATA;;", re.S)
-
-
-def human_reply(output: str) -> str:
-    """Fellowship's reply as a person reads it: the machine block and any
-    stray prompt left out."""
-    text = MACHINE_BLOCK_RE.sub("", output).strip()
-    while text.startswith("fsp <"):
-        text = text[len("fsp <"):].lstrip()
-    return text
-
-#: The end of one reply in machine mode: the machine block's end, then the
-#: prompt.  Waiting for both, not for the prompt alone, keeps a stray prompt
-#: (seen once in a while on the first exchange over pipes) from shifting
-#: every later reply by one command.
-REPLY_END = re.compile(r";;END_ML_DATA;;\s*fsp <")
-
 #: Fellowship's logic toggles: valid only before a document's first
 #: instruction.
 LOGIC_TOGGLES = ("lk", "lj", "minimal", "full")
@@ -108,35 +82,23 @@ _LOGIC_REPLY = re.compile(r"Current logic:\s*(minimal\s+)?\s*(intuitionistic|cla
 _TOO_LATE = "Only the first instructions can be used to specify a logical setting"
 
 
-def _spawn(prover_cmd: str, env: dict):
-    """The Fellowship process.  Pipes by default: a pty limits a line to
-    1024 bytes in canonical mode (macOS), so a long command used to hang
-    until the timeout (aida-transport-limits).  ACDC_TRANSPORT=pty keeps the
-    old pty; ACDC_TIMEOUT (seconds, default 5) is how long one command may
-    take before AIDA warns and waits ACDC_GRACE more (ProverWrapper._await_reply)."""
-    timeout = float(os.getenv("ACDC_TIMEOUT", "5"))
-    if os.getenv("ACDC_TRANSPORT", "pipe").lower() == "pty":
-        return pexpect.spawn(prover_cmd, encoding='utf-8', timeout=timeout, env=env)
-    from pexpect.popen_spawn import PopenSpawn
-    return PopenSpawn(prover_cmd, encoding='utf-8', timeout=timeout, env=env)
-
-
 def _env_flag(name: str, default: str, true_values=("1", "true", "yes", "on")) -> bool:
     return os.getenv(name, default).strip().lower() in true_values
 
 class ProverWrapper:
     """
-    The main class for the argumentation layer on top of the Fellowship prover. Includes utilities to execute an instance of the fellowship prover (self.prover, self.prover.expect), send commands to it and receive and process its output (send_command, self._sexp). Maintains a state in the form of Dicts of registered constant declarations and arguments (self.declarations, self.arguments) and parsed prover ouput (self.last_state).
+    The session: the argumentation layer on top of the prover.  Its backend
+    (wrap/backends/, ``self.backend``) executes the prover's commands; the
+    session sends them (send_command), applies what a reply means, and holds
+    the document - declarations, arguments, debates (self.doc) - and the
+    parsed last reply (self.last_state).
 
 TODO: Unified exception handling and logging.
 TODO: Consistent use of type annotations.
 TODO: Mechanism to declare a scenario of default assumptions.
     """
-    #: Why the process was given up, once a command got no reply even after
-    #: the grace period; every later send refuses with it, so that no call
-    #: reads a reply meant for an earlier command (aida-prover-timeout-desync).
-    lost: Optional[str] = None
-    def __init__(self, prover_cmd, env: Optional[dict] = None, log_level: Optional[int] = None):
+    def __init__(self, prover_cmd, env: Optional[dict] = None, log_level: Optional[int] = None,
+                 backend: Any = None):
         if log_level is not None:
             logger.setLevel(log_level)
 
@@ -146,19 +108,9 @@ TODO: Mechanism to declare a scenario of default assumptions.
         #: the same way (``spawn_child``).
         self.prover_cmd, self.env = prover_cmd, env_used
 
-        self.prover = _spawn(prover_cmd, env_used)
-        # Start-up is not a command: a slow start is waited out (ACDC_GRACE).
-        try:
-            self.prover.expect(REPLY_END)
-        except PexpectTIMEOUT:
-            self.prover.expect(REPLY_END, timeout=float(os.getenv("ACDC_GRACE", "300")))
-        # Pexpect sleeps for 50 ms before every send by default.  Fellowship is
-        # already at a stable prompt here and does not perform password-style
-        # terminal echo negotiation, so that defensive delay only adds linear
-        # latency to proof replay.
-        self.prover.delaybeforesend = None
+        #: What executes the commands (wrap/backends/): the Fellowship process.
+        self.backend = backend if backend is not None else FellowshipBackend(prover_cmd, env_used)
         self.last_state: Any = None
-        self._sexp = SexpParser()
         #: One Fellowship process answers one command at a time.  Every send
         #: holds the lock; a compound operation (a replay, a new document, a
         #: service call) holds it around all its sends - it is re-entrant.
@@ -209,40 +161,15 @@ TODO: Mechanism to declare a scenario of default assumptions.
         #: fresh theory; ``new_document`` sets its logic (setup_prover).
         self.doc = Document()
 
-    def _await_reply(self, what: str) -> None:
-        """Wait for Fellowship's reply to ``what``.  A command that takes
-        longer than ACDC_TIMEOUT is waited for ACDC_GRACE seconds more
-        (default 300), with a warning: giving up earlier would leave the late
-        reply in the pipe, to be read as the answer to the next command.  If
-        it still does not answer, the process is killed and the session is
-        lost."""
-        if self.lost:
-            raise ProverError(self.lost)
-        try:
-            self.prover.expect(REPLY_END)
-            return
-        except PexpectTIMEOUT:
-            grace = float(os.getenv("ACDC_GRACE", "300"))
-            logger.warning("Fellowship has not answered %s within %s s (ACDC_TIMEOUT); "
-                           "waiting up to %s s more (ACDC_GRACE)", what, self.prover.timeout, grace)
-        try:
-            self.prover.expect(REPLY_END, timeout=grace)
-        except PexpectTIMEOUT as e:
-            self.lost = (f"the prover session is lost: Fellowship did not answer {what} within "
-                         f"ACDC_TIMEOUT + ACDC_GRACE seconds and was stopped; start a new session")
-            logger.error("%s", self.lost)
-            self._kill()
-            raise ProverError(self.lost) from e
+    @property
+    def prover(self):
+        """The Fellowship process the backend speaks to (pexpect)."""
+        return self.backend.process
 
-    def _kill(self) -> None:
-        proc = getattr(self.prover, "proc", None)
-        try:
-            if proc is not None:
-                proc.kill()
-            else:
-                self.prover.terminate(force=True)
-        except Exception:                               # already gone
-            pass
+    @property
+    def lost(self) -> Optional[str]:
+        """Why the backend gave its process up, or None (aida-prover-timeout-desync)."""
+        return self.backend.lost
 
     # -- the document --------------------------------------------------------
 
@@ -369,13 +296,6 @@ TODO: Mechanism to declare a scenario of default assumptions.
             state.pop("_ui", None)
         return state
 
-    def _reply(self) -> str:
-        """The text of the reply just read: what came before the match and
-        the matched machine-block end, without the prompt."""
-        after = getattr(self.prover, "after", None)
-        after = after if isinstance(after, str) else ""
-        return self.prover.before + after[: after.rfind("fsp <")] if after else self.prover.before
-
     def _elaborated(self, command: str) -> str:
         """``command`` as Fellowship receives it: with the derived
         connectives elaborated (core/ac/derived.py).  Fellowship never sees
@@ -407,41 +327,13 @@ TODO: Mechanism to declare a scenario of default assumptions.
 
     def _send(self, command: str, silent: int = 1, *, include_ui: bool = False, allow_incomplete: bool = False) -> Dict[str, Any]:
         command = self._elaborated(command)
-        stripped = command.strip()
-        logger.log(5, ">> %s", stripped)
-        if self.lost:
-            raise ProverError(self.lost)
         try:
-            # One write: Fellowship prints a prompt for each newline it reads,
-            # and a newline arriving apart from its command can put that prompt
-            # at the head of the reply.
-            self.prover.send(command + "\n")
-            if allow_incomplete:
-                self.prover.expect(REPLY_END)
-            else:
-                self._await_reply(f"command {stripped[:80]!r}")
-        except PexpectTIMEOUT as e:
-            if allow_incomplete:
-                # The prover may be waiting for a continuation line / trailing '.'
-                # and thus has not printed the prompt yet.
-                out = getattr(self.prover, "before", "")
-                state: Dict[str, Any] = {"_need_more_input": True}
-                if include_ui:
-                    state["_ui"] = MACHINE_BLOCK_RE.sub("", out).strip()
-                return state
-            logger.error("pexpect timeout on command %r: %s", command, e)
-            raise ProverError(f"Prover I/O timeout (possible incomplete command): {e}") from e
-        except PexpectEOF as e:
-            logger.error("pexpect EOF on command %r: %s", command, e)
-            self.lost = "the prover session is lost: the Fellowship process ended; start a new session"
-            raise ProverError(f"Prover I/O EOF: {e}") from e
-        except OSError as e:                     # BrokenPipeError: the process is gone
-            self.lost = "the prover session is lost: the Fellowship process ended; start a new session"
-            logger.error("%s (%s on command %r)", self.lost, type(e).__name__, command)
-            raise ProverError(self.lost) from e
-
-        output = self._reply()
-        logger.log(5, "<< %s", output)
+            output = self.backend.request(command, allow_incomplete=allow_incomplete)
+        except IncompleteReply as e:
+            state: Dict[str, Any] = {"_need_more_input": True}
+            if include_ui:
+                state["_ui"] = MACHINE_BLOCK_RE.sub("", e.text).strip()
+            return state
         return self._finalize_state_from_output(
             output,
             command_for_error=command,
@@ -470,29 +362,7 @@ TODO: Mechanism to declare a scenario of default assumptions.
 
     def _send_batch(self, cleaned: List[str], *, silent: int = 1, include_ui: bool = False) -> Dict[str, Any]:
         cleaned = [self._elaborated(c) for c in cleaned]
-        block = "\n".join(cleaned)
-        logger.log(5, ">> batch(%d)\n%s", len(cleaned), block)
-        outputs: List[str] = []
-        if self.lost:
-            raise ProverError(self.lost)
-        try:
-            self.prover.send(block + "\n")
-            for _cmd in cleaned:
-                self._await_reply(f"command {_cmd[:80]!r} of a batch")
-                outputs.append(self._reply())
-        except PexpectTIMEOUT as e:
-            logger.error("pexpect timeout on command batch %r: %s", cleaned, e)
-            raise ProverError(f"Prover I/O timeout during command batch: {e}") from e
-        except PexpectEOF as e:
-            logger.error("pexpect EOF on command batch %r: %s", cleaned, e)
-            self.lost = "the prover session is lost: the Fellowship process ended; start a new session"
-            raise ProverError(f"Prover I/O EOF during command batch: {e}") from e
-        except OSError as e:                     # BrokenPipeError: the process is gone
-            self.lost = "the prover session is lost: the Fellowship process ended; start a new session"
-            logger.error("%s (%s on a command batch)", self.lost, type(e).__name__)
-            raise ProverError(self.lost) from e
-
-        logger.log(5, "<< batch %s", "".join(outputs))
+        outputs = self.backend.request_batch(cleaned)
         state: Optional[Dict[str, Any]] = None
         for cmd, output in zip(cleaned, outputs):
             state = self._finalize_state_from_output(
@@ -544,34 +414,10 @@ TODO: Mechanism to declare a scenario of default assumptions.
         include_ui: bool = False,
         allow_incomplete: bool = False,
     ) -> Dict[str, Any]:
-        """Parse prover output and apply the standard state side effects."""
-        state = self._extract_machine_block(output)
-        if state is None:
-            if allow_incomplete:
-                # Some commands are dot-terminated. Fellowship may return to the prompt
-                # before emitting a machine block, waiting for further input (e.g. a lone '.')
-                # to complete the command.
-                state = {"_need_more_input": True}
-                if include_ui:
-                    state["_ui"] = MACHINE_BLOCK_RE.sub("", output).strip()
-            else:
-                logger.error("Machine block missing in prover output for command %r", command_for_error)
-                raise MachinePayloadError("Machine block missing in prover output.")
-
-        # If there's no machine block, only allow continuing when we can prove it's a no-op
-        # (currently: plaintext parse error detected) OR when the caller explicitly allows
-        # dot-terminated / multi-line commands.
-        if (not MACHINE_BLOCK_RE.search(output)) and not (state.get('_no_machine_block_ok') or allow_incomplete):
-            logger.error("No machine block and no safe no-op indicator for command %r", command_for_error)
-            raise MachinePayloadError("Machine block missing in prover output (possible desync).")
-
-        if include_ui:
-            # Keep prover UI text for interactive mode.
-            state['_ui'] = MACHINE_BLOCK_RE.sub('', output).strip()
-            # Also surface extracted plaintext parse errors explicitly so the CLI can show
-            # a crisp error even if Fellowship's surrounding UI text is noisy.
-            if state.get('_no_machine_block_ok') and state.get('errors'):
-                state['_plain_errors'] = list(state.get('errors') or [])
+        """Read one reply through the backend and apply the standard state
+        side effects: warnings, notes, a refusal raised, the declarations."""
+        state = self.backend.state_of(output, command_for_error=command_for_error,
+                                      include_ui=include_ui, allow_incomplete=allow_incomplete)
         # warnings/errors from machine payload
         for w in state.get('warnings', []):
             warnings.warn(w)
@@ -585,7 +431,7 @@ TODO: Mechanism to declare a scenario of default assumptions.
         if errs:
             # keep last_state for post-mortem, then raise
             self.last_state = state
-            raise ProverError("; ".join(errs), ui=human_reply(output))
+            raise ProverError("; ".join(errs), ui=self.backend.human_text(output))
 
         self.last_state = state
         self._update_declarations_from_state(state)
@@ -624,113 +470,6 @@ TODO: Mechanism to declare a scenario of default assumptions.
     #             results.add(nm.strip())
     #     return results
 
-    # ---------------- new machine helpers -----------------------------
-    def _extract_plain_errors(self, output: str) -> Optional[List[str]]:
-        # Capture “fsp < Line …, character …” + following “Parse error …”
-        pat_block = re.compile(
-            r'(?m)(?s)^\s*(?:fsp\s*<\s*)?Line\s+\d+,\s*character\s+\d+:[^\n]*\n\s*\.?\s*Parse error:[^\n]*'
-        )
-        hits = [m.group(0).strip() for m in pat_block.finditer(output)]
-        # Also capture any standalone “Parse error:” lines
-        pat_line = re.compile(r'(?mi)^\s*Parse error:[^\n]*$')
-        hits += [m.group(0).strip() for m in pat_line.finditer(output)]
-        return hits or None
-
-    def _extract_machine_block(self, output: str) -> Optional[Dict[str, Any]]:
-        # There can be multiple machine blocks in one prover turn; pick the last.
-        matches = list(MACHINE_BLOCK_RE.finditer(output))
-        state: Optional[Dict[str, Any]] = None
-        if matches:
-            payload = matches[-1].group(1).strip().encode('utf-8')
-            sexp = self._sexp.parse(payload)
-            state = self._from_machine_payload(sexp)
-        else:
-            state = {}
-
-        # Merge plaintext parse errors regardless of machine block presence.
-        # Important: if we have ONLY plaintext parse errors and no machine block,
-        # this is a safe no-op (Fellowship rejects the command before changing state).
-        errs = self._extract_plain_errors(output)
-        if errs:
-            state['errors'] = (state.get('errors', []) if state is not None else []) + errs
-            state.setdefault('_no_machine_block_ok', not matches)
-
-        # If truly nothing present, signal None
-        if not state:
-            return None
-        return state
-
-
-    def _from_machine_payload(self, sexp: Any) -> Dict[str, Any]:
-         """Maps the  S‑exp structure to a dict.
-         sexp: S-exp of the proof state.
-         
-         The raw S-exp is kept for debugging purtposes. Declarations and Goals are handled both for the case where is a single declaration/goal and for lists of declarations/goals.
-         
-         TODO: Pass on error messages from the prover.
-         TODO: Handle additional content of the S-exp as it becomes useful.
-
-         """
-         if not isinstance(sexp, list) or not sexp or sexp[0] != 'state':
-             raise ValueError(f"unexpected payload root: {sexp!r}")
-         out: Dict[str, Any] = {"raw": sexp}
-        
-        
-         for item in sexp[1:]:
-             if not isinstance(item, list) or not item:
-                 continue
-             key = item[0]
-             if key == 'decls':
-                entries = []
-                for entry in item[1:]:
-                    if isinstance(entry, list):
-                        entries.append(self._kv_list_to_dict(entry))
-                out['decls'] = entries
-             elif len(item) == 2 and isinstance(item[1], (str, list)):
-                 out[key] = item[1]
-                 continue
-             #variadic lists like: (decls <entry> <entry> ...)
-             
-             elif key == 'goals':
-                 goals = []
-                 for g in item[1:]:
-                     if isinstance(g, list) and g and g[0] == 'goal':
-                         goals.append(g)
-                     else:
-                         warnings.warn(f'Unable to convert goal list to dict')
-                 out['goals'] = goals
-             elif key == 'messages':
-                 errs, warns, notes = [], [], []
-                 for sub in item[1:]:
-                     if isinstance(sub, list) and sub:
-                         tag = sub[0]
-                         vals = []
-                         for v in sub[1:]:
-                             if isinstance(v, str):
-                                 vals.append(self._unquote(v))
-                         if tag == 'errors':
-                             errs = vals
-                         elif tag == 'warnings':
-                             warns = vals
-                         elif tag == 'notes':
-                             notes = vals
-                 out['errors'] = errs
-                 out['warnings'] = warns
-                 out['notes'] = notes
-             else:
-                 # keep raw for anything we don't special‑case yet
-                 out[key] = item[1:]
-                 
-         return out
-
-    def _kv_list_to_dict(self, node) -> Dict[str, Any]:
-        """Convert a list like [(k v) (k v) ...] into a dict {k: v}."""
-        out = {}
-        for el in node:
-            if isinstance(el, list) and len(el) == 2 and isinstance(el[0], str):
-                out[el[0]] = el[1]
-        return out
-    
     # ------------------------------------------------------------------
     #  Decls sync from machine payload
     # ------------------------------------------------------------------
@@ -1211,17 +950,4 @@ TODO: Mechanism to declare a scenario of default assumptions.
     def close(self) -> None:
         """Close the prover, and the debate sessions its document holds."""
         self._close_debate_sessions(self.doc)
-        try:
-            self.prover.send('quit.\n')
-        except OSError:                            # Fellowship has already gone
-            pass
-        finally:
-            close = getattr(self.prover, "close", None)
-            if close is not None:
-                close()
-            else:                                  # a pipe process
-                proc = self.prover.proc
-                try:
-                    proc.wait(timeout=2)
-                except Exception:
-                    proc.kill()
+        self.backend.close()

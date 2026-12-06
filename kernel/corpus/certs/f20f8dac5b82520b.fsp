@@ -1,0 +1,24 @@
+(* aida-certificate 0 *)
+(* id: f20f8dac5b82520b *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: eval/literature2/io_cases.fspy *)
+(* expected-term: ;:thesis:A->false.<\h:A.;:k:false.<;:y:Ox.<n_a||h*y>||1.1.2?>||thesis> *)
+(* expected-site: 1.1.2 goal lhs Ox *)
+(* refused: step 8 `next.`: There is only one goal, impossible to switch. *)
+lk.
+full.
+declare A, B, Ox : bool.
+declare input : ((A -> false) -> B).
+declare n_a : (A -> Ox).
+declare n_b : (B -> Ox).
+theorem not_a : (A -> false).
+elim h.
+cut (Ox) k.
+cut (A -> Ox) y.
+axiom n_a.
+elim.
+axiom h.
+axiom y.
+next.
+discard theorem.

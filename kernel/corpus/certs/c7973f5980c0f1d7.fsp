@@ -1,0 +1,19 @@
+(* aida-certificate 0 *)
+(* id: c7973f5980c0f1d7 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_first_order.py::test_every_debate_replays_and_is_closed[birds_fly-expanded] *)
+(* expected-term: ;:thesis:forall x:Animal,Bird x->Wings x.<!1||thesis> *)
+(* expected-site: 1 delegation rhs forall x:Animal,Bird x->Wings x *)
+(* sent-term (typecheck): μx2:forall x:Animal,Bird x->Wings x.<!1:forall x:Animal,Bird x->Wings x||x2:forall x:Animal,Bird x->Wings x> *)
+(* sent-term-explicit: μx2:forall x:Animal,Bird x->Wings x.<!1:forall x:Animal,Bird x->Wings x|forall x:Animal,Bird x->Wings x|x2:forall x:Animal,Bird x->Wings x> *)
+lk.
+full.
+declare Animal : type.
+declare tweety : Animal.
+declare Bird, Wings, Flies : Animal -> bool.
+declare wf : (forall x:Animal, Wings [x] -> Flies [x]).
+declare bird_tweety : (Bird [tweety]).
+theorem typecheck_wings : (forall x:Animal, Bird[x] -> Wings[x]).
+by default.
+discard theorem.

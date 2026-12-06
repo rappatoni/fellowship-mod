@@ -1,0 +1,22 @@
+(* aida-certificate 0 *)
+(* id: 244b23f36f54dd7c *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_debate_session.py::TestIsolation::test_the_document_does_not_reach_the_session *)
+(* expected-term: ;:thesis:Sings.<!1||thesis> *)
+(* expected-site: 1 delegation rhs Sings *)
+(* sent-term (register): μsings:Sings.<!1:Sings||sings:Sings> *)
+(* sent-term-explicit: μsings:Sings.<!1:Sings|Sings|sings:Sings> *)
+lk.
+full.
+declare Bird : bool.
+declare Flies : bool.
+declare Penguin : bool.
+declare Photo : bool.
+declare Sings : bool.
+declare bird : (Bird).
+declare penguins_dont_fly : (Penguin -> Flies -> false).
+declare photos_show : (Photo -> Penguin -> false).
+theorem sings : (Sings).
+by default.
+discard theorem.

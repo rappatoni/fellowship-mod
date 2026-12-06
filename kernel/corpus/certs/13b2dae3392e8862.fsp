@@ -1,0 +1,19 @@
+(* aida-certificate 0 *)
+(* id: 13b2dae3392e8862 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_adequacy.py::test_an_issue_in_under_the_witness_evaluates_to_a_value[discourse/peirce_fo_closed_counter.fspy] *)
+(* expected-term: ;:'thesis:Dr ?x.<thesis||1!> *)
+(* expected-site: 1 delegation lhs Dr ?x *)
+(* sent-term (typecheck): μ'x2:Dr ?x.<x2:Dr ?x||1:Dr ?x!> *)
+(* sent-term-explicit: μ'x2:Dr ?x.<x2:Dr ?x|Dr ?x|1:Dr ?x!> *)
+lk.
+full.
+declare Pub : type.
+declare Dr : Pub -> bool.
+declare c : Pub.
+deny not_dc : (Dr [c] -> false).
+deny not_c : (Dr[c] -> false).
+antitheorem typecheck_issue_x_Pub_Dr_x : [?x:Pub] (Dr[?x]).
+by default.
+discard theorem.

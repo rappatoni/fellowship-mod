@@ -1,0 +1,18 @@
+(* aida-certificate 0 *)
+(* id: f567e68e6ecbb616 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_adequacy.py::test_an_issue_in_under_the_witness_evaluates_to_a_value[discourse/donkey.fspy] *)
+(* expected-term: ;:thesis:farmer ?u.<?1||thesis> *)
+(* expected-site: 1 goal rhs farmer ?u *)
+(* sent-term (typecheck): μx2:farmer ?u.<?1:farmer ?u||x2:farmer ?u> *)
+(* sent-term-explicit: μx2:farmer ?u.<?1:farmer ?u|farmer ?u|x2:farmer ?u> *)
+lk.
+full.
+declare iota : type.
+declare farmer, donkey : iota -> bool.
+declare has, beat, kick, bite : iota -> iota -> bool.
+declare a_farmer_has_a_donkey: (exists x:iota, exists y:iota, farmer[x]-donkey[y] -> false-has[x][y] -> false).
+deny no_farmer_bites_a_donkey : (exists x:iota, exists y:iota, farmer[x]-donkey[y] -> false-bite[x][y] -> false).
+theorem typecheck_issue_u_iota_farmer_u : [?u:iota] (farmer[?u]).
+discard theorem.

@@ -1,0 +1,14 @@
+(* aida-certificate 0 *)
+(* id: d03c7214e5c09b25 *)
+(* outcome: proved *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: tests/exposure/curried_cell.fspy *)
+(* expected-term: ;:thesis:A.<axA||thesis> *)
+lk.
+full.
+declare A,B,C:bool.
+declare abc : (A->(B->C)).
+declare axA : (A).
+theorem aArg : (A).
+axiom axA.
+qed.

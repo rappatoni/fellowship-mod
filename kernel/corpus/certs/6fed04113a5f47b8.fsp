@@ -1,0 +1,14 @@
+(* aida-certificate 0 *)
+(* id: 6fed04113a5f47b8 *)
+(* outcome: proved *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: tests/label_evaluate.fspy *)
+(* expected-term: ;:thesis:Q.<axQ||thesis> *)
+lk.
+full.
+declare P,Q,R:bool.
+declare pRule : (Q->P).
+declare axQ : (Q).
+theorem qStrict : (Q).
+axiom axQ.
+qed.

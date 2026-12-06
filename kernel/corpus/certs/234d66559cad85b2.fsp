@@ -1,0 +1,21 @@
+(* aida-certificate 0 *)
+(* id: 234d66559cad85b2 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/debate_generic_mover.fspy *)
+(* expected-term: ;:thesis:Correct ?f.<!1||thesis> *)
+(* expected-site: 1 delegation rhs Correct ?f *)
+lk.
+full.
+declare Ev, Fact : type.
+declare e1 : Ev.
+declare f1 : Fact.
+declare M, D : Ev -> bool.
+declare Correct : Fact -> bool.
+declare InForce, Passed : bool.
+declare bridge : (forall e:Ev, M [e] -> D [e]).
+deny dn : (exists e:Ev, M [e] - InForce).
+deny n_cor : (exists f:Fact, Passed - Correct [f]).
+theorem face : (Correct[?f]).
+by default.
+discard theorem.

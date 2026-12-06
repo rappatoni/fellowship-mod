@@ -13,6 +13,19 @@ SOURCES= core.ml machine.ml interpreter.ml interpreter_proof_terms.ml print.ml t
 LIBS=unix
 TRASH=parser.output
 
+# The default build is native code (ocamlopt) wherever a native compiler is
+# found, bytecode otherwise (tasks.org, aida-fsp-native-build).  It has to be
+# the first target, before OCamlMakefile's, to be the default.
+OCAMLOPT_FOUND := $(shell command -v ocamlopt 2>/dev/null)
+
+default:
+ifneq ($(OCAMLOPT_FOUND),)
+	@$(MAKE) native-code
+else
+	@echo "ocamlopt not found: building fsp as bytecode, which is several times slower (README.md)"
+	@$(MAKE) byte-code
+endif
+
 -include OCamlMakefile
 
 tests:
@@ -27,4 +40,4 @@ man:
 cleanman:
 	(cd documentation && make clean)
 
-.PHONY: tests cleantests
+.PHONY: default tests cleantests

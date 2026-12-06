@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: a7d3b3733aec5bd4 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_adequacy.py::test_an_issue_in_under_the_witness_evaluates_to_a_value[discourse/pair_under_binder.fspy] *)
+(* expected-term: ;:thesis:rich ?a.<!1||thesis> *)
+(* expected-site: 1 delegation rhs rich ?a *)
+(* sent-term (typecheck): μx2:rich ?a.<!1:rich ?a||x2:rich ?a> *)
+(* sent-term-explicit: μx2:rich ?a.<!1:rich ?a|rich ?a|x2:rich ?a> *)
+lk.
+full.
+declare iota : type.
+declare rich : iota -> bool.
+theorem typecheck_issue_a_iota_rich_a : [?a:iota] (rich[?a]).
+by default.
+discard theorem.

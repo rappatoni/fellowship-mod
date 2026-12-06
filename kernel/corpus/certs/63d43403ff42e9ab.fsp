@@ -1,0 +1,15 @@
+(* aida-certificate 0 *)
+(* id: 63d43403ff42e9ab *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_debate_session.py::TestSameResults::test_fixture_debates[tests/peirces_law.fspy-d3] *)
+(* expected-term: ;:thesis:((P->Q)->P)->P.<?1||thesis> *)
+(* expected-site: 1 goal rhs ((P->Q)->P)->P *)
+(* sent-term (register): μp1:((P->Q)->P)->P.<?1:((P->Q)->P)->P||p1:((P->Q)->P)->P> *)
+(* sent-term-explicit: μp1:((P->Q)->P)->P.<?1:((P->Q)->P)->P|((P->Q)->P)->P|p1:((P->Q)->P)->P> *)
+lk.
+full.
+declare P : bool.
+declare Q : bool.
+theorem p1 : (((P -> Q) -> P) -> P).
+discard theorem.

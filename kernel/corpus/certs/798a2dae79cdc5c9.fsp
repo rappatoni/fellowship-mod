@@ -1,0 +1,28 @@
+(* aida-certificate 0 *)
+(* id: 798a2dae79cdc5c9 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_import_debate.py::TestImport::test_two_imports_share_the_programs_atoms *)
+(* expected-term: ;:'thesis:t__H_A.<thesis||;:'x4:t__H_A.<1.1.1!*x4||t__h_H_A_C>> *)
+(* expected-site: 1.1.1 delegation lhs C *)
+(* sent-term (register): μ'x4:t__H_A.<1:C!*x4:t__H_A||t__h_H_A_C:t__H_A-C> *)
+(* sent-term-explicit: μ'x4:t__H_A.<1:C!*x4:t__H_A|t__H_A-C|t__h_H_A_C:t__H_A-C> *)
+lk.
+full.
+declare A : bool.
+declare B : bool.
+declare C : bool.
+declare t__H_A : bool.
+declare t__b : (B).
+declare t__c : (C).
+declare t__f_H_A_A : (t__H_A -> A).
+deny t__h_H_A_B : (t__H_A-B).
+deny t__h_H_A_C : (t__H_A-C).
+antitheorem t__a2 : (t__H_A).
+cut (t__H_A-C) x4.
+elim.
+by default.
+next.
+axiom x4.
+moxia t__h_H_A_C.
+discard theorem.

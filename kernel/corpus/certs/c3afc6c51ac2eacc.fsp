@@ -1,0 +1,29 @@
+(* aida-certificate 0 *)
+(* id: c3afc6c51ac2eacc *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_scasp_correspondence.py::test_stable_evaluation_against_stable_models[pos_founded-not c-credulous] *)
+(* expected-term: ;:thesis:D.<;:a2_d:D.<r2||?1.2.1*\x:E.;:z:false.<x||1.2.2.1.1.2!>*a2_d>||thesis> *)
+(* expected-site: 1.2.1 goal rhs C *)
+(* expected-site: 1.2.2.1.1.2 delegation lhs E *)
+(* sent-term (register): μa2_d:D.<r2:C->(E->false)->D||?1:C*λx:E.μz:false.<x:E||2:E!>*a2_d:D> *)
+(* sent-term-explicit: μa2_d:D.<r2:C->(E->false)->D|C->(E->false)->D|?1:C*λx:E.μz:false.<x:E|E|2:E!>*a2_d:D> *)
+lk.
+full.
+declare C,D,E:bool.
+declare f1:(C).
+declare r2:(C -> (E->false) -> D).
+declare a1_c : (C).
+theorem a2_d : (D).
+cut (C -> (E -> false) -> D) a2_d.
+axiom r2.
+elim.
+next.
+elim.
+elim x.
+cut (E) z.
+axiom x.
+by default.
+next.
+moxia a2_d.
+discard theorem.

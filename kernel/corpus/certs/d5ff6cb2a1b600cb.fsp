@@ -1,0 +1,25 @@
+(* aida-certificate 0 *)
+(* id: d5ff6cb2a1b600cb *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: propositional *)
+(* first recorded by: eval/tweety/hand/deductive_kb.fspy *)
+(* expected-term: ;:'thesis:H.<thesis||;:'x:H.<;:th:H->false.<!1.1.1||?1.1.2.1*th>||x*_F_>> *)
+(* expected-site: 1.1.1 delegation rhs F->H->false *)
+(* expected-site: 1.1.2.1 goal rhs F *)
+lk.
+full.
+declare F, H, S, V : bool.
+antitheorem f_nh : (H).
+cut (H -> false) x.
+cut (F -> H -> false) th.
+by default.
+next.
+elim.
+next.
+axiom th.
+elim.
+next.
+elim.
+prev.
+axiom.
+discard theorem.

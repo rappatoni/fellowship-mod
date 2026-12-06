@@ -1,0 +1,28 @@
+(* aida-certificate 0 *)
+(* id: 864af71c277a624a *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_discourse_referents.py::test_a_parameter_receives_a_term_built_from_supplied_individuals *)
+(* expected-term: ;:thesis:rich (father conrad).<;:alt3:rich (father conrad).<?1.1||;:'b3:rich (father conrad).<;:_:rich (father conrad).<b3||alt3>||;:'_:rich (father conrad).<!1.2.2.1||alt3>>>||thesis> *)
+(* expected-site: 1.1 goal rhs rich (father conrad) *)
+(* expected-site: 1.2.2.1 delegation rhs rich (father conrad) *)
+(* sent-term (typecheck): μalt3:rich (father conrad).<?1:rich (father conrad)||μ'b3:rich (father conrad).<μ_:rich (father conrad).<b3:rich (father conrad)||alt3:rich (father conrad)>||μ'_:rich (father conrad).<!2:rich (father conrad)||alt3:rich (father conrad)>>> *)
+(* sent-term-explicit: μalt3:rich (father conrad).<?1:rich (father conrad)|rich (father conrad)|μ'b3:rich (father conrad).<μ_:rich (father conrad).<b3:rich (father conrad)|rich (father conrad)|alt3:rich (father conrad)>|rich (father conrad)|μ'_:rich (father conrad).<!2:rich (father conrad)|rich (father conrad)|alt3:rich (father conrad)>>> *)
+lk.
+full.
+declare person : type.
+declare conrad : person.
+declare father : person -> person.
+declare rich, happy : person -> bool.
+theorem typecheck_h_2 : (rich[father conrad]).
+cut (rich[father conrad]) alt3.
+next.
+cut (rich[father conrad]) b3.
+cut (rich[father conrad]) _.
+axiom b3.
+moxia alt3.
+cut (rich[father conrad]) _.
+by default.
+next.
+moxia alt3.
+discard theorem.

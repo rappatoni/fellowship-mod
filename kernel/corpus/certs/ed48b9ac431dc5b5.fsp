@@ -1,0 +1,28 @@
+(* aida-certificate 0 *)
+(* id: ed48b9ac431dc5b5 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_adequacy.py::test_an_issue_in_under_the_witness_evaluates_to_a_value[discourse/witness_import.fspy] *)
+(* expected-term: ;:thesis:exists x:Pub,Q x.<;:alt1:exists x:Pub,Q x.<?1.1||;:'b1:exists x:Pub,Q x.<;:_:exists x:Pub,Q x.<b1||alt1>||;:'_:exists x:Pub,Q x.<;:w:exists x:Pub,Q x.<(?x,?1.2.2.1.1.1)||w>||alt1>>>||thesis> *)
+(* expected-site: 1.1 goal rhs exists x:Pub,Q x *)
+(* expected-site: 1.2.2.1.1.1 goal rhs Q ?x *)
+(* sent-term (typecheck): μalt1:exists x:Pub,Q x.<?1:exists x:Pub,Q x||μ'b1:exists x:Pub,Q x.<μ_:exists x:Pub,Q x.<b1:exists x:Pub,Q x||alt1:exists x:Pub,Q x>||μ'_:exists x:Pub,Q x.<μw:exists x:Pub,Q x.<(?x,?2:Q ?x)||w:exists x:Pub,Q x>||alt1:exists x:Pub,Q x>>> *)
+(* sent-term-explicit: μalt1:exists x:Pub,Q x.<?1:exists x:Pub,Q x|exists x:Pub,Q x|μ'b1:exists x:Pub,Q x.<μ_:exists x:Pub,Q x.<b1:exists x:Pub,Q x|exists x:Pub,Q x|alt1:exists x:Pub,Q x>|exists x:Pub,Q x|μ'_:exists x:Pub,Q x.<μw:exists x:Pub,Q x.<(?x,?2:Q ?x)|exists x:Pub,Q x|w:exists x:Pub,Q x>|exists x:Pub,Q x|alt1:exists x:Pub,Q x>>> *)
+lk.
+full.
+declare Pub : type.
+declare Q : Pub -> bool.
+theorem typecheck_w : [?x:Pub] (exists x:Pub, Q[x]).
+cut (exists x:Pub, Q[x]) alt1.
+next.
+cut (exists x:Pub, Q[x]) b1.
+cut (exists x:Pub, Q[x]) _.
+axiom b1.
+moxia alt1.
+cut (exists x:Pub, Q[x]) _.
+cut (exists x:Pub, Q[x]) w.
+elim [?x].
+next.
+moxia w.
+moxia alt1.
+discard theorem.

@@ -1,0 +1,26 @@
+(* aida-certificate 0 *)
+(* id: aaf7adae5b77c645 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_discipline.py::test_register_takes_the_same_discipline *)
+(* expected-term: ;:thesis:P.<;:alt:P.<!1.1||;:'b:P.<;:_:P.<b||alt>||;:'_:P.<!1.2.2.1||alt>>>||thesis> *)
+(* expected-site: 1.1 delegation rhs P *)
+(* expected-site: 1.2.2.1 delegation rhs P *)
+(* sent-term (register): μalt:P.<!1:P||μ'b:P.<μ_:P.<b:P||alt:P>||μ'_:P.<!2:P||alt:P>>> *)
+(* sent-term-explicit: μalt:P.<!1:P|P|μ'b:P.<μ_:P.<b:P|P|alt:P>|P|μ'_:P.<!2:P|P|alt:P>>> *)
+lk.
+full.
+declare P:bool.
+theorem s0 : (P).
+cut (P) alt.
+by default.
+next.
+cut (P) b.
+cut (P) _.
+axiom b.
+moxia alt.
+cut (P) _.
+by default.
+next.
+moxia alt.
+discard theorem.

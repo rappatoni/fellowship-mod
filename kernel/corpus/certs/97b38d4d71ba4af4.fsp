@@ -1,0 +1,21 @@
+(* aida-certificate 0 *)
+(* id: 97b38d4d71ba4af4 *)
+(* outcome: accepted *)
+(* side: proof; logic: lj; fragment: propositional *)
+(* first recorded by: tests/minicourse/test_api_course.py::test_lesson3_exercise1_a_debate_in_lj *)
+(* expected-term: ;:thesis:Flies.<;:birds_fly:Flies.<!1.1||bird*birds_fly>||thesis> *)
+(* expected-site: 1.1 delegation rhs Bird->Flies *)
+lj.
+full.
+declare Bird, Penguin, Flies, Photo, Sings : bool.
+declare bird : (Bird).
+declare penguins_dont_fly : (Penguin -> Flies -> false).
+declare photos_show : (Photo -> Penguin -> false).
+theorem tweety : (Flies).
+cut (Bird -> Flies) birds_fly.
+by default.
+next.
+elim.
+axiom bird.
+axiom birds_fly.
+discard theorem.

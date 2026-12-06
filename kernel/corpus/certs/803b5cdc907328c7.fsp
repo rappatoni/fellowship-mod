@@ -1,0 +1,18 @@
+(* aida-certificate 0 *)
+(* id: 803b5cdc907328c7 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_share.py::TestTypeCheckPerDefinition::test_both_checks_agree_on_fixtures[tests/multiple_undercuts.fspy] *)
+(* expected-term: ;:thesis:C.<?1||thesis> *)
+(* expected-site: 1 goal rhs C *)
+(* sent-term (typecheck): μx2:C.<?1:C||x2:C> *)
+(* sent-term-explicit: μx2:C.<?1:C|C|x2:C> *)
+lk.
+full.
+declare A,B,C,D:bool.
+declare r1: (A -> B).
+declare r2: (B -> A -> false).
+declare r3: (C -> A -> false).
+declare r4: (D -> A -> false).
+theorem typecheck_x : (C).
+discard theorem.

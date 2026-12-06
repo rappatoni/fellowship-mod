@@ -1,0 +1,20 @@
+(* aida-certificate 0 *)
+(* id: 7fba023032e53cad *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/discourse/peirce_fo_closed_counter.fspy *)
+(* expected-term: ;:thesis:forall x:Pub,Dr x->false.<\x:Pub.\p:Dr x.;:m:false.<p||1.1.1.2!>||thesis> *)
+(* expected-site: 1.1.1.2 delegation lhs Dr x *)
+lk.
+full.
+declare Pub : type.
+declare Dr : Pub -> bool.
+declare c : Pub.
+deny not_dc : (Dr [c] -> false).
+theorem sup : (forall x:Pub, Dr[x] -> false).
+elim x.
+elim p.
+cut (Dr [x]) m.
+axiom p.
+by default.
+discard theorem.

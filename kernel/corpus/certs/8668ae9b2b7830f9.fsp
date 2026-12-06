@@ -1,0 +1,15 @@
+(* aida-certificate 0 *)
+(* id: 8668ae9b2b7830f9 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: first-order *)
+(* first recorded by: tests/discourse/self_biting.fspy *)
+(* expected-term: ;:'thesis:bites ?z ?z.<thesis||1!> *)
+(* expected-site: 1 delegation lhs bites ?z ?z *)
+lk.
+full.
+declare iota : type.
+declare farmer, donkey : iota -> bool.
+declare has, bites : iota -> iota -> bool.
+antitheorem no_self_biting : (bites[?z][?z]).
+by default.
+discard theorem.

@@ -1,0 +1,25 @@
+(* aida-certificate 0 *)
+(* id: cd55f70dda9909df *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_first_order.py::test_every_value_replays_through_fellowship[witness-targets1] *)
+(* expected-term: ;:thesis:exists x:D,Q x.<(c,;:b3:Q c.<pq||c*pr_c*b3>)||thesis> *)
+(* sent-term (typecheck): μexq:exists x:D,Q x.<(c,μb3:Q c.<pq:forall x:D,Pr x->Q x||c*pr_c:Pr c*b3:Q c>)||exq:exists x:D,Q x> *)
+(* sent-term-explicit: μexq:exists x:D,Q x.<(c,μb3:Q c.<pq:forall x:D,Pr x->Q x|forall x:D,Pr x->Q x|c*pr_c:Pr c*b3:Q c>)|exists x:D,Q x|exq:exists x:D,Q x> *)
+lk.
+full.
+declare D : type.
+declare c : D.
+declare Pr, Q : D -> bool.
+declare pr_c : (Pr [c]).
+declare pq : (forall x:D, Pr [x] -> Q [x]).
+declare exp : (exists x:D, Pr[x]).
+theorem typecheck_nf_exq : (exists x:D, Q[x]).
+elim [c].
+cut (forall x:D, Pr[x] -> Q[x]) b3.
+axiom pq.
+elim [c].
+elim.
+axiom pr_c.
+moxia b3.
+discard theorem.

@@ -1,0 +1,27 @@
+(* aida-certificate 0 *)
+(* id: 925707d91abe413d *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_share.py::TestTypeCheckPerDefinition::test_both_checks_agree_on_fixtures[tests/entrypoints.fspy] *)
+(* expected-term: ;:thesis:A.<!1||thesis> *)
+(* expected-site: 1 delegation rhs A *)
+(* sent-term (typecheck): μx2:A.<!1:A||x2:A> *)
+(* sent-term-explicit: μx2:A.<!1:A|A|x2:A> *)
+lk.
+full.
+declare A,B,C,D,E,F,G:bool.
+declare r1: (A -> B).
+declare r2: (C -> B).
+declare r3: (D -> B).
+declare e1: (E).
+declare e2: (E).
+declare n1: (F -> false).
+declare n2: (F -> false).
+declare rg: (A -> G).
+declare s1 : (E).
+declare s2 : (E).
+deny c1 : (F).
+deny c2 : (F).
+theorem typecheck_x : (A).
+by default.
+discard theorem.

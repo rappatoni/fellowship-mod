@@ -1,0 +1,21 @@
+(* aida-certificate 0 *)
+(* id: 71bbdbabb00289bf *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_scasp_correspondence.py::test_stable_evaluation_against_stable_models[pos_founded-not c-credulous] *)
+(* expected-term: ;:thesis:A.<;:a1_a:A.<r1||?1.2.1*a1_a>||thesis> *)
+(* expected-site: 1.2.1 goal rhs B *)
+(* sent-term (register): μa1_a:A.<r1:B->A||?1:B*a1_a:A> *)
+(* sent-term-explicit: μa1_a:A.<r1:B->A|B->A|?1:B*a1_a:A> *)
+lk.
+full.
+declare A,B:bool.
+declare r1:(B -> A).
+declare r2:(A -> B).
+theorem a1_a : (A).
+cut (B -> A) a1_a.
+axiom r1.
+elim.
+next.
+moxia a1_a.
+discard theorem.

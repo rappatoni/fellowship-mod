@@ -1,0 +1,26 @@
+(* aida-certificate 0 *)
+(* id: 93c6deb050e660de *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: eval/literature/refinement_citation.fspy *)
+(* expected-term: ;:thesis:A.<;:alt3:A.<?1.1||;:'b3:A.<;:_:A.<b3||alt3>||;:'_:A.<!1.2.2.1||alt3>>>||thesis> *)
+(* expected-site: 1.1 goal rhs A *)
+(* expected-site: 1.2.2.1 delegation rhs A *)
+(* sent-term (typecheck): μalt3:A.<?1:A||μ'b3:A.<μ_:A.<b3:A||alt3:A>||μ'_:A.<!2:A||alt3:A>>> *)
+(* sent-term-explicit: μalt3:A.<?1:A|A|μ'b3:A.<μ_:A.<b3:A|A|alt3:A>|A|μ'_:A.<!2:A|A|alt3:A>>> *)
+lk.
+full.
+declare A, B : bool.
+declare ab : (A -> B).
+theorem typecheck_usesA_2 : (A).
+cut (A) alt3.
+next.
+cut (A) b3.
+cut (A) _.
+axiom b3.
+moxia alt3.
+cut (A) _.
+by default.
+next.
+moxia alt3.
+discard theorem.

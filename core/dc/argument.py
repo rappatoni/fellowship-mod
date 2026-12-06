@@ -389,6 +389,11 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
                 logger.debug("Generated instructions for argument '%s': %s", self.name, self.instructions)
 
         preserved_input_body = copy.deepcopy(self.body) if preserve_input_body and self.body is not None else None
+        if not getattr(self, "steps_from_term", False) and generated and self.body is not None:
+            # a term given to be registered: the golden-corpus recorder, when
+            # on, keeps it with the attempt (wrap/backends/record.py)
+            from wrap.backends.record import note_sent_term
+            note_sent_term(self.prover, self.body, "register")
 
         # Decide whether to start a theorem or an antitheorem.
         if (self.body and isinstance(self.body, Mutilde)) or getattr(self, "is_anti", False):

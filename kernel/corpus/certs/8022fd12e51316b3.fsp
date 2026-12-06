@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: 8022fd12e51316b3 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_syntax.py::test_save_writes_the_accepted_commands_or_every_command *)
+(* expected-term: ;:thesis:B.<?1||thesis> *)
+(* expected-site: 1 goal rhs B *)
+(* refused: step 1 `elim x.`: Nothing to elim. *)
+lk.
+full.
+declare A, B : bool.
+declare r : (A -> B).
+declare a2 : (A -> B).
+theorem a3 : (B).
+elim x.
+discard theorem.

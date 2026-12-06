@@ -1,0 +1,31 @@
+(* aida-certificate 0 *)
+(* id: 79a82a4a73fdab1b *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_registered_debate.py::TestRegistration::test_the_other_imports[tests/import/simple_pred.fspy-Bird_list[List_tweety_clumsy]] *)
+(* expected-term: ;:thesis:Bird_list List_tweety_clumsy.<;:alpha9:Bird_list List_tweety_clumsy.<d__f_H_Bird_list_List_tweety_clumsy_Bird_list_List_tweety_clumsy||!1.2.1*alpha9>||thesis> *)
+(* expected-site: 1.2.1 delegation rhs d__H_Bird_list_List_tweety_clumsy *)
+(* sent-term (register): μalpha9:Bird_list List_tweety_clumsy.<d__f_H_Bird_list_List_tweety_clumsy_Bird_list_List_tweety_clumsy:d__H_Bird_list_List_tweety_clumsy->Bird_list List_tweety_clumsy||!1:d__H_Bird_list_List_tweety_clumsy*alpha9:Bird_list List_tweety_clumsy> *)
+(* sent-term-explicit: μalpha9:Bird_list List_tweety_clumsy.<d__f_H_Bird_list_List_tweety_clumsy_Bird_list_List_tweety_clumsy:d__H_Bird_list_List_tweety_clumsy->Bird_list List_tweety_clumsy|d__H_Bird_list_List_tweety_clumsy->Bird_list List_tweety_clumsy|!1:d__H_Bird_list_List_tweety_clumsy*alpha9:Bird_list List_tweety_clumsy> *)
+lk.
+full.
+declare iota : type.
+declare Clumsy : iota.
+declare List_tweety_clumsy : iota.
+declare Tweety : iota.
+declare Bird : iota->bool.
+declare Bird_list : iota->bool.
+declare d__H_Bird_list_List_tweety_clumsy : bool.
+declare d__bird_clumsy : (Bird[Clumsy]).
+declare d__bird_tweety : (Bird[Tweety]).
+declare d__f_H_Bird_list_List_tweety_clumsy_Bird_list_List_tweety_clumsy : (d__H_Bird_list_List_tweety_clumsy -> Bird_list[List_tweety_clumsy]).
+deny d__h_H_Bird_list_List_tweety_clumsy_Bird_Clumsy : (d__H_Bird_list_List_tweety_clumsy-Bird[Clumsy]).
+deny d__h_H_Bird_list_List_tweety_clumsy_Bird_Tweety : (d__H_Bird_list_List_tweety_clumsy-Bird[Tweety]).
+theorem d__a1 : (Bird_list[List_tweety_clumsy]).
+cut (d__H_Bird_list_List_tweety_clumsy -> Bird_list[List_tweety_clumsy]) alpha9.
+axiom d__f_H_Bird_list_List_tweety_clumsy_Bird_list_List_tweety_clumsy.
+elim.
+by default.
+next.
+moxia alpha9.
+discard theorem.

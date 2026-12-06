@@ -1,0 +1,28 @@
+(* aida-certificate 0 *)
+(* id: 20156854f5863879 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_adequacy.py::test_an_issue_in_under_the_witness_evaluates_to_a_value[discourse/anaphora_two.fspy] *)
+(* expected-term: ;:'thesis:has !a !b->false.<thesis||;:'alt1:has !a !b->false.<;:b1:has !a !b->false.<;:_:has !a !b->false.<alt1||!1.1.1.2.1*_F_>||;:'_:has !a !b->false.<alt1||b1>>||1.2?>> *)
+(* expected-site: 1.1.1.2.1 delegation rhs has !a !b *)
+(* expected-site: 1.2 goal lhs has !a !b->false *)
+(* sent-term (typecheck): μ'alt1:~has !a !b.<μb1:~has !a !b.<μ_:~has !a !b.<alt1:~has !a !b||!2:has !a !b*_F_>||μ'_:~has !a !b.<alt1:~has !a !b||b1:~has !a !b>>||1:~has !a !b?> *)
+(* sent-term-explicit: μ'alt1:~has !a !b.<μb1:~has !a !b.<μ_:~has !a !b.<alt1:~has !a !b|~has !a !b|!2:has !a !b*_F_>|~has !a !b|μ'_:~has !a !b.<alt1:~has !a !b|~has !a !b|b1:~has !a !b>>|~has !a !b|1:~has !a !b?> *)
+lk.
+full.
+declare iota : type.
+declare farmer, donkey : iota -> bool.
+declare has, bites : iota -> iota -> bool.
+antitheorem typecheck_issue_a_iota_b_iota_has_a_b : [!a:iota, !b:iota] (has[!a][!b] -> false).
+cut (has[!a][!b] -> false) alt1.
+cut (has[!a][!b] -> false) b1.
+cut (has[!a][!b] -> false) _.
+axiom alt1.
+elim.
+by default.
+next.
+elim.
+cut (has[!a][!b] -> false) _.
+axiom alt1.
+moxia b1.
+discard theorem.

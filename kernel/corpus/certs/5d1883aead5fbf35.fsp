@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: 5d1883aead5fbf35 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_scasp_correspondence.py::test_stable_evaluation_against_stable_models[pos_founded-not c-credulous] *)
+(* expected-term: ;:'thesis:P.<thesis||1!> *)
+(* expected-site: 1 delegation lhs P *)
+(* sent-term (register): μ'cwa_p:P.<cwa_p:P||1:P!> *)
+(* sent-term-explicit: μ'cwa_p:P.<cwa_p:P|P|1:P!> *)
+lk.
+full.
+declare P:bool.
+declare r1:((P->false) -> P).
+antitheorem cwa_p : (P).
+by default.
+discard theorem.

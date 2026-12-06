@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: 0d33608834c0f4e9 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_debate_context.py::test_an_open_debate_hears_the_document_in_its_order *)
+(* expected-term: ;:thesis:B-B.<1.1?*!1.2||thesis> *)
+(* expected-site: 1.1 goal lhs B *)
+(* expected-site: 1.2 delegation rhs B *)
+lk.
+full.
+declare B:bool.
+theorem attacked : (B-B).
+elim.
+next.
+by default.
+discard theorem.
