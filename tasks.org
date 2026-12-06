@@ -13797,6 +13797,113 @@ body, so that =prop_subst='s renaming applies to the remaining names; and
 refuse =_= as the name of a first-order variable. =PQuant.instantiate=
 must change with it, names chosen identically.
 
+** BACKLOG Fellowship: a step at a delegated goal makes obligations, not delegations
+:PROPERTIES:
+:ID:             aida-delegation-children-obligations
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            1
+:EFFORT:         2:00
+:DEFERRALS:      0
+:OUTCOME:        Every goal that a step (=cut=, =elim=, ...) creates at a goal marked by =by default= is an obligation, in the goal list Fellowship reports as in its proof term; only =by default= makes a delegation; the wrapper reads a site's kind from the term, so the goal list and the term cannot disagree again.
+:VERIFY:         Tests for the scripts below: after =by default.= and =cut (B) x.= Fellowship reports goals 1.1 and 1.2 with kind =goal= (now =delegation=), and after =by default.= and =elim.= on =walks w -> false= the goals =walks w= and =false= likewise; the AIDA argument of the second script registers with =1.2?= an obligation instead of being refused at =dixi=; tests/default_test.fspy (a delegated goal closed by =axiom=) is unchanged; fsp is rebuilt; =make test-all= passes.
+:END:
+
+Reported by the author 2026-12-06: "when a delegation is invoked in a
+proof via =by default= but then further steps are taken on the
+delegation, the newly created goals also get delegation status. This is
+unsound (e.g. if you use a cut a completely unrelated proposition
+becomes delegated)." The fix the author asks for: further steps on a
+delegation create new goals as obligations. Investigated the same day
+(AI note, Claude Opus 5.5) on main 84f2e09, binary SHA-256
+d330a75e9d58....
+
+*Cause.* =by default= (tactics.ml:656) keeps the goal open with the same
+meta and =kind = DelegationObligation=, and writes the delegation site
+=!n= into the term. Any later step at that goal builds its new goals as
+copies of it, ={g with ccl=...; active=...}= (=cut=, tactics.ml:338-339
+and 350; every other tactic alike), so the kind is copied too. The term
+fragments the same steps write carry obligation sites (=TermMeta=,
+=ContextMeta=, e.g. tactics.ml:341), so the delegation =!n= is replaced
+by obligations in the term while the goal list keeps calling them
+delegations. The kind is shown (print.ml:50 and 187: =!1.1= instead of
+=?1.1=) and reported in machine mode (machine.ml:57, =(kind
+delegation)=).
+
+*Effect in AIDA.* =Argument= files every goal by the reported kind
+(core/dc/argument.py:932): a delegation's proposition goes to
+=delegations=, an obligation's to =assumptions=. The new goals land in
+=delegations= while the term reads =?1.1= / =1.2?=: the statement the
+step introduced (the cut formula, the premise of an =elim=) is
+presented as presumed. On main the enrichment then finds no
+proposition for the obligation site and =dixi= is refused ("open site
+'1.2' has no proposition; run enrichment first"); a path that took the
+propositions from the goal list would register the statement as a
+delegation.
+
+*Reproduction.* Fellowship's replies through the wrapper
+(=ProverWrapper.send_command=):
+
+#+begin_example
+theorem a : (A).   pt ;:thesis:A.<?1||thesis>               goals 1 goal
+by default.        pt ;:thesis:A.<!1||thesis>               goals 1 delegation
+cut (B) x.         pt ;:thesis:A.<;:x:A.<?1.1||1.2?>||thesis>
+                   goals 1.1 delegation (rhs B), 1.2 delegation (lhs B)
+#+end_example
+
+The author's tests/ttdl.fspy (untracked) shows it on a first-order
+argument: =by default.= on =walks w -> false= (meta 1.1.2.1), then
+=elim.= gives the term =(?1.1.2.1.1*1.1.2.1.2?)= and the goals
+=walks w= (rhs) and =false= (lhs), both reported as delegations. Through
+=check= that argument now stops earlier, because the wrapper refuses
+=elim= on a negation ([[id:aida-derived-negation]]: =tactic neg=); in
+AIDA the bug shows with a propositional cut:
+
+#+begin_example
+lk.
+declare A, B : bool.
+declare b : (B).
+argument a : (A).
+by default.
+cut (B) x.
+axiom b.
+dixi.
+#+end_example
+
+refused at =dixi= today; without =by default.= the same steps register
+=μa:A.<μx:A.<?1.1:B||1.2:B?>||a:A>=.
+
+*Fix.*
+1. Fellowship: in =apply__tac= (tactics.ml:225), every goal a step
+   returns under a new meta is a =GoalObligation=; a goal returned under
+   its own meta keeps its kind (=by default= itself, =idtac=). That is
+   one place for every tactic, and it makes the goal list agree with the
+   term, where the new sites are obligations already. No wrapper
+   tactic relies on the inheritance: none sends a step after =by
+   default=, and the only fixtures with one (tests/default_test.fspy)
+   close the delegated goal with =axiom= or =moxia=, which creates no
+   goal.
+2. Wrapper: take the kind of an open site from the term (=!n= / =n!=
+   a delegation, =?n= / =n?= an obligation) rather than from the goal
+   list, or refuse when the two disagree, so a disagreement cannot
+   reach the graph.
+3. Rebuild fsp (a committed artifact) and run the Fellowship tests and
+   =make test-all=.
+
+*The kernel rewrite* has decided the same for its own proof-state
+engine (branch kernel-rewrite, kernel/PLAN.md decision 14, "Steps at a
+delegated site make obligations"; amendment 10, "a site's kind is the
+term's"), and records Fellowship's behaviour as divergence D-19
+(kernel/DIVERGENCES.org, kernel/tests/adversarial/steps/
+03-delegated-goal-children.fsp). Fixing Fellowship removes that
+divergence, and changes the binary the kernel pins as its reference
+(kernel/reference-fsp.sha256, decision 12): coordinate with that branch
+before the rebuilt fsp is committed on main.
+
 ** DONE Keep a binder named _ apart from the unfolder's unused binders
 CLOSED: [2026-10-16 Fri]
 :PROPERTIES:
