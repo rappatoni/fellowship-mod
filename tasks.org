@@ -13535,6 +13535,48 @@ Compound witnesses such as =[A -> B]= are not terms at all and cannot be
 written. Separately, the =Quant= case substitutes under a binder that
 rebinds the substituted name.
 
+** BACKLOG A batch of two or more commands is never answered over pipes
+:PROPERTIES:
+:ID:             aida-batch-send-hangs
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      no
+:URGENT:         no
+:EISENHOWER:     Q4
+:ICK:            2
+:EFFORT:         1:00
+:DEFERRALS:      0
+:OUTCOME:        Either =ProverWrapper.send_commands= answers a batch of two commands, or the unquiet batch path is removed and =FSP_QUIET_REPLAY=0= sends commands one at a time; README.md says which.
+:VERIFY:         The snippet below returns the second command's state instead of losing the session; =tests/test_argument_batch_replay.py= passes with =FSP_QUIET_REPLAY=0=.
+:END:
+
+AI note (Claude Fable 5.2), 2026-12-06. Found by the implementing model in M0
+of the kernel rewrite (kernel/reviews/G0-packet.md, section 9.2, on branch
+kernel-rewrite) and reproduced by me on main (3437431) the same day:
+
+#+begin_src python
+# ACDC_TIMEOUT=6 ACDC_GRACE=2 ACDC_FSP=$PWD/wrap/fellowship/fsp .venv/bin/python
+from tests.conftest import setup_prover
+p = setup_prover()
+p.send_command("lk.")
+p.send_commands(["declare A : bool.", "declare B : bool."])
+# ProverError after 8.0 s: Fellowship did not answer command 'declare B : bool.'
+# of a batch within ACDC_TIMEOUT + ACDC_GRACE seconds and was stopped
+#+end_src
+
+=send_commands= (wrap/prover.py:453) writes the commands in one block;
+Fellowship answers the first and not the second, and the wrapper stops the
+prover after the timeout. The default replay does not come here: with
+=FSP_BATCH_REPLAY= and =FSP_QUIET_REPLAY= both on (the defaults) it uses
+=send_commands_quiet_final= (core/dc/argument.py:410-415). The path is reached
+with =FSP_QUIET_REPLAY=0= and batching on. The cause was not looked for.
+
+Decided by the author 2026-12-06: recorded, not fixed now. The path belongs
+to the Fellowship route; once the kernel is the default (kernel/PLAN.md, M9)
+it matters only for =acdc --backend fellowship=, and this task is reviewed
+then (fix, remove the path, or close).
+
 ** BACKLOG Fellowship: close the two fresh-variable holes at quantifier steps
 :PROPERTIES:
 :ID:             aida-fellowship-eigenvariable-unsound

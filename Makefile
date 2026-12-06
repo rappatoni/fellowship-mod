@@ -35,6 +35,13 @@ reset-venv:
 cli: install
 	$(VENV)/bin/acdc $(ARGS)
 
+# The tests run against this checkout's Fellowship, whatever ACDC_FSP is in
+# the shell: a shell profile that points ACDC_FSP at one checkout would
+# otherwise make every other worktree test that checkout's binary.  To test
+# another binary on purpose: make test TEST_FSP=/absolute/path/to/fsp
+TEST_FSP ?= $(CURDIR)/wrap/fellowship/fsp
+test test-all test-perf test-tm: export ACDC_FSP := $(TEST_FSP)
+
 test: install
 	$(VENV)/bin/pytest -q -n auto tests
 

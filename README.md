@@ -166,6 +166,13 @@ Verify:
 test -x "$ACDC_FSP" && echo "OK: $ACDC_FSP"
 ```
 
+The test targets of the Makefile (`make test`, `test-all`, `test-perf`,
+`test-tm`) do not use this setting: they run against the checkout's own
+`wrap/fellowship/fsp`, so that a second worktree tests the Fellowship it
+builds. To test another binary on purpose:
+`make test TEST_FSP=/absolute/path/to/fsp`. A bare `pytest` still follows
+`ACDC_FSP`.
+
 On macOS, if a copied binary is quarantined:
 
 ```bash
