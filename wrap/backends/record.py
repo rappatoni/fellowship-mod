@@ -160,6 +160,9 @@ class Recorder:
             # refused: too late, or given an argument (instructions.ml:115-125)
             if self.attempt is not None:
                 self._step(command, state)
+                if state.get("mode") == "idle":
+                    # a switch inside a proof leaves Fellowship idle: the proof is abandoned
+                    self._end("abandoned")
             elif refused_here:
                 self._toplevel(command, state)
             return

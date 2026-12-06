@@ -5,6 +5,7 @@
    the goal.  The engine must copy both; the checker, reading the term, sees an obligation. *)
 (* logics: lk lj *)
 declare A, B, C : bool.
+(* divergence D-19: kernel goals differ from step 2 *)
 (* expect: accepted *)
 theorem t : (A -> B -> C).
 (* expect: accepted *)
@@ -18,6 +19,7 @@ qed.
 (* expect: accepted *)
 discard theorem.
 (* the same on the left *)
+(* divergence D-19: kernel goals differ from step 2 *)
 (* expect: accepted *)
 antitheorem s : (A -> B).
 (* expect: accepted *)

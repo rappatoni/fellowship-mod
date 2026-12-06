@@ -118,10 +118,22 @@ Conventions:
   wrong proof, with a witness it states a weaker goal (DIVERGENCES D-16). A quantifier binding
   several names thus behaves as the nested quantifiers do in Fellowship
   (=forall a:N, forall x:N, R a x= with =elim x.= gives =forall x2:N, R x x2=).
-- Sorts of first-order terms: =term_infer= under =sign= extended by Ξ (=core.ml:411-424=;
-  =tactics.ml:230=).
-- Sort of a proposition: =prop_infer= under =sign= extended by Ξ (=core.ml:426-462=); a quantifier
-  adds its names with its sort.
+- Sorts (=core.ml:411-462=), under a map Σ from names to sorts (=sign= extended by Ξ;
+  =tactics.ml:230=), sorts compared structurally (=eq_sort=). The first error met, in the order
+  given, is reported.
+  - A first-order term: a name has its sort in Σ, else Undefined(name). =u v=: the sort of =u=
+    first (its error if any); if it is =S -> T=, the sort of =v= (its error if any), which must
+    be =S= (result =T=), else Fun_apply_err(=u=, =S->T=, =v=, sort of =v=); if =u='s sort is not
+    an arrow, Not_a_fun(=u=, its sort).
+  - A proposition: =true=, =false= have =bool=; a name has its sort in Σ, whatever it is (only the
+    context asks for =bool=), else Undefined(name). =P u=: as a term application, with
+    Pred_apply_err and Not_a_pred for Fun_apply_err and Not_a_fun. =~A=: =A= must have =bool=,
+    else Prop_kind(=A=, its sort). =A op B= (=->=, =-=, =/\=, =\/=): =A= first, then =B=, each
+    must have =bool=, else Prop_kind of the first that does not. =Q ns:S, A=: =A= under Σ with
+    each name of =ns= mapped to =S= (shadowing), and it must have =bool=, else Prop_kind(=A=, its
+    sort). The sort expression =S= of a quantifier is not checked here.
+  - Where a proposition must be one (a statement, a declared axiom or denial, a cut formula),
+    its sort must be =bool=, else Prop_kind(the proposition, its sort).
 
 ** A.4 Rules for terms
 
@@ -161,10 +173,23 @@ No rule decomposes =true= on the left or =false= on the right (=tactics.ml:631-6
   =μ'thesis:P.<thesis‖e>= (=instructions.ml:198-200=). =thesis= is not added to Γ or Δ (the first
   goal has none, =core.ml:771=), so it cannot occur in =t= or =e=. The reader peels this wrapper
   (Part F.5); the checker sees =t= or =e=.
-- R: the referents given (=[?x:S, ?y]=) or, if none are given, those of =P=; a sort left out is
-  inferred from the uses in =P= (=core.ml:487-556=). R must list every referent of =P=; a
-  referent's sort must be built from =sign=, and its result may not be =bool= or =type=
-  (=core.ml:552-554=).
+- R: the referents given (=[?x:S, ?y]=) or, if none are given, those of =P= in order of first
+  occurrence (left to right); a sort left out is inferred from the uses in =P=
+  (=core.ml:464-556=). Errors are reported as referent errors (Part D), the first met:
+  - Inference walks =P= left to right, keeping the sorts found so far (=found=, added to Σ for
+    the look-ups below; a quantifier adds its names to Σ for its body). At =Q u= it first walks
+    =Q=; then, if =Q= has a sort =S -> T= under Σ, it expects =u= to have =S=. Expecting a term
+    =t= to have =S=: a referent gets =S= (Referent_conflict(r, sort found before, =S=) if it has
+    another already); another name gives nothing; for =f a=: if =f= has a sort =S1 -> T1= under
+    Σ, expect =a= to have =S1=; if =f= has another sort, nothing; if =f= has none (an unknown
+    referent inside it), then if =a= has a sort =Sa=, expect =f= to have =Sa -> S=, else
+    Referent_sort(the first referent of =f a= not yet found).
+  - With no referents given: each referent of =P= must have a sort found, else Referent_sort(r).
+    With referents given: each referent of =P= must be listed, else Referent_unlisted(r); each
+    listed one takes its given sort, which must equal the one found if any (else
+    Referent_conflict(r, given, found)), or the one found, or else Referent_sort(r).
+  - Then, in the order of R, each name of each referent's sort must be in =sign= (Undefined), and
+    the sort's result (after all arrows) may not be =bool= or =type= (Referent_kind(r, sort)).
 - *Strict*: a term with no site and R empty may enter =thms= (theorem) or =mox= (antitheorem)
   under the statement's name; Fellowship's =qed= requires no goal left and no referent
   (=instructions.ml:252-273=). Fellowship does not check the term at =qed=; its steps built it.
@@ -176,7 +201,7 @@ No rule decomposes =true= on the left or =false= on the right (=tactics.ml:631-6
 | =declare x1,..,xn : S.= | no theorem open; every name in =S= is in =sign= and not of sort =bool= (checked first: when the sort and a name are both wrong, the sort is reported, =instructions.ml:142-161=); no =xi= in =sign= (the first taken one is reported) | =sign += =xi : S= | =instructions.ml:140-163= | =census/02-names.fsp:9-13=, =census/07-sorts.fsp:10-14= |
 | =declare a : (P).= | =P= of sort =bool= | =thms(a) := P= (silently replaces) | =instructions.ml:129-139= | =rules/01-identity.fsp:w1=, =:w2= |
 | =deny d : (P).= | =P= of sort =bool= | =mox(d) := P= (silently replaces) | =instructions.ml:168-180= | =rules/01-identity.fsp:u1= |
-| =lk.= =lj.= =minimal.= =full.= | before the first other instruction since the start or =discard all=; later, refused with a note, and an open theorem is abandoned (Part B, D-18) | sets the logic | =instructions.ml:115-125=, =:381-385= | =census/09-logic.fsp= |
+| =lk.= =lj.= =minimal.= =full.= | before the first other instruction since the start or =discard all=; later, refused with a note; an open proof is kept by the kernel, abandoned by Fellowship (Part B, D-18) | sets the logic | =instructions.ml:115-125=, =:381-385= | =census/09-logic.fsp= |
 
 A sort expression is accepted if its names are in =sign= and are not of sort =bool=, whatever they
 are: =declare z : c.= with =c= a constant is accepted (=census/07-sorts.fsp:44=; D-05).
@@ -203,9 +228,10 @@ Marks: a goal is marked obligation or delegation. The goals a step makes are bui
 focused goal and keep its mark (=tactics.ml:373= and the like), but the fragment the step puts
 into the term has obligation sites (=?m.1=, =m.2?=); only =by default= puts a delegation site.
 So below a delegated goal the payload reports delegations while the term shows obligations.
-The checker reports the kind the term shows, and so does a certificate's =site= line (E.1); the
-proof-state engine copies Fellowship's mark (amendment 10; =adversarial/steps/03-delegated-goal-children.fsp=;
-D-19).
+The checker reports the kind the term shows, and so does a certificate's =site= line (E.1). The
+kernel's proof-state engine marks the goals made by a step at a delegated goal as obligations, as
+the term shows; only =by default= makes a delegation (decided by the author, plan item 14, D-19;
+Fellowship marks them delegations, =adversarial/steps/03-delegated-goal-children.fsp=).
 
 Variables: the first-order variables of a goal (Ξ) are in the order the steps added them, newest
 first, except that =elim.= on a quantifier over several names adds them in written order:
@@ -218,10 +244,12 @@ ignored", any arguments of any kind are accepted and not looked at: left implica
 subtraction, right =true=, left =false=, and the refusals Elim_coward and No_elim (=elim foo
 bar.=; =adversarial/steps/02-ignored-arguments.fsp=).
 
-A logic switch while a theorem is open is refused with the too-late note (=instructions.ml:120=),
-which leaves Fellowship idle: the theorem is no longer open, the next step finds no goal (Goal_exists
-false), =qed= answers What_qed, and a new theorem can be opened and registered. Copied until the
-author decides (D-18; =adversarial/steps/01-late-logic-switch.fsp=).
+A logic switch while a theorem is open is refused with the too-late note (=instructions.ml:120=).
+Fellowship is then idle: the theorem is no longer open, the next step finds no goal (Goal_exists
+false), =qed= answers What_qed, and a new theorem can be opened and registered. The kernel refuses
+the switch with the same note and keeps the proof, so its answers to the commands after the switch
+differ from Fellowship's (decided by the author, plan item 13, D-18;
+=adversarial/steps/01-late-logic-switch.fsp=).
 
 | Step | At a goal | Term fragment at the site | New goals, in order | Refusals | Source |
 |---|---|---|---|---|---|

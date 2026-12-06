@@ -5,6 +5,7 @@
    this. *)
 lk.
 declare A, B : bool.
+(* divergence D-18: kernel goals differ from step 2 *)
 (* expect: accepted *)
 theorem t : (A -> B -> A).
 (* expect: accepted *)

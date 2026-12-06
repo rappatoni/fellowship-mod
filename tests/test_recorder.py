@@ -126,3 +126,20 @@ def test_refused_logic_switches_and_discard_all_are_recorded(tmp_path, monkeypat
     (attempt,) = [r for r in records if r["type"] == "attempt"]
     assert attempt["env"] == ["declare A : bool."]      # the refused discard all kept it
     assert attempt["logic"] == {"lj": False, "minimal": False}
+
+
+def test_a_logic_switch_inside_a_proof_ends_the_attempt(tmp_path, monkeypatch):
+    # instructions.ml:120 answers with the idle state: Fellowship abandons the proof (D-18)
+    monkeypatch.setenv("ACDC_RECORD", str(tmp_path))
+    backend = FellowshipBackend(str(__import__("pathlib").Path(__file__).resolve().parents[1]
+                                    / "wrap" / "fellowship" / "fsp"),
+                                dict(__import__("os").environ, FSP_MACHINE="1"))
+    try:
+        for command in ("lk.", "declare A, B : bool.", "theorem t : (A -> B -> A).", "elim x.", "lj.",
+                        "theorem u : (A -> A).", "elim z.", "axiom z.", "qed."):
+            backend.state_of(backend.request(command), command_for_error=command)
+    finally:
+        backend.close()
+    first, second = [r for r in _records(tmp_path) if r["type"] == "attempt"]
+    assert [s["command"] for s in first["steps"]] == ["elim x.", "lj."] and first["end"] == "abandoned"
+    assert second["statement"] == "theorem u : (A -> A)." and second["end"] == "qed"
