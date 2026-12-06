@@ -18,6 +18,7 @@
 | instructions.ml:159 | A is a proposition, not a sort. | =declare y : A.= | top level 383d0a86630fcd47 | as set | kernel/corpus-src/census/07-sorts.fsp:12 |
 | instructions.ml:161 | Symbol Q undefined | =declare x : Q.= | top level e7d280679333f1a5 | as set | kernel/corpus-src/census/07-sorts.fsp:10 |
 | instructions.ml:164 | You need to specify either a type and some variables ranging over it, or an axiom and its name | =declare A.= | top level 0c6e414f27699e05 | as set | kernel/corpus-src/census/01-arguments.fsp:11 |
+| instructions.ml:164 | You need to specify either a type and some variables | =declare _z : bool.= | top level 512894cc8159b343 | as set | kernel/tests/adversarial/steps/07-names.fsp:10 |
 | instructions.ml:166 | Tut tut tut. Finish the proof before issuing instructions! | =declare C : bool.= | c297560179fde83d step 3 | as set | kernel/corpus-src/census/06-goals.fsp:30 |
 | instructions.ml:175 | Proposition c of type N is not a boolean. | =deny d : (c).= | top level b3e82d1d9284e09e | as set | kernel/corpus-src/census/07-sorts.fsp:32 |
 | instructions.ml:176 | Symbol Q undefined | =deny d : (Q).= | top level 54b6dc100c7c0914 | as set | kernel/corpus-src/census/07-sorts.fsp:30 |
@@ -51,6 +52,8 @@
 | instructions.ml:333 | Where is the goal ? | =discard theorem.= | top level ce9ef72f9a680013 | as set | kernel/corpus-src/census/06-goals.fsp:20 |
 | instructions.ml:344 | You don't need to specify any argument | =discard theorem A.= | top level aa1ca7df24c7c202 | as set | kernel/corpus-src/census/01-arguments.fsp:24 |
 | main.ml:85 | Parse error: @ | =declare B @ bool.= | top level 071002591e4d51d0 | as set | kernel/corpus-src/census/10-parse.fsp:12 |
+| main.ml:85 | Parse error: ' | =declare y' : bool.= | top level 96c229494b75954e | as set | kernel/tests/adversarial/steps/07-names.fsp:8 |
+| main.ml:85 | Parse error: ? | =declare ?_ : bool.= | top level 7044b2836655a2cd | as set | kernel/tests/adversarial/steps/07-names.fsp:12 |
 | main.ml:102 | Parse error: syntactical analysis. | =declare ?x : Pub.= | top level 2a833a0440f596e9 | as set | kernel/corpus-src/census/08-referents.fsp:9 |
 | tactics.ml:164 | Internal bug: affine binder '_' leaked into the usable context. | =axiom _.= | 046bc5c66919d9f7 step 1 | as set | kernel/corpus-src/census/12-affine.fsp:10 |
 | tactics.ml:227 | Where is the goal ? | =elim.= | c297560179fde83d step 11 | as set | kernel/corpus-src/census/06-goals.fsp:6 |
@@ -64,8 +67,10 @@
 | tactics.ml:272 | c is neither in your hypothesis nor in your conclusion | =axiom c.= | 4a572ab7fab6386a step 7 | lj | kernel/corpus-src/rules/02-cut.fsp:119 |
 | tactics.ml:272 | _ is neither in your hypothesis nor in your conclusion | =axiom _.= | 2ccad161d7f69b9c step 2 | lk | kernel/corpus-src/rules/03-implication.fsp:68 |
 | tactics.ml:272 | k is neither in your hypothesis nor in your conclusion | =axiom k.= | a427af75d7720c2f step 8 | lj | kernel/corpus-src/rules/09-classical.fsp:23 |
+| tactics.ml:272 | thesis is neither in your hypothesis nor in your conclusion. | =axiom thesis.= | 3d3f26c7f122c274 step 1 | as set | kernel/tests/adversarial/steps/06-thesis.fsp:27 |
 | tactics.ml:280 | This is not trivial. Work some more. | =moxia d.= | 015eb657c976f711 step 2 | as set | kernel/corpus-src/census/03-axiom-moxia.fsp:36 |
 | tactics.ml:294 | This is not trivial. Work some more. | =moxia d.= | dc67a04eabf652fd step 1 | as set | kernel/corpus-src/census/03-axiom-moxia.fsp:45 |
+| tactics.ml:294 | This is not trivial. | =moxia d.= | 4b794c299e9c0305 step 3 | as set | kernel/tests/adversarial/steps/05-hidden-denial.fsp:19 |
 | tactics.ml:296 | ax is neither in your hypothesis nor in your conclusion | =moxia ax.= | dc67a04eabf652fd step 2 | as set | kernel/corpus-src/census/03-axiom-moxia.fsp:48 |
 | tactics.ml:300 | This is not trivial. Work some more. | =moxia.= | 015eb657c976f711 step 3 | as set | kernel/corpus-src/census/03-axiom-moxia.fsp:38 |
 | tactics.ml:316 | This is not trivial. Work some more. | =moxia.= | dc67a04eabf652fd step 3 | as set | kernel/corpus-src/census/03-axiom-moxia.fsp:50 |
@@ -77,11 +82,13 @@
 | tactics.ml:343 | Symbol Q undefined | =cut (Q) k.= | 986903bf99b6502d step 3 | as set | kernel/corpus-src/census/07-sorts.fsp:50 |
 | tactics.ml:343 | Predicate P of type N->bool cannot be applied to m of type M. | =cut (P[m]) k.= | 986903bf99b6502d step 4 | as set | kernel/corpus-src/census/07-sorts.fsp:52 |
 | tactics.ml:343 | Proposition A of type bool is not a predicate | =cut (A[a]) y.= | da1bc2df4061ed5a step 3 | lk | kernel/corpus-src/rules/02-cut.fsp:68 |
+| tactics.ml:343 | Symbol p undefined | =cut (p) k.= | dd8821da80f29251 step 3 | as set | kernel/tests/adversarial/steps/08-bool-quantifier.fsp:16 |
 | tactics.ml:356 | Proposition c of type N is not a boolean. | =cut (c) k.= | 6d12ae39e2b0c5ea step 1 | as set | kernel/corpus-src/census/07-sorts.fsp:80 |
 | tactics.ml:357 | Symbol Q undefined | =cut (Q) k.= | 6d12ae39e2b0c5ea step 2 | as set | kernel/corpus-src/census/07-sorts.fsp:82 |
 | tactics.ml:359 | You need to specify a proposition | =cut x.= | dd5b02d7b98c1e2f step 4 | as set | kernel/corpus-src/census/01-arguments.fsp:34 |
 | tactics.ml:369 | A symbol named a is already defined | =elim a.= | fd92d09e04274b22 step 2 | as set | kernel/corpus-src/census/02-names.fsp:20 |
 | tactics.ml:369 | A symbol named c is already defined | =elim c.= | fd92d09e04274b22 step 3 | as set | kernel/corpus-src/census/02-names.fsp:23 |
+| tactics.ml:369 | A symbol named k is already defined | =elim k.= | da459a5f346b8757 step 2 | lk | kernel/tests/adversarial/steps/09-rebinding-in-lj.fsp:15 |
 | tactics.ml:375 | You need to specify an identifier | =elim.= | dd5b02d7b98c1e2f step 1 | as set | kernel/corpus-src/census/01-arguments.fsp:28 |
 | tactics.ml:400 | A symbol named A is already defined | =elim A.= | 3866d8855bc7aeb8 step 1 | as set | kernel/corpus-src/census/02-names.fsp:67 |
 | tactics.ml:409 | You need to specify an identifier | =elim.= | f94b6bcdbe13b868 step 1 | as set | kernel/corpus-src/census/01-arguments.fsp:88 |
@@ -92,6 +99,7 @@
 | tactics.ml:528 | A symbol named c is already defined | =elim.= | 872d821b7cb3c3f3 step 1 | as set | kernel/corpus-src/census/02-names.fsp:47 |
 | tactics.ml:528 | Symbols named x,x are already defined | =elim.= | 68675c0a2fa5e124 step 1 | as set | kernel/corpus-src/census/02-names.fsp:53 |
 | tactics.ml:541 | A symbol named c is already defined | =elim c.= | f10fa3b8f1347896 step 1 | as set | kernel/corpus-src/census/02-names.fsp:41 |
+| tactics.ml:541 | A symbol named k is already defined | =elim k.= | 668473e9c511c12a step 2 | lk | kernel/tests/adversarial/steps/09-rebinding-in-lj.fsp:24 |
 | tactics.ml:542 | You need to specify at most one identifier | =elim x y.= | df308be387edca51 step 1 | as set | kernel/corpus-src/census/01-arguments.fsp:76 |
 | tactics.ml:551 | Term m of type M does not match the type N. | =elim [m].= | 986903bf99b6502d step 11 | as set | kernel/corpus-src/census/07-sorts.fsp:66 |
 | tactics.ml:561 | Symbol q undefined | =elim [q].= | 986903bf99b6502d step 12 | as set | kernel/corpus-src/census/07-sorts.fsp:68 |

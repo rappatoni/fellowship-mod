@@ -11,4 +11,5 @@ verdict accepted
 site 1.1.1.2.1 delegation right : hyps alt1:donkey !b->false ; ccls b1:donkey !b->false ; vars !a:iota, !b:iota ; donkey !b
 site 1.2 obligation left : hyps alt1:donkey !b->false ; ccls  ; vars !a:iota, !b:iota ; donkey !b->false
 sent-term μ'alt1:~donkey !b.<μb1:~donkey !b.<μ_:~donkey !b.<alt1:~donkey !b||!2:donkey !b*_F_>||μ'_:~donkey !b.<alt1:~donkey !b||b1:~donkey !b>>||1:~donkey !b?>
-sent-term-explicit μ'alt1:~donkey !b.<μb1:~donkey !b.<μ_:~donkey !b.<alt1:~donkey !b|~donkey !b|!2:donkey !b*_F_>|~donkey !b|μ'_:~donkey !b.<alt1:~donkey !b|~donkey !b|b1:~donkey !b>>|~donkey !b|1:~donkey !b?>
+sent-term-kernel ;:'alt1:~donkey !b.<;:b1:~donkey !b.<;:_:~donkey !b.<alt1:~donkey !b:!2*_F_>:~donkey !b:;:'_:~donkey !b.<alt1:~donkey !b:b1>>:~donkey !b:1?>
+sent-verdict accepted

@@ -2,7 +2,7 @@
 (* id: a177f96ed9a928ff *)
 (* outcome: proved *)
 (* side: proof; logic: lk; fragment: first-order *)
-(* first recorded by: tests/test_roundtrip.py::test_an_import_parts_at_the_entry_point[simple_pred] *)
+(* first recorded by: tests/test_extract.py::test_an_import_is_rebuilt_from_its_arguments[simple_pred-5] *)
 (* expected-term: ;:thesis:Bird Clumsy.<d__bird_clumsy||thesis> *)
 (* sent-term (register): μalpha2:Bird Clumsy.<d__bird_clumsy:Bird Clumsy||alpha2:Bird Clumsy> *)
 (* sent-term-explicit: μalpha2:Bird Clumsy.<d__bird_clumsy:Bird Clumsy|Bird Clumsy|alpha2:Bird Clumsy> *)

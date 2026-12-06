@@ -7,4 +7,5 @@ side proof
 term ;:thesis:A->(A-false).<\x:A.(_F_*x):A->(A-false):thesis>
 verdict accepted
 sent-term μthesis:A->(A-false).<λx:A.(_F_*x:A)||thesis:A->(A-false)>
-sent-term-explicit μthesis:A->(A-false).<λx:A.(_F_*x:A)|A->(A-false)|thesis:A->(A-false)>
+sent-term-kernel ;:thesis:A->(A-false).<\x:A.(_F_*x):A->(A-false):thesis>
+sent-verdict accepted

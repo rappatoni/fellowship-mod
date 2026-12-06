@@ -1,7 +1,0 @@
-aida-certificate 1
-id a1844ccec59e04f6
-logic lk full
-statement theorem SYN915_1_1_im : (true).
-side proof
-term ;:thesis:true.<_T_:true:thesis>
-verdict accepted strict

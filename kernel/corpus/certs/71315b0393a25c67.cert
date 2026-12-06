@@ -9,4 +9,5 @@ term ;:thesis:Q ?x.<?1:Q ?x:thesis>
 verdict accepted
 site 1 obligation right : hyps  ; ccls  ; vars ?x:Pub ; Q ?x
 sent-term μx2:Q ?x.<?1:Q ?x||x2:Q ?x>
-sent-term-explicit μx2:Q ?x.<?1:Q ?x|Q ?x|x2:Q ?x>
+sent-term-kernel ;:x2:Q ?x.<?1:Q ?x:x2>
+sent-verdict accepted

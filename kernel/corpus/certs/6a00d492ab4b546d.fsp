@@ -1,0 +1,13 @@
+(* aida-certificate 0 *)
+(* id: 6a00d492ab4b546d *)
+(* outcome: proved *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: kernel/tests/adversarial/steps/06-thesis.fsp *)
+(* expected-term: ;:thesis:A->A.<\thesis:A.thesis||thesis> *)
+lk.
+full.
+declare A : bool.
+theorem th1 : (A -> A).
+elim thesis.
+axiom thesis.
+qed.

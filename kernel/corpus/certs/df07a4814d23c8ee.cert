@@ -7,4 +7,5 @@ side proof
 term ;:thesis:A->A.<\x:A.;:a:A.<x:A:a>:A->A:thesis>
 verdict accepted
 sent-term μthesis:A->A.<λx:A.μa:A.<x:A||a:A>||thesis:A->A>
-sent-term-explicit μthesis:A->A.<λx:A.μa:A.<x:A|A|a:A>|A->A|thesis:A->A>
+sent-term-kernel ;:thesis:A->A.<\x:A.;:a:A.<x:A:a>:A->A:thesis>
+sent-verdict accepted

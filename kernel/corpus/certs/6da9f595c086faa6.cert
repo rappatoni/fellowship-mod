@@ -10,4 +10,5 @@ term ;:'thesis:beat ?x conrad.<thesis:beat ?x conrad:;:'alt1:beat ?x conrad.<;:b
 verdict accepted
 site 1.2 delegation left : hyps alt1:beat ?x conrad ; ccls  ; vars ?x:iota ; beat ?x conrad
 sent-term μ'alt1:beat ?x conrad.<μb1:beat ?x conrad.<μ_:beat ?x conrad.<alt1:beat ?x conrad||b1:beat ?x conrad>||μ'_:beat ?x conrad.<alt1:beat ?x conrad||b1:beat ?x conrad>>||1:beat ?x conrad!>
-sent-term-explicit μ'alt1:beat ?x conrad.<μb1:beat ?x conrad.<μ_:beat ?x conrad.<alt1:beat ?x conrad|beat ?x conrad|b1:beat ?x conrad>|beat ?x conrad|μ'_:beat ?x conrad.<alt1:beat ?x conrad|beat ?x conrad|b1:beat ?x conrad>>|beat ?x conrad|1:beat ?x conrad!>
+sent-term-kernel ;:'alt1:beat ?x conrad.<;:b1:beat ?x conrad.<;:_:beat ?x conrad.<alt1:beat ?x conrad:b1>:beat ?x conrad:;:'_:beat ?x conrad.<alt1:beat ?x conrad:b1>>:beat ?x conrad:1!>
+sent-verdict accepted

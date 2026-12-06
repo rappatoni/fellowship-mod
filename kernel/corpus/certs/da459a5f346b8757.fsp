@@ -1,0 +1,18 @@
+(* aida-certificate 0 *)
+(* id: da459a5f346b8757 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: kernel/tests/adversarial/steps/09-rebinding-in-lj.fsp#lk *)
+(* expected-term: ;:thesis:A->A.<;:k:A->A.<?1.1||1.2?>||thesis> *)
+(* expected-site: 1.1 goal rhs A->A *)
+(* expected-site: 1.2 goal lhs A->A *)
+(* refused: step 2 `elim k.`: A symbol named k is already defined. Be more imaginative ! *)
+lk.
+full.
+declare A : bool.
+declare N : type.
+declare P : N -> bool.
+theorem r1 : (A -> A).
+cut (A -> A) k.
+elim k.
+(* discard theorem. *)

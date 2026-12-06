@@ -1,0 +1,10 @@
+aida-certificate 1
+id c1ee04192dc3ffd7
+logic lk full
+declare A, B : bool.
+statement theorem t : (A -> B -> A).
+side proof
+term ;:thesis:A->B->A.<\x:A.?1.1:A->B->A:thesis>
+verdict accepted
+divergence D-18 goals differ from step 2
+site 1.1 obligation right : hyps x:A ; ccls  ; vars  ; B->A

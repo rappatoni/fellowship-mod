@@ -1,0 +1,17 @@
+(* aida-certificate 0 *)
+(* id: ad484b729398ab2b *)
+(* outcome: refused-step *)
+(* side: proof; logic: lj minimal; fragment: propositional *)
+(* first recorded by: variant:bcffde11bb563a2f#lj-minimal *)
+(* expected-term: ;:thesis:A->B->C.<\x:A.\y:B.?1.1.1||thesis> *)
+(* expected-site: 1.1.1 delegation rhs C *)
+(* refused: step 4 `qed.`: Tut tut tut. Finish the proof before issuing instructions! *)
+lj.
+minimal.
+declare A, B, C : bool.
+theorem t : (A -> B -> C).
+by default.
+elim x.
+elim y.
+qed.
+(* discard theorem. *)

@@ -15,4 +15,5 @@ term ;:thesis:Sings.<!1:Sings:thesis>
 verdict accepted
 site 1 delegation right : hyps  ; ccls  ; vars  ; Sings
 sent-term μsings:Sings.<!1:Sings||sings:Sings>
-sent-term-explicit μsings:Sings.<!1:Sings|Sings|sings:Sings>
+sent-term-kernel ;:sings:Sings.<!1:Sings:sings>
+sent-verdict accepted

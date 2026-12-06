@@ -19,4 +19,5 @@ term ;:thesis:Bird_list List_tweety_clumsy.<?1:Bird_list List_tweety_clumsy:thes
 verdict accepted
 site 1 obligation right : hyps  ; ccls  ; vars  ; Bird_list List_tweety_clumsy
 sent-term ?1:Bird_list List_tweety_clumsy
-sent-term-explicit ?1:Bird_list List_tweety_clumsy
+sent-term-kernel ?1
+sent-verdict accepted

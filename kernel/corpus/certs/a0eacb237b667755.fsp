@@ -2,7 +2,7 @@
 (* id: a0eacb237b667755 *)
 (* outcome: accepted *)
 (* side: refutation; logic: lk; fragment: propositional *)
-(* first recorded by: tests/test_roundtrip.py::test_an_import_parts_at_the_entry_point[simple] *)
+(* first recorded by: tests/test_extract.py::test_an_import_is_rebuilt_from_its_arguments[simple-5] *)
 (* expected-term: ;:'thesis:d__H_A.<thesis||;:'x4:d__H_A.<1.1.1!*x4||d__h_H_A_C>> *)
 (* expected-site: 1.1.1 delegation lhs C *)
 (* sent-term (register): μ'x4:d__H_A.<1:C!*x4:d__H_A||d__h_H_A_C:d__H_A-C> *)

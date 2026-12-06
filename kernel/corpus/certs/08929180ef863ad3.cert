@@ -8,4 +8,5 @@ side refutation
 term ;:'thesis:B.<thesis:B:nb__nob>
 verdict accepted strict
 sent-term μ'x:B.<x:B||nb__nob:B>
-sent-term-explicit μ'x:B.<x:B|B|nb__nob:B>
+sent-term-kernel ;:'x:B.<x:B:nb__nob>
+sent-verdict accepted

@@ -18,4 +18,5 @@ side proof
 term ;:thesis:Bird Clumsy.<d__bird_clumsy:Bird Clumsy:thesis>
 verdict accepted strict
 sent-term μalpha2:Bird Clumsy.<d__bird_clumsy:Bird Clumsy||alpha2:Bird Clumsy>
-sent-term-explicit μalpha2:Bird Clumsy.<d__bird_clumsy:Bird Clumsy|Bird Clumsy|alpha2:Bird Clumsy>
+sent-term-kernel ;:alpha2:Bird Clumsy.<d__bird_clumsy:Bird Clumsy:alpha2>
+sent-verdict accepted

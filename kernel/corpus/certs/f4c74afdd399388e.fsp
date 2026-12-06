@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: f4c74afdd399388e *)
+(* outcome: refused-step *)
+(* side: proof; logic: lj; fragment: propositional *)
+(* first recorded by: variant:751aa51521d34969#lj *)
+(* expected-term: ;:thesis:A.<?1||thesis> *)
+(* expected-site: 1 goal rhs A *)
+(* refused: step 1 `elim foo.`: Nothing to elim. *)
+lj.
+full.
+declare A, B : bool.
+declare a3 : (true).
+deny a4 : (false).
+theorem a5 : (A).
+elim foo.
+(* discard theorem. *)

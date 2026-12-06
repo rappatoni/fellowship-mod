@@ -1,0 +1,14 @@
+(* aida-certificate 0 *)
+(* id: 2063f0802f32fffb *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: kernel/tests/adversarial/steps/02-ignored-arguments.fsp *)
+(* expected-term: ;:thesis:A-B.<1.1?*?1.2||thesis> *)
+(* expected-site: 1.1 goal lhs B *)
+(* expected-site: 1.2 goal rhs A *)
+lk.
+full.
+declare A, B : bool.
+theorem a2 : (A - B).
+elim foo (A) [bar].
+(* discard theorem. *)

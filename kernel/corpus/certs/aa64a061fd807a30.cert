@@ -15,4 +15,5 @@ side proof
 term ;:thesis:C.<d__c:C:thesis>
 verdict accepted strict
 sent-term μalpha2:C.<d__c:C||alpha2:C>
-sent-term-explicit μalpha2:C.<d__c:C|C|alpha2:C>
+sent-term-kernel ;:alpha2:C.<d__c:C:alpha2>
+sent-verdict accepted

@@ -1,0 +1,17 @@
+(* aida-certificate 0 *)
+(* id: fc80b4980e55043a *)
+(* outcome: accepted *)
+(* side: proof; logic: lj; fragment: first-order *)
+(* first recorded by: kernel/tests/adversarial/steps/09-rebinding-in-lj.fsp#lj *)
+(* expected-term: ;:thesis:forall x:N,P x->P x.<;:k:forall x:N,P x->P x.<\k:N.?1.1.1||1.2?>||thesis> *)
+(* expected-site: 1.1.1 goal rhs P k->P k *)
+(* expected-site: 1.2 goal lhs forall x:N,P x->P x *)
+lj.
+full.
+declare A : bool.
+declare N : type.
+declare P : N -> bool.
+theorem r2 : (forall x:N, P [x] -> P [x]).
+cut (forall x:N, P [x] -> P [x]) k.
+elim k.
+(* discard theorem. *)

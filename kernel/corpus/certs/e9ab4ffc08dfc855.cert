@@ -12,4 +12,5 @@ term ;:thesis:Flies tweety.<;:tweety_flies:Flies tweety.<wf:forall x:Animal,Wing
 verdict accepted
 site 1.2.1.1.1 delegation right : hyps  ; ccls b3:Wings tweety, tweety_flies:Flies tweety ; vars  ; forall x:Animal,Bird x->Wings x
 sent-term μtweety_flies:Flies tweety.<wf:forall x:Animal,Wings x->Flies x||tweety*μb3:Wings tweety.<!IN:forall x:Animal,Bird x->Wings x||tweety*bird_tweety:Bird tweety*b3:Wings tweety>*tweety_flies:Flies tweety>
-sent-term-explicit μtweety_flies:Flies tweety.<wf:forall x:Animal,Wings x->Flies x|forall x:Animal,Wings x->Flies x|tweety*μb3:Wings tweety.<!IN:forall x:Animal,Bird x->Wings x|forall x:Animal,Bird x->Wings x|tweety*bird_tweety:Bird tweety*b3:Wings tweety>*tweety_flies:Flies tweety>
+sent-term-kernel ;:tweety_flies:Flies tweety.<wf:forall x:Animal,Wings x->Flies x:tweety*;:b3:Wings tweety.<!IN:forall x:Animal,Bird x->Wings x:tweety*bird_tweety*b3>*tweety_flies>
+sent-verdict accepted

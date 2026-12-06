@@ -16,4 +16,5 @@ site 1.2.2.1.2 obligation left : hyps b7:P0->P1 ; ccls alt8:P0->P1, alt7:P0->P1 
 site 1.2.2.2 obligation left : hyps b7:P0->P1 ; ccls alt7:P0->P1 ; vars  ; P0->P1
 refused-step 9 Not_trivial `axiom r2_0.` : This is not trivial. Work some more.
 sent-term μalt7:P0->P1.<?1:P0->P1||μ'b7:P0->P1.<μ_:P0->P1.<b7:P0->P1||alt7:P0->P1>||μ'_:P0->P1.<μalt8:P0->P1.<r2_0:P0->P1||μ'b8:P0->P1.<μ_:P0->P1.<b8:P0->P1||alt8:P0->P1>||μ'_:P0->P1.<r1_1:P0->P1||alt8:P0->P1>>>||alt7:P0->P1>>>
-sent-term-explicit μalt7:P0->P1.<?1:P0->P1|P0->P1|μ'b7:P0->P1.<μ_:P0->P1.<b7:P0->P1|P0->P1|alt7:P0->P1>|P0->P1|μ'_:P0->P1.<μalt8:P0->P1.<r2_0:P0->P1|P0->P1|μ'b8:P0->P1.<μ_:P0->P1.<b8:P0->P1|P0->P1|alt8:P0->P1>|P0->P1|μ'_:P0->P1.<r1_1:P0->P1|P0->P1|alt8:P0->P1>>>|P0->P1|alt7:P0->P1>>>
+sent-term-kernel ;:alt7:P0->P1.<?1:P0->P1:;:'b7:P0->P1.<;:_:P0->P1.<b7:P0->P1:alt7>:P0->P1:;:'_:P0->P1.<;:alt8:P0->P1.<r2_0:P0->P1:;:'b8:P0->P1.<;:_:P0->P1.<b8:P0->P1:alt8>:P0->P1:;:'_:P0->P1.<r1_1:P0->P1:alt8>>>:P0->P1:alt7>>>
+sent-verdict refused Not_trivial at step 9

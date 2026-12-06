@@ -10,4 +10,5 @@ term ;:thesis:Dr ?z.<;:alt1:Dr ?z.<!1.1:Dr ?z:;:'b1:Dr ?z.<;:_:Dr ?z.<b1:Dr ?z:a
 verdict accepted
 site 1.1 delegation right : hyps  ; ccls alt1:Dr ?z ; vars ?z:Pub ; Dr ?z
 sent-term μalt1:Dr ?z.<!1:Dr ?z||μ'b1:Dr ?z.<μ_:Dr ?z.<b1:Dr ?z||alt1:Dr ?z>||μ'_:Dr ?z.<b1:Dr ?z||alt1:Dr ?z>>>
-sent-term-explicit μalt1:Dr ?z.<!1:Dr ?z|Dr ?z|μ'b1:Dr ?z.<μ_:Dr ?z.<b1:Dr ?z|Dr ?z|alt1:Dr ?z>|Dr ?z|μ'_:Dr ?z.<b1:Dr ?z|Dr ?z|alt1:Dr ?z>>>
+sent-term-kernel ;:alt1:Dr ?z.<!1:Dr ?z:;:'b1:Dr ?z.<;:_:Dr ?z.<b1:Dr ?z:alt1>:Dr ?z:;:'_:Dr ?z.<b1:Dr ?z:alt1>>>
+sent-verdict accepted

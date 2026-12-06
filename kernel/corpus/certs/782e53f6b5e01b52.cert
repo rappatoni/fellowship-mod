@@ -8,4 +8,5 @@ term ;:thesis:A.<?1:A:thesis>
 verdict accepted
 site 1 obligation right : hyps  ; ccls  ; vars  ; A
 sent-term μx2:A.<?1:A||x2:A>
-sent-term-explicit μx2:A.<?1:A|A|x2:A>
+sent-term-kernel ;:x2:A.<?1:A:x2>
+sent-verdict accepted

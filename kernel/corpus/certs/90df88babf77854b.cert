@@ -1,9 +1,0 @@
-aida-certificate 1
-id 90df88babf77854b
-logic lk minimal
-declare A : bool.
-statement theorem a : (A).
-side proof
-term ;:thesis:A.<!1:A:thesis>
-verdict accepted
-site 1 delegation right : hyps  ; ccls  ; vars  ; A

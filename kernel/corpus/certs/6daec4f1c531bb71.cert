@@ -1,0 +1,16 @@
+aida-certificate 1
+id 6daec4f1c531bb71
+logic lk minimal
+declare A,B,Q,R:bool.
+declare qa : (Q->A).
+declare rb : (R->B).
+declare bnq : (B -> Q -> false).
+declare anr : (A -> R -> false).
+statement antitheorem typecheck_y_1 : (R).
+side refutation
+term ;:'thesis:R.<thesis:R:;:'alt3:R.<;:b3:R.<;:_:R.<alt3:R:b3>:R:;:'_:R.<alt3:R:b3>>:R:;:'alt1:R.<;:b1:R.<;:_:R.<alt1:R:;:'cR:R.<cR:R:;:'th:R.<anr:A->R->false:!1.2.1.1.2.2.2.1*th*;:'_:false.<alt1:R:b1>>>>:R:1.2.1.2?>:R:1.2.2?>>>
+verdict accepted
+site 1.2.1.1.2.2.2.1 delegation right : hyps th:R, cR:R, alt1:R, alt3:R ; ccls b1:R ; vars  ; A
+site 1.2.1.2 obligation left : hyps alt1:R, alt3:R ; ccls b1:R ; vars  ; R
+site 1.2.2 obligation left : hyps alt1:R, alt3:R ; ccls  ; vars  ; R
+refused-step 22 Minimal_undef `elim.` : Nothing to do in minimal logic.

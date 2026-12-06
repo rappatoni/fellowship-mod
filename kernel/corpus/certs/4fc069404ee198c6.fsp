@@ -1,0 +1,13 @@
+(* aida-certificate 0 *)
+(* id: 4fc069404ee198c6 *)
+(* outcome: accepted *)
+(* side: proof; logic: lj; fragment: propositional *)
+(* first recorded by: variant:f9372e496415a50c#lj *)
+(* expected-term: ;:thesis:P.<!1||thesis> *)
+(* expected-site: 1 delegation rhs P *)
+lj.
+full.
+declare P : bool.
+theorem b : (P).
+by default.
+(* discard theorem. *)

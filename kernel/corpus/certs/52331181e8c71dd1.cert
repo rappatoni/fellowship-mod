@@ -12,4 +12,5 @@ term ;:thesis:donkey ?v.<?1:donkey ?v:thesis>
 verdict accepted
 site 1 obligation right : hyps  ; ccls  ; vars ?v:iota ; donkey ?v
 sent-term μx2:donkey ?v.<?1:donkey ?v||x2:donkey ?v>
-sent-term-explicit μx2:donkey ?v.<?1:donkey ?v|donkey ?v|x2:donkey ?v>
+sent-term-kernel ;:x2:donkey ?v.<?1:donkey ?v:x2>
+sent-verdict accepted

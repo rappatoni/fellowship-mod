@@ -10,4 +10,5 @@ term ;:thesis:Dr c.<;:alt1:Dr c.<!1.1:Dr c:;:'b1:Dr c.<;:_:Dr c.<b1:Dr c:alt1>:D
 verdict accepted
 site 1.1 delegation right : hyps  ; ccls alt1:Dr c ; vars  ; Dr c
 sent-term μalt1:Dr c.<!1:Dr c||μ'b1:Dr c.<μ_:Dr c.<b1:Dr c||alt1:Dr c>||μ'_:Dr c.<b1:Dr c||alt1:Dr c>>>
-sent-term-explicit μalt1:Dr c.<!1:Dr c|Dr c|μ'b1:Dr c.<μ_:Dr c.<b1:Dr c|Dr c|alt1:Dr c>|Dr c|μ'_:Dr c.<b1:Dr c|Dr c|alt1:Dr c>>>
+sent-term-kernel ;:alt1:Dr c.<!1:Dr c:;:'b1:Dr c.<;:_:Dr c.<b1:Dr c:alt1>:Dr c:;:'_:Dr c.<b1:Dr c:alt1>>>
+sent-verdict accepted

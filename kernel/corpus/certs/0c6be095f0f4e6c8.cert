@@ -12,4 +12,5 @@ side proof
 term ;:thesis:exists x:D,Pr x.<(c,pr_c):exists x:D,Pr x:thesis>
 verdict accepted
 sent-term μexp:exists x:D,Pr x.<(c,pr_c:Pr c)||exp:exists x:D,Pr x>
-sent-term-explicit μexp:exists x:D,Pr x.<(c,pr_c:Pr c)|exists x:D,Pr x|exp:exists x:D,Pr x>
+sent-term-kernel ;:exp:exists x:D,Pr x.<(c,pr_c):exists x:D,Pr x:exp>
+sent-verdict accepted

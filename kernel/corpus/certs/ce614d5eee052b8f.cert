@@ -7,4 +7,5 @@ side refutation
 term ;:'thesis:true->A-A.<thesis:true->A-A:\x:A.(_T_*x)>
 verdict accepted
 sent-term μ'thesis:true->A-A.<thesis:true->A-A||λx:A.(_T_*x:A)>
-sent-term-explicit μ'thesis:true->A-A.<thesis:true->A-A|true->A-A|λx:A.(_T_*x:A)>
+sent-term-kernel ;:'thesis:true->A-A.<thesis:true->A-A:\x:A.(_T_*x)>
+sent-verdict accepted

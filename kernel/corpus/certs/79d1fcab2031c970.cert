@@ -1,0 +1,11 @@
+aida-certificate 1
+id 79d1fcab2031c970
+logic lk full
+declare A, B, C : bool.
+statement antitheorem s : (A -> B).
+side refutation
+term ;:'thesis:A->B.<thesis:A->B:?1.1*1.2?>
+verdict accepted
+divergence D-19 goals differ from step 2
+site 1.1 obligation right : hyps  ; ccls  ; vars  ; A
+site 1.2 obligation left : hyps  ; ccls  ; vars  ; B

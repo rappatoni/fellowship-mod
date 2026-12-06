@@ -2,7 +2,7 @@
 (* id: a903318667c52456 *)
 (* outcome: accepted *)
 (* side: proof; logic: lk; fragment: propositional *)
-(* first recorded by: tests/test_discipline.py::test_fixture_census[thetaexpander_bureaucratic_cases.fspy] *)
+(* first recorded by: tests/test_thetaexpander_bureaucratic_fspy.py::test_thetaexpander_atomic_term_exposes_once_via_fspy *)
 (* expected-term: ;:thesis:P.<;:_:P.<?1.1||1.2?>||thesis> *)
 (* expected-site: 1.1 goal rhs P *)
 (* expected-site: 1.2 goal lhs P *)

@@ -1,7 +1,0 @@
-aida-certificate 1
-id 8a2104faab57d14f
-logic lj minimal
-statement theorem SYN915_1_1_im : (true).
-side proof
-term ;:thesis:true.<_T_:true:thesis>
-verdict accepted strict

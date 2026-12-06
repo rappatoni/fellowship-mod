@@ -9,4 +9,5 @@ side refutation
 term ;:'thesis:(forall x:S,P x)-P c.<thesis:(forall x:S,P x)-P c:\h:P c.(c*h)>
 verdict accepted
 sent-term μ'thesis:(forall x:S,P x)-P c.<thesis:(forall x:S,P x)-P c||λh:P c.(c*h:P c)>
-sent-term-explicit μ'thesis:(forall x:S,P x)-P c.<thesis:(forall x:S,P x)-P c|(forall x:S,P x)-P c|λh:P c.(c*h:P c)>
+sent-term-kernel ;:'thesis:(forall x:S,P x)-P c.<thesis:(forall x:S,P x)-P c:\h:P c.(c*h)>
+sent-verdict accepted

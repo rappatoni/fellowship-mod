@@ -1,0 +1,13 @@
+aida-certificate 1
+id 76c31a1485935699
+logic lj full
+declare person : type.
+declare c0, c1, c2, c3 : person.
+declare P0, P1 : person -> bool.
+declare Q : person -> bool.
+statement theorem g1 : (P1[?x]).
+side proof
+term ;:thesis:P1 ?x.<;:h:P1 ?x.<!1.1:Q ?x:1.2?>:P1 ?x:thesis>
+verdict accepted
+site 1.1 delegation right : hyps  ; ccls  ; vars ?x:person ; Q ?x
+site 1.2 obligation left : hyps  ; ccls h:P1 ?x ; vars ?x:person ; Q ?x

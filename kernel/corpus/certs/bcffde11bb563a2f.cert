@@ -1,0 +1,11 @@
+aida-certificate 1
+id bcffde11bb563a2f
+logic lk full
+declare A, B, C : bool.
+statement theorem t : (A -> B -> C).
+side proof
+term ;:thesis:A->B->C.<\x:A.\y:B.?1.1.1:A->B->C:thesis>
+verdict accepted
+divergence D-19 goals differ from step 2
+site 1.1.1 obligation right : hyps y:B, x:A ; ccls  ; vars  ; C
+refused-step 4 Instr_misuse `qed.` : Tut tut tut. Finish the proof before issuing instructions!

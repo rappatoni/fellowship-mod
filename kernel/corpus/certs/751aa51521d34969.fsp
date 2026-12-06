@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: 751aa51521d34969 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: kernel/tests/adversarial/steps/02-ignored-arguments.fsp *)
+(* expected-term: ;:thesis:A.<?1||thesis> *)
+(* expected-site: 1 goal rhs A *)
+(* refused: step 1 `elim foo.`: Nothing to elim. *)
+lk.
+full.
+declare A, B : bool.
+declare a3 : (true).
+deny a4 : (false).
+theorem a5 : (A).
+elim foo.
+(* discard theorem. *)

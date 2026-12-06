@@ -1,0 +1,10 @@
+aida-certificate 1
+id 5afff44c44f1e495
+logic lk full
+declare A, B : bool.
+statement antitheorem a1 : (A -> B).
+side refutation
+term ;:'thesis:A->B.<thesis:A->B:?1.1*1.2?>
+verdict accepted
+site 1.1 obligation right : hyps  ; ccls  ; vars  ; A
+site 1.2 obligation left : hyps  ; ccls  ; vars  ; B

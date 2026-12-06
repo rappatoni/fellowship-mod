@@ -9,4 +9,5 @@ term ;:'thesis:P.<thesis:P:1!>
 verdict accepted
 site 1 delegation left : hyps  ; ccls  ; vars  ; P
 sent-term μ'cwa_p:P.<cwa_p:P||1:P!>
-sent-term-explicit μ'cwa_p:P.<cwa_p:P|P|1:P!>
+sent-term-kernel ;:'cwa_p:P.<cwa_p:P:1!>
+sent-verdict accepted

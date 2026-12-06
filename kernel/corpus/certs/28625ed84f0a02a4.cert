@@ -11,4 +11,5 @@ site 1.1 obligation right : hyps  ; ccls alt1:knight !a-walks !a->false ; vars !
 site 1.2.2.1.1 delegation left : hyps b1:knight !a-walks !a->false ; ccls alt1:knight !a-walks !a->false ; vars !a:iota ; walks !a->false
 site 1.2.2.1.2 delegation right : hyps b1:knight !a-walks !a->false ; ccls alt1:knight !a-walks !a->false ; vars !a:iota ; knight !a
 sent-term μalt1:knight !a-~walks !a.<?1:knight !a-~walks !a||μ'b1:knight !a-~walks !a.<μ_:knight !a-~walks !a.<b1:knight !a-~walks !a||alt1:knight !a-~walks !a>||μ'_:knight !a-~walks !a.<2:~walks !a!*!3:knight !a||alt1:knight !a-~walks !a>>>
-sent-term-explicit μalt1:knight !a-~walks !a.<?1:knight !a-~walks !a|knight !a-~walks !a|μ'b1:knight !a-~walks !a.<μ_:knight !a-~walks !a.<b1:knight !a-~walks !a|knight !a-~walks !a|alt1:knight !a-~walks !a>|knight !a-~walks !a|μ'_:knight !a-~walks !a.<2:~walks !a!*!3:knight !a|knight !a-~walks !a|alt1:knight !a-~walks !a>>>
+sent-term-kernel ;:alt1:knight !a-~walks !a.<?1:knight !a-~walks !a:;:'b1:knight !a-~walks !a.<;:_:knight !a-~walks !a.<b1:knight !a-~walks !a:alt1>:knight !a-~walks !a:;:'_:knight !a-~walks !a.<2!*!3:knight !a-~walks !a:alt1>>>
+sent-verdict accepted

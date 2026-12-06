@@ -2,7 +2,7 @@
 (* id: c76c28e4726fb1ac *)
 (* outcome: accepted *)
 (* side: proof; logic: lk; fragment: propositional *)
-(* first recorded by: tests/test_site_names.py::test_every_printed_term_of_a_fixture_parses_back[tests/alternative_arguments.fspy] *)
+(* first recorded by: tests/test_debates.py::test_a_lemma_can_be_supported *)
 (* expected-term: ;:thesis:A.<;:th:A.<r7||\alpha:D.th>||thesis> *)
 lk.
 full.

@@ -1,0 +1,13 @@
+(* aida-certificate 0 *)
+(* id: 095612a1989fb375 *)
+(* outcome: proved *)
+(* side: refutation; logic: lk; fragment: propositional *)
+(* first recorded by: kernel/tests/adversarial/steps/02-ignored-arguments.fsp *)
+(* expected-term: ;:'thesis:false.<thesis||_F_> *)
+lk.
+full.
+declare A, B : bool.
+declare a3 : (true).
+antitheorem a4 : (false).
+elim foo.
+qed.

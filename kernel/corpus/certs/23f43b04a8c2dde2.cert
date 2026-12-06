@@ -10,4 +10,5 @@ term ;:'thesis:Dr c.<thesis:Dr c:;:'alt1:Dr c.<;:b1:Dr c.<;:_:Dr c.<alt1:Dr c:b1
 verdict accepted
 site 1.2 obligation left : hyps alt1:Dr c ; ccls  ; vars  ; Dr c
 sent-term μ'alt1:Dr c.<μb1:Dr c.<μ_:Dr c.<alt1:Dr c||b1:Dr c>||μ'_:Dr c.<alt1:Dr c||b1:Dr c>>||1:Dr c?>
-sent-term-explicit μ'alt1:Dr c.<μb1:Dr c.<μ_:Dr c.<alt1:Dr c|Dr c|b1:Dr c>|Dr c|μ'_:Dr c.<alt1:Dr c|Dr c|b1:Dr c>>|Dr c|1:Dr c?>
+sent-term-kernel ;:'alt1:Dr c.<;:b1:Dr c.<;:_:Dr c.<alt1:Dr c:b1>:Dr c:;:'_:Dr c.<alt1:Dr c:b1>>:Dr c:1?>
+sent-verdict accepted

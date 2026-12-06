@@ -31,4 +31,5 @@ term ;:thesis:Orphan Bob.<;:alpha25:Orphan Bob.<d__f_H_Orphan_Bob_Orphan_Bob:d__
 verdict accepted
 site 1.2.1 delegation right : hyps  ; ccls alpha25:Orphan Bob ; vars  ; d__H_Orphan_Bob
 sent-term μalpha25:Orphan Bob.<d__f_H_Orphan_Bob_Orphan_Bob:d__H_Orphan_Bob->Orphan Bob||!1:d__H_Orphan_Bob*alpha25:Orphan Bob>
-sent-term-explicit μalpha25:Orphan Bob.<d__f_H_Orphan_Bob_Orphan_Bob:d__H_Orphan_Bob->Orphan Bob|d__H_Orphan_Bob->Orphan Bob|!1:d__H_Orphan_Bob*alpha25:Orphan Bob>
+sent-term-kernel ;:alpha25:Orphan Bob.<d__f_H_Orphan_Bob_Orphan_Bob:d__H_Orphan_Bob->Orphan Bob:!1*alpha25>
+sent-verdict accepted

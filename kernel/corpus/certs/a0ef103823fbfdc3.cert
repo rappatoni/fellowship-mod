@@ -12,4 +12,5 @@ term ;:thesis:Q.<;:r:Q.<sq:S->Q:!1.2.1*r>:Q:thesis>
 verdict accepted
 site 1.2.1 delegation right : hyps  ; ccls r:Q ; vars  ; S
 sent-term μyQ:Q.<μr:Q.<sq:S->Q||!1.2.1:S*r:Q>||yQ:Q>
-sent-term-explicit μyQ:Q.<μr:Q.<sq:S->Q|S->Q|!1.2.1:S*r:Q>|Q|yQ:Q>
+sent-term-kernel ;:yQ:Q.<;:r:Q.<sq:S->Q:!1.2.1*r>:Q:yQ>
+sent-verdict accepted

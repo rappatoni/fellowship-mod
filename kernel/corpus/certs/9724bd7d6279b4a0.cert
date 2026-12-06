@@ -20,4 +20,5 @@ term ;:'thesis:LowballOffer.<thesis:LowballOffer:;:'th:LowballOffer.<1.1.1?*th:L
 verdict accepted
 site 1.1.1 obligation left : hyps th:LowballOffer ; ccls  ; vars  ; BadNegotiations
 sent-term μ'arg5:LowballOffer.<arg5:LowballOffer||μ'th:LowballOffer.<1.1.1:BadNegotiations?*th:LowballOffer||r5:LowballOffer-BadNegotiations>>
-sent-term-explicit μ'arg5:LowballOffer.<arg5:LowballOffer|LowballOffer|μ'th:LowballOffer.<1.1.1:BadNegotiations?*th:LowballOffer|LowballOffer-BadNegotiations|r5:LowballOffer-BadNegotiations>>
+sent-term-kernel ;:'arg5:LowballOffer.<arg5:LowballOffer:;:'th:LowballOffer.<1.1.1?*th:LowballOffer-BadNegotiations:r5>>
+sent-verdict accepted

@@ -1,0 +1,10 @@
+aida-certificate 1
+id dd8821da80f29251
+logic lk full
+declare N : type.
+statement theorem b1 : (forall p:bool, forall q:N, p).
+side proof
+term ;:thesis:forall p:bool,forall q:N,p.<\x:bool.\q:N.?1.1.1:forall p:bool,forall q:N,p:thesis>
+verdict accepted
+site 1.1.1 obligation right : hyps  ; ccls  ; vars q:N, x:bool ; p
+refused-step 3 Undefined `cut (p) k.` : Symbol p undefined

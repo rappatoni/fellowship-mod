@@ -1,0 +1,12 @@
+aida-certificate 1
+id e6da9397a8f2cf25
+logic lk full
+declare A, B : bool.
+declare a3 : (true).
+deny a4 : (false).
+statement theorem a6 : (false).
+side proof
+term ;:thesis:false.<?1:false:thesis>
+verdict accepted
+site 1 obligation right : hyps  ; ccls  ; vars  ; false
+refused-step 1 Elim_coward `elim foo.` : Cowardly refusing to do something complex to obtain back the same goal.

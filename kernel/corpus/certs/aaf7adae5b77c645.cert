@@ -9,4 +9,5 @@ verdict accepted
 site 1.1 delegation right : hyps  ; ccls alt:P ; vars  ; P
 site 1.2.2.1 delegation right : hyps b:P ; ccls alt:P ; vars  ; P
 sent-term μalt:P.<!1:P||μ'b:P.<μ_:P.<b:P||alt:P>||μ'_:P.<!2:P||alt:P>>>
-sent-term-explicit μalt:P.<!1:P|P|μ'b:P.<μ_:P.<b:P|P|alt:P>|P|μ'_:P.<!2:P|P|alt:P>>>
+sent-term-kernel ;:alt:P.<!1:P:;:'b:P.<;:_:P.<b:P:alt>:P:;:'_:P.<!2:P:alt>>>
+sent-verdict accepted

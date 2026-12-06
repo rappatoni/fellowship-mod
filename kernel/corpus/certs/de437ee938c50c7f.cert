@@ -1,9 +1,0 @@
-aida-certificate 1
-id de437ee938c50c7f
-logic lj full
-declare A : bool.
-statement theorem a : (A).
-side proof
-term ;:thesis:A.<!1:A:thesis>
-verdict accepted
-site 1 delegation right : hyps  ; ccls  ; vars  ; A

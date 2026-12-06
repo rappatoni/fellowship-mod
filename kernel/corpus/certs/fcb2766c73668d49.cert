@@ -10,4 +10,5 @@ side proof
 term ;:thesis:A.<;:f:A.<r:B->A:b*f>:A:thesis>
 verdict accepted
 sent-term μthesis:A.<μf:A.<r:B->A||b:B*f:A>||thesis:A>
-sent-term-explicit μthesis:A.<μf:A.<r:B->A|B->A|b:B*f:A>|A|thesis:A>
+sent-term-kernel ;:thesis:A.<;:f:A.<r:B->A:b*f>:A:thesis>
+sent-verdict accepted

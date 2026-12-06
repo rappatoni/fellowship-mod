@@ -9,4 +9,5 @@ term ;:thesis:A->B->A.<?1:A->B->A:thesis>
 verdict accepted
 site 1 obligation right : hyps  ; ccls  ; vars  ; A->B->A
 sent-term μp1:A->B->A.<?1:A->B->A||p1:A->B->A>
-sent-term-explicit μp1:A->B->A.<?1:A->B->A|A->B->A|p1:A->B->A>
+sent-term-kernel ;:p1:A->B->A.<?1:A->B->A:p1>
+sent-verdict accepted

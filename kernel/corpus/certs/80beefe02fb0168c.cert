@@ -11,4 +11,5 @@ term ;:'thesis:B->C.<thesis:B->C:1!>
 verdict accepted
 site 1 delegation left : hyps  ; ccls  ; vars  ; B->C
 sent-term μ'x2:B->C.<x2:B->C||1:B->C!>
-sent-term-explicit μ'x2:B->C.<x2:B->C|B->C|1:B->C!>
+sent-term-kernel ;:'x2:B->C.<x2:B->C:1!>
+sent-verdict accepted

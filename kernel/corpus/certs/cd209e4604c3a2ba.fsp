@@ -1,0 +1,15 @@
+(* aida-certificate 0 *)
+(* id: cd209e4604c3a2ba *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: kernel/tests/adversarial/steps/04-variable-order.fsp *)
+(* expected-term: ;:thesis:forall x,y:N,R x y.<\x:N.\y:N.?1.1.1||thesis> *)
+(* expected-site: 1.1.1 goal rhs R x y *)
+lk.
+full.
+declare N : type.
+declare R : N -> N -> bool.
+theorem o2 : (forall x,y:N, R [x] [y]).
+elim x.
+elim y.
+(* discard theorem. *)

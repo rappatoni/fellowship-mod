@@ -11,4 +11,5 @@ term ;:thesis:forall z:Pub,((Dr z->false)->Dr z)->Dr z.<?1:forall z:Pub,((Dr z->
 verdict accepted
 site 1 obligation right : hyps  ; ccls  ; vars  ; forall z:Pub,((Dr z->false)->Dr z)->Dr z
 sent-term μx2:forall z:Pub,((Dr z->false)->Dr z)->Dr z.<?1:forall z:Pub,((Dr z->false)->Dr z)->Dr z||x2:forall z:Pub,((Dr z->false)->Dr z)->Dr z>
-sent-term-explicit μx2:forall z:Pub,((Dr z->false)->Dr z)->Dr z.<?1:forall z:Pub,((Dr z->false)->Dr z)->Dr z|forall z:Pub,((Dr z->false)->Dr z)->Dr z|x2:forall z:Pub,((Dr z->false)->Dr z)->Dr z>
+sent-term-kernel ;:x2:forall z:Pub,((Dr z->false)->Dr z)->Dr z.<?1:forall z:Pub,((Dr z->false)->Dr z)->Dr z:x2>
+sent-verdict accepted

@@ -8,4 +8,5 @@ side proof
 term ;:thesis:A.<a:A:thesis>
 verdict accepted strict
 sent-term μalpha1:A.<a:A||alpha1:A>
-sent-term-explicit μalpha1:A.<a:A|A|alpha1:A>
+sent-term-kernel ;:alpha1:A.<a:A:alpha1>
+sent-verdict accepted

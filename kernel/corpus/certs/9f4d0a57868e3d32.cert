@@ -8,4 +8,5 @@ term ;:thesis:Q->false.<;:alt:Q->false.<\h:Q.;:a:false.<h:Q:1.1.1.2?>:Q->false:;
 verdict accepted
 site 1.1.1.2 obligation left : hyps h:Q ; ccls a:false, alt:Q->false ; vars  ; Q
 sent-term μalt:Q->false.<λh:Q.μa:false.<h:Q||1:Q?>||μ'b:Q->false.<b:Q->false||alt:Q->false>>
-sent-term-explicit μalt:Q->false.<λh:Q.μa:false.<h:Q|Q|1:Q?>|Q->false|μ'b:Q->false.<b:Q->false|Q->false|alt:Q->false>>
+sent-term-kernel ;:alt:Q->false.<\h:Q.;:a:false.<h:Q:1?>:Q->false:;:'b:Q->false.<b:Q->false:alt>>
+sent-verdict accepted

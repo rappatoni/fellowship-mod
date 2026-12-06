@@ -9,4 +9,5 @@ side proof
 term ;:thesis:(forall x:S,P x)->P c.<\h:forall x:S,P x.;:a:P c.<h:forall x:S,P x:c*a>:(forall x:S,P x)->P c:thesis>
 verdict accepted
 sent-term μthesis:(forall x:S,P x)->P c.<λh:forall x:S,P x.μa:P c.<h:forall x:S,P x||c*a:P c>||thesis:(forall x:S,P x)->P c>
-sent-term-explicit μthesis:(forall x:S,P x)->P c.<λh:forall x:S,P x.μa:P c.<h:forall x:S,P x|forall x:S,P x|c*a:P c>|(forall x:S,P x)->P c|thesis:(forall x:S,P x)->P c>
+sent-term-kernel ;:thesis:(forall x:S,P x)->P c.<\h:forall x:S,P x.;:a:P c.<h:forall x:S,P x:c*a>:(forall x:S,P x)->P c:thesis>
+sent-verdict accepted

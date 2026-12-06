@@ -12,4 +12,5 @@ term ;:'thesis:P ?c.<thesis:P ?c:1?>
 verdict accepted
 site 1 obligation left : hyps  ; ccls  ; vars ?c:iota ; P ?c
 sent-term μ'x2:P ?c.<x2:P ?c||1:P ?c?>
-sent-term-explicit μ'x2:P ?c.<x2:P ?c|P ?c|1:P ?c?>
+sent-term-kernel ;:'x2:P ?c.<x2:P ?c:1?>
+sent-verdict accepted

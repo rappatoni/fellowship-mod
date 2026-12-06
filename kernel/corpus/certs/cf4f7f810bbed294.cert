@@ -8,4 +8,5 @@ term ;:thesis:A.<;:alt2:A.<?1.1:A:;:'b2:A.<;:_:A.<b2:A:alt2>:A:;:'_:A.<b2:A:alt2
 verdict accepted
 site 1.1 obligation right : hyps  ; ccls alt2:A ; vars  ; A
 sent-term μalt2:A.<?1:A||μ'b2:A.<μ_:A.<b2:A||alt2:A>||μ'_:A.<b2:A||alt2:A>>>
-sent-term-explicit μalt2:A.<?1:A|A|μ'b2:A.<μ_:A.<b2:A|A|alt2:A>|A|μ'_:A.<b2:A|A|alt2:A>>>
+sent-term-kernel ;:alt2:A.<?1:A:;:'b2:A.<;:_:A.<b2:A:alt2>:A:;:'_:A.<b2:A:alt2>>>
+sent-verdict accepted

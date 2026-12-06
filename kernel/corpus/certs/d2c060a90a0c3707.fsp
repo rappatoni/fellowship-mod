@@ -1,0 +1,13 @@
+(* aida-certificate 0 *)
+(* id: d2c060a90a0c3707 *)
+(* outcome: proved *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_syntax.py::test_discard_theorem_in_a_block_abandons_the_recording *)
+(* expected-term: ;:thesis:A->B.<r||thesis> *)
+lk.
+full.
+declare A, B : bool.
+declare r : (A -> B).
+theorem a : (A -> B).
+axiom r.
+qed.

@@ -10,4 +10,5 @@ term ;:thesis:C.<!1:C:thesis>
 verdict accepted
 site 1 delegation right : hyps  ; ccls  ; vars  ; C
 sent-term μx2:C.<!1:C||x2:C>
-sent-term-explicit μx2:C.<!1:C|C|x2:C>
+sent-term-kernel ;:x2:C.<!1:C:x2>
+sent-verdict accepted

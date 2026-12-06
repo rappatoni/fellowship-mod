@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: fc85e7cf883a12b1 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk minimal; fragment: propositional *)
+(* first recorded by: variant:751aa51521d34969#lk-minimal *)
+(* expected-term: ;:thesis:A.<?1||thesis> *)
+(* expected-site: 1 goal rhs A *)
+(* refused: step 1 `elim foo.`: Nothing to elim. *)
+lk.
+minimal.
+declare A, B : bool.
+declare a3 : (true).
+deny a4 : (false).
+theorem a5 : (A).
+elim foo.
+(* discard theorem. *)

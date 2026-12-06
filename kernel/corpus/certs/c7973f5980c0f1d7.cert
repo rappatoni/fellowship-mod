@@ -12,4 +12,5 @@ term ;:thesis:forall x:Animal,Bird x->Wings x.<!1:forall x:Animal,Bird x->Wings 
 verdict accepted
 site 1 delegation right : hyps  ; ccls  ; vars  ; forall x:Animal,Bird x->Wings x
 sent-term μx2:forall x:Animal,Bird x->Wings x.<!1:forall x:Animal,Bird x->Wings x||x2:forall x:Animal,Bird x->Wings x>
-sent-term-explicit μx2:forall x:Animal,Bird x->Wings x.<!1:forall x:Animal,Bird x->Wings x|forall x:Animal,Bird x->Wings x|x2:forall x:Animal,Bird x->Wings x>
+sent-term-kernel ;:x2:forall x:Animal,Bird x->Wings x.<!1:forall x:Animal,Bird x->Wings x:x2>
+sent-verdict accepted

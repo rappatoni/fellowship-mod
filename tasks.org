@@ -11931,7 +11931,8 @@ Evidence (2026-12-06, Opus; details and every command in =kernel/reviews/G0-pack
 Gate G0: PASS WITH CONDITIONS (=kernel/reviews/G0-review.md=, Fable, 2026-12-06); the
 conditions are carried into M1 and checked at G1.
 
-*** DOING Kernel M1: the specification of the calculus the kernel checks
+*** DONE Kernel M1: the specification of the calculus the kernel checks
+CLOSED: [2026-12-06 Sun]
 :PROPERTIES:
 :ID:             aida-kernel-spec
 :AREA:           phd
@@ -11965,9 +11966,16 @@ Progress (2026-12-06, Opus; details and every command in =kernel/reviews/G1-pack
   scripts, 110 verdicts agree with ILTP, none disagrees, every predicted refusal given (62 lj,
   286 lk-minimal, 242 lj-minimal). Committed subset: 690 attempts, 4.96 MB, replays on both builds.
 - Suite on the Mac Mini build: 5,049 passed, the 10 failures of G0, 62 skipped (s(CASP) absent).
-Gate G1: packet written (=kernel/reviews/G1-packet.md=); awaiting the review.
+Gate G1: PASS WITH CONDITIONS (=kernel/reviews/G1-review.md=, Fable, 2026-12-06). The six
+conditions are done: SPEC and DIVERGENCES corrected (D-07, D-09, D-11, D-17 extended; D-18, D-19
+added), =make kernel-corpus= runs =kernel/tests/adversarial/steps= (23 of their attempts in the
+subset), certificates carry the sent term in the kernel's syntax with its own verdict (63 in the
+subset), a site's kind is the term's; checked at G2. The author's decisions after G1 (plan items
+12-18) are recorded in =kernel/PLAN.md=; D-18 and D-19 decided; ILTP traces left out of the
+committed subset (the TPTP's terms require permission for modified versions, ILTP states none).
 
-*** BACKLOG Kernel M2: the syntax layer (store, parser, printer, substitution)
+*** DONE Kernel M2: the syntax layer (store, parser, printer, substitution)
+CLOSED: [2026-12-06 Sun]
 :PROPERTIES:
 :ID:             aida-kernel-syntax
 :AREA:           phd
@@ -11984,7 +11992,31 @@ Gate G1: packet written (=kernel/reviews/G1-packet.md=); awaiting the review.
 :VERIFY:         Parser trees identical to Lark's on the corpus and on generated text; print-then-parse identity; printed text identical to Fellowship's in the step traces; substitution identical to =core/ac/prop.py= and to Fellowship's =elim [t]=; =cargo fuzz= 10 minutes without a panic.
 :END:
 
-*** BACKLOG Kernel M3: the checker for the propositional fragment
+Evidence (2026-12-06, Opus; logs in =kernel/reviews/M2-evidence/=, Mac Mini, Fellowship
+=0e4c7aa2…=, kernel built from =c8b39a0=; =make kernel-reader= runs the same on the subset):
+- Rust workspace =kernel/=: =aida-kernel= (store, substitution, =inst=, sort inference,
+  declarations; 636 lines, std only), =aida-elab= (lexer, parsers, printer, referent sorts,
+  =~A= replaced), =aida-kernel-cli=; clippy with the plan's lints clean, 8 Rust tests.
+  Substitution and sort inference are in =aida-kernel= (the checker needs them), not in
+  =aida-elab= as the plan lists them: to be reported at G2.
+- Trees as Lark's: 71,762 proof terms and 2,903 propositions of the full corpus, 19,982 and
+  11,200 generated; the rest is outside Lark's language (=/\=, =\/=, sort annotations),
+  outside the kernel's (conjunction and disjunction terms), or has two readings in
+  Fellowship's printing (5 generated; SPEC C.3, C.4).
+- Printing byte for byte: 91,769 proof terms and 14,111 propositions (traces and generated).
+  Commands: all 13,396 read exactly when Fellowship reads them.
+- Substitution: 15,568 generated cases as =prop.py= (4,432 hit D-07); 2,021 recorded
+  =elim [t]= steps and 19,474 of 20,000 live probes give Fellowship's instance byte for byte
+  (7,876 rename a binder); the others are D-16 (526 probes, 2 steps) and D-07 (1 step).
+- Sort and referent errors: 275,090 commands accepted by both, 49 refused by both with
+  Fellowship's words; 6 cut labels already taken are the proof-state engine's test (M4).
+- =cargo fuzz run read_print=: 2,455,321 runs in 600 s, no panic (the first run found an
+  ill-sorted application head printed ambiguously, fixed).
+- Corpus regenerated: 18,067 attempts, all replayed (session 18,067 OK; compile 13,488 OK,
+  4,579 not replayed, 0 failed); subset 708 attempts, 4.96 MB, 386 of 393 feature
+  combinations, replays OK; suite 5,210 passed, the 10 failures known on =main=.
+
+*** DOING Kernel M3: the checker for the propositional fragment
 :PROPERTIES:
 :ID:             aida-kernel-checker-propositional
 :AREA:           phd

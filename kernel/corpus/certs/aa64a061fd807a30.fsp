@@ -2,7 +2,7 @@
 (* id: aa64a061fd807a30 *)
 (* outcome: proved *)
 (* side: proof; logic: lk; fragment: propositional *)
-(* first recorded by: tests/test_roundtrip.py::test_an_import_parts_at_the_entry_point[simple] *)
+(* first recorded by: tests/test_extract.py::test_an_import_is_rebuilt_from_its_arguments[simple-5] *)
 (* expected-term: ;:thesis:C.<d__c||thesis> *)
 (* sent-term (register): μalpha2:C.<d__c:C||alpha2:C> *)
 (* sent-term-explicit: μalpha2:C.<d__c:C|C|alpha2:C> *)

@@ -1,0 +1,15 @@
+(* aida-certificate 0 *)
+(* id: 35b3b6a8fa33efac *)
+(* outcome: accepted *)
+(* side: refutation; logic: lj; fragment: propositional *)
+(* first recorded by: kernel/tests/adversarial/steps/03-delegated-goal-children.fsp#lj *)
+(* expected-term: ;:'thesis:A->B.<thesis||?1.1*1.2?> *)
+(* expected-site: 1.1 delegation rhs A *)
+(* expected-site: 1.2 delegation lhs B *)
+lj.
+full.
+declare A, B, C : bool.
+antitheorem s : (A -> B).
+by default.
+elim.
+(* discard theorem. *)

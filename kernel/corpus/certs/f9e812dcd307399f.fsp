@@ -2,7 +2,7 @@
 (* id: f9e812dcd307399f *)
 (* outcome: accepted *)
 (* side: proof; logic: lk; fragment: first-order *)
-(* first recorded by: tests/test_roundtrip.py::test_an_import_parts_at_the_entry_point[orphans] *)
+(* first recorded by: tests/test_extract.py::test_an_import_is_rebuilt_from_its_arguments[orphans-13] *)
 (* expected-term: ;:thesis:Orphan Bob.<;:alpha25:Orphan Bob.<d__f_H_Orphan_Bob_Orphan_Bob||!1.2.1*alpha25>||thesis> *)
 (* expected-site: 1.2.1 delegation rhs d__H_Orphan_Bob *)
 (* sent-term (register): μalpha25:Orphan Bob.<d__f_H_Orphan_Bob_Orphan_Bob:d__H_Orphan_Bob->Orphan Bob||!1:d__H_Orphan_Bob*alpha25:Orphan Bob> *)

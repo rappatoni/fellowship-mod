@@ -1,0 +1,15 @@
+(* aida-certificate 0 *)
+(* id: 68c39cce08131a94 *)
+(* outcome: refused-step *)
+(* side: refutation; logic: lj; fragment: propositional *)
+(* first recorded by: variant:3d3f26c7f122c274#lj *)
+(* expected-term: ;:'thesis:A.<thesis||1?> *)
+(* expected-site: 1 goal lhs A *)
+(* refused: step 1 `axiom thesis.`: thesis is neither in your hypothesis nor in your conclusion. *)
+lj.
+full.
+declare A : bool.
+declare th1 : (A -> A).
+antitheorem th3 : (A).
+axiom thesis.
+(* discard theorem. *)

@@ -1,0 +1,9 @@
+aida-certificate 1
+id 095612a1989fb375
+logic lk full
+declare A, B : bool.
+declare a3 : (true).
+statement antitheorem a4 : (false).
+side refutation
+term ;:'thesis:false.<thesis:false:_F_>
+verdict accepted strict

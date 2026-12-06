@@ -1,0 +1,11 @@
+aida-certificate 1
+id 68c39cce08131a94
+logic lj full
+declare A : bool.
+declare th1 : (A -> A).
+statement antitheorem th3 : (A).
+side refutation
+term ;:'thesis:A.<thesis:A:1?>
+verdict accepted
+site 1 obligation left : hyps  ; ccls  ; vars  ; A
+refused-step 1 Hyp_ccl_match `axiom thesis.` : thesis is neither in your hypothesis nor in your conclusion.
