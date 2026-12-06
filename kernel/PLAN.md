@@ -798,3 +798,13 @@ above. Each is explained in the review named.
     translated scripts and their recorded traces in the committed subset, quoting the
     text. If redistribution is not clearly permitted, take those traces out of the
     committed subset (they stay reproducible from the pinned download) and say so.
+18. **The questions left from G0: decided** (2026-12-06, on `main`, not on this branch).
+    The batch hang is recorded as task `aida-batch-send-hangs` on `main` and not fixed;
+    it is reviewed at M9, when the path belongs to the Fellowship route only. On `main`
+    the Makefile's test targets now set `ACDC_FSP` to the checkout's own
+    `wrap/fellowship/fsp` (`TEST_FSP` overrides); this branch gets the change when it
+    takes `main`, and until then its packets keep stating the binary of every run. The
+    tracked binary is decided at G7; the reviewer's recommendation is to track none and
+    build it in `make install`, the pin file naming the reference builds. The ten tests
+    that fail on `main` are known there (`tasks.org`, evidence under the unfolder's
+    tasks) and are not this branch's to fix.
