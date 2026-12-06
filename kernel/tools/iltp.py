@@ -2,7 +2,7 @@
 """Corpus scripts from the ILTP library (propositional part).
 
     kernel/tools/iltp.py fetch CACHE_DIR
-    kernel/tools/iltp.py generate ILTP_DIR OUT_DIR [--max-nodes N] [--budget SECONDS]
+    kernel/tools/iltp.py generate ILTP_DIR OUT_DIR [--max-nodes N] [--budget STEPS] [--jobs N]
 
 ILTP (Raths, Otten, Kreitz; https://www.iltp.de) collects TPTP problems
 with their status in intuitionistic logic as well as in classical logic.
@@ -22,11 +22,13 @@ has no proof search, so this tool finds the proofs itself:
    ``A -> false``), so the problem holds, in either logic, exactly when
    every part holds.  A problem with a disjunction in a positive position
    cannot be written so and is skipped.  Axioms become declared axioms.
-3. For each part it searches a cut-free sequent proof: classical (G3c),
-   intuitionistic (G3i, with a loop check), each with and without ex
-   falso.  A proof becomes Fellowship steps: an active formula changes by
-   a cut whose context closes on a conclusion; a hypothesis is used by a
-   cut whose term closes on it.
+3. For each part it decides the statement and finds a proof, within a
+   budget of search steps (not of time, so that every machine gives the
+   same result): classically with G3c, intuitionistically with Dyckhoff's
+   contraction-free G4ip (its proof returned as an LJ proof with cuts),
+   each with and without ex falso.  A proof becomes Fellowship steps: an
+   active formula changes by a cut whose context closes on a conclusion; a
+   hypothesis is used by a cut whose term closes on it.
 4. Each proof found is written as a corpus script run in all four logics
    (``lk``, ``lj``, ``lk-minimal``, ``lj-minimal``): the classical proof of
    a statement that is not intuitionistically valid is thereby replayed in
@@ -43,7 +45,6 @@ import re
 import shutil
 import sys
 import tarfile
-import time
 import urllib.request
 from pathlib import Path
 
@@ -280,33 +281,51 @@ class Budget(Exception):
     pass
 
 
-def prove_classical(gamma, delta, minimal, deadline):
+class StepBudget:
+    """A budget of search steps: the same input gives the same result on
+    every machine (a time budget would not)."""
+
+    def __init__(self, n):
+        self.left = n
+
+    def spend(self):
+        self.left -= 1
+        if self.left < 0:
+            raise Budget
+
+
+def ordered(formulas):
+    """A fixed order on a set of formulas: Python's set order follows string
+    hashing, which differs from process to process."""
+    return sorted(formulas, key=lambda f: (size(f), repr(f)))
+
+
+def prove_classical(gamma, delta, minimal, budget):
     """A G3c proof of gamma |- delta (frozensets), or None."""
-    if time.monotonic() > deadline:
-        raise Budget
-    for f in gamma & delta:
+    budget.spend()
+    for f in ordered(gamma & delta):
         if f[0] in ("atom", "false"):
             return ("ax", f)
     if not minimal and ("false",) in gamma:
         return ("botL",)
     if ("true",) in delta:
         return ("topR",)
-    for f in delta:
+    for f in ordered(delta):
         if f[0] == "imp":
-            sub = prove_classical(gamma | {f[1]}, (delta - {f}) | {f[2]}, minimal, deadline)
+            sub = prove_classical(gamma | {f[1]}, (delta - {f}) | {f[2]}, minimal, budget)
             return ("impR", f, sub) if sub else None
-    for f in gamma:
+    for f in ordered(gamma):
         if f[0] == "imp":
             rest = gamma - {f}
-            left = prove_classical(rest, delta | {f[1]}, minimal, deadline)
+            left = prove_classical(rest, delta | {f[1]}, minimal, budget)
             if not left:
                 return None
-            right = prove_classical(rest | {f[2]}, delta, minimal, deadline)
+            right = prove_classical(rest | {f[2]}, delta, minimal, budget)
             return ("impL", f, left, right) if right else None
     return None
 
 
-def prove_intuitionistic(gamma, goal, minimal, deadline, memo=None):
+def prove_intuitionistic(gamma, goal, minimal, budget, memo=None):
     """An LJ proof of gamma |- goal, or None, found with Dyckhoff's
     contraction-free calculus G4ip (terminating without a loop check; every
     rule but the left premise of the rule for (C -> D) -> B is invertible).
@@ -318,10 +337,9 @@ def prove_intuitionistic(gamma, goal, minimal, deadline, memo=None):
     key = (gamma, goal)
     if key in memo:
         return memo[key]
-    if time.monotonic() > deadline:
-        raise Budget
+    budget.spend()
     memo[key] = None                     # G4ip terminates; this only guards re-entry
-    memo[key] = result = _g4ip(gamma, goal, minimal, deadline, memo)
+    memo[key] = result = _g4ip(gamma, goal, minimal, budget, memo)
     return result
 
 
@@ -329,9 +347,9 @@ def _atomic(f, minimal):
     return f[0] == "atom" or (minimal and f[0] == "false")
 
 
-def _g4ip(gamma, goal, minimal, deadline, memo):
+def _g4ip(gamma, goal, minimal, budget, memo):
     def again(g, c):
-        return prove_intuitionistic(g, c, minimal, deadline, memo)
+        return prove_intuitionistic(g, c, minimal, budget, memo)
     if goal in gamma and (_atomic(goal, minimal) or goal[0] == "false"):
         return ("ax", goal)
     if not minimal and ("false",) in gamma:
@@ -342,7 +360,7 @@ def _g4ip(gamma, goal, minimal, deadline, memo):
         sub = again(gamma | {goal[1]}, goal[2])
         return ("impR", goal, sub) if sub else None
     # invertible left rules
-    for f in gamma:
+    for f in ordered(gamma):
         if f[0] != "imp":
             continue
         a, b = f[1], f[2]
@@ -355,7 +373,7 @@ def _g4ip(gamma, goal, minimal, deadline, memo):
             sub = again((gamma - {f}) | {b}, goal)
             return ("impL", f, ("ax", a), sub) if sub else None
     # (C -> D) -> B: the left premise is not invertible, the right one is
-    for f in sorted((f for f in gamma if f[0] == "imp" and f[1][0] == "imp"), key=size):
+    for f in ordered(f for f in gamma if f[0] == "imp" and f[1][0] == "imp"):
         cd, b = f[1], f[2]
         db = imp(cd[2], b)
         rest = gamma - {f}
@@ -478,7 +496,7 @@ def proof_steps(proof, statement, axioms, conclusions=()):
 
 # -- generate ---------------------------------------------------------------------------------
 
-def generate(iltp: Path, out: Path, max_nodes: int, budget: float, jobs: int = 1):
+def generate(iltp: Path, out: Path, max_nodes: int, budget: int, jobs: int = 1):
     from concurrent.futures import ProcessPoolExecutor
     out.mkdir(parents=True, exist_ok=True)
     paths = sorted((iltp / "Problems").rglob("*.p"))
@@ -497,7 +515,7 @@ def generate(iltp: Path, out: Path, max_nodes: int, budget: float, jobs: int = 1
 MAX_STEPS = 200
 
 
-def one_problem(path: Path, out: Path, max_nodes: int, budget: float) -> dict:
+def one_problem(path: Path, out: Path, max_nodes: int, budget: int) -> dict:
     sys.setrecursionlimit(20000)
     pname = path.stem.replace("+", "_").replace(".", "_")
     try:
@@ -525,8 +543,8 @@ def one_problem(path: Path, out: Path, max_nodes: int, budget: float) -> dict:
         results = {}
         # strongest first: a proof found again by a weaker search is written once, under
         # the strongest label (minimal intuitionistic, intuitionistic, minimal classical, classical)
-        provers = {"classical": lambda m: prove_classical(gamma, frozenset({goal}), m, time.monotonic() + budget),
-                   "intuitionistic": lambda m: prove_intuitionistic(gamma, goal, m, time.monotonic() + budget)}
+        provers = {"classical": lambda m: prove_classical(gamma, frozenset({goal}), m, StepBudget(budget)),
+                   "intuitionistic": lambda m: prove_intuitionistic(gamma, goal, m, StepBudget(budget))}
         for label, minimal in (("intuitionistic", True), ("intuitionistic", False),
                                ("classical", True), ("classical", False)):
             try:
@@ -674,7 +692,7 @@ def main() -> int:
     g.add_argument("iltp", type=Path)
     g.add_argument("out", type=Path)
     g.add_argument("--max-nodes", type=int, default=120)
-    g.add_argument("--budget", type=float, default=1.0)
+    g.add_argument("--budget", type=int, default=200000, help="search steps per prover and part")
     g.add_argument("--jobs", type=int, default=6)
     args = ap.parse_args()
     if args.command == "fetch":
