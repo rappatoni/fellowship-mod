@@ -12033,6 +12033,14 @@ Evidence (2026-12-06, Opus; logs in =kernel/reviews/M2-evidence/=, Mac Mini, Fel
 :VERIFY:         Identical verdicts, sites and site sequents on every propositional corpus certificate; at least 20,000 generated certificates through =kernel/tools/diff_fuzz.py= with no untriaged disagreement; the reference-free checks of PLAN section 6.4; =cargo mutants= survivors killed or explained; gate G2 recorded as PASS.
 :END:
 
+Evidence (2026-12-07, M3 implementation =9cb131c=). The [[file:kernel/reviews/G2-packet.md][G2 packet]] is ready for independent review.
+- Checked 18,067 recorded certificates (18,048 direct agreements, 11 listed divergences,
+  8 verified outside the fragment), all 708 subset certificates and the 18 reviewer certificates.
+- All 20,000 generated propositional verdicts matched live Fellowship. Another 256 boundary
+  cases matched their specified outcomes. Mutation testing reported zero missed out of 228.
+- All six generated closed chains met the ±25% time-per-node criterion. M3 remains =DOING=
+  until the independent G2 verdict. M4 depends on that verdict.
+
 *** BACKLOG Kernel M4: the checker for the first-order fragment
 :PROPERTIES:
 :ID:             aida-kernel-checker-first-order

@@ -1,0 +1,34 @@
+#+TITLE: M3 closed-proof checker growth
+#+DATE: 2026-12-07
+
+Measured on one Mac Mini (Apple M4, arm64, macOS 26.1, rustc 1.100.1, release profile).
+The timed operation is =aida_kernel::check_statement= on an explicit closed LK proof of =A=.
+Setup interns =A=, declares the axiom =a : A=, and builds the proof before timing.
+At depth zero there is one leaf. Each level makes two copies of the previous tree and
+adds three nodes. For each k, the equivalent step script was compiled with the pinned
+Fellowship and ended with =chain defined.= and zero open goals. The Rust benchmark also
+requires zero sites on every call.
+
+There was one warm-up and five measured batches at each size, visiting approximately
+two million nodes per batch. The table gives nanoseconds per explicit proof or context
+node. The median of the six medians was 29.526 ns/node. All six medians were within
+±25% of that value. This experiment measures the closed generated chain of PLAN §9 G2.
+The 44,969-node wrapper fixture, parsing, open-site copying and the Python binding have
+separate costs.
+
+| k | Nodes | Min ns/node | Median ns/node | Max ns/node |
+|---+-------+-------------+----------------+-------------|
+| 4 | 61 | 32.623 | 32.929 | 32.942 |
+| 5 | 125 | 31.020 | 31.035 | 31.109 |
+| 6 | 253 | 29.848 | 29.918 | 30.141 |
+| 7 | 509 | 28.844 | 29.134 | 29.153 |
+| 8 | 1021 | 28.842 | 28.910 | 29.091 |
+| 9 | 2045 | 28.253 | 28.523 | 28.859 |
+
+#+begin_src sh
+cargo build --manifest-path kernel/Cargo.toml --release --example check_chain
+.venv/bin/python kernel/tools/check_growth.py kernel/target/release/examples/check_chain
+#+end_src
+
+The pinned Fellowship and benchmark executable hashes and all thirty measurements are in
+[[file:../../kernel/reviews/G2-evidence/growth.log][the original run log]]. The repository's separate =make -o install test-perf= run passed all 18 tests.

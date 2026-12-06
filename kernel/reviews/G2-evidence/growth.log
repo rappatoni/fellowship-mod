@@ -1,0 +1,45 @@
+fsp /private/tmp/aida-kernel-m3.loVQjtfo/wrap/fellowship/fsp SHA-256 0e4c7aa2e034d58f18a049ee63c5eae2f05eab08be59d512c3698a51d55b7d6f (pinned: Mac Mini build (Apple M4, macOS 26.1, which cannot run the macOS 27 build), OCaml 5.5.2, the same sources; pinned 2026-12-06 after 1,596 attempts recorded with the reference (the G0 subset; M1's census, rules, divergence and ILTP recordings) replayed on it without a difference (kernel/reviews/G1-mini-equivalence/))
+benchmark /private/tmp/aida-kernel-m3.loVQjtfo/kernel/target/release/examples/check_chain SHA-256 09611e065941b0b3d51bbb082eb1676ba92769cc4b95c1757a5245ec255cf4ca
+k=4: Fellowship accepted strict
+k=5: Fellowship accepted strict
+k=6: Fellowship accepted strict
+k=7: Fellowship accepted strict
+k=8: Fellowship accepted strict
+k=9: Fellowship accepted strict
+k nodes checks sample ns_per_node
+4 61 32786 1 32.933
+4 61 32786 2 32.942
+4 61 32786 3 32.929
+4 61 32786 4 32.908
+4 61 32786 5 32.623
+5 125 16000 1 31.020
+5 125 16000 2 31.035
+5 125 16000 3 31.028
+5 125 16000 4 31.038
+5 125 16000 5 31.109
+6 253 7905 1 30.141
+6 253 7905 2 30.121
+6 253 7905 3 29.848
+6 253 7905 4 29.872
+6 253 7905 5 29.918
+7 509 3929 1 29.138
+7 509 3929 2 29.153
+7 509 3929 3 29.134
+7 509 3929 4 28.844
+7 509 3929 5 29.074
+8 1021 1958 1 28.936
+8 1021 1958 2 28.886
+8 1021 1958 3 28.910
+8 1021 1958 4 28.842
+8 1021 1958 5 29.091
+9 2045 977 1 28.849
+9 2045 977 2 28.859
+9 2045 977 3 28.253
+9 2045 977 4 28.495
+9 2045 977 5 28.523
+k=4: ns/node median 32.929, min 32.623, max 32.942
+k=5: ns/node median 31.035, min 31.020, max 31.109
+k=6: ns/node median 29.918, min 29.848, max 30.141
+k=7: ns/node median 29.134, min 28.844, max 29.153
+k=8: ns/node median 28.910, min 28.842, max 29.091
+k=9: ns/node median 28.523, min 28.253, max 28.859

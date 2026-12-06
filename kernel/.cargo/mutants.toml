@@ -1,0 +1,2 @@
+# The checker’s direct and certificate tests use the reader in aida-elab/tests.
+test_workspace = true
