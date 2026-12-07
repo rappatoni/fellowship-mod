@@ -152,7 +152,6 @@ def direct_certificate(prover, term: ProofTerm, name: str, conclusion: str, is_a
     from core.ac.derived import elaborate_command
     from core.ac.kernel_syntax import formulas_of, kernel_text
     from core.ac.prop_render import prop_to_command
-    from core.ac.syntax import parse_proof_term
     from pres.gen import ProofTermGenerationVisitor
     from wrap.debate_session import declaration_command
 
@@ -165,8 +164,11 @@ def direct_certificate(prover, term: ProofTerm, name: str, conclusion: str, is_a
             body = PropEnrichmentVisitor(axiom_props=prover.declarations).visit(deepcopy(term))
     finally:
         quiet.setLevel(level)
-    plain, verbose = (ProofTermGenerationVisitor(verbose=v).visit(deepcopy(body)).pres for v in (False, True))
-    text = kernel_text(parse_proof_term(plain), formulas_of(verbose))
+    # the commands' formulas from the verbose printing; the term written from the tree itself
+    # (reading the printed term back, as the recorder's path does, costs a Lark parse of the
+    # whole term)
+    verbose = ProofTermGenerationVisitor(verbose=True).visit(deepcopy(body)).pres
+    text = kernel_text(body, formulas_of(verbose))
     doc = prover.doc
     env = f"[{referents}] " if referents else ""
     verb = "antitheorem" if is_anti else "theorem"
