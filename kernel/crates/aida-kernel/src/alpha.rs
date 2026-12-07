@@ -1,6 +1,8 @@
 //! `A ≡ B`: equality up to the names of bound variables (SPEC A.3), as the
 //! wrapper's canonical form has it: a quantifier's names are numbered by
 //! binding depth in order, so a repeated name shadows, as nested binders do.
+//! Every name a quantifier binds is compared by its binding, first-order
+//! names and propositional symbols (heads of applications) alike.
 
 use crate::error::Error;
 use crate::store::{FoTerm, Name, Prop, PropId, Store, TermId};
@@ -33,7 +35,13 @@ fn props(st: &Store, a: PropId, b: PropId, e: &mut Envs) -> Result<bool, Error> 
     }
     Ok(match (st.prop_node(a)?, st.prop_node(b)?) {
         (Prop::True, Prop::True) | (Prop::False, Prop::False) => true,
-        (Prop::Sym(x), Prop::Sym(y)) => x == y,
+        // a propositional symbol or an application's head bound by a quantifier
+        // (sort ending in bool) is compared by its binding, as a first-order name
+        (Prop::Sym(x), Prop::Sym(y)) => match (level(&e.left, *x), level(&e.right, *y)) {
+            (Some(i), Some(j)) => i == j,
+            (None, None) => x == y,
+            _ => false,
+        },
         (Prop::App(p, u), Prop::App(q, v)) => props(st, *p, *q, e)? && terms(st, *u, *v, e)?,
         (Prop::Neg(p), Prop::Neg(q)) => props(st, *p, *q, e)?,
         (Prop::Bin(o1, p1, q1), Prop::Bin(o2, p2, q2)) => {

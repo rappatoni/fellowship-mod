@@ -35,6 +35,14 @@ fn alpha_equivalence_respects_levels_free_names_and_each_constructor() -> Result
     }
     check("forall x:N,exists y:N,P x", "forall a:N,exists b:N,P b", false)?;
     check("forall x:N,P x", "forall y:N,P x", false)?;
+    // G2 review, condition 4: bound propositional symbols and heads by their binding
+    check("forall p:bool,p", "forall q:bool,p", false)?;
+    check("forall p:bool,p", "forall q:bool,q", true)?;
+    check("forall p:bool,q", "forall q:bool,q", false)?;
+    check("forall P:N->bool,forall y:N,P y", "forall Q:N->bool,forall y:N,Q y", true)?;
+    check("forall P:N->bool,forall y:N,P y", "forall Q:N->bool,forall y:N,P y", false)?;
+    check("forall p,q:bool,p->q", "forall q,p:bool,q->p", true)?;
+    check("forall p,q:bool,p->q", "forall q,p:bool,p->q", false)?;
     Ok(())
 }
 

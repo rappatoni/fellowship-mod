@@ -98,7 +98,10 @@ Conventions:
 - =A == B=: Fellowship's identity of propositions, OCaml's structural equality on the syntax
   tree: same constructors, same names, bound names included (=tactics.ml:264=, =:291=, =:305=,
   =:719=). =forall x:N, P x= and =forall y:N, P y= are different.
-- =A ≡ B=: equality up to renaming of bound names. It is what the type check of AIDA applies to
+- =A ≡ B=: equality up to renaming of bound names: every name a quantifier binds is compared by
+  its binding (its depth), first-order names and propositional symbols alike, so
+  =forall p:bool, p= and =forall q:bool, q= are equal and =forall q:bool, p= is not (G2 review,
+  condition 4); a quantifier's names are numbered in order, a repeated name shadowing. It is what the type check of AIDA applies to
   binder annotations (=core/dc/typecheck.py=, =shape=); Fellowship never compares an annotation
   with anything, because its steps build the annotation from the goal.
 - =A[n:=u]=: Fellowship's substitution (=core.ml:331-353=): it stops at a quantifier that binds
