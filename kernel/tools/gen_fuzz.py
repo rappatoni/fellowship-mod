@@ -13,14 +13,18 @@ universal axiom (`ax_P : forall x:N, P x`, or `nax_P : forall x:N, P x -> false`
 left), so every proof is closed.  Eigenvariables are often named like the bound names
 `x`, `y`, `z`, and witnesses are often variables bound again in the body, so that the
 instance renames a binder: such seeds are in the families "eigenvariable" (an
-introduced variable) and "captured witness" (a witness, or an axiom's instance).
+introduced variable) and "captured witness" (a witness, or an axiom's instance).  A third of
+the quantifiers bind two names that nothing else takes (family "several names"; condition
+2(b)); four-level statements make the first new name of a renamed binder one that is free
+in the body (family "first new name taken"; condition 2(c)).
 
 The first pass of a seed lists the places where a mutation fits; an odd seed then applies
 one on a second pass with the same choices, the kind drawn first among those that fit
 somewhere, then the place:
 - leaf-missing, leaf-affine, leaf-other: a leaf names nothing, `_`, another axiom/denial;
-- lj-dropped-conclusion: in lj, a refutation leaf names a conclusion lj has dropped (one
-  of the leaf's formula when there is one);
+- lj-dropped-conclusion (μ), (μ'), (t*e), (co-abstraction): in lj, at each of the four
+  places where conclusions are dropped, the child becomes a cut whose context names one of
+  the conclusions dropped there, of the cut's formula (G3 review, condition 2(a));
 - false-elim-minimal: in minimal logic, a refutation of `false` by `_F_`;
 - binder-declared, binder-reuses-hypothesis, binder-reuses-conclusion: a binder named like
   a declared symbol, a visible hypothesis or a visible conclusion;
@@ -81,7 +85,9 @@ class Gen:
         self.mutation = mutation          # (index, kind) or None
         self.opportunities = []           # (index, kinds) of the first pass
         self.applied = None
-        self.capture = set()
+        self.capture = set()               # the families of the seed (capture, several names, …)
+        self.multi = set()                 # the names of quantifiers over several names
+        self.hints = {}                    # bound name -> the name its variable should take
         self.counter = 0
         self.commands = []
         self.fo = seed % 4 in (1, 2)      # half the seeds are first-order
@@ -145,16 +151,38 @@ class Gen:
                 return PApp(PSym(pred), arg)
             return rng.choice([PSym(a) for a in self.atoms] + [PTrue(), PFalse()])
         if self.fo and rng.randrange(2) == 0:
-            name = rng.choice(BOUND)
             q = rng.choice((Quantifier.FORALL, Quantifier.EXISTS))
-            return PQuant(q, (name,), N, self.prop(depth - 1, xi, tuple(bound) + (name,)))
+            if rng.randrange(3) == 0:
+                # several names, which nothing else takes: none of them is ever captured, so
+                # Fellowship's instance is the kernel's (D-16) and Fellowship stays the oracle
+                self.counter += 1
+                names = (f"s{self.counter}", f"w{self.counter}")
+                self.multi |= set(names)
+            else:
+                names = (rng.choice(BOUND),)
+            return PQuant(q, names, N, self.prop(depth - 1, xi, tuple(bound) + names))
         op = rng.choice((BinOp.IMP, BinOp.MINUS))
         return PBin(self.prop(depth - 1, xi, bound), op, self.prop(depth - 1, xi, bound))
 
-    def capture_shape(self):
+    def capture_shape(self, proof):
         """`Q a:N, Q' b:N, φ(a, b)`, sometimes under `Q'' c:N`: instantiating `a` by a variable
-        named `b` renames `b`."""
+        named `b` renames `b`.  Or, for half of them, four levels in the order of the side,
+        `d` and `c` introduced, `a` witnessed: `d`'s variable is to be named `b2` and occurs in
+        the body, `c`'s is to be named `b`; the witness `b` for `a` renames the binder `b`,
+        and its first new name `b2` is taken by the body (condition 2(c))."""
         rng = self.rng
+        if rng.randrange(2):
+            a, b, c, d = rng.sample(BOUND + ["w"], 4)
+            ta, tb, td = TSym(a), TSym(b), TSym(d)
+            inner = rng.choice([PApp(PApp(PSym("R"), ta), tb), PApp(PApp(PSym("R"), tb), ta), PApp(PSym("P"), tb)])
+            outer = rng.choice([PApp(PSym("P"), td), PApp(PSym("Q"), td), PApp(PApp(PSym("R"), td), tb),
+                                PApp(PApp(PSym("R"), tb), td)])
+            body = PBin(inner, rng.choice((BinOp.IMP, BinOp.MINUS)), outer)
+            intro = Quantifier.FORALL if proof else Quantifier.EXISTS
+            witnessed = Quantifier.EXISTS if proof else Quantifier.FORALL
+            shape = PQuant(witnessed, (a,), N, PQuant(rng.choice((Quantifier.FORALL, Quantifier.EXISTS)), (b,), N, body))
+            self.hints = {d: b + "2", c: b}
+            return PQuant(intro, (d,), N, PQuant(intro, (c,), N, shape))
         a, b = rng.sample(BOUND, 2)
         ta, tb = TSym(a), TSym(b)
         atoms = [PApp(PApp(PSym("R"), ta), tb), PApp(PApp(PSym("R"), tb), ta)]
@@ -176,8 +204,6 @@ class Gen:
         kinds = ["leaf-missing", "leaf-affine"]
         if isinstance(p, PSym) or isinstance(p, (PTrue, PFalse)):
             kinds.append("leaf-other")
-        if not proof and self.mode == "lj" and s["dropped"]:
-            kinds.append("lj-dropped-conclusion")
         if not proof and self.minimal and isinstance(p, PFalse):
             kinds.append("false-elim-minimal")
         k = self.opportunity(kinds)
@@ -189,10 +215,6 @@ class Gen:
             table = self.axioms if proof else self.denials
             others = [n for sym, n in table.items() if sym != str(p)]
             name = self.mrng.choice(others)
-        elif k == "lj-dropped-conclusion":
-            # one with the leaf's formula if there is one: then lj's dropping is the only fault
-            same = [n for q, n in s["dropped"] if str(q) == str(p)]
-            name = self.mrng.choice(same or [n for _, n in s["dropped"]])
         elif k == "false-elim-minimal":
             self.commands.append("elim.")
             return "_F_"
@@ -218,8 +240,11 @@ class Gen:
             return self.mrng.choice(pool)
         return name
 
-    def eigen(self, s, body, proof):
-        taken = {v for v, _ in s["xi"]} | {n for _, n in s["hyps"] + s["ccls"]} | self.declared
+    def eigen(self, s, x, body, proof):
+        taken = {v for v, _ in s["xi"]} | {n for _, n in s["hyps"] + s["ccls"]} | self.declared | self.multi
+        hint = self.hints.get(x)
+        if hint and hint not in taken and self.rng.randrange(4):
+            return hint
         # named like a binder below the next witnessed quantifier: that witness is captured
         later = set()
         if isinstance(body, PQuant) and (body.quantifier == Quantifier.FORALL) != proof:
@@ -244,8 +269,11 @@ class Gen:
 
     def instance(self, body, x, u, how):
         inst = body.subst(x, u)
-        if bound_names(inst) != bound_names(body):     # a binder renamed: u would be captured
+        renamed = bound_names(inst) - bound_names(body)
+        if renamed:                                    # a binder renamed: u would be captured
             self.capture.add(how)
+        if any(r != r.rstrip("0123456789") + "2" for r in renamed):
+            self.capture.add("first new name taken")
         return inst
 
     def witness(self, s, body):
@@ -265,9 +293,28 @@ class Gen:
         t["budget"] = max(0, s["budget"] - 1)
         return t
 
+    def dropped_branch(self, p, proof, s, place, dropped_now):
+        """The child `s` where lj has dropped the conclusions `dropped_now`, at `place` (the
+        proof side of μ, of μ', of t*e; the co-abstraction).  Condition 2(a): the mutation
+        makes its root a cut against one of them, `μj:p.<t:q:k>` or `μ'j:p.<t:q:k>`, so the
+        only fault is that `k` was dropped there."""
+        kind = f"lj-dropped-conclusion ({place})"
+        if self.mode == "lj" and dropped_now and self.opportunity([kind]) == kind:
+            q, k = self.mrng.choice(dropped_now)
+            name = self.fresh("j", s)
+            self.commands.append(f"cut ({q.to_command()}) {name}.")
+            hyps = s["hyps"] if proof else [(p, name)] + s["hyps"]
+            t = self.build(q, True, self.child_state(s, hyps=hyps, ccls=[]))
+            self.commands.append(f"moxia {k}.")
+            return f";:{name}:{p}.<{t}:{q}:{k}>" if proof else f";:'{name}:{p}.<{t}:{q}:{k}>"
+        return self.build(p, proof, s)
+
     def build(self, p, proof, s):
         rng = self.rng
-        if s["budget"] and rng.randrange(7) == 0:
+        # in lj a refutation with conclusions in scope cuts more often: the proof side of μ'
+        # is then a place where they are dropped (condition 2(a))
+        often = self.mode == "lj" and not proof and s["ccls"]
+        if s["budget"] and rng.randrange(3 if often else 7) == 0:
             return self.cut(p, proof, s)
         visible = s["hyps"] if proof else s["ccls"]
         matches = [n for q, n in visible if str(q) == str(p)]
@@ -293,17 +340,16 @@ class Gen:
             if proof:
                 child = self.build(b, True, self.child_state(s, hyps=[(a, n)] + s["hyps"]))
             else:
-                dropped = s["dropped"] + (s["ccls"] if self.mode == "lj" else [])
                 ccls = [(b, n)] + (s["ccls"] if self.mode == "lk" else [])
-                child = self.build(a, False, self.child_state(s, ccls=ccls, dropped=dropped))
+                child = self.dropped_branch(a, False, self.child_state(s, ccls=ccls), "co-abstraction", s["ccls"])
             return f"({child})" if left_out else f"\\{n}:{ann}.({child})"
         self.commands.append("elim.")
         if proof:     # e*t proves a - b
             left = self.build(b, False, self.child_state(s))
             right = self.build(a, True, self.child_state(s))
         else:         # t*e refutes a -> b
-            dropped = s["dropped"] + (s["ccls"] if self.mode == "lj" else [])
-            left = self.build(a, True, self.child_state(s, ccls=s["ccls"] if self.mode == "lk" else [], dropped=dropped))
+            left = self.dropped_branch(a, True, self.child_state(s, ccls=s["ccls"] if self.mode == "lk" else []),
+                                       "t*e", s["ccls"])
             right = self.build(b, False, self.child_state(s))
         return f"({left})*({right})"
 
@@ -316,14 +362,12 @@ class Gen:
         ann = self.annotation(p)
         if proof:
             ccls = [(p, name)] + s["ccls"]
-            dropped = s["dropped"] + (ccls if self.mode == "lj" else [])
-            t = self.build(c, True, self.child_state(s, ccls=ccls if self.mode == "lk" else [], dropped=dropped))
+            t = self.dropped_branch(c, True, self.child_state(s, ccls=ccls if self.mode == "lk" else []), "μ", ccls)
             e = self.build(c, False, self.child_state(s, ccls=ccls))
             return f";:{name}:{ann}.<{t}:{c}:{e}>"
         hyps = [(p, name)] + s["hyps"]
-        dropped = s["dropped"] + (s["ccls"] if self.mode == "lj" else [])
-        t = self.build(c, True, self.child_state(s, hyps=hyps, ccls=s["ccls"] if self.mode == "lk" else [],
-                                                 dropped=dropped))
+        t = self.dropped_branch(c, True, self.child_state(s, hyps=hyps, ccls=s["ccls"] if self.mode == "lk" else []),
+                                "μ'", s["ccls"])
         e = self.build(c, False, self.child_state(s, hyps=hyps))
         return f";:'{name}:{ann}.<{t}:{c}:{e}>"
 
@@ -360,10 +404,14 @@ class Gen:
         return f";:'{name}:{p}.<{axiom}:{ax}:{ctx}>"
 
     def quantifier(self, p, proof, s):
-        x, body = p.names[0], p.body
+        # the instance of `Q x,ns:S, B` is that of the quantifier that remains (SPEC A.3)
+        x, rest = p.names[0], p.names[1:]
+        body = PQuant(p.quantifier, rest, p.sort, p.body) if rest else p.body
+        if rest:
+            self.capture.add("several names")
         forall = p.quantifier == Quantifier.FORALL
         if forall == proof:     # introduce a variable: right forall, left exists
-            v = self.binder(self.eigen(s, body, proof), s, first_order=True)
+            v = self.binder(self.eigen(s, x, body, proof), s, first_order=True)
             self.commands.append(f"elim {v}.")
             inst = self.instance(body, x, TSym(v), "eigenvariable")
             child = self.build(inst, proof, self.child_state(s, xi=[(v, "N")] + s["xi"]))
@@ -375,12 +423,12 @@ class Gen:
         return f"({u},{child})" if proof else f"{u}*({child})"
 
     def specimen(self):
+        proof = self.rng.choice((True, False))
         if self.fo and self.rng.randrange(3) == 0:
-            p = self.capture_shape()
+            p = self.capture_shape(proof)
         else:
             p = self.prop(self.rng.randint(1, 4), [])
-        proof = self.rng.choice((True, False))
-        s = {"hyps": [], "ccls": [], "dropped": [], "xi": [], "budget": 3}
+        s = {"hyps": [], "ccls": [], "xi": [], "budget": 3}
         body = self.build(p, proof, s)
         statement = f"{'theorem' if proof else 'antitheorem'} sample : ({p.to_command()})."
         logic = f"{self.mode} {'minimal' if self.minimal else 'full'}"
