@@ -12016,7 +12016,8 @@ Evidence (2026-12-06, Opus; logs in =kernel/reviews/M2-evidence/=, Mac Mini, Fel
   4,579 not replayed, 0 failed); subset 708 attempts, 4.96 MB, 386 of 393 feature
   combinations, replays OK; suite 5,210 passed, the 10 failures known on =main=.
 
-*** DOING Kernel M3: the checker for the propositional fragment
+*** DONE Kernel M3: the checker for the propositional fragment
+CLOSED: [2026-12-07 Mon]
 :PROPERTIES:
 :ID:             aida-kernel-checker-propositional
 :AREA:           phd
@@ -12040,8 +12041,24 @@ Evidence (2026-12-07, M3 implementation =9cb131c=). The [[file:kernel/reviews/G2
   cases matched their specified outcomes. Mutation testing reported zero missed out of 228.
 - All six generated closed chains met the ±25% time-per-node criterion. M3 remains =DOING=
   until the independent G2 verdict. M4 depends on that verdict.
+Gate G2: PASS WITH CONDITIONS (=kernel/reviews/G2-review.md=, Fable, 2026-12-07; committed
+with its checks, 37 new adversarial certificates and plan items 19-23 in =c15efbb=). Conditions
+1-4 done (evidence =kernel/reviews/G3-evidence/=, Mac Mini, Fellowship =0e4c7aa2…=, kernel
+=44fb23fd…=); condition 5 is M4's generator, checked at G3:
+- (1) =3e199b9=: result types spelled out in =check.rs=; the committed corpus certificates are
+  written with all their fields and checked by the Rust tests (703 attempts, all replayed);
+  =cargo mutants=: 174 mutants, 133 caught, 0 missed, 3 timeouts (endless loops), 38 not
+  compiled (=Default= of types without one); every "always succeeds" mutant caught.
+- (3) =ce67214=: the proof-term parser and the tree dump linear (80,000 binders: 83 ms, was
+  7.9 s); =make kernel-growth=: four shapes, 5,000 to 40,000, all within ±25 %; SPEC Part C
+  states the nesting limit; the benchmark term of PLAN §8 (44,969 nodes) accepted with its
+  2,045 sites as Fellowship gives them, 26 ms, 162 levels deep.
+- (4) =e760847=: =≡= compares bound propositional symbols by their binding, with tests.
+- Full corpus with the new kernel: 18,048 agree, 11 listed divergences, 8 outside the fragment.
+Open for the author: plan items 21 (quantifiers over propositions or predicates, the notice)
+and 22 (confirm the wrapper and =/\=, =\/= recording decisions).
 
-*** BACKLOG Kernel M4: the checker for the first-order fragment
+*** DOING Kernel M4: the checker for the first-order fragment
 :PROPERTIES:
 :ID:             aida-kernel-checker-first-order
 :AREA:           phd
