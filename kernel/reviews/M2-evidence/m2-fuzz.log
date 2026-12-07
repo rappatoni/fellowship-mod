@@ -1,0 +1,71 @@
+   Compiling aida-elab v0.1.0 (/Users/maxrapp/Work/Uni/fellowship-mod-kernel/kernel/crates/aida-elab)
+   Compiling aida-kernel-fuzz v0.0.0 (/Users/maxrapp/Work/Uni/fellowship-mod-kernel/kernel/fuzz)
+    Finished `release` profile [optimized + partial debuginfo] target(s) in 2.91s
+    Finished `release` profile [optimized + partial debuginfo] target(s) in 0.01s
+     Running `target/aarch64-apple-darwin/release/read_print -artifact_prefix=/Users/maxrapp/Work/Uni/fellowship-mod-kernel/kernel/fuzz/artifacts/read_print/ -max_total_time=600 -max_len=4096 -timeout=10 -rss_limit_mb=4096 corpus/read_print`
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 3654564726
+INFO: Loaded 1 modules   (15637 inline 8-bit counters): 15637 [0x100cf5fd0, 0x100cf9ce5), 
+INFO: Loaded 1 PC tables (15637 PCs): 15637 [0x100cf9ce8,0x100d36e38), 
+INFO:      669 files found in corpus/read_print
+INFO: seed corpus: files: 669 min: 1b max: 89b total: 20215b rss: 37Mb
+###### Recommended dictionary. ######
+"4333333\003" # Uses: 6528
+"t\000\000\000" # Uses: 6264
+"_\000" # Uses: 6321
+"\001\000\000c" # Uses: 6029
+"\001\000\000\000\000\000\000\001" # Uses: 5778
+"z\000" # Uses: 6106
+"\000\000\000\000\000\000\000\002" # Uses: 5708
+"g\000" # Uses: 5965
+"8\000\000\000" # Uses: 5846
+"\020\000" # Uses: 6093
+"\001\000\000\012" # Uses: 5970
+"\003\000\000\000\000\000\000\000" # Uses: 5683
+"\377\377\377\377\377\377\377\377" # Uses: 5516
+"\000\000\000\000\000\000\000>" # Uses: 5471
+"\001\000\000\000\000\000\000$" # Uses: 5446
+"\377\377\377\377\377\377\377\024" # Uses: 5099
+"^\000\000\000" # Uses: 5422
+"\006UUUUUUU" # Uses: 5126
+"\000\000\000\000\000\000\000\000" # Uses: 5181
+"z\000\000\000" # Uses: 5352
+"s\000" # Uses: 5424
+"/\000" # Uses: 5226
+"\001\000\000@" # Uses: 5228
+"C\000\000\000\000\000\000\000" # Uses: 4900
+"\001\000\000\000\000\000\000\006" # Uses: 4442
+"\200\000\000\000" # Uses: 4690
+"\377\377\377\035" # Uses: 4476
+")\000\000\000" # Uses: 4455
+"\001\000\000\000\000\000\000M" # Uses: 4303
+"\377\377\377\377\377\377\377\007" # Uses: 4295
+"\000\200" # Uses: 4348
+"\001\000\000\000\000\000\000\010" # Uses: 4092
+"\377\377\377\377" # Uses: 4100
+"\001\000\000\000\000\000\000\000" # Uses: 3862
+"\277\000\000\000\000\000\000\000" # Uses: 4008
+"\001/" # Uses: 4130
+"fffffff\006" # Uses: 3863
+"K\000\000\000\000\000\000\000" # Uses: 3817
+"\377^" # Uses: 3830
+"\376\377\377\370" # Uses: 3658
+"{\000\000\000" # Uses: 3245
+"\377\377\377\377\377\377\377\237" # Uses: 2776
+"\377\377\377\377\377\377\377\010" # Uses: 2932
+"\013\000" # Uses: 2544
+"effffff\006" # Uses: 1948
+"\010\377\377\377\377\377\377\377" # Uses: 1625
+"r\000\000\000" # Uses: 1403
+"\001." # Uses: 1243
+"\001\000\000\000\000\000\000c" # Uses: 1094
+"\004\000\000\000\000\000\000\000" # Uses: 887
+"\001\000\000;" # Uses: 521
+"\030\000\000\000\000\000\000\000" # Uses: 385
+"\011\000\000\000\000\000\000\000" # Uses: 396
+"\000_" # Uses: 275
+"5\000\000\000\000\000\000\000" # Uses: 169
+"\000\000\000\000\000\000\000\004" # Uses: 109
+###### End of recommended dictionary. ######
+Done 2455321 runs in 601 second(s)
+cargo +nightly fuzz run read_print corpus/read_print -- -max_total_time=600    516.41s user 75.33s system 97% cpu 10:04.66 total
