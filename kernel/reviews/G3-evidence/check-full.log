@@ -1,0 +1,4 @@
+44fb23fdffb1021e9ccb186a2accb707b41bfd9851057308f2d6d3e223f43d73  kernel/target/release/aida-kernel
+18067 certificates: {'agreement': 18048, 'listed divergence': 11, 'outside fragment': 8}
+.venv/bin/python kernel/tools/check_corpus.py  kernel/corpus-full --log   2.46s user 2.88s system 83% cpu 6.367 total
+full-done

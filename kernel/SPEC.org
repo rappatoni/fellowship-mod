@@ -377,6 +377,19 @@ certificate terms from Fellowship's text), and otherwise the one with the longes
 text printed by Fellowship from either reading is read back as that reading unless both print
 the same, in which case the trees differ only by parentheses Fellowship leaves out.
 
+*Nesting limit* (G2 review, condition 3). The reader refuses, with =Parse error: syntactical
+analysis.=, a text nested more than 100,000 levels deep (=parser::MAX_DEPTH=), rather than run
+out of stack. A level is entered at every binder (=λ=, =μ=, =μ'=, a destructor), parenthesis
+or bracket, every =*= of a chain, the right operand of every =->= of a proposition or sort, and
+every prefix =~=, =-= or quantifier (a quantifier counts twice). So a chain of /n/ binders takes
+about /n/ levels, /n/ nested cuts or /n/ nested quantifiers about 2/n/, =a1*…*an*k= about /n/.
+Fellowship's terms are shallow by comparison: the benchmark term of PLAN §8 (the doubled chain,
+k = 9, 44,969 nodes, =kernel/tools/bench_term.py=) needs 162 levels
+(=cargo run --release --example nesting_depth=). The time to read a text is linear in its size,
+chains of binders and long implications included (=kernel/tools/check_text_growth.py=). The
+checker also recurses once per level; the command-line tool runs it on a 1 GiB stack (PLAN item
+23: the binding must supply the stack or remove the recursion).
+
 * Part D. Refusals: codes and Fellowship's wording
 
 Each refusal Fellowship can give to a command in the kernel's input, with its OCaml source, its

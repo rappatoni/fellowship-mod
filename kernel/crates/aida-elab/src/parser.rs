@@ -45,8 +45,8 @@ type R<T> = Result<T, ParseError>;
 /// The untyped proof-term tree of the first pass.
 #[derive(Clone)]
 enum U {
-    /// with the byte range of its text
-    Lambda(Name, Annot, Box<U>, (usize, usize)),
+    /// with the byte range of its text and its destructor tail (`tail_of`)
+    Lambda(Name, Annot, Box<U>, (usize, usize), Option<usize>),
     Mu(Name, PropId, Box<UCmd>),
     MuTilde(Name, PropId, Box<UCmd>),
     Goal(String),
@@ -60,7 +60,8 @@ enum U {
     Fo(TermId),
     Group(Box<U>),
     Pair(TermId, Box<U>),
-    Destruct(Name, SortId, Box<U>),
+    /// with its destructor tail (`tail_of`)
+    Destruct(Name, SortId, Box<U>, Option<usize>),
     Chain(Box<U>, Box<U>),
 }
 
@@ -487,7 +488,7 @@ impl<'s> Parser<'s> {
                 let a = self.annot()?;
                 self.expect(&Tok::Dot, ".")?;
                 let body = self.tight()?;
-                Ok(U::Lambda(x, a, Box::new(body), (start, self.at())))
+                Ok(lambda(x, a, body, (start, self.at())))
             }
             Some(tok @ (Tok::Mu | Tok::MuTilde)) => {
                 self.pos += 1;
@@ -561,7 +562,7 @@ impl<'s> Parser<'s> {
             self.expect(&Tok::RParen, ")")?;
             self.expect(&Tok::Dot, ".")?;
             let body = self.chain()?;
-            return Ok(U::Destruct(x, s, Box::new(body)));
+            return Ok(destruct(x, s, body));
         }
         // (u,t)
         let save = self.pos;
@@ -583,14 +584,13 @@ impl<'s> Parser<'s> {
     // -- proof terms: the slots ------------------------------------------------------
 
     fn classify_term(&mut self, u: U) -> R<Term> {
-        if let U::Lambda(..) = &u {
-            if let Some(n) = destruct_tail_len(&u) {
-                return self.classify_destruct_tail(u, n);
-            }
+        if let U::Lambda(.., Some(n)) = &u {
+            let n = *n;
+            return self.classify_destruct_tail(u, n);
         }
         Ok(match u {
             U::Chain(l, r) => Term::Sonc(Box::new(self.classify_ctx(*l)?), Box::new(self.classify_term(*r)?)),
-            U::Lambda(x, a, b, _) => Term::Lambda(x, a, Box::new(self.classify_term(*b)?)),
+            U::Lambda(x, a, b, _, _) => Term::Lambda(x, a, Box::new(self.classify_term(*b)?)),
             U::Mu(x, a, c) => Term::Mu(x, a, Box::new(self.classify_cmd(*c)?)),
             U::Goal(n) => Term::Goal(n),
             U::Deleg(n) => Term::Deleg(n),
@@ -629,7 +629,7 @@ impl<'s> Parser<'s> {
     /// prints as the text read, else the longest destructor body.
     fn classify_destruct_tail(&mut self, u: U, n: usize) -> R<Term> {
         let text = match &u {
-            U::Lambda(_, _, _, (start, end)) => self.src.get(*start..*end).unwrap_or("").trim_end().to_owned(),
+            U::Lambda(_, _, _, (start, end), _) => self.src.get(*start..*end).unwrap_or("").trim_end().to_owned(),
             _ => String::new(),
         };
         let mut first = None;
@@ -671,7 +671,7 @@ impl<'s> Parser<'s> {
                     other => Ctx::Cons(Box::new(self.classify_term(other)?), rest),
                 }
             }
-            U::Lambda(x, a, b, _) => match a {
+            U::Lambda(x, a, b, _, _) => match a {
                 Annot::Prop(p) => Ctx::CoLambda(x, p, Box::new(self.classify_ctx(*b)?)),
                 Annot::Sort(_) => return self.fail("a proposition annotating a co-abstraction"),
             },
@@ -680,7 +680,7 @@ impl<'s> Parser<'s> {
             U::Geled(n) => Ctx::Geled(n),
             U::FalseElim => Ctx::FalseElim,
             U::Leaf(n) => Ctx::Leaf(n),
-            U::Destruct(x, s, b) => Ctx::Destruct(x, s, Box::new(self.classify_ctx(*b)?)),
+            U::Destruct(x, s, b, _) => Ctx::Destruct(x, s, Box::new(self.classify_ctx(*b)?)),
             U::Group(inner) => self.classify_ctx(*inner)?,
             U::Mu(..) | U::Goal(_) | U::Deleg(_) | U::TrueIntro | U::Fo(_) | U::Pair(..) => {
                 return self.fail("a refutation, found a proof or a first-order term");
@@ -707,37 +707,53 @@ impl<'s> Parser<'s> {
 
 /// The chain of a destructor's body at the end of a co-abstraction (through
 /// co-abstractions and destructors nested in it): its number of
-/// `*`-separated parts, when more than one.
-fn destruct_tail_len(u: &U) -> Option<usize> {
+/// `*`-separated parts, when more than one.  Computed once per node from its
+/// child when the node is built (`lambda`, `destruct`), so reading it at
+/// every `λ` of a chain costs nothing (G2 review, condition 3).
+fn tail_of(u: &U) -> Option<usize> {
     match u {
-        U::Lambda(_, Annot::Prop(_), b, _) => destruct_tail_len(b),
-        U::Destruct(_, _, body) if !matches!(**body, U::Chain(..)) => destruct_tail_len(body),
-        U::Destruct(_, _, body) => {
+        U::Lambda(.., tail) | U::Destruct(.., tail) => *tail,
+        _ => None,
+    }
+}
+
+fn lambda(x: Name, a: Annot, body: U, span: (usize, usize)) -> U {
+    let tail = match a {
+        Annot::Prop(_) => tail_of(&body),
+        Annot::Sort(_) => None,
+    };
+    U::Lambda(x, a, Box::new(body), span, tail)
+}
+
+fn destruct(x: Name, s: SortId, body: U) -> U {
+    let tail = match &body {
+        U::Chain(..) => {
             let mut n = 1;
-            let mut cur: &U = body;
+            let mut cur: &U = &body;
             while let U::Chain(_, r) = cur {
                 n += 1;
                 cur = r;
             }
-            (n > 1).then_some(n)
+            Some(n)
         }
-        _ => None,
-    }
+        other => tail_of(other),
+    };
+    U::Destruct(x, s, Box::new(body), tail)
 }
 
 /// `\y:A.(x:S).l1*...*ln` split after `lk`: the co-abstraction with the
 /// body `l1*...*lk`, and `l(k+1)*...*ln`.
 fn split_destruct_tail(u: U, k: usize) -> Option<(U, U)> {
     match u {
-        U::Lambda(x, a, b, span) => {
+        U::Lambda(x, a, b, span, _) => {
             let (inner, rest) = split_destruct_tail(*b, k)?;
-            Some((U::Lambda(x, a, Box::new(inner), span), rest))
+            Some((lambda(x, a, inner, span), rest))
         }
-        U::Destruct(x, s, body) if !matches!(*body, U::Chain(..)) => {
+        U::Destruct(x, s, body, _) if !matches!(*body, U::Chain(..)) => {
             let (inner, rest) = split_destruct_tail(*body, k)?;
-            Some((U::Destruct(x, s, Box::new(inner)), rest))
+            Some((destruct(x, s, inner), rest))
         }
-        U::Destruct(x, s, body) => {
+        U::Destruct(x, s, body, _) => {
             let mut parts = Vec::new();
             let mut cur = *body;
             loop {
@@ -757,7 +773,7 @@ fn split_destruct_tail(u: U, k: usize) -> Option<(U, U)> {
             }
             let tail = parts.split_off(k);
             let rebuild = |v: Vec<U>| v.into_iter().rev().reduce(|acc, l| U::Chain(Box::new(l), Box::new(acc)));
-            Some((U::Destruct(x, s, Box::new(rebuild(parts)?)), rebuild(tail)?))
+            Some((destruct(x, s, rebuild(parts)?), rebuild(tail)?))
         }
         _ => None,
     }

@@ -6,7 +6,7 @@ PIP := $(VENV)/bin/pip
 ADF_BDD_VERSION := 0.3.0
 ADF_BDD := $(VENV)/bin/adf-bdd
 
-.PHONY: venv install reset-venv cli test test-all test-perf test-tm lint format typecheck binlink clean adf-bdd fsp kernel-corpus kernel-reader kernel-check
+.PHONY: venv install reset-venv cli test test-all test-perf test-tm lint format typecheck binlink clean adf-bdd fsp kernel-corpus kernel-reader kernel-check kernel-growth
 
 # Create the venv only if none exists: re-running `python3 -m venv` over a
 # venv made by a different interpreter (e.g. uv's 3.12 vs Homebrew's 3.14)
@@ -118,6 +118,13 @@ kernel-check:
 	$(KERNEL_BIN) check kernel/tests/adversarial/terms/*.cert
 	$(PY) kernel/tools/check_corpus.py $(KERNEL_BIN) kernel/corpus --log kernel/target/m3-corpus.log
 	$(PY) kernel/tools/m3_properties.py $(KERNEL_BIN)
+
+# The text route's growth (G2 review, condition 3; plan item 20): four shapes of closed
+# proofs from 5,000 to 40,000, time per node within ±25 %.  Timing: run it on a quiet
+# machine (the Mac Mini), not inside the default checks.
+kernel-growth:
+	cd kernel && cargo build --release -q
+	$(PY) kernel/tools/check_text_growth.py $(KERNEL_BIN)
 
 lint: install
 	$(VENV)/bin/ruff check core pres wrap tests

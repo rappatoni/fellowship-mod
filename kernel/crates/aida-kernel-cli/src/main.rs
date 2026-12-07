@@ -11,6 +11,7 @@
 //! aida-kernel print prop|sort|term|proof [--kernel]    the text printed back
 //! aida-kernel subst        PROP<TAB>NAME<TAB>TERM: Fellowship's substitution
 //! aida-kernel inst         PROP<TAB>TERM: the instance of a quantifier (amendment 7)
+//! aida-kernel check [--recorded] [--timing N] FILE.cert...   check certificates (SPEC E.1)
 //! aida-kernel script       a Fellowship script: the declarations, statements
 //!                          and cut formulas checked (SPEC A.3, A.6, A.7);
 //!                          other commands answer SKIP; `#reset` empties the
@@ -182,18 +183,45 @@ fn script_line(st: &mut Store, sc: &mut Script, line: &str) -> String {
 
 fn certificates(args: &[String]) -> Result<(), String> {
     use aida_elab::root::Origin;
-    let mut files = args.iter().peekable();
-    let origin =
-        if files.next_if(|x| x.as_str() == "--recorded").is_some() { Origin::Fellowship } else { Origin::Caller };
-    if files.peek().is_none() {
-        return Err("usage: aida-kernel check [--recorded] FILE.cert ...".into());
+    const USAGE: &str = "usage: aida-kernel check [--recorded] [--timing N] FILE.cert ...";
+    let mut origin = Origin::Caller;
+    // --timing N: check each certificate N times from its text in memory (parse, read,
+    // check, compare; a fresh store each time) and print the elapsed microseconds
+    let mut timing: Option<usize> = None;
+    let mut files = Vec::new();
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        match a.as_str() {
+            "--recorded" => origin = Origin::Fellowship,
+            "--timing" => {
+                let n = it.next().and_then(|n| n.parse().ok()).filter(|&n: &usize| n > 0);
+                timing = Some(n.ok_or_else(|| USAGE.to_owned())?);
+            }
+            _ => files.push(a),
+        }
+    }
+    if files.is_empty() {
+        return Err(USAGE.into());
     }
     let mut failed = 0;
     for file in files {
-        let result = std::fs::read_to_string(file)
-            .map_err(|e| e.to_string())
-            .and_then(|text| aida_elab::cert::check_certificate(&text, origin));
+        let text = match std::fs::read_to_string(file) {
+            Ok(text) => text,
+            Err(e) => {
+                failed += 1;
+                eprintln!("{file}: FAIL {e}");
+                continue;
+            }
+        };
+        let mut times = Vec::new();
+        let mut result = aida_elab::cert::check_certificate(&text, origin);
+        for _ in 0..timing.unwrap_or(0) {
+            let start = std::time::Instant::now();
+            result = aida_elab::cert::check_certificate(&text, origin);
+            times.push(start.elapsed().as_micros().to_string());
+        }
         match result {
+            Ok(msg) if timing.is_some() => println!("{file}: {msg} (us: {})", times.join(",")),
             Ok(msg) => println!("{file}: {msg}"),
             Err(why) => {
                 failed += 1;

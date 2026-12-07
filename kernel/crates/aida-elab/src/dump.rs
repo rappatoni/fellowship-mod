@@ -11,100 +11,239 @@
 //! `(geled n)` `(di x)` `(id x)`; `_T_` and `_F_` are `(di _T_)`, `(id _F_)`
 //! as Lark reads them; F is `-` when the command has no formula.
 
+use std::fmt::Write as _;
+
 use aida_kernel::{BinOp, Error, FoTerm, Prop, PropId, Quantifier, Sort, SortId, Store, TermId};
 
 use crate::syntax::{Annot, Command, Ctx, ProofTerm, Term};
 
-type R = Result<String, Error>;
+// Every function writes into one buffer, so a dump is linear in the size of
+// the tree (G2 review, condition 3: nesting strings by `format!` copied the
+// inner text at every level).
 
-pub fn sort(st: &Store, s: SortId) -> R {
-    Ok(match st.sort_node(s)? {
-        Sort::Set => "(set)".into(),
-        Sort::Prop => "(bool)".into(),
-        Sort::Sym(n) => format!("(ssym {})", st.text(*n)?),
-        Sort::Arr(a, b) => format!("(arr {} {})", sort(st, *a)?, sort(st, *b)?),
-    })
+type R = Result<(), Error>;
+
+fn sort_into(st: &Store, s: SortId, out: &mut String) -> R {
+    match st.sort_node(s)? {
+        Sort::Set => out.push_str("(set)"),
+        Sort::Prop => out.push_str("(bool)"),
+        Sort::Sym(n) => {
+            let _ = write!(out, "(ssym {})", st.text(*n)?);
+        }
+        Sort::Arr(a, b) => {
+            out.push_str("(arr ");
+            sort_into(st, *a, out)?;
+            out.push(' ');
+            sort_into(st, *b, out)?;
+            out.push(')');
+        }
+    }
+    Ok(())
 }
 
-pub fn term(st: &Store, t: TermId) -> R {
-    Ok(match st.term_node(t)? {
-        FoTerm::Sym(n) => format!("(tsym {})", st.text(*n)?),
-        FoTerm::App(f, a) => format!("(tapp {} {})", term(st, *f)?, term(st, *a)?),
-    })
+fn term_into(st: &Store, t: TermId, out: &mut String) -> R {
+    match st.term_node(t)? {
+        FoTerm::Sym(n) => {
+            let _ = write!(out, "(tsym {})", st.text(*n)?);
+        }
+        FoTerm::App(f, a) => {
+            out.push_str("(tapp ");
+            term_into(st, *f, out)?;
+            out.push(' ');
+            term_into(st, *a, out)?;
+            out.push(')');
+        }
+    }
+    Ok(())
 }
 
-pub fn prop(st: &Store, p: PropId) -> R {
-    Ok(match st.prop_node(p)? {
-        Prop::True => "(true)".into(),
-        Prop::False => "(false)".into(),
-        Prop::Sym(n) => format!("(sym {})", st.text(*n)?),
-        Prop::App(q, t) => format!("(app {} {})", prop(st, *q)?, term(st, *t)?),
-        Prop::Neg(q) => format!("(neg {})", prop(st, *q)?),
+fn prop_into(st: &Store, p: PropId, out: &mut String) -> R {
+    match st.prop_node(p)? {
+        Prop::True => out.push_str("(true)"),
+        Prop::False => out.push_str("(false)"),
+        Prop::Sym(n) => {
+            let _ = write!(out, "(sym {})", st.text(*n)?);
+        }
+        Prop::App(q, t) => {
+            out.push_str("(app ");
+            prop_into(st, *q, out)?;
+            out.push(' ');
+            term_into(st, *t, out)?;
+            out.push(')');
+        }
+        Prop::Neg(q) => {
+            out.push_str("(neg ");
+            prop_into(st, *q, out)?;
+            out.push(')');
+        }
         Prop::Bin(op, a, b) => {
-            let tag = match op {
-                BinOp::Imp => "imp",
-                BinOp::Minus => "minus",
-                BinOp::And => "and",
-                BinOp::Or => "or",
-            };
-            format!("({tag} {} {})", prop(st, *a)?, prop(st, *b)?)
+            out.push_str(match op {
+                BinOp::Imp => "(imp ",
+                BinOp::Minus => "(minus ",
+                BinOp::And => "(and ",
+                BinOp::Or => "(or ",
+            });
+            prop_into(st, *a, out)?;
+            out.push(' ');
+            prop_into(st, *b, out)?;
+            out.push(')');
         }
         Prop::Quant(q, names, s, body) => {
-            let tag = match q {
-                Quantifier::Forall => "forall",
-                Quantifier::Exists => "exists",
-            };
-            let names: Result<Vec<&str>, Error> = names.iter().map(|n| st.text(*n)).collect();
-            format!("({tag} ({}) {} {})", names?.join(" "), sort(st, *s)?, prop(st, *body)?)
+            out.push_str(match q {
+                Quantifier::Forall => "(forall (",
+                Quantifier::Exists => "(exists (",
+            });
+            for (i, n) in names.iter().enumerate() {
+                if i > 0 {
+                    out.push(' ');
+                }
+                out.push_str(st.text(*n)?);
+            }
+            out.push_str(") ");
+            sort_into(st, *s, out)?;
+            out.push(' ');
+            prop_into(st, *body, out)?;
+            out.push(')');
         }
-    })
+    }
+    Ok(())
 }
 
-fn annot(st: &Store, a: &Annot) -> R {
+fn annot_into(st: &Store, a: &Annot, out: &mut String) -> R {
     match a {
-        Annot::Prop(p) => prop(st, *p),
-        Annot::Sort(s) => sort(st, *s),
+        Annot::Prop(p) => prop_into(st, *p, out),
+        Annot::Sort(s) => sort_into(st, *s, out),
     }
 }
 
-fn command(st: &Store, c: &Command) -> R {
-    let f = match c.formula {
-        Some(p) => prop(st, p)?,
-        None => "-".into(),
-    };
-    Ok(format!("(cmd {} {f} {})", proof(st, &c.term)?, refutation(st, &c.ctx)?))
-}
-
-fn proof(st: &Store, t: &Term) -> R {
-    Ok(match t {
-        Term::Mu(x, a, c) => format!("(mu {} {} {})", st.text(*x)?, prop(st, *a)?, command(st, c)?),
-        Term::Lambda(x, a, b) => format!("(lam {} {} {})", st.text(*x)?, annot(st, a)?, proof(st, b)?),
-        Term::Sonc(c, t2) => format!("(sonc {} {})", refutation(st, c)?, proof(st, t2)?),
-        Term::Pair(u, t2) => format!("(pair {} {})", term(st, *u)?, proof(st, t2)?),
-        Term::Goal(n) => format!("(goal {n})"),
-        Term::Deleg(n) => format!("(deleg {n})"),
-        Term::Leaf(x) => format!("(di {})", st.text(*x)?),
-        Term::TrueIntro => "(di _T_)".into(),
-    })
-}
-
-fn refutation(st: &Store, c: &Ctx) -> R {
-    Ok(match c {
-        Ctx::MuTilde(x, a, cmd) => format!("(mutilde {} {} {})", st.text(*x)?, prop(st, *a)?, command(st, cmd)?),
-        Ctx::CoLambda(x, a, b) => format!("(colam {} {} {})", st.text(*x)?, prop(st, *a)?, refutation(st, b)?),
-        Ctx::Cons(t, rest) => format!("(cons {} {})", proof(st, t)?, refutation(st, rest)?),
-        Ctx::ConsFo(u, rest) => format!("(consfo {} {})", term(st, *u)?, refutation(st, rest)?),
-        Ctx::Destruct(x, s, b) => format!("(destruct {} {} {})", st.text(*x)?, sort(st, *s)?, refutation(st, b)?),
-        Ctx::Laog(n) => format!("(laog {n})"),
-        Ctx::Geled(n) => format!("(geled {n})"),
-        Ctx::Leaf(x) => format!("(id {})", st.text(*x)?),
-        Ctx::FalseElim => "(id _F_)".into(),
-    })
-}
-
-pub fn proof_term(st: &Store, pt: &ProofTerm) -> R {
-    match pt {
-        ProofTerm::Term(t) => proof(st, t),
-        ProofTerm::Ctx(c) => refutation(st, c),
+fn command_into(st: &Store, c: &Command, out: &mut String) -> R {
+    out.push_str("(cmd ");
+    proof_into(st, &c.term, out)?;
+    out.push(' ');
+    match c.formula {
+        Some(p) => prop_into(st, p, out)?,
+        None => out.push('-'),
     }
+    out.push(' ');
+    refutation_into(st, &c.ctx, out)?;
+    out.push(')');
+    Ok(())
+}
+
+fn binder(st: &Store, tag: &str, x: aida_kernel::Name, out: &mut String) -> R {
+    let _ = write!(out, "({tag} {} ", st.text(x)?);
+    Ok(())
+}
+
+fn proof_into(st: &Store, t: &Term, out: &mut String) -> R {
+    match t {
+        Term::Mu(x, a, c) => {
+            binder(st, "mu", *x, out)?;
+            prop_into(st, *a, out)?;
+            out.push(' ');
+            command_into(st, c, out)?;
+        }
+        Term::Lambda(x, a, b) => {
+            binder(st, "lam", *x, out)?;
+            annot_into(st, a, out)?;
+            out.push(' ');
+            proof_into(st, b, out)?;
+        }
+        Term::Sonc(c, t2) => {
+            out.push_str("(sonc ");
+            refutation_into(st, c, out)?;
+            out.push(' ');
+            proof_into(st, t2, out)?;
+        }
+        Term::Pair(u, t2) => {
+            out.push_str("(pair ");
+            term_into(st, *u, out)?;
+            out.push(' ');
+            proof_into(st, t2, out)?;
+        }
+        Term::Goal(n) => {
+            let _ = write!(out, "(goal {n}");
+        }
+        Term::Deleg(n) => {
+            let _ = write!(out, "(deleg {n}");
+        }
+        Term::Leaf(x) => {
+            let _ = write!(out, "(di {}", st.text(*x)?);
+        }
+        Term::TrueIntro => out.push_str("(di _T_"),
+    }
+    out.push(')');
+    Ok(())
+}
+
+fn refutation_into(st: &Store, c: &Ctx, out: &mut String) -> R {
+    match c {
+        Ctx::MuTilde(x, a, cmd) => {
+            binder(st, "mutilde", *x, out)?;
+            prop_into(st, *a, out)?;
+            out.push(' ');
+            command_into(st, cmd, out)?;
+        }
+        Ctx::CoLambda(x, a, b) => {
+            binder(st, "colam", *x, out)?;
+            prop_into(st, *a, out)?;
+            out.push(' ');
+            refutation_into(st, b, out)?;
+        }
+        Ctx::Cons(t, rest) => {
+            out.push_str("(cons ");
+            proof_into(st, t, out)?;
+            out.push(' ');
+            refutation_into(st, rest, out)?;
+        }
+        Ctx::ConsFo(u, rest) => {
+            out.push_str("(consfo ");
+            term_into(st, *u, out)?;
+            out.push(' ');
+            refutation_into(st, rest, out)?;
+        }
+        Ctx::Destruct(x, s, b) => {
+            binder(st, "destruct", *x, out)?;
+            sort_into(st, *s, out)?;
+            out.push(' ');
+            refutation_into(st, b, out)?;
+        }
+        Ctx::Laog(n) => {
+            let _ = write!(out, "(laog {n}");
+        }
+        Ctx::Geled(n) => {
+            let _ = write!(out, "(geled {n}");
+        }
+        Ctx::Leaf(x) => {
+            let _ = write!(out, "(id {}", st.text(*x)?);
+        }
+        Ctx::FalseElim => out.push_str("(id _F_"),
+    }
+    out.push(')');
+    Ok(())
+}
+
+fn into_string(f: impl FnOnce(&mut String) -> R) -> Result<String, Error> {
+    let mut out = String::new();
+    f(&mut out)?;
+    Ok(out)
+}
+
+pub fn sort(st: &Store, s: SortId) -> Result<String, Error> {
+    into_string(|out| sort_into(st, s, out))
+}
+
+pub fn term(st: &Store, t: TermId) -> Result<String, Error> {
+    into_string(|out| term_into(st, t, out))
+}
+
+pub fn prop(st: &Store, p: PropId) -> Result<String, Error> {
+    into_string(|out| prop_into(st, p, out))
+}
+
+pub fn proof_term(st: &Store, pt: &ProofTerm) -> Result<String, Error> {
+    into_string(|out| match pt {
+        ProofTerm::Term(t) => proof_into(st, t, out),
+        ProofTerm::Ctx(c) => refutation_into(st, c, out),
+    })
 }
