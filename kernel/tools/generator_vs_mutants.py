@@ -2,7 +2,7 @@
 for each named wrong checker of the reviewer's `hand_mutants.py`, build it in a scratch copy
 and count the generator's disagreements on the same seeds.
 
-    generator_vs_mutants.py COPY [--start 500000] [--count 3000] [--jobs 8] NAME ...
+    generator_vs_mutants.py COPY [--start 500000] [--count 3000] [--jobs 8] NAME ... | all
 
 COPY is a `git archive` of the tree under test (its `kernel/tools/gen_fuzz.py` and its
 sources are used; the checkout's pinned Fellowship is used through `--fsp`).  The wrong
@@ -57,9 +57,10 @@ def main(argv=None) -> int:
     copy = args.copy.resolve()
     src = copy / "kernel/crates/aida-kernel/src"
     table = wrong_checkers()
+    names = list(table) if args.names == ["all"] else args.names
     env = dict(os.environ, PATH=os.path.expanduser("~/.cargo/bin") + ":" + os.environ["PATH"])
     fsp = ROOT / "wrap/fellowship/fsp"
-    for name in ["unchanged"] + args.names:
+    for name in ["unchanged"] + names:
         saved = None
         if name != "unchanged":
             f, old, new = table[name]

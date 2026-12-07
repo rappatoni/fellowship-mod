@@ -1,0 +1,23 @@
+# generator_vs_mutants.py /tmp/c2-copy --start 500000 --count 3000 --jobs 8 all  (Mac Mini; /tmp/c2-copy = git archive of ad55e3f; fsp d34ee5bd…)
+unchanged: 3000 seeds; 0 disagreement(s); 0 generator fault(s)
+lj-keeps-conclusions-in-t*e: 3000 seeds; 14 disagreement(s); 0 generator fault(s); mutation kinds of the disagreeing seeds: lj-dropped-conclusion (t*e)
+lam-binder-not-fresh: 3000 seeds; 60 disagreement(s); 0 generator fault(s); mutation kinds of the disagreeing seeds: binder-declared, binder-reuses-conclusion, binder-reuses-hypothesis
+leaf-up-to-bound-names: 3000 seeds; 0 disagreement(s); 0 generator fault(s)
+instance-in-body-as-fellowship: 3000 seeds; 0 disagreement(s); 0 generator fault(s)
+first-order-binder-not-fresh: 3000 seeds; 145 disagreement(s); 0 generator fault(s); mutation kinds of the disagreeing seeds: variable-reused
+colam-keeps-outer-conclusions-lj: 3000 seeds; 9 disagreement(s); 0 generator fault(s); mutation kinds of the disagreeing seeds: lj-dropped-conclusion (co-abstraction)
+mutilde-term-keeps-conclusions-lj: 3000 seeds; 10 disagreement(s); 0 generator fault(s); mutation kinds of the disagreeing seeds: lj-dropped-conclusion (μ')
+witness-sort-unchecked: 3000 seeds; 116 disagreement(s); 0 generator fault(s); mutation kinds of the disagreeing seeds: witness-other-sort
+subst-never-renames-a-binder: 3000 seeds; 107 disagreement(s); 0 generator fault(s); mutation kinds of the disagreeing seeds: binder-declared, binder-reuses-conclusion, leaf-affine, leaf-missing, leaf-other, lj-dropped-conclusion (co-abstraction), lj-dropped-conclusion (t*e), lj-dropped-conclusion (μ), none, variable-reused
+subst-variant-ignores-the-body: 3000 seeds; 26 disagreement(s); 0 generator fault(s); mutation kinds of the disagreeing seeds: lj-dropped-conclusion (co-abstraction), lj-dropped-conclusion (t*e), lj-dropped-conclusion (μ), none
+subst-variant-ignores-the-term: 3000 seeds; 30 disagreement(s); 0 generator fault(s); mutation kinds of the disagreeing seeds: binder-declared, binder-reuses-conclusion, leaf-affine, leaf-other, none
+subst-goes-under-a-binder-of-the-same-name: 3000 seeds; 13 disagreement(s); 0 generator fault(s); mutation kinds of the disagreeing seeds: binder-declared, leaf-missing, none
+subst-into-a-predicate-variable-does-nothing: 3000 seeds; 0 disagreement(s); 0 generator fault(s)
+subst-leaves-the-argument-of-an-application: 3000 seeds; 404 disagreement(s); 0 generator fault(s); mutation kinds of the disagreeing seeds: annotation, binder-declared, binder-reuses-conclusion, binder-reuses-hypothesis, leaf-affine, leaf-missing, leaf-other, lj-dropped-conclusion (co-abstraction), lj-dropped-conclusion (t*e), lj-dropped-conclusion (μ'), lj-dropped-conclusion (μ), none, variable-reused, witness-other-sort
+instance-drops-the-other-names: 3000 seeds; 435 disagreement(s); 0 generator fault(s); mutation kinds of the disagreeing seeds: annotation, binder-declared, binder-reuses-conclusion, binder-reuses-hypothesis, leaf-affine, leaf-missing, leaf-other, lj-dropped-conclusion (co-abstraction), lj-dropped-conclusion (t*e), lj-dropped-conclusion (μ'), lj-dropped-conclusion (μ), none, variable-reused, witness-other-sort
+quantifier-kind-not-looked-at: 3000 seeds; 0 disagreement(s); 0 generator fault(s)
+variable-binder-sort-not-compared: 3000 seeds; 0 disagreement(s); 0 generator fault(s)
+variable-stays-in-scope-after-its-binder: 3000 seeds; 32 disagreement(s); 0 generator fault(s); mutation kinds of the disagreeing seeds: binder-declared, leaf-missing, leaf-other, none, witness-other-sort
+bound-propositional-symbols-compared-by-name: 3000 seeds; 0 disagreement(s); 0 generator fault(s)
+c2-done
+.venv/bin/python kernel/tools/generator_vs_mutants.py /tmp/c2-copy --start     456.89s user 222.45s system 209% cpu 5:24.19 total

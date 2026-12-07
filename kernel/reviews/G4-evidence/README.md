@@ -13,3 +13,9 @@ Written by the implementing model (Claude Opus 5.5).
 - `export-trial-mini/` — the export trial of plan item 12 on G0's 200 certificates on the Mac
   Mini: 179 compile as exported; every certificate as on the MacBook
   (`../G3-evidence/export-trial-m4/`).
+- `generator-mutants/run.log` — G3 condition 2: `kernel/tools/generator_vs_mutants.py` on
+  a `git archive` of `ad55e3f` on the Mac Mini, seeds 500,000–502,999 (the reviewer's), all 19
+  wrong checkers of `../G3-review-checks/hand_mutants.py`: the unchanged checker 0
+  disagreements; `lj-keeps-conclusions-in-t*e` 14, `mutilde-term-keeps-conclusions-lj` 10,
+  `instance-drops-the-other-names` 435, `subst-variant-ignores-the-body` 26 (all 0 at G3),
+  with the mutation kinds of the disagreeing seeds.
