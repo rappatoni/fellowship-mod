@@ -835,3 +835,28 @@ above. Each is explained in the review named.
     term recurse once per level, and `check_statement` copies the signature on every call.
     The binding must not end the interpreter on a 100,000-node chain (§9, G4), without a new
     dependency in `aida-kernel`; the signature copy is measured in the declaration benchmark.
+24. **Open, for the author: a renamed binder and the other names of its quantifier** (gate G3;
+    D-16, the question of amendment 8). Fellowship's substitution may give a captured binder
+    the name of another, unused name of the same quantifier (`forall a,a2:N, R a e` with
+    `e := a` gives `forall a2,a2:N, R a2 a`), and the kernel copies it. The result is
+    equivalent to the instance but is not the instance: the kernel accepts a proof that Rocq
+    refuses (`kernel/tests/adversarial/pending/rename-own-unused-name.cert`, G3 review 2.2).
+    The reviewer recommends that the new name also avoid the quantifier's own names.
+25. **Open, for the author: the Rocq exporter** (gate G3, packet questions 4 and 5). The
+    reviewer recommends one more header line, `Arguments ex_intro _ _ & _ _.` (58 corpus
+    certificates compile only with it), and fixing the two printing faults of subtraction
+    (124 certificates: the conclusion bound by a co-abstraction is not applied; a binder
+    without a type). This departs from the G0 review's advice (5.1), which took the class for
+    a rewrite of the exporter.
+26. **The audit's checks** (gate G3, amends §7; for M8, checked at G6). (a) Whether a
+    certificate is outside what the Rocq export supports is decided from the certificate, by
+    a stated rule, and logged as "not checked by Rocq"; a refusal by Rocq is never filed as
+    "not supported" afterwards because of what the certificate contains. (b) Where the
+    declared axioms, denials and site axioms contradict, Vampire gives no information (a
+    third of the corpus); the problem may be restricted to the axioms the term names.
+    (c) A closing that uses `_F_` in a minimal-logic certificate is checked in full logic,
+    and the log says so. (d) TFF sorts are non-empty; a confirmation by Vampire is a necessary
+    condition only.
+27. **Rocq and Vampire on the Mac Mini** (the author, 2026-12-07). The implementer installs
+    both there; the triple check and the export trial then run on the Mac Mini, and the G4
+    packet has the triple check's tables from it (G3 review, condition 3).

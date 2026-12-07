@@ -1,0 +1,17 @@
+aida-certificate 1
+id variable-reused-in-a-sibling-scope
+# w is bound twice, in two scopes beside each other
+logic lk full
+declare N, M : type.
+declare P, Q : N -> bool.
+declare R : N -> N -> bool.
+declare T : N -> N -> N -> bool.
+declare c, d : N.
+declare f : N -> N.
+declare g : N -> N -> N.
+declare A, B : bool.
+statement theorem t : ((exists x:N, P [x]) -> (((forall x:N, (P [x] -> P [x])) -> A) -> A)).
+side proof
+term-origin caller
+term \a:exists x:N,P x.\i:(forall x:N,(P x->P x))->A.;:k:A.<i:(forall x:N,(P x->P x))->A:(\w:N.\p:P w.p)*;:'r:A.<a:exists x:N,P x:(w:N).;:'q:P w.<r:A:k>>>
+verdict accepted strict

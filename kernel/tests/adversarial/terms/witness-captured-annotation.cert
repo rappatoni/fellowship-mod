@@ -1,0 +1,18 @@
+aida-certificate 1
+id witness-captured-annotation
+# the annotation claims the captured goal
+logic lk full
+declare N, M : type.
+declare P, Q : N -> bool.
+declare R : N -> N -> bool.
+declare T : N -> N -> N -> bool.
+declare c, d : N.
+declare f : N -> N.
+declare g : N -> N -> N.
+declare A, B : bool.
+declare ax : (forall z:N, R [z] [z]).
+statement theorem t : (forall y:N, exists x:N, forall y:N, R [x] [y]).
+side proof
+term-origin caller
+term \y:N.(y,\z:N.;:k:R z z.<ax:forall z:N,R z z:z*k>)
+verdict refused ?

@@ -1,0 +1,18 @@
+aida-certificate 1
+id variable-used-after-its-scope
+# the witness w is a variable whose scope has ended; no term of sort M exists (Vampire's Theorem is TFF's non-empty sorts)
+logic lk full
+declare N, M : type.
+declare P, Q : N -> bool.
+declare R : N -> N -> bool.
+declare T : N -> N -> N -> bool.
+declare c, d : N.
+declare f : N -> N.
+declare g : N -> N -> N.
+declare A, B : bool.
+declare S2 : M -> bool.
+statement theorem t : ((forall x:M, S2 [x]) -> exists y:M, S2 [y]).
+side proof
+term-origin caller
+term \h:forall x:M,S2 x.;:k:exists y:M,S2 y.<\w:M.;:j:S2 w.<h:forall x:M,S2 x:w*j>:forall x:M,S2 x:w*;:'p:S2 w.<(w,p):exists y:M,S2 y:k>>
+verdict refused Undefined

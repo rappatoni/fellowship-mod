@@ -1,0 +1,18 @@
+aida-certificate 1
+id nested-same-name-instances
+# the first instance replaces nothing
+logic lk full
+declare N, M : type.
+declare P, Q : N -> bool.
+declare R : N -> N -> bool.
+declare T : N -> N -> N -> bool.
+declare c, d : N.
+declare f : N -> N.
+declare g : N -> N -> N.
+declare A, B : bool.
+declare ax : (forall x:N, forall x:N, R [x] [x]).
+statement theorem t : (R [d] [d]).
+side proof
+term-origin caller
+term ;:k:R d d.<ax:forall x:N,forall x:N,R x x:c*d*k>
+verdict accepted strict

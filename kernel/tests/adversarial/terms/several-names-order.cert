@@ -1,0 +1,17 @@
+aida-certificate 1
+id several-names-order
+logic lk full
+declare N, M : type.
+declare P, Q : N -> bool.
+declare R : N -> N -> bool.
+declare T : N -> N -> N -> bool.
+declare c, d : N.
+declare f : N -> N.
+declare g : N -> N -> N.
+declare A, B : bool.
+declare ax : (forall x,y:N, R [x] [y]).
+statement theorem t : (R [c] [d]).
+side proof
+term-origin caller
+term ;:k:R c d.<ax:forall x,y:N,R x y:c*d*k>
+verdict accepted strict

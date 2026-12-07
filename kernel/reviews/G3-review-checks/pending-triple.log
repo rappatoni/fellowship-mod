@@ -1,0 +1,41 @@
+The three pending certificates through the closing, Fellowship, Rocq and Vampire (triple_check.check_one),
+MacBook, kernel and fsp of cc6f0cf, Rocq 9.3.0, Vampire 5.1.2.  The kernel accepts all three as strict.
+AI-written (Claude Fable 5.2, the reviewing session).
+
+== predicate-alias
+Axiom ax : (forall y:N, (P y)). 
+Theorem bad_closed : (forall P:(N -> Prop), (forall y:N, (P y))). 
+Proof (fun (Q:(N -> Prop)) => ax). 
+Error:
+In environment
+Q : N -> Prop
+The term "ax" has type "forall y : N, P y" while it is expected to have type
+ "forall y : N, Q y"
+(cannot unify "P y" and "Q y").
+
+Vampire: not first-order (no problem written)
+
+== bool-alias
+Axiom ax : p. 
+Theorem bad_closed : (forall p:Prop, (forall y:N, p)). 
+Proof (fun (q:Prop) => (fun (y:N) => ax)). 
+Error:
+In environment
+q : Prop
+y : N
+The term "ax" has type "p" while it is expected to have type "q".
+
+Vampire: not first-order (no problem written)
+
+== rename-own-unused-name
+Axiom ax : (forall e:N, (forall a a2:N, ((R a) e))). 
+Theorem t_closed : (forall a:N, (forall a2 a2:N, ((R a2) a))). 
+Proof (fun (a:N) => (ax a)). 
+Error:
+In environment
+a : N
+The term "ax a" has type "forall a0 : N, N -> R a0 a"
+while it is expected to have type "N -> forall a2 : N, R a2 a"
+(cannot unify "R a0 a" and "R a2 a").
+
+Vampire: Theorem (the statement follows)

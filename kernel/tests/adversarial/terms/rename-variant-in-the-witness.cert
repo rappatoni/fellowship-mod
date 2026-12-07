@@ -1,0 +1,18 @@
+aida-certificate 1
+id rename-variant-in-the-witness
+# the witness g x x2 names the binder x and its first variant x2: the binder becomes x3
+logic lk full
+declare N, M : type.
+declare P, Q : N -> bool.
+declare R : N -> N -> bool.
+declare T : N -> N -> N -> bool.
+declare c, d : N.
+declare f : N -> N.
+declare g : N -> N -> N.
+declare A, B : bool.
+declare ax : (forall a:N, forall x:N, R [a] [x]).
+statement theorem t : (forall x:N, forall x2:N, forall x3:N, R [g x x2] [x3]).
+side proof
+term-origin caller
+term \x:N.\x2:N.;:k:forall x3:N,R (g x x2) x3.<ax:forall a:N,forall x:N,R a x:(g x x2)*k>
+verdict accepted strict

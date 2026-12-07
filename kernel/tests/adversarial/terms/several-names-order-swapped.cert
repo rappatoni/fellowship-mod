@@ -1,0 +1,17 @@
+aida-certificate 1
+id several-names-order-swapped
+logic lk full
+declare N, M : type.
+declare P, Q : N -> bool.
+declare R : N -> N -> bool.
+declare T : N -> N -> N -> bool.
+declare c, d : N.
+declare f : N -> N.
+declare g : N -> N -> N.
+declare A, B : bool.
+declare ax : (forall x,y:N, R [x] [y]).
+statement theorem t : (R [d] [c]).
+side proof
+term-origin caller
+term ;:k:R d c.<ax:forall x,y:N,R x y:c*d*k>
+verdict refused Not_trivial

@@ -1,0 +1,19 @@
+aida-certificate 1
+id inner-binder-substituted-claim
+# claims that the inner x was replaced too
+logic lk full
+declare N, M : type.
+declare P, Q : N -> bool.
+declare R : N -> N -> bool.
+declare T : N -> N -> N -> bool.
+declare c, d : N.
+declare f : N -> N.
+declare g : N -> N -> N.
+declare A, B : bool.
+declare ax : (forall x:N, (P [x] -> forall x:N, Q [x])).
+declare axp : (P [c]).
+statement theorem t : (Q [c]).
+side proof
+term-origin caller
+term ;:k:Q c.<ax:forall x:N,(P x->forall x:N,Q x):c*axp*k>
+verdict refused Not_trivial

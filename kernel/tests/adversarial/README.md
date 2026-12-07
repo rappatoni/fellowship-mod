@@ -71,6 +71,28 @@ Part A; for the starred ones also Fellowship, step by step
 | `anti-full`, `anti-minimal` | `_F_` under `t*e`, refused in minimal logic at path 2 |
 | `witness-function`, `witness-not-a-function`, `witness-other-sort`, `witness-applied`, `self-witness` | sorts of witnesses; a witness that contains the variable it replaces |
 
+## `terms/` — certificates added at gate G3
+
+40 further certificates on capture and the fresh-variable conditions
+(`kernel/reviews/G3-review-checks/g3_certificates.py` writes them and prints the table of
+results, `g3_certificates.log`; the kernel at `cc6f0cf` answers all 40 as expected). Ground
+truth: my derivation from SPEC A.3 to A.5. Every accepted one was also closed and sent through
+Fellowship, Rocq and Vampire; for every refused one Vampire was asked whether the statement
+follows at all (the log says which wrong proofs are of statements that do not follow).
+
+| Certificates | What they test |
+|---|---|
+| `rename-first-variant`, `rename-not-another-variant`, `rename-variant-taken`, `rename-variant-in-the-witness`, `rename-variant-in-the-witness-captured` | the name a renamed binder gets (`x2`, `x3`, …): not free in the body, not a name of the term put in; a leaf is compared literally |
+| `several-names-capture`, `several-names-capture-same-variable`, `several-names-order`, `several-names-order-swapped`, `exists-several-names`, `exists-several-names-swapped` | a quantifier over several names is instantiated name by name, without capture (D-16) |
+| `witness-renames-inner-binder`, `witness-captured-claim`, `witness-captured-annotation`, `function-witness-renames`, `function-witness-captured-claim` | a witness (a variable, a function applied to one) that an inner quantifier binds again |
+| `inner-binder-of-same-name`, `inner-binder-substituted-claim`, `nested-same-name-instances`, `nested-same-name-wrong` | the substitution stops at a quantifier that binds the same name |
+| `predicate-variable-instance` | instantiating `forall x:bool, x` is refused (D-07) |
+| `variable-in-a-hypothesis`, `variable-in-a-hypothesis-renamed`, `two-witnesses-one-variable`, `two-witnesses-two-variables` | the classic wrong proofs: generalising over a variable a hypothesis mentions; one variable for two existentials |
+| `variable-named-as-constant`, `variable-named-as-hypothesis`, `variable-named-as-conclusion`, `hypothesis-named-as-variable`, `variable-named-as-root-wrapper`, `affine-variable` | which names a first-order binder may take (D-15; SPEC F.5 for the root wrapper) |
+| `two-variables-in-scope`, `variable-reused-in-a-sibling-scope`, `variable-used-after-its-scope` | a variable's scope ends with its binder: the name is free again, the variable is not a witness any more |
+| `drinker-lk`, `drinker-lj` | `exists x, (P x -> forall y, P y)`: one term, accepted in `lk`, refused in `lj` |
+| `closing-names-taken`, `closing-site-under-variables`, `closing-denial-and-conclusion-lj`, `closing-denial-and-conclusion-lk` | for the closing step of the audit: its fresh names; a site on the left under a variable; a name that is a denial and a conclusion |
+
 ## `pending/`
 
-Two certificates that wait for the author's decision; see its README.
+Three certificates that wait for the author's decision; see its README.

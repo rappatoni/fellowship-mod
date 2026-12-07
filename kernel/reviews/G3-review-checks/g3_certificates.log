@@ -1,0 +1,45 @@
+| Certificate | Expected | Kernel | Closing | Fellowship and Rocq | Vampire |
+|---|---|---|---|---|---|
+| `rename-first-variant` | accepted strict | accepted strict | ok | confirmed | confirmed |
+| `rename-not-another-variant` | refused Not_trivial | refused Not_trivial at 1.2.1 | — | — | statement: Theorem |
+| `rename-variant-taken` | accepted strict | accepted strict | ok | confirmed | confirmed |
+| `rename-variant-in-the-witness` | accepted strict | accepted strict | ok | confirmed | confirmed |
+| `rename-variant-in-the-witness-captured` | refused Not_trivial | refused Not_trivial at 1.1.2.1 | — | — | statement: Theorem |
+| `rename-own-unused-name` | accepted strict | accepted strict | ok | Rocq refuses the export (export or Fellowship suspect) (Error: In environment a : N The term "ax a" has type "…") | confirmed |
+| `several-names-capture` | refused Not_trivial | refused Not_trivial at 1.1.2.1 | — | — | statement: CounterSatisfiable |
+| `several-names-capture-same-variable` | refused Name_clash | refused Name_clash at 1 | — | — | statement: CounterSatisfiable |
+| `witness-renames-inner-binder` | accepted strict | accepted strict | ok | confirmed | confirmed |
+| `witness-captured-claim` | refused Not_trivial | refused Not_trivial at 1.1.1.2.1 | — | — | statement: CounterSatisfiable |
+| `witness-captured-annotation` | refused ? | refused AnnotationMismatch at 1.1.1 | — | — | statement: CounterSatisfiable |
+| `function-witness-renames` | accepted strict | accepted strict | ok | confirmed | not first-order |
+| `function-witness-captured-claim` | refused Not_trivial | refused Not_trivial at 1.2.1 | — | — | statement: not first-order |
+| `inner-binder-of-same-name` | accepted strict | accepted strict | ok | confirmed | confirmed |
+| `inner-binder-substituted-claim` | refused Not_trivial | refused Not_trivial at 2.1.2 | — | — | statement: Theorem |
+| `nested-same-name-instances` | accepted strict | accepted strict | ok | confirmed | confirmed |
+| `nested-same-name-wrong` | refused Not_trivial | refused Not_trivial at 2.1.1 | — | — | statement: CounterSatisfiable |
+| `several-names-order` | accepted strict | accepted strict | ok | confirmed | confirmed |
+| `several-names-order-swapped` | refused Not_trivial | refused Not_trivial at 2.1.1 | — | — | statement: Theorem |
+| `exists-several-names` | accepted strict | accepted strict | ok | confirmed | confirmed |
+| `exists-several-names-swapped` | refused Not_trivial | refused Not_trivial at 1.1 | — | — | statement: Theorem |
+| `predicate-variable-instance` | refused Predicate_variable | refused Predicate_variable at 2 | — | — | statement: not first-order |
+| `variable-in-a-hypothesis` | refused Name_clash | refused Name_clash at 1.1 | — | — | statement: CounterSatisfiable |
+| `variable-in-a-hypothesis-renamed` | refused Not_trivial | refused Not_trivial at 1.1.1 | — | — | statement: CounterSatisfiable |
+| `variable-named-as-constant` | refused Name_clash | refused Name_clash at root | — | — | statement: Theorem |
+| `variable-named-as-hypothesis` | refused Name_clash | refused Name_clash at 1 | — | — | statement: Theorem |
+| `variable-named-as-conclusion` | refused Name_clash | refused Name_clash at 1.1 | — | — | statement: Theorem |
+| `variable-named-as-root-wrapper` | accepted strict | accepted strict | ok | confirmed | confirmed |
+| `hypothesis-named-as-variable` | refused Name_clash | refused Name_clash at 1 | — | — | statement: Theorem |
+| `affine-variable` | refused Affine_first_order_binder | refused Affine_first_order_binder at root | — | — | statement: Theorem |
+| `two-witnesses-one-variable` | refused Name_clash | refused Name_clash at 1.1.2.1.2 | — | — | statement: CounterSatisfiable |
+| `two-witnesses-two-variables` | refused Not_trivial | refused Not_trivial at 1.1.2.1.2.1.2.1 | — | — | statement: CounterSatisfiable |
+| `two-variables-in-scope` | accepted strict | accepted strict | ok | confirmed | confirmed |
+| `variable-reused-in-a-sibling-scope` | accepted strict | accepted strict | ok | confirmed | confirmed |
+| `variable-used-after-its-scope` | refused Undefined | refused Undefined at 1.2 | — | — | statement: Theorem |
+| `drinker-lk` | accepted strict | accepted strict | ok | confirmed with the ex_intro hint only (Error: In environment x1 : ~ exists x : N, P x -> forall y : N, P y The term) | confirmed |
+| `drinker-lj` | refused Hyp_ccl_match | refused Hyp_ccl_match at 1.1.1.1.1.1.1.1.2 | — | — | statement: Theorem |
+| `closing-names-taken` | accepted | accepted | ok | confirmed | confirmed |
+| `closing-site-under-variables` | accepted | accepted | ok | confirmed | confirmed |
+| `closing-denial-and-conclusion-lj` | accepted strict | accepted strict | ok | confirmed | confirmed |
+| `closing-denial-and-conclusion-lk` | refused Not_trivial | refused Not_trivial at 1.1.2 | — | — | statement: Theorem |
+
+41 certificates, 0 not as expected

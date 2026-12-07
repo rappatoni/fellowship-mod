@@ -1,0 +1,18 @@
+aida-certificate 1
+id witness-renames-inner-binder
+# the witness y is a name bound again in the body: the instance is forall y2, R y y2
+logic lk full
+declare N, M : type.
+declare P, Q : N -> bool.
+declare R : N -> N -> bool.
+declare T : N -> N -> N -> bool.
+declare c, d : N.
+declare f : N -> N.
+declare g : N -> N -> N.
+declare A, B : bool.
+declare ax : (forall a:N, forall b:N, R [a] [b]).
+statement theorem t : (forall y:N, exists x:N, forall y:N, R [x] [y]).
+side proof
+term-origin caller
+term \y:N.(y,\z:N.;:k:R y z.<ax:forall a:N,forall b:N,R a b:y*z*k>)
+verdict accepted strict
