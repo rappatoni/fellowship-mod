@@ -12058,7 +12058,8 @@ with its checks, 37 new adversarial certificates and plan items 19-23 in =31ed32
 Open for the author: plan items 21 (quantifiers over propositions or predicates, the notice)
 and 22 (confirm the wrapper and =/\=, =\/= recording decisions).
 
-*** DOING Kernel M4: the checker for the first-order fragment
+*** DONE Kernel M4: the checker for the first-order fragment
+CLOSED: [2026-12-07 Mon]
 :PROPERTIES:
 :ID:             aida-kernel-checker-first-order
 :AREA:           phd
@@ -12091,8 +12092,14 @@ Evidence (2026-12-07, M4 =c39ceec=..=cf4fcb3=; =kernel/reviews/G3-evidence/=). T
 - Suite on the Mac Mini with the new build: 5,210 passed, the 10 failures of G0.
 Open for the author (packet section 10): plan items 21 and 22; the =ex_intro= hint (a fourth
 header line?); subtraction left unsupported?; =kernel/HANDOFF.md=.
+Gate G3: PASS WITH CONDITIONS (=kernel/reviews/G3-review.md=, Fable, 2026-12-07; committed
+unchanged with its checks, 40 adversarial certificates (95 in all), the pending certificate
+=rename-own-unused-name= and plan items 24-27 in =d5235dc=). No wrong rule or verdict found.
+Condition 1 done (=d5235dc=); conditions 2 (generator) and 3 (triple check) are on M5.
+Open for the author (review section 3): plan items 21, 22, 24 (a renamed binder and its
+quantifier's other names), 25 (the Rocq exporter); =kernel/HANDOFF.md=.
 
-*** BACKLOG Kernel M5: Python binding, parser switch, direct type check
+*** DOING Kernel M5: Python binding, parser switch, direct type check
 :PROPERTIES:
 :ID:             aida-kernel-python-binding
 :AREA:           phd
@@ -12108,6 +12115,25 @@ header line?); subtraction left unsupported?; =kernel/HANDOFF.md=.
 :OUTCOME:        The PyO3 module =aida_kernel= is built by =make kernel= and =make install=; =ACDC_PARSER= and =ACDC_TYPECHECK_ROUTE= switch the parser and the type check between Lark/replay, the kernel, and a shadow run that compares both.
 :VERIFY:         =make test-all= green with both switches on =shadow= and zero mismatches; the benchmark table of PLAN section 8 measured five times; gate G4 recorded as PASS.
 :END:
+
+Beside M5, reported in the G4 packet (G3 review section 5):
+- Condition 2, the generator: the =lj= mutation at each of the four places where conclusions
+  are dropped (proof side of =μ=, of =μ'=, of =t*e=, the co-abstraction), counted per place;
+  statements with a quantifier over several names, none captured; binders whose first new
+  name is already free in the body. Evidence: 3,000 seeds give a disagreement for each of
+  =lj-keeps-conclusions-in-t*e=, =mutilde-term-keeps-conclusions-lj=,
+  =instance-drops-the-other-names= and =subst-variant-ignores-the-body= of
+  =kernel/reviews/G3-review-checks/hand_mutants.py=, and none for the unchanged checker.
+- Condition 3, the triple check: an absolute output folder; a missing export reported as
+  that, not as Fellowship's refusal; the whole triple check rerun on the Mac Mini (plan
+  item 27), its tables beside the MacBook's, differences explained.
+- Plan item 23: the binding must not end the interpreter on a 100,000-node chain (recursion
+  per level in the checker, substitution, comparison and release), with no new dependency
+  in =aida-kernel=; the signature copy of =check_statement= measured in the declaration
+  benchmark.
+- G4 packet (review section 7): the 95 reviewer certificates through the binding and the
+  command-line tool; the mutation table again if =aida-kernel= changes; the author's
+  decisions on review section 3 and what changed for each.
 
 *** BACKLOG Kernel M6: the environment moves to the kernel
 :PROPERTIES:
