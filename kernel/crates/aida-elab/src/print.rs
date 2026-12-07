@@ -29,14 +29,27 @@ pub enum Commands {
 type R<T> = Result<T, Error>;
 
 pub fn sort(st: &Store, s: SortId) -> R<String> {
+    sort_style(st, s, false)
+}
+
+/// A sort in Fellowship's command language (SPEC C.2): grouped with `[ ]`.
+pub fn sort_command(st: &Store, s: SortId) -> R<String> {
+    sort_style(st, s, true)
+}
+
+fn sort_style(st: &Store, s: SortId, command: bool) -> R<String> {
     Ok(match st.sort_node(s)? {
         Sort::Set => "type".to_owned(),
         Sort::Prop => "bool".to_owned(),
         Sort::Sym(n) => st.text(*n)?.to_owned(),
         Sort::Arr(a, b) => {
-            let left = sort(st, *a)?;
-            let left = if matches!(st.sort_node(*a)?, Sort::Arr(..)) { format!("({left})") } else { left };
-            format!("{left}->{}", sort(st, *b)?)
+            let left = sort_style(st, *a, command)?;
+            let left = match (st.sort_node(*a)?, command) {
+                (Sort::Arr(..), false) => format!("({left})"),
+                (Sort::Arr(..), true) => format!("[{left}]"),
+                _ => left,
+            };
+            format!("{left}->{}", sort_style(st, *b, command)?)
         }
     })
 }
@@ -53,11 +66,20 @@ pub fn term(st: &Store, t: TermId) -> R<String> {
 
 pub fn prop(st: &Store, p: PropId) -> R<String> {
     let mut out = String::new();
-    prop_into(st, p, 0, false, &mut out)?;
+    prop_into(st, p, 0, false, false, &mut out)?;
     Ok(out)
 }
 
-fn prop_into(st: &Store, p: PropId, parent: u8, assoc: bool, out: &mut String) -> R<()> {
+/// A proposition in Fellowship's command language (SPEC C.2), as declarations,
+/// statements and cut formulas are written: an application `P[u]`, sorts grouped with
+/// `[ ]`; otherwise as printed.
+pub fn prop_command(st: &Store, p: PropId) -> R<String> {
+    let mut out = String::new();
+    prop_into(st, p, 0, false, true, &mut out)?;
+    Ok(out)
+}
+
+fn prop_into(st: &Store, p: PropId, parent: u8, assoc: bool, command: bool, out: &mut String) -> R<()> {
     match st.prop_node(p)? {
         Prop::True => out.push_str("true"),
         Prop::False => out.push_str("false"),
@@ -69,11 +91,14 @@ fn prop_into(st: &Store, p: PropId, parent: u8, assoc: bool, out: &mut String) -
             if wrap {
                 out.push('(');
             }
-            prop_into(st, *q, 0, false, out)?;
+            prop_into(st, *q, 0, false, command, out)?;
             if wrap {
                 out.push(')');
             }
             match st.term_node(*t)? {
+                _ if command => {
+                    let _ = write!(out, "[{}]", term(st, *t)?);
+                }
                 FoTerm::Sym(n) => {
                     out.push(' ');
                     out.push_str(st.text(*n)?);
@@ -85,7 +110,7 @@ fn prop_into(st: &Store, p: PropId, parent: u8, assoc: bool, out: &mut String) -
         }
         Prop::Neg(q) => {
             out.push('~');
-            prop_into(st, *q, 12, false, out)?;
+            prop_into(st, *q, 12, false, command, out)?;
         }
         Prop::Bin(op, a, b) => {
             let (symbol, prio, assoc_left, assoc_right) = match op {
@@ -98,9 +123,9 @@ fn prop_into(st: &Store, p: PropId, parent: u8, assoc: bool, out: &mut String) -
             if wrap {
                 out.push('(');
             }
-            prop_into(st, *a, prio, assoc_left, out)?;
+            prop_into(st, *a, prio, assoc_left, command, out)?;
             out.push_str(symbol);
-            prop_into(st, *b, prio, assoc_right, out)?;
+            prop_into(st, *b, prio, assoc_right, command, out)?;
             if wrap {
                 out.push(')');
             }
@@ -120,8 +145,8 @@ fn prop_into(st: &Store, p: PropId, parent: u8, assoc: bool, out: &mut String) -
                 }
                 out.push_str(st.text(*n)?);
             }
-            let _ = write!(out, ":{},", sort(st, *s)?);
-            prop_into(st, *body, 0, false, out)?;
+            let _ = write!(out, ":{},", sort_style(st, *s, command)?);
+            prop_into(st, *body, 0, false, command, out)?;
             if wrap {
                 out.push(')');
             }

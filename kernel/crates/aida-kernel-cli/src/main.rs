@@ -12,6 +12,7 @@
 //! aida-kernel subst        PROP<TAB>NAME<TAB>TERM: Fellowship's substitution
 //! aida-kernel inst         PROP<TAB>TERM: the instance of a quantifier (amendment 7)
 //! aida-kernel check [--recorded] [--timing N] FILE.cert...   check certificates (SPEC E.1)
+//! aida-kernel close|steps|tptp [--recorded] [--axioms-only] FILE.cert   the audit's tools (§7)
 //! aida-kernel script       a Fellowship script: the declarations, statements
 //!                          and cut formulas checked (SPEC A.3, A.6, A.7);
 //!                          other commands answer SKIP; `#reset` empties the
@@ -236,10 +237,41 @@ fn certificates(args: &[String]) -> Result<(), String> {
     }
 }
 
+/// The audit's tools (kernel/PLAN.md §7): `close` writes the closed certificate,
+/// `steps` the Fellowship script that builds a (closed) certificate's term, `tptp` its
+/// TPTP problem (`--axioms-only`: without the conjecture).
+fn audit_tool(op: &str, args: &[String]) -> Result<(), String> {
+    use aida_elab::root::Origin;
+    let mut origin = Origin::Caller;
+    let mut axioms_only = false;
+    let mut file = None;
+    for a in args {
+        match a.as_str() {
+            "--recorded" => origin = Origin::Fellowship,
+            "--axioms-only" if op == "tptp" => axioms_only = true,
+            _ if file.is_none() => file = Some(a),
+            _ => return Err(format!("usage: aida-kernel {op} [--recorded] FILE.cert")),
+        }
+    }
+    let file = file.ok_or_else(|| format!("usage: aida-kernel {op} [--recorded] FILE.cert"))?;
+    let text = std::fs::read_to_string(file).map_err(|e| format!("{file}: {e}"))?;
+    let out = match op {
+        "close" => aida_elab::close::close_certificate(&text, origin),
+        "steps" => aida_elab::steps::fellowship_script(&text, origin),
+        _ => aida_elab::tptp::tptp_problem(&text, origin, axioms_only),
+    }
+    .map_err(|e| format!("{file}: {e}"))?;
+    print!("{out}");
+    Ok(())
+}
+
 fn run(args: &[String]) -> Result<(), String> {
     if let Some((op, rest)) = args.split_first() {
         if op == "check" {
             return certificates(rest);
+        }
+        if matches!(op.as_str(), "close" | "steps" | "tptp") {
+            return audit_tool(op, rest);
         }
     }
     let stdin = io::stdin();

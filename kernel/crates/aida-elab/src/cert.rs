@@ -12,7 +12,7 @@ use crate::{parse_command, parse_proof_term, print, Arg};
 
 type R<T> = Result<T, String>;
 
-fn code(error: &Error) -> &'static str {
+pub(crate) fn code(error: &Error) -> &'static str {
     match error {
         Error::Corrupt(_) => "Internal_error",
         Error::Undefined(_) => "Undefined",
@@ -64,10 +64,10 @@ fn declare(st: &mut Store, env: &mut Env, line: &str) -> R<()> {
     .map_err(describe)
 }
 
-struct Header {
-    side: Side,
-    prop: PropId,
-    refs: Vec<(Name, SortId)>,
+pub(crate) struct Header {
+    pub(crate) side: Side,
+    pub(crate) prop: PropId,
+    pub(crate) refs: Vec<(Name, SortId)>,
 }
 
 fn header(st: &mut Store, env: &mut Env, line: &str) -> R<Header> {
@@ -89,14 +89,14 @@ fn header(st: &mut Store, env: &mut Env, line: &str) -> R<Header> {
 }
 
 #[derive(Default)]
-struct Certificate<'a> {
-    fields: BTreeMap<&'a str, &'a str>,
-    declarations: Vec<&'a str>,
-    sites: Vec<&'a str>,
+pub(crate) struct Certificate<'a> {
+    pub(crate) fields: BTreeMap<&'a str, &'a str>,
+    pub(crate) declarations: Vec<&'a str>,
+    pub(crate) sites: Vec<&'a str>,
 }
 
 impl<'a> Certificate<'a> {
-    fn parse(text: &'a str) -> R<Self> {
+    pub(crate) fn parse(text: &'a str) -> R<Self> {
         let mut lines = text.lines().map(str::trim).filter(|s| !s.is_empty() && !s.starts_with('#'));
         if lines.next() != Some("aida-certificate 1") {
             return Err("expected aida-certificate 1".into());
@@ -120,7 +120,7 @@ impl<'a> Certificate<'a> {
         Ok(data)
     }
 
-    fn get(&self, field: &str) -> R<&'a str> {
+    pub(crate) fn get(&self, field: &str) -> R<&'a str> {
         self.fields.get(field).copied().ok_or_else(|| format!("missing {field}"))
     }
 }
@@ -225,6 +225,56 @@ fn compare_sites(st: &Store, actual: &[Site], expected: &[&str], correction: Opt
         return Err(format!("missing sites {:?}", by_id.keys()));
     }
     Ok(())
+}
+
+/// A certificate read as `check_certificate` reads it, for the audit's tools
+/// (close.rs, steps.rs, tptp.rs): its lines, the store, the environment, the statement,
+/// the logic and the origin of its term.
+pub(crate) struct Loaded<'a> {
+    pub(crate) data: Certificate<'a>,
+    pub(crate) st: Store,
+    pub(crate) env: Env,
+    pub(crate) header: Header,
+    pub(crate) logic: Logic,
+    pub(crate) origin: Origin,
+}
+
+pub(crate) fn load(text: &str, fallback_origin: Origin) -> R<Loaded<'_>> {
+    let data = Certificate::parse(text)?;
+    let mut st = Store::new();
+    let mut env = Env::new();
+    for line in &data.declarations {
+        declare(&mut st, &mut env, line)?;
+    }
+    let header = header(&mut st, &mut env, data.get("statement")?)?;
+    let (classical, minimal) = data.get("logic")?.split_once(' ').ok_or("ill-formed logic")?;
+    let logic = Logic {
+        classical: match classical {
+            "lk" => true,
+            "lj" => false,
+            _ => return Err("unknown logic".into()),
+        },
+        minimal: match minimal {
+            "minimal" => true,
+            "full" => false,
+            _ => return Err("unknown mode".into()),
+        },
+    };
+    let side = match data.get("side")? {
+        "proof" => Side::Right,
+        "refutation" => Side::Left,
+        _ => return Err("invalid side".into()),
+    };
+    if side != header.side {
+        return Err("side disagrees with statement".into());
+    }
+    let origin = match data.fields.get("term-origin").copied() {
+        Some("fellowship") => Origin::Fellowship,
+        Some("caller") => Origin::Caller,
+        None => fallback_origin,
+        _ => return Err("invalid term-origin".into()),
+    };
+    Ok(Loaded { data, st, env, header, logic, origin })
 }
 
 pub fn check_certificate(text: &str, fallback_origin: Origin) -> R<String> {

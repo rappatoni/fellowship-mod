@@ -249,3 +249,21 @@ fn an_ill_sorted_head_is_parenthesised() {
         assert_eq!(reprint_prop(text), text);
     }
 }
+
+#[test]
+fn the_command_language_printer_reads_back_in_the_command_language() {
+    let mut st = Store::new();
+    for text in [
+        "forall x:N,P x->Q (f x)",
+        "R x (g (f c))",
+        "forall f:[N->N]->N,exists y:N,~(P y-A)",
+        "(forall x:N,R x) x",
+        "A-B->C",
+    ] {
+        let p = parse_prop(&mut st, text, Mode::Printed).unwrap();
+        let command = print::prop_command(&st, p).unwrap();
+        assert_eq!(parse_prop(&mut st, &command, Mode::Command).unwrap(), p, "{command}");
+    }
+    let p = parse_prop(&mut st, "forall x:(N->N)->N,P (x c)", Mode::Printed).unwrap();
+    assert_eq!(print::prop_command(&st, p).unwrap(), "forall x:[N->N]->N,P[x c]");
+}

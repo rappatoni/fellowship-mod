@@ -8,6 +8,7 @@
 #![forbid(unsafe_code)]
 
 pub mod cert;
+pub mod close;
 pub mod commands;
 pub mod derived;
 pub mod dump;
@@ -18,7 +19,9 @@ pub mod parser;
 pub mod print;
 pub mod referents;
 pub mod root;
+pub mod steps;
 pub mod syntax;
+pub mod tptp;
 
 pub use commands::{parse_command, Arg, FCommand};
 pub use lexer::Mode;
