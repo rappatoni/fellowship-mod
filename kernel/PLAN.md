@@ -881,3 +881,14 @@ above. Each is explained in the review named.
     (`kernel/reviews/G4-review-checks/route_mutants.py`, to be taken into `kernel/tools/`),
     and, for M7, by step sequences that go wrong. The mismatch log must not exist after the
     run; a tree that differs is counted apart from "both read" (review 2.5, condition 6).
+31. **The author's decisions at G4** (2026-12-07). (a) On the direct route a site without a
+    proposition is refused, as the replay refuses it; the open question of item 28 is
+    closed, and G4 condition 2 stands as written. (b) The implementer follows up on
+    `wrap/debate_session.declaration_command` writing a sort that takes a function with
+    parentheses, which Fellowship's language does not read (G4 review 2.2): test whether a
+    registered debate in such a document fails today, record the result in a task in
+    `tasks.org`, and mend the function on `kernel-rewrite` with G4 condition 3; nothing is
+    changed on `main` without the author. (c) `cargo-mutants` 27.1.0 is installed again on
+    the Mac Mini, in `~/.cargo/bin` (`cargo install cargo-mutants --version 27.1.0
+    --locked`, by the reviewing session). (d) The eight tests that fail with eight workers
+    and pass with ten (G4 review 2.7) are noted, not decided.
