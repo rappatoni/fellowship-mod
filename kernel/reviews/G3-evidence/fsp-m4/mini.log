@@ -1,0 +1,15 @@
+unchanged sources: 0e4c7aa2e034d58f18a049ee63c5eae2f05eab08be59d512c3698a51d55b7d6f  /tmp/fsp-head/wrap/fellowship/fsp
+with the exporter fixes: d34ee5bdeffa3addbc31092df06ab1d00793689c7428167eb911d26bd29fea67  wrap/fellowship/fsp
+== fsp-m4-session.log
+fsp /Users/maxrapp/Work/Uni/fellowship-mod-kernel/wrap/fellowship/fsp SHA-256 d34ee5bdeffa3addbc31092df06ab1d00793689c7428167eb911d26bd29fea67 (NOT pinned)
+18067 certificate(s) (session replay): 18067 OK; fsp /Users/maxrapp/Work/Uni/fellowship-mod-kernel/wrap/fellowship/fsp SHA-256 d34ee5bdeffa3addbc31092df06ab1d00793689c7428167eb911d26bd29fea67 (NOT pinned)
+.venv/bin/python kernel/tools/replay_cert.py --fsp $F --jobs 9   354.46s user 94.79s system 156% cpu 4:46.97 total
+== fsp-m4-compile.log
+fsp /Users/maxrapp/Work/Uni/fellowship-mod-kernel/wrap/fellowship/fsp SHA-256 d34ee5bdeffa3addbc31092df06ab1d00793689c7428167eb911d26bd29fea67 (NOT pinned)
+18067 certificate(s) (compile mode): 4579 NOT REPLAYED, 13488 OK; fsp /Users/maxrapp/Work/Uni/fellowship-mod-kernel/wrap/fellowship/fsp SHA-256 d34ee5bdeffa3addbc31092df06ab1d00793689c7428167eb911d26bd29fea67 (NOT pinned)
+.venv/bin/python kernel/tools/replay_cert.py --fsp $F --jobs 9 --compile   276.13s user 70.82s system 162% cpu 3:33.28 total
+== fsp-m4-scripts.log
+fsp /Users/maxrapp/Work/Uni/fellowship-mod-kernel/wrap/fellowship/fsp SHA-256 d34ee5bdeffa3addbc31092df06ab1d00793689c7428167eb911d26bd29fea67 (NOT pinned)
+71 run(s) of 39 script(s); 2084 expectation(s), 0 unmet; fsp /Users/maxrapp/Work/Uni/fellowship-mod-kernel/wrap/fellowship/fsp SHA-256 d34ee5bdeffa3addbc31092df06ab1d00793689c7428167eb911d26bd29fea67 (NOT pinned)
+.venv/bin/python kernel/tools/run_corpus_src.py --fsp $F /tmp/rec-m4    0.43s user 0.15s system 41% cpu 1.411 total
+fsp-m4-done

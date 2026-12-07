@@ -1,4 +1,4 @@
-# reference of gate G0: built on the MacBook (Apple A18 Pro, macOS 27), OCaml 5.5.2
-fd2f50b4113d93661c4e84deb5b9be303c869e234523d54eb24c746db8bd03e1  wrap/fellowship/fsp
-# Mac Mini build (Apple M4, macOS 26.1, which cannot run the macOS 27 build), OCaml 5.5.2, the same sources; pinned 2026-12-06 after 1,596 attempts recorded with the reference (the G0 subset; M1's census, rules, divergence and ILTP recordings) replayed on it without a difference (kernel/reviews/G1-mini-equivalence/)
-0e4c7aa2e034d58f18a049ee63c5eae2f05eab08be59d512c3698a51d55b7d6f  wrap/fellowship/fsp
+# reference from M4: the sources of gate G0's reference (fd2f50b4…, built on the MacBook, Apple A18 Pro, macOS 27, OCaml 5.5.2) with the three printing fixes of the Rocq exporter decided by the author (kernel/PLAN.md item 12; interpreter.ml, interpreter_proof_terms.ml; the proof-checking code unchanged); the build is reproducible (the unchanged sources give fd2f50b4… again); pinned 2026-12-07 after the committed subset (703 attempts) replayed on it as recorded and the corpus and adversarial step scripts met all 2,084 expectations (kernel/reviews/G3-evidence/fsp-m4/)
+4779fd96afe7b843c2db5279a235eee5a21280b610c251da99d2f19d37834a09  wrap/fellowship/fsp
+# Mac Mini build from M4 (Apple M4, macOS 26.1), the same sources, OCaml 5.5.2; reproducible (the unchanged sources give the G1 Mini build 0e4c7aa2… again); pinned 2026-12-07 after the full corpus (18,067 attempts) replayed on it as on 0e4c7aa2… (session 18,067 OK; compile mode 13,488 OK, 4,579 not replayed, 0 failed) and the scripts met all 2,084 expectations (kernel/reviews/G3-evidence/fsp-m4/)
+d34ee5bdeffa3addbc31092df06ab1d00793689c7428167eb911d26bd29fea67  wrap/fellowship/fsp

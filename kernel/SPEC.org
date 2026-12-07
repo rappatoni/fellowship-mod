@@ -5,6 +5,9 @@ AI-written specification (Claude Opus 5.5, 2026-12-06), milestone M1 of =kernel/
 review at gate G1. It states what the reference Fellowship (=wrap/fellowship/=, binary SHA-256
 =fd2f50b4113d93661c4e84deb5b9be303c869e234523d54eb24c746db8bd03e1=, =kernel/reference-fsp.sha256=)
 accepts and refuses, read off its OCaml source; every rule names the lines it is read from.
+From M4 the pinned builds carry the three printing fixes of the Rocq exporter decided by the
+author (plan item 12; =4779fd96…= on the MacBook, =d34ee5bd…= on the Mac Mini); what they accept
+and refuse is unchanged (the corpus replays on them as recorded).
 Version 1 of the kernel accepts and refuses exactly this (decision 5), with two exceptions
 decided by the author on 2026-12-06 (amendment 7; =kernel/reviews/G1-notice-fellowship-unsound.md=):
 a first-order variable is never named =_=, and the quantifier rules instantiate the quantifier

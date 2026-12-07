@@ -1,0 +1,7 @@
+# MacBook, 2026-12-07: rebuild of wrap/fellowship with the exporter fixes (make fsp)
+unchanged sources (git archive HEAD wrap/fellowship, make): fd2f50b4113d93661c4e84deb5b9be303c869e234523d54eb24c746db8bd03e1
+with the exporter fixes: 4779fd96afe7b843c2db5279a235eee5a21280b610c251da99d2f19d37834a09
+replay_cert.py --fsp wrap/fellowship/fsp --jobs 3 kernel/corpus:
+703 certificate(s) (session replay): 703 OK; fsp .../wrap/fellowship/fsp SHA-256 4779fd96afe7b843c2db5279a235eee5a21280b610c251da99d2f19d37834a09 (NOT pinned)
+run_corpus_src.py --fsp wrap/fellowship/fsp RECORD kernel/corpus-src kernel/tests/adversarial/steps:
+71 run(s) of 39 script(s); 2084 expectation(s), 0 unmet; fsp .../wrap/fellowship/fsp SHA-256 4779fd96afe7b843c2db5279a235eee5a21280b610c251da99d2f19d37834a09 (NOT pinned)

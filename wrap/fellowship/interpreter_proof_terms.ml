@@ -45,9 +45,11 @@ let rec coq_of_term bound =
   | TermsPair (t',t'') ->
      sprintf "(conj %s %s)"
      (coq_of_term bound t') (coq_of_term bound t'')
-  | TermsPairFO ((id,p),t',t'') ->
-     sprintf "(ex_intro (fun %s => %s) %s %s)"
-      id (gen_prop_rec Coq p) (gen_term_rec Coq t') (coq_of_term bound t'')
+  | TermsPairFO (_,t',t'') ->
+     (* the stored predicate is the instance (the witness already substituted):
+        Rocq takes the predicate from the expected type (kernel/PLAN.md, item 12) *)
+     sprintf "(ex_intro _ %s %s)"
+      (gen_term_rec Coq t') (coq_of_term bound t'')
   | Left t' -> sprintf "(or_introl _ %s)" (coq_of_term bound t')
   | Right t' -> sprintf "(or_intror _ %s)" (coq_of_term bound t')
   | Mu (id,p,cmd) ->
@@ -72,7 +74,8 @@ and coq_of_context bound t =
      t id' id'' (coq_of_command (id'::id''::bound) cmd)
   | DestructTermsPairFO (id',p',c) ->
      let fresh = fresh_name bound in
-      sprintf "(match %s with (ex_intro %s %s) => %s end)"
+      (* ex_intro takes the predicate first: a pattern names it _ (kernel/PLAN.md, item 12) *)
+      sprintf "(match %s with (ex_intro _ %s %s) => %s end)"
       t id' fresh (coq_of_context (id'::fresh::bound) fresh c)
   | ContextsPair (c,c') ->
      let fresh = fresh_name bound in
