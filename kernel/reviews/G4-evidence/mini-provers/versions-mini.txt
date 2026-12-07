@@ -1,0 +1,11 @@
+# Mac Mini (Apple M4, macOS 26.1), installed 2026-12-07 with HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_UPGRADE=1 brew install rocq vampire (bottles arm64_tahoe)
+gmp 6.3.0
+ocaml 5.5.2
+ocaml-findlib 1.9.8_6
+ocaml-zarith 1.14_7
+rocq 9.3.0_1
+vampire 5.1.2
+rocq: /opt/homebrew/bin/rocq -> /opt/homebrew/Cellar/rocq/9.3.0_1/bin/rocq
+vampire: /opt/homebrew/bin/vampire -> /opt/homebrew/Cellar/vampire/5.1.2/bin/vampire
+The Rocq Prover, version 9.3.0
+Vampire 5.1.2 (Release build, commit )

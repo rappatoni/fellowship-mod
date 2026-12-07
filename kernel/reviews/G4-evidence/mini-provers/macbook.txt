@@ -1,0 +1,32 @@
+00725aabe83f98cd rocq as exported: compiles
+00725aabe83f98cd rocq with the hint: compiles
+030da9834ada1573 rocq as exported: refused: Error: The term "ex_intro (fun _ : Pub => Dr c -> forall x1 : Pub, Dr x1) c
+030da9834ada1573 rocq with the hint: compiles
+030da9834ada1573 vampire closed.p: Theorem
+030da9834ada1573 vampire axioms.p: Satisfiable
+1540c6a71b4c9bb5 rocq as exported: refused: Error: In environment b1 := site_1_1_1 : exists x : Pub, Dr x -> forall y : Pub, Dr y
+1540c6a71b4c9bb5 rocq with the hint: compiles
+1540c6a71b4c9bb5 vampire closed.p: Theorem
+1540c6a71b4c9bb5 vampire axioms.p: Unsatisfiable
+0348bc050773bacb rocq as exported: refused: Error: In environment z_refuted : A /\ ~ True
+0348bc050773bacb rocq with the hint: refused: Error: In environment z_refuted : A /\ ~ True
+0348bc050773bacb vampire closed.p: Theorem
+0348bc050773bacb vampire axioms.p: Satisfiable
+0b16dbbf389b1359 rocq as exported: refused: Error: In environment x1 : ~ A
+0b16dbbf389b1359 rocq with the hint: refused: Error: In environment x1 : ~ A
+0b16dbbf389b1359 vampire closed.p: Theorem
+0b16dbbf389b1359 vampire axioms.p: Unsatisfiable
+02edf578b75c0764 rocq as exported: refused: Error: Found a matching with no clauses on a term unknown to have an empty inductive type. 
+02edf578b75c0764 rocq with the hint: refused: Error: Found a matching with no clauses on a term unknown to have an empty inductive type. 
+02edf578b75c0764 vampire closed.p: Theorem
+02edf578b75c0764 vampire axioms.p: Unsatisfiable
+404293e324aeda3f rocq as exported: refused: Error: In environment ax : N
+404293e324aeda3f rocq with the hint: refused: Error: In environment ax : N
+404293e324aeda3f vampire closed.p: Theorem
+404293e324aeda3f vampire axioms.p: Satisfiable
+046bc5c66919d9f7 rocq as exported: refused: Error: Syntax error: [inline] expected after [assumption_token] (in [gallina]). 
+046bc5c66919d9f7 rocq with the hint: refused: Error: Syntax error: [inline] expected after [assumption_token] (in [gallina]). 
+046bc5c66919d9f7 vampire closed.p: Theorem
+046bc5c66919d9f7 vampire axioms.p: Satisfiable
+6d12ae39e2b0c5ea rocq as exported: refused: Error: The term "c" has type "N" which should be Set, Prop or Type. 
+6d12ae39e2b0c5ea rocq with the hint: refused: Error: The term "c" has type "N" which should be Set, Prop or Type. 

@@ -4,16 +4,18 @@ Work in progress on branch `kernel-rewrite` (worktree `../fellowship-mod-kernel`
 following `PLAN.md` (AI-written plan, Claude Fable 5.2, 2026-12-06) one milestone at a
 time; each gate is reviewed in `reviews/G<n>-review.md` before work continues.
 
-What is here so far (M0 through M3):
+What is here so far (M0 through M4):
 
 - `PLAN.md` — the plan; section 15 holds the amendments of the gate reviews.
 - `SPEC.org` — the calculus the kernel checks, read off Fellowship's OCaml (M1).
 - `DIVERGENCES.org` — Fellowship's behaviour that looks accidental, copied by version 1 and
   listed for the author (M1).
 - `reviews/` — the packets the implementing model writes at each gate, and the reviews.
-- `reference-fsp.sha256` — the pinned Fellowship builds: the reference of G0 (built on the
-  MacBook, macOS 27) and a build of the same sources for the Mac Mini (macOS 26.1), pinned
-  after the corpus replayed on it without a difference (`reviews/G1-mini-equivalence/`).
+- `reference-fsp.sha256` — the pinned Fellowship builds. From M4: G0's reference sources with
+  the three printing fixes of the Rocq exporter (plan item 12), built on the MacBook
+  (macOS 27, `4779fd96…`) and on the Mac Mini (macOS 26.1, `d34ee5bd…`), each pinned after
+  the corpus replayed on it as recorded (`reviews/G3-evidence/fsp-m4/`). Until M4 the pins
+  were G0's build and its Mac Mini twin (`reviews/G1-mini-equivalence/`).
   Every tool runs this checkout's `wrap/fellowship/fsp`, whatever `ACDC_FSP` says, refuses
   to run if its SHA-256 is not pinned (`tools/reference.py`), and prints the hash and build.
 - `corpus-src/` — corpus scripts written for the kernel: `census/` provokes every refusal
@@ -43,7 +45,14 @@ What is here so far (M0 through M3):
     certificate in each logic);
   - `replay_cert.py` replays the corpus through `fsp` and compares it with what was
     recorded;
-  - `export_trial.py` runs the Rocq check of PLAN section 7 on accepted certificates;
+  - `export_trial.py` runs the Rocq check of PLAN section 7 on accepted certificates
+    (G0's driver; `--ids` reruns an earlier trial's certificates);
+  - `triple_check.py` checks every accepted certificate of a corpus three ways (PLAN §6.8):
+    the kernel on its closing, Fellowship and Rocq on the closed term's export, Vampire on
+    its TPTP problem; `prover_check.py` runs Rocq and Vampire on kept files of a run, one line
+    per check, to compare two machines;
+  - `gen_fuzz.py` generates propositional and first-order terms with their steps and one
+    mutation per odd seed, Fellowship the oracle (M4);
   - `compare_junit.py` compares the per-test outcomes of two suite runs.
   - `kernel_syntax.py` writes a wrapper proof term in the kernel's syntax (`<t:P:e>`, SPEC
     C.4), for the sent terms of the certificates;
@@ -63,7 +72,9 @@ What is here so far (M0 through M3):
     kernel's `<t:P:e>`), the printer (Fellowship's printing byte for byte), referent sorts,
     `~A` replaced by `A -> false`, Fellowship's wording of the refusals;
   - `aida-kernel-cli`, the `aida-kernel` binary: a line protocol for the tests
-    (`parse`, `print`, `subst`, `inst`, `script`; see its source).
+    (`parse`, `print`, `subst`, `inst`, `script`; see its source), `check`, and the audit's
+    tools `close` (the closed certificate: sites, denials and referents as declarations),
+    `steps` (the Fellowship script that builds a term) and `tptp` (the TPTP problem).
   `make kernel-reader` runs the Rust tests and lints and the comparisons on the committed
   corpus; `fuzz/` holds the `cargo fuzz` target `read_print` (run on the Mac Mini, nightly).
 - `aida-kernel check FILE.cert ...` checks term verdicts, sites and sent terms. New recordings
@@ -87,3 +98,23 @@ a refusal is checked at its step with its message, and so is everything after it
 `discard theorem.` (the scripts write it as a comment), so an attempt that goes on after a
 refusal is reported as not replayed there. To replay one script by hand:
 `FSP_MACHINE=0 wrap/fellowship/fsp -ascii -c kernel/corpus/certs/<id>.fsp`.
+
+## External tools
+
+The audit's provers, the same Homebrew bottles on both machines (plan item 27):
+
+| Tool | Version | MacBook (A18 Pro, macOS 27) | Mac Mini (M4, macOS 26.1) |
+|---|---|---|---|
+| Rocq | 9.3.0 (`rocq 9.3.0_1`, with `ocaml-findlib 1.9.8_6`, `ocaml-zarith 1.14_7`) | `/opt/homebrew/bin/rocq`, since M0 | `/opt/homebrew/bin/rocq`, since 2026-12-07 |
+| Vampire | 5.1.2 | `/opt/homebrew/bin/vampire`, since M0 | `/opt/homebrew/bin/vampire`, since 2026-12-07 |
+| OCaml (builds `fsp`) | 5.5.2 | Homebrew | Homebrew |
+
+On the Mac Mini they were installed with `HOMEBREW_NO_AUTO_UPDATE=1
+HOMEBREW_NO_INSTALL_UPGRADE=1 brew install rocq vampire` (prebuilt `arm64_tahoe` bottles;
+nothing compiled; Homebrew's Python, broken there, is not involved), leaving OCaml 5.5.2 and
+gmp 6.3.0 as they were; a rebuild of `wrap/fellowship` there still gives the pinned
+`d34ee5bd…`. Verified: `tools/prover_check.py` on nine kept certificates of the G3 triple
+check (`reviews/G3-evidence/triple/unconfirmed/`: Rocq as exported and with the `ex_intro`
+hint, Vampire on the problem and on the axioms alone) gives the same 32 results on both
+machines, each as the triple check recorded it (`reviews/G4-evidence/mini-provers/`). From
+M5 on, runs that need Rocq or Vampire (the triple check, the export trial) go to the Mac Mini.
