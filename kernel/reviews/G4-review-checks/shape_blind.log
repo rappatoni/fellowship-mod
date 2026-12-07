@@ -1,0 +1,6 @@
+prop: 'forall x,y:N, P x [f y] -> ~A - -B': shape equal True; exact types differ at no place
+term: 'μk:A.<\\x:A.x*?1.2:A||(f x) y*IN:B!>': shape equal True; exact types differ at no place
+context: '(x:N).(?x,y)*k:A': shape equal True; exact types differ at no place
+sort: '(N -> M) -> type': shape equal True; exact types differ at no place
+foterm: 'f (g ?x) y': shape equal True; exact types differ at no place
+a reader that nests `->` to the left: mismatches kept 1 ; log lines 1 ; counts {'parser: both read': 2}

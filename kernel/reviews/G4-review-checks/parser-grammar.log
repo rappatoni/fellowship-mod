@@ -1,0 +1,15 @@
+context: DIFFERENCE: 666
+context: both read: 229576
+context: both refuse: 761335
+context: one refuses: 914
+foterm: both read: 346976
+foterm: both refuse: 645105
+prop: both read: 346610
+prop: both refuse: 643895
+sort: both read: 310921
+sort: both refuse: 681190
+term: DIFFERENCE: 2534
+term: both read: 218269
+term: both refuse: 771296
+term: one refuses: 3518
+3200 difference(s) kept

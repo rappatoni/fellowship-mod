@@ -1,0 +1,13 @@
+{"pid": 83837, "parser: both read": 43}
+{"pid": 83843, "parser: both read": 370, "typecheck: both accept": 2}
+{"pid": 83864, "parser: both read": 57, "typecheck: both accept": 1}
+{"pid": 83877, "parser: both read": 151, "typecheck: both accept": 3}
+{"pid": 83888, "parser: both read": 151, "typecheck: both accept": 3}
+{"pid": 83166, "parser: both read": 62566, "typecheck: both accept": 1209}
+{"pid": 83168, "parser: both read": 71912, "typecheck: both accept": 1325, "parser: both refuse": 1}
+{"pid": 83167, "parser: both read": 57292, "typecheck: both accept": 1165}
+{"pid": 83173, "parser: both read": 53619, "parser: both refuse": 2, "typecheck: both accept": 628}
+{"pid": 83165, "parser: both read": 41963, "typecheck: both accept": 462, "parser: both refuse": 10}
+{"pid": 83177, "parser: both read": 63508, "parser: both refuse": 15, "typecheck: both accept": 752}
+{"pid": 83169, "parser: both read": 81697, "typecheck: both accept": 793, "parser: both refuse": 2, "typecheck: both refuse: Fellowship Not_trivial, kernel Not_trivial": 3}
+{"pid": 83181, "parser: both read": 75448, "typecheck: both accept": 788, "typecheck: both refuse: Fellowship Not_trivial, kernel Not_trivial": 1, "parser: both refuse": 3}

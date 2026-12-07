@@ -860,3 +860,24 @@ above. Each is explained in the review named.
 27. **Rocq and Vampire on the Mac Mini** (the author, 2026-12-07). The implementer installs
     both there; the triple check and the export trial then run on the Mac Mini, and the G4
     packet has the triple check's tables from it (G3 review, condition 3).
+28. **The direct type check compares the sites** (gate G4, amends §9 M5 and M6). The kernel
+    reports each site with its sequent; the direct route compares kind, side and proposition
+    with the site of the term, in order, and refuses on a difference, as the replay did
+    through the rebuilt term (G4 review 2.1, condition 2). Open, for the author: a site
+    without a proposition, which the replay refuses and the kernel has no objection to; the
+    reviewer recommends refusing it. The direct route also writes sorts as Fellowship's
+    language reads them, with brackets (review 2.2, condition 3).
+29. **The reader of the wrapper's grammar is Lark's, or the differences are listed** (gate
+    G4, amends §6.7). The readers are compared on generated and on short texts, not only on
+    the texts the suite parses (`kernel/reviews/G4-review-checks/parser_fuzz.py`); a text
+    one reads and the other refuses, or reads differently, is mended or entered in
+    DIVERGENCES for the author before `ACDC_PARSER=kernel` becomes the default (M9). Both
+    readers bound the depth of the tree they build, not only of the brackets (review 2.4,
+    condition 5).
+30. **Wrong terms in every shadow run** (gate G4, amends §4.4, §6.2 and the criteria of M6
+    and M7). The suite contains almost no wrong term, so a shadow run of it cannot notice a
+    kernel that accepts too much. Every shadow run a packet reports is accompanied by the
+    comparison of the two routes on changed terms
+    (`kernel/reviews/G4-review-checks/route_mutants.py`, to be taken into `kernel/tools/`),
+    and, for M7, by step sequences that go wrong. The mismatch log must not exist after the
+    run; a tree that differs is counted apart from "both read" (review 2.5, condition 6).

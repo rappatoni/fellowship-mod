@@ -1,0 +1,15 @@
+boom: exit 0
+  stdout: RuntimeError: the kernel's thread ended abnormally
+afterwards: ('PBin', ('PSym', 'A'), '->', ('PSym', 'B'))
+  stderr: thread 'aida-kernel' (3802138) panicked at crates/aida-kernel-py/src/lib.rs:154:35:
+deliberate, outside the interpreter
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+boom_attached: exit 0
+  stdout: RuntimeError: the kernel's thread ended abnormally
+afterwards: ('PBin', ('PSym', 'A'), '->', ('PSym', 'B'))
+  stderr: thread 'aida-kernel' (3802165) panicked at crates/aida-kernel-py/src/lib.rs:160:65:
+deliberate, inside the interpreter
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+overflow: exit -10
+  stdout: 
+  stderr: 

@@ -1,0 +1,8 @@
+binder named _: replay agrees
+   direct: accepted
+binder named alt2: replay differs at ('cons', 1, 'mu', 2, 'deleg', 2): sent A(A(S:beat,t:conrad),t:conrad), rebuilt B(A(A(S:beat,t:conrad),t:conrad),->,false)
+   instructions: ['cut (~beat[conrad][conrad]) alt1', 'cut (~beat[conrad][conrad]) b1', 'cut (~beat[conrad][conrad]) _', 'axiom alt1', 'elim', 'cut (beat[conrad][conrad]) alt2', 'by default', 'next', 'cut (beat[conrad][conrad]) b2', 'cut (beat[conrad][conrad]) _', 'axiom b2', 'moxia alt2', 'cut (beat[conrad][conrad]) _', 'axiom b2', 'moxia alt2', 'elim', 'cut (~beat[conrad][conrad]) alt2', 'axiom alt1', 'moxia b1']
+   rebuilt: μ'typecheck_beat:~beat conrad conrad.<typecheck_beat:~beat conrad conrad||μ'alt1:~beat conrad conrad.<μb1:~beat conrad conrad.<μ_:~beat conrad conrad.<alt1:~beat conrad conrad||μalt2:beat conrad conrad.<!1.1.1.2.1.1:~beat conrad conrad||μ'b2:beat conrad conrad.<μ_:beat conrad conrad.<b2:beat conrad conrad||alt2:beat conrad conrad>||μ'_:beat conrad conrad.<b2:beat conrad conrad||alt2:beat conrad conrad>>>*_F_>||μ'alt2:~beat conrad conrad.<alt1:~beat conrad conrad||b1:~beat conrad conrad>>||1.2:~beat conrad conrad?>>
+   direct: accepted
+binder named zz_new: replay agrees
+   direct: accepted

@@ -1,0 +1,66 @@
+328 scripts; 2301 statements unfolded; 2252 accepted by both unchanged; 81858 changed terms
+unchanged: {('refused Hyp_ccl_match', 'refused not read'): 9, ('accepted', 'refused not read'): 1, ('refused Unknown', 'refused not read'): 21, ('refused Hyp_ccl_match', 'refused Hyp_ccl_match'): 18}
+logics of the changed terms: {'lk': 81796, 'lk minimal': 7, 'lj': 55}
+| kind | accepted / accepted | accepted / refused | refused / accepted | refused / refused |
+| binder-name | 2255 | 0 | 7 | 10087 |
+| binder-prop | 6 | 359 | 0 | 11807 |
+| drop-binder | 0 | 0 | 2 | 976 |
+| fo-term | 26 | 0 | 27 | 188 |
+| fo-var | 0 | 0 | 3 | 71 |
+| leaf-name | 455 | 0 | 0 | 11603 |
+| leaf-prop | 6679 | 48 | 0 | 5129 |
+| mu-unwrap | 1841 | 0 | 0 | 21 |
+| site-kind | 4976 | 0 | 0 | 0 |
+| site-prop | 10 | 0 | 1546 | 3399 |
+| site-prop-none | 0 | 0 | 4842 | 0 |
+| swap-subterm | 5784 | 0 | 235 | 9476 |
+total: {'refused / refused': 52757, 'accepted / accepted': 22032, 'refused / accepted': 6662, 'accepted / refused': 407}
+
+disagreements by (kind, replay, direct):
+    4842  ('site-prop-none', 'refused shape', 'accepted')
+    1546  ('site-prop', 'refused shape', 'accepted')
+     359  ('binder-prop', 'accepted', 'refused AnnotationMismatch')
+     235  ('swap-subterm', 'refused shape', 'accepted')
+      30  ('leaf-prop', 'accepted', 'refused Not_trivial')
+      27  ('fo-term', 'refused shape', 'accepted')
+      18  ('leaf-prop', 'accepted', 'refused Undefined')
+       7  ('binder-name', 'refused shape', 'accepted')
+       3  ('fo-var', 'refused shape', 'accepted')
+       2  ('drop-binder', 'refused shape', 'accepted')
+
+both refuse, by the two reasons:
+   17161  ('refused Hyp_ccl_match', 'refused Hyp_ccl_match')
+    9420  ('refused shape', 'refused AnnotationMismatch')
+    8806  ('refused Name_clash', 'refused Name_clash')
+    8666  ('refused Not_trivial', 'refused Not_trivial')
+    3025  ('refused Not_trivial', 'refused AnnotationMismatch')
+    2271  ('refused Undefined', 'refused Undefined')
+     853  ('refused No_elim', 'refused ConstructorMismatch')
+     573  ('refused Not_trivial', 'refused ConstructorMismatch')
+     569  ('refused Name_clash', 'refused AnnotationMismatch')
+     420  ('refused Hyp_ccl_match', 'refused AnnotationMismatch')
+     202  ('refused shape', 'refused Not_trivial')
+     167  ('refused Undefined', 'refused ConstructorMismatch')
+     145  ('refused Hyp_ccl_match', 'refused ConstructorMismatch')
+     106  ('refused Name_clash', 'refused ConstructorMismatch')
+     104  ('refused shape', 'refused Undefined')
+      68  ('refused Need_args', 'refused ConstructorMismatch')
+      59  ('refused Type_mismatch', 'refused Type_mismatch')
+      47  ('refused Undefined', 'refused AnnotationMismatch')
+      32  ('refused Elim_coward', 'refused ConstructorMismatch')
+      32  ('refused Need_args', 'refused Undefined')
+      23  ('refused shape', 'refused ConstructorMismatch')
+       4  ('refused Undefined', 'refused Affine_first_order_binder')
+       3  ('refused Type_mismatch', 'refused ConstructorMismatch')
+       1  ('refused Affine_in_context_bug', 'refused Affine_first_order_binder')
+
+notes: 1 ['eval/tweety/af/_dung_ex3_apx.fspy: timeout 600 s']
+could not be built: Counter()
+
+replay refuses, kernel accepts: 6662 ; the replay's reasons: {'refused shape': 6662} ; the shapes first differ at a site's proposition: 5364
+  others: 1298 {('site-prop-none', '2/mu/3/mutilde/2/mu/2/mu/3/mutilde/3/mut'): 7, ('site-prop-none', '3/mutilde/3/mutilde/2/mu/3/cons/1/mu/3/m'): 2, ('site-prop-none', '3/mutilde/3/mutilde/2/mu/3/cons/1/mu/2/g'): 2, ('site-prop-none', '3/mutilde/2/mu/3/mutilde/2/mu/2/mu/3/mut'): 11, ('site-prop-none', '3/mutilde/3/mutilde/2/mu/2/mu/3/cons/1/m'): 2, ('site-prop-none', 'erm. The shapes first differ
+replay accepts, kernel refuses: 407 {('binder-prop', 'refused AnnotationMismatch'): 359, ('leaf-prop', 'refused Not_trivial'): 30, ('leaf-prop', 'refused Undefined'): 18}
+  of these at the root: 372
+errors: {}
+by logic: {('lk', 'refused', 'refused'): 52719, ('lk', 'accepted', 'accepted'): 22016, ('lk', 'refused', 'accepted'): 6656, ('lk', 'accepted', 'refused'): 405, ('lk minimal', 'refused', 'refused'): 3, ('lk minimal', 'accepted', 'refused'): 1, ('lk minimal', 'accepted', 'accepted'): 2, ('lk minimal', 'refused', 'accepted'): 1, ('lj', 'refused', 'refused'): 35, ('lj', 'accepted', 'accepted'): 14, ('
+both refuse: 52757; the replay for the shape 9749; Fellowship's message without a code 0; the same code 36963; different codes 6045

@@ -1,0 +1,20 @@
+unchanged: 3000 seeds; 0 disagreement(s); 0 generator fault(s)
+lj-keeps-conclusions-in-t*e: 3000 seeds; 21 disagreement(s); 0 generator fault(s); mutation kinds of the disagreeing seeds: lj-dropped-conclusion (t*e)
+lam-binder-not-fresh: 3000 seeds; 74 disagreement(s); 0 generator fault(s); mutation kinds of the disagreeing seeds: binder-declared, binder-reuses-conclusion, binder-reuses-hypothesis
+leaf-up-to-bound-names: 3000 seeds; 0 disagreement(s); 0 generator fault(s)
+instance-in-body-as-fellowship: 3000 seeds; 0 disagreement(s); 0 generator fault(s)
+first-order-binder-not-fresh: 3000 seeds; 122 disagreement(s); 0 generator fault(s); mutation kinds of the disagreeing seeds: variable-reused
+colam-keeps-outer-conclusions-lj: 3000 seeds; 12 disagreement(s); 0 generator fault(s); mutation kinds of the disagreeing seeds: binder-declared, lj-dropped-conclusion (co-abstraction)
+mutilde-term-keeps-conclusions-lj: 3000 seeds; 7 disagreement(s); 0 generator fault(s); mutation kinds of the disagreeing seeds: lj-dropped-conclusion (μ')
+witness-sort-unchecked: 3000 seeds; 140 disagreement(s); 0 generator fault(s); mutation kinds of the disagreeing seeds: witness-other-sort
+subst-never-renames-a-binder: 3000 seeds; 95 disagreement(s); 0 generator fault(s); mutation kinds of the disagreeing seeds: annotation, binder-declared, binder-reuses-conclusion, binder-reuses-hypothesis, leaf-affine, leaf-missing, leaf-other, lj-dropped-conclusion (μ), none, variable-reused, witness-other-sort
+subst-variant-ignores-the-body: 3000 seeds; 24 disagreement(s); 0 generator fault(s); mutation kinds of the disagreeing seeds: binder-declared, none
+subst-variant-ignores-the-term: 3000 seeds; 28 disagreement(s); 0 generator fault(s); mutation kinds of the disagreeing seeds: binder-declared, binder-reuses-hypothesis, leaf-affine, leaf-missing, leaf-other, none
+subst-goes-under-a-binder-of-the-same-name: 3000 seeds; 10 disagreement(s); 0 generator fault(s); mutation kinds of the disagreeing seeds: binder-reuses-hypothesis, lj-dropped-conclusion (t*e), none
+subst-into-a-predicate-variable-does-nothing: 3000 seeds; 0 disagreement(s); 0 generator fault(s)
+subst-leaves-the-argument-of-an-application: 3000 seeds; 388 disagreement(s); 0 generator fault(s); mutation kinds of the disagreeing seeds: annotation, binder-declared, binder-reuses-conclusion, binder-reuses-hypothesis, leaf-affine, leaf-missing, leaf-other, lj-dropped-conclusion (co-abstraction), lj-dropped-conclusion (t*e), lj-dropped-conclusion (μ'), lj-dropped-conclusion (μ), none, variable-reused, witness-other-sort
+instance-drops-the-other-names: 3000 seeds; 400 disagreement(s); 0 generator fault(s); mutation kinds of the disagreeing seeds: annotation, binder-declared, binder-reuses-conclusion, binder-reuses-hypothesis, leaf-affine, leaf-missing, leaf-other, lj-dropped-conclusion (co-abstraction), lj-dropped-conclusion (t*e), lj-dropped-conclusion (μ'), lj-dropped-conclusion (μ), none, variable-reused, witness-other-sort
+quantifier-kind-not-looked-at: 3000 seeds; 0 disagreement(s); 0 generator fault(s)
+variable-binder-sort-not-compared: 3000 seeds; 0 disagreement(s); 0 generator fault(s)
+variable-stays-in-scope-after-its-binder: 3000 seeds; 31 disagreement(s); 0 generator fault(s); mutation kinds of the disagreeing seeds: binder-declared, leaf-other, lj-dropped-conclusion (t*e), lj-dropped-conclusion (μ), none, witness-other-sort
+bound-propositional-symbols-compared-by-name: 3000 seeds; 0 disagreement(s); 0 generator fault(s)
