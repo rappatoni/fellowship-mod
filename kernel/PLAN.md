@@ -892,3 +892,30 @@ above. Each is explained in the review named.
     the Mac Mini, in `~/.cargo/bin` (`cargo install cargo-mutants --version 27.1.0
     --locked`, by the reviewing session). (d) The eight tests that fail with eight workers
     and pass with ten (G4 review 2.7) are noted, not decided.
+32. **The author's decisions on the questions open since G2 and G3** (2026-12-08).
+    (a) *Item 21, decided:* the kernel refuses the four quantifier rules for a quantifier
+    whose sort ends in `bool` or is `type`. This departs from Fellowship by decision; it is
+    entered in DIVERGENCES with the two certificates of
+    `kernel/tests/adversarial/pending/`, which move into the tests with the verdict
+    `refused`.
+    (b) *Item 22, confirmed:* both decisions taken during M3 stand (the `thesis` wrapper,
+    SPEC F.5; the marking `fragment outside …`, SPEC E.1).
+    (c) *Item 24, decided:* the new name of a renamed binder also avoids the quantifier's own
+    names. Entered in DIVERGENCES; `pending/rename-own-unused-name.cert` moves into the
+    tests with the verdict the kernel then gives.
+    (d) *Item 25, decided:* the Rocq exporter gets the header line
+    `Arguments ex_intro _ _ & _ _.`, and its two printing faults of subtraction are mended.
+    Nothing else in Fellowship changes; the new builds are pinned on both machines after
+    the corpus replays on them as recorded, as at M4.
+    (e) `kernel/HANDOFF.md` is not committed and can be deleted.
+    (f) The wording of `Affine_first_order_binder` is accepted. A printer mode that
+    reproduces Fellowship's printing exactly is wanted.
+    *Order and evidence (the plan's author):* (a) and (c) change `aida-kernel` and are done
+    after the G4 conditions and before M6's own work; the note
+    `kernel/reviews/G4-conditions.md` reports them with the mutation table again, the
+    committed and the full corpus (every certificate whose verdict changes is listed, with
+    its divergence), the generator on 3,000 seeds, and the reviewer's 95 certificates. (d)
+    is done by M8 at the latest and reported with the triple check and the export trial
+    run again on the Mac Mini. The printer mode of (f) is done with M7 and reported in the
+    G5 packet. The implementer does not wait for a review of the note before M6; the
+    reviewer reads it when it is committed and writes if something has to be redone.
