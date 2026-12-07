@@ -12042,7 +12042,7 @@ Evidence (2026-12-07, M3 implementation =9cb131c=). The [[file:kernel/reviews/G2
 - All six generated closed chains met the ±25% time-per-node criterion. M3 remains =DOING=
   until the independent G2 verdict. M4 depends on that verdict.
 Gate G2: PASS WITH CONDITIONS (=kernel/reviews/G2-review.md=, Fable, 2026-12-07; committed
-with its checks, 37 new adversarial certificates and plan items 19-23 in =c15efbb=). Conditions
+with its checks, 37 new adversarial certificates and plan items 19-23 in =31ed329=). Conditions
 1-4 done (evidence =kernel/reviews/G3-evidence/=, Mac Mini, Fellowship =0e4c7aa2…=, kernel
 =44fb23fd…=); condition 5 is M4's generator, checked at G3:
 - (1) =3e199b9=: result types spelled out in =check.rs=; the committed corpus certificates are
@@ -12074,6 +12074,23 @@ and 22 (confirm the wrapper and =/\=, =\/= recording decisions).
 :OUTCOME:        The checker decides quantifier rules, first-order terms, sorts and discourse referents, with the =λ=/=*=/pair ambiguities resolved by the reader; the TPTP writer exists.
 :VERIFY:         Identical verdicts on the first-order corpus certificates and on generated ones stressing capture and freshness; mutation testing again; every accepted corpus certificate triple-verified (Fellowship, Rocq within the scope agreed at G0, Vampire) and tabulated; gate G3 recorded as PASS.
 :END:
+
+Evidence (2026-12-07, M4 =c39ceec=..=cf4fcb3=; =kernel/reviews/G3-evidence/=). The
+[[file:kernel/reviews/G3-packet.md][G3 packet]] is ready for independent review; M4 stays =DOING= until the G3 verdict.
+- Rocq exporter fixes of plan item 12 built on both machines and pinned after replay
+  (MacBook =4779fd96…=, Mac Mini =d34ee5bd…=: full corpus 18,067 OK, 2,084 script expectations met).
+- Audit tools in =aida-elab=: closing, Fellowship steps, TPTP writer (=aida-kernel close|steps|tptp=).
+- Full corpus 18,048 agree, 11 listed divergences, 8 outside; first-order 2,590: 2,584 agree,
+  6 listed divergences; the 55 reviewer certificates as expected, their 28 closings accepted.
+- =gen_fuzz.py= (G2 condition 5): 40,000 seeds, half first-order, every mutation kind of the
+  condition, 1,326 + 846 capture cases; no disagreement. =cargo mutants=: as condition 1.
+- Triple verification of 18,055 accepted certificates: closing 18,051 (4: the G2 notice's case);
+  Rocq 17,861 confirmed, 58 with the =ex_intro= hint only, 131 export not supported, 1 listed
+  divergence, 0 suspect; Vampire 11,805 confirmed, 6,219 axioms contradict, 27 not first-order,
+  0 counter-models. Export trial rerun: 179 of G0's 200 compile as exported (G0: 17).
+- Suite on the Mac Mini with the new build: 5,210 passed, the 10 failures of G0.
+Open for the author (packet section 10): plan items 21 and 22; the =ex_intro= hint (a fourth
+header line?); subtraction left unsupported?; =kernel/HANDOFF.md=.
 
 *** BACKLOG Kernel M5: Python binding, parser switch, direct type check
 :PROPERTIES:
@@ -12108,6 +12125,9 @@ and 22 (confirm the wrapper and =/\=, =\/= recording decisions).
 :OUTCOME:        =Document.env= holds the declarations, denials, theorems and logic; =declare=, =deny=, the logic head, =register=, =adopt=, registered debates and =qed= go through it; debate sessions use derived environments, with no child process under the kernel backend.
 :VERIFY:         =make test-all= green under =ACDC_BACKEND=shadow= with zero mismatches.
 :END:
+
+From the G2 review (2.6): =check_statement= trusts the referents it is given; =add_theorem=
+must refuse a statement with referents itself.
 
 *** BACKLOG Kernel M7: the proof-state engine and the kernel backend
 :PROPERTIES:

@@ -586,4 +586,8 @@ The reader turns text into an explicit term the checker can check; the checker n
    For a caller-supplied term, including =sent-term-kernel=, peel =μx:P.<t:P:x>= only when
    the conclusion variable =x= is not free in =t=. Dually peel =μ'x:P.<x:P:e>= when the
    hypothesis variable =x= is not free in =e=. Otherwise the outer constructor is a cut.
-   The reader always passes the retained body through the checker.
+   The reader always passes the retained body through the checker. So a caller's
+   =μx:P.<μx:P.<t:P:x>:P:x>= in =lk= is accepted: the outer =x= is not free in the inner cut,
+   which binds its own, so the outer wrapper is peeled first; read as a cut, the inner binder
+   would clash with the outer conclusion (=Name_clash=). The body proves =P= either way (G2
+   review, 2.6).
