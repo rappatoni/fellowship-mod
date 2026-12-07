@@ -20,7 +20,7 @@ from core.ac.prop import Prop, PropError
 #: the proposition AST's error type.
 PropRenderError = PropError
 
-__all__ = ["PropRenderError", "prop_to_command"]
+__all__ = ["PropRenderError", "prop_to_command", "sort_to_command"]
 
 
 def prop_to_command(prop: str | None) -> str | None:
@@ -37,3 +37,27 @@ def prop_to_command(prop: str | None) -> str | None:
     if not text:
         return text
     return Prop.parse(text).to_command()
+
+
+def sort_to_command(sort: str) -> str:
+    """A sort as Fellowship's command language reads it: grouped with brackets, never with
+    parentheses (``[termf -> form] -> form``; the wrapper prints ``(termf->form)->form``,
+    which Fellowship refuses with a parse error; G4 review 2.2)."""
+    from core.ac.prop import SArr, SProp, SSet, SSym
+    from core.ac.syntax import parse
+
+    def render(s) -> str:
+        if isinstance(s, SArr):
+            left = render(s.left)
+            if isinstance(s.left, SArr):
+                left = f"[{left}]"
+            return f"{left} -> {render(s.right)}"
+        if isinstance(s, SSet):
+            return "type"
+        if isinstance(s, SProp):
+            return "bool"
+        if isinstance(s, SSym):
+            return s.name
+        raise PropRenderError(f"not a sort: {s!r}")
+
+    return render(parse(sort.strip(), "sort"))

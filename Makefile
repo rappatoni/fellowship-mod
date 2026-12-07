@@ -23,10 +23,14 @@ install: venv adf-bdd fsp
 # The kernel's Python module `aida_kernel` (kernel/PLAN.md, M5), built into the venv with
 # maturin.  Without cargo it is not built, with a message: the wrapper then runs with
 # ACDC_PARSER=lark (the default) only.
+# kernel/tools/source_stamp.py keys the build to the sources' contents (a copied tree can keep
+# file times that hide a change from cargo).
 kernel:
 	@if command -v cargo >/dev/null 2>&1; then \
-	  cd kernel/crates/aida-kernel-py && VIRTUAL_ENV=$(abspath $(VENV)) PYO3_PYTHON=$(abspath $(PY)) \
-	    $(abspath $(VENV))/bin/maturin develop --release -q; \
+	  $(PY) kernel/tools/source_stamp.py check module && \
+	  (cd kernel/crates/aida-kernel-py && VIRTUAL_ENV=$(abspath $(VENV)) PYO3_PYTHON=$(abspath $(PY)) \
+	    $(abspath $(VENV))/bin/maturin develop --release -q) && \
+	  $(PY) kernel/tools/source_stamp.py write module; \
 	else echo "cargo not found: the kernel's Python module aida_kernel is not built"; fi
 
 # Fellowship (wrap/fellowship/Makefile): native code where ocamlopt exists,
@@ -124,7 +128,9 @@ kernel-reader:
 
 # M3 checker against the committed certificates. check_corpus.py also accepts the full corpus.
 kernel-check:
+	$(PY) kernel/tools/source_stamp.py check cli
 	cd kernel && export PYO3_PYTHON=$(abspath $(PY)) && cargo clippy --workspace --all-targets -- -D warnings && cargo test -q && cargo build --release -q
+	$(PY) kernel/tools/source_stamp.py write cli
 	$(KERNEL_BIN) check kernel/tests/adversarial/terms/*.cert
 	$(PY) kernel/tools/check_corpus.py $(KERNEL_BIN) kernel/corpus --log kernel/target/m3-corpus.log
 	$(PY) kernel/tools/m3_properties.py $(KERNEL_BIN)

@@ -133,8 +133,16 @@ M5 on, runs that need Rocq or Vampire (the triple check, the export trial) go to
   kernel (`core/ac/kernel_tree.py`), or both, Lark's answer returned.
 - `ACDC_TYPECHECK_ROUTE=replay|direct|shadow` — how `core/dc/typecheck.typecheck` (and
   `typecheck_shared`) checks an unfolded term: by Fellowship's replay (the default), by the
-  kernel on a certificate built from the document (`direct_certificate`), or both, the
-  replay's answer returned.
+  kernel on a certificate built from the document (`direct_certificate`; the sites the kernel
+  reports are compared with the term's, by kind, side and proposition, G4 condition 2), or
+  both, the replay's answer returned.
 - Under `shadow` a difference is written to `kernel/shadow-mismatches.jsonl` (or
   `ACDC_SHADOW_LOG`) and fails the test that caused it (`tests/conftest.py`);
-  `ACDC_SHADOW_STATS` names a file for the counts of comparisons.
+  `ACDC_SHADOW_STATS` names a file for the counts of comparisons.  The parser's counts
+  separate texts read alike from texts read to different trees; for the type check, one
+  route accepting and the other refusing is a difference, and two refusals count their pair
+  of codes without comparing them (G4 condition 6).  A difference recorded outside a test's
+  body fails no test: after a run, the log file must not exist.
+- `kernel/tools/route_mutants.py` compares the two type-check routes on wrong terms (each
+  term both accept, changed in one place); every shadow run a packet reports goes with it
+  (plan item 30).

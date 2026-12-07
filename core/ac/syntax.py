@@ -248,13 +248,17 @@ def _parse_shadow(text: str, start: str):
         kernel, kernel_refused = None, refused
     else:
         kernel_refused = None
-    kernel_tree.count("parser", "both read" if lark_refused is None and kernel_refused is None else
-                      "both refuse" if lark_refused is not None and kernel_refused is not None else "one refuses")
     if lark_refused is None and kernel_refused is None:
-        if kernel_tree.shape(reference) != kernel_tree.shape(kernel):
+        # a tree that differs is counted apart, not among those read alike (G4 review 2.5)
+        alike = kernel_tree.shape(reference) == kernel_tree.shape(kernel)
+        kernel_tree.count("parser", "both read alike" if alike else "both read, trees differ")
+        if not alike:
             kernel_tree.record_mismatch("parser", start=start, text=text,
                                         lark=kernel_tree.shape(reference), kernel=kernel_tree.shape(kernel))
-    elif (lark_refused is None) != (kernel_refused is None):
+    elif lark_refused is not None and kernel_refused is not None:
+        kernel_tree.count("parser", "both refuse")
+    else:
+        kernel_tree.count("parser", "one refuses")
         kernel_tree.record_mismatch("parser", start=start, text=text,
                                     lark=str(lark_refused) if lark_refused else kernel_tree.shape(reference),
                                     kernel=str(kernel_refused) if kernel_refused else kernel_tree.shape(kernel))

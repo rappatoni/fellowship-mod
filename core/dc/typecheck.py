@@ -13,10 +13,11 @@ unless `typecheck off` is given (FSP_TYPECHECK=0 sets the default), a
 switch for production runs where the replay's cost matters.
 
 ``ACDC_TYPECHECK_ROUTE`` (kernel/PLAN.md 4.4, M5) chooses how: ``replay`` (the default,
-the above), ``direct`` (the kernel checks the term itself, ``aida_kernel.check_direct``:
-no instructions, no second term to compare), or ``shadow`` (both; the replay's answer is
-returned, and a difference - one accepting, or two refusals for different reasons where
-Fellowship's reason has a code - is recorded as in ``core/ac/kernel_tree.py``).
+the above), ``direct`` (the kernel checks the term itself, ``aida_kernel.check_direct``, and
+the sites it reports are compared with the term's: no instructions, no second term), or
+``shadow`` (both; the replay's answer is returned, and one route accepting where the other
+refuses is recorded as in ``core/ac/kernel_tree.py``; for two refusals the pair of codes is
+counted, not compared: G4 condition 6).
 """
 
 import logging
@@ -173,17 +174,68 @@ def direct_certificate(prover, term: ProofTerm, name: str, conclusion: str, is_a
     env = f"[{referents}] " if referents else ""
     verb = "antitheorem" if is_anti else "theorem"
     lines = ["aida-certificate 1", f"id direct-{name}", f"logic {doc.logic} {'minimal' if doc.minimal else 'full'}"]
-    lines += [elaborate_command(declaration_command(n, d)) for n, d in prover.declarations.items()]
+    for n, d in prover.declarations.items():
+        command = declaration_command(n, d)            # a sort with brackets (G4 review 2.2)
+        lines.append(command if getattr(d, "kind", "prop") == "sort" else elaborate_command(command))
     lines += ["statement " + elaborate_command(f"{verb} typecheck_{name} : {env}({prop_to_command(conclusion)})."),
               f"side {'refutation' if is_anti else 'proof'}", "term-origin caller", f"term {text}"]
     return "\n".join(lines) + "\n"
 
 
+def term_sites(term) -> list:
+    """The sites of a term in printing order: (kind, side, proposition or None)."""
+    out, stack = [], [term]
+    while stack:
+        n = stack.pop()
+        if isinstance(n, (Goal, Laog, Deleg, Geled)):
+            out.append(("obligation" if isinstance(n, (Goal, Laog)) else "delegation",
+                        "right" if isinstance(n, (Goal, Deleg)) else "left", n.prop))
+            continue
+        if isinstance(n, Sonc):
+            kids = [n.context, n.term]
+        elif isinstance(n, (Mu, Mutilde, Cons)):
+            kids = [n.term, n.context]
+        else:
+            kids = [c for c in (getattr(n, "term", None), getattr(n, "context", None))
+                    if isinstance(c, ProofTerm)]
+        stack.extend(reversed(kids))
+    return out
+
+
+def site_difference(term, reported) -> str | None:
+    """Where the sites the kernel reports (``site`` lines, in order) first differ from the
+    term's own: kind, side and proposition, the proposition up to bound names and the spelling
+    of ``~`` and ``-`` (``canonical_prop``, as the replay compares through the rebuilt term).
+    A site of the term without a proposition is a difference until the author decides
+    otherwise (G4 review 2.1, condition 2; plan item 28).  None when they agree."""
+    mine = term_sites(term)
+    if len(mine) != len(reported):
+        return f"{len(mine)} site(s) in the term, {len(reported)} reported"
+    for k, ((kind, side, prop), line) in enumerate(zip(mine, reported), 1):
+        head, _, found = line.rpartition(" ; ")
+        words = head.split(" : ")[0].split()
+        if words[-2:] != [kind, side]:
+            return f"site {k}: the term has a {kind} on the {side}, the kernel reports {' '.join(words[-2:])}"
+        if prop is None:
+            return f"site {k}: no proposition in the term"
+        try:
+            if canonical_prop(str(prop)) != canonical_prop(found):
+                return f"site {k}: the term has {prop}, the kernel finds {found}"
+        except Exception as e:
+            return f"site {k}: the propositions cannot be compared ({type(e).__name__})"
+    return None
+
+
 def _typecheck_direct(prover, term, name, conclusion, is_anti, referents=None) -> ProofTerm:
-    """The kernel checks the term; nothing is replayed and nothing rebuilt."""
+    """The kernel checks the term, and its sites are compared with the term's; nothing is
+    replayed and nothing rebuilt."""
     import aida_kernel
 
-    certificate = direct_certificate(prover, term, name, conclusion, is_anti, referents)
+    try:
+        certificate = direct_certificate(prover, term, name, conclusion, is_anti, referents)
+    except Exception as e:     # Unprintable and the like: a refusal, as callers expect (G4 review 2.8)
+        raise TypeCheckFailed(f"the kernel did not read the unfolded term for '{name}': "
+                              f"no certificate could be written ({type(e).__name__}: {e})") from e
     try:
         verdict, sites = aida_kernel.check_direct(certificate)
     except ValueError as e:
@@ -194,6 +246,9 @@ def _typecheck_direct(prover, term, name, conclusion, is_anti, referents=None) -
         artifact(logger, "typecheck: what the kernel reports", "\n".join([verdict, *sites]))
     if verdict.startswith("refused"):
         raise TypeCheckFailed(f"the kernel refused the unfolded term for '{name}': {verdict}")
+    difference = site_difference(term, sites)
+    if difference is not None:
+        raise TypeCheckFailed(f"the kernel's sites differ from the unfolded term's for '{name}': {difference}")
     logger.debug("typecheck: '%s' checked by the kernel: %s", name, verdict)
     return term
 
@@ -208,6 +263,8 @@ def _reason(error) -> str:
         return text.rsplit(": refused ", 1)[-1].split()[0]
     if "the kernel did not read" in text:
         return "not read"
+    if "the kernel's sites differ" in text:
+        return "sites"
     if "reconstructed a different term" in text:
         return "shape"
     cause = error.__cause__
@@ -232,13 +289,10 @@ def _typecheck_shadow(prover, term, name, conclusion, is_anti, referents=None) -
     if replayed is None and direct is None:
         kernel_tree.count("typecheck", "both accept")
     elif replayed is not None and direct is not None:
-        mine, theirs = _reason(direct), _reason(replayed)
-        kernel_tree.count("typecheck", f"both refuse: Fellowship {theirs}, kernel {mine}")
-        if theirs not in ("Unknown", "shape") and theirs != mine:
-            kernel_tree.record_mismatch("typecheck", name=name, conclusion=conclusion, anti=is_anti,
-                                        replay=str(replayed), direct=str(direct),
-                                        certificate=_certificate_or_none(prover, term, name, conclusion,
-                                                                         is_anti, referents))
+        # two refusals agree: only acceptance is compared, and the pair of codes is counted
+        # (the statistics file tabulates them).  The two check in different orders, so a wrong
+        # term often stops each at a different fault (G4 review 2.5, 2.6; condition 6).
+        kernel_tree.count("typecheck", f"both refuse: Fellowship {_reason(replayed)}, kernel {_reason(direct)}")
     else:
         kernel_tree.count("typecheck", "replay refuses, kernel accepts" if replayed else
                           "replay accepts, kernel refuses")

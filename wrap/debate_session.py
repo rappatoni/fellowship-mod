@@ -273,7 +273,13 @@ def declaration_command(name: str, declaration) -> str:
     a sort, an axiom (a held theorem is declared as one), or a moxia."""
     kind = getattr(declaration, "kind", "prop")
     if kind == "sort":
-        return f"declare {name} : {declaration}."
+        # stored as the wrapper prints it (``(termf->form)->form``); sent as Fellowship's
+        # language reads it, grouped with brackets (``[termf -> form] -> form``; G4 review 2.2)
+        from core.ac.prop_render import sort_to_command
+        try:
+            return f"declare {name} : {sort_to_command(str(declaration))}."
+        except Exception:
+            return f"declare {name} : {declaration}."
     # stored as Fellowship prints it (``Bird Tweety``); sent as it reads it
     # (``Bird[Tweety]``)
     from core.ac.prop_render import prop_to_command

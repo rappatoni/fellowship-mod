@@ -81,6 +81,8 @@ pub struct Parser<'s> {
     src: String,
     depth: usize,
     max_depth: usize,
+    /// the deepest level `nested` reached (for the left chains built in loops)
+    peak: usize,
 }
 
 /// The deepest nesting the parser reads (parentheses, binders, operands of
@@ -92,7 +94,7 @@ pub const MAX_DEPTH: usize = 100_000;
 impl<'s> Parser<'s> {
     pub fn new(st: &'s mut Store, text: &str, mode: Mode) -> R<Self> {
         let toks = lex(text, mode)?;
-        Ok(Parser { toks, pos: 0, end: text.len(), mode, st, src: text.to_owned(), depth: 0, max_depth: MAX_DEPTH })
+        Ok(Parser { toks, pos: 0, end: text.len(), mode, st, src: text.to_owned(), depth: 0, max_depth: MAX_DEPTH, peak: 0 })
     }
 
     /// A parser that refuses text nested deeper than `max_depth`.
@@ -106,9 +108,30 @@ impl<'s> Parser<'s> {
             return self.fail("text nested less deeply");
         }
         self.depth += 1;
+        self.peak = self.peak.max(self.depth);
         let r = f(self);
         self.depth -= 1;
         r
+    }
+
+    /// A left-nested chain built in a loop (`A - B - C`, `A /\ B /\ C`, `P a b c`, `f a b`) is
+    /// one level deeper per element, which the recursion of `nested` does not count (G4 review
+    /// 2.4).  Start one: returns the enclosing peak, to be handed to `chain_end`.
+    fn chain_start(&mut self) -> usize {
+        std::mem::replace(&mut self.peak, self.depth)
+    }
+
+    /// The chain has `n` links: refused when they and its deepest element pass the limit, so
+    /// that no term the parser builds is deeper than `max_depth`.
+    fn chain_step(&self, n: usize) -> R<()> {
+        if self.peak.saturating_add(n) > self.max_depth {
+            return self.fail("text nested less deeply");
+        }
+        Ok(())
+    }
+
+    fn chain_end(&mut self, outer: usize, n: usize) {
+        self.peak = outer.max(self.peak.saturating_add(n));
     }
 
     // -- tokens ----------------------------------------------------------------
@@ -285,22 +308,34 @@ impl<'s> Parser<'s> {
     }
 
     pub fn foterm(&mut self) -> R<TermId> {
+        let outer = self.chain_start();
         let mut t = self.fo_atom()?;
+        let mut n = 0;
         while self.starts_fo_atom() {
+            n += 1;
+            self.chain_step(n)?;
             let a = self.fo_atom()?;
             t = self.st.term(FoTerm::App(t, a))?;
         }
+        self.chain_step(n)?;
+        self.chain_end(outer, n);
         Ok(t)
     }
 
     // -- propositions ----------------------------------------------------------------
 
     pub fn prop(&mut self) -> R<PropId> {
+        let outer = self.chain_start();
         let mut left = self.imp()?;
+        let mut n = 0;
         while self.eat(&Tok::Minus) {
+            n += 1;
+            self.chain_step(n)?;
             let right = self.imp()?;
             left = self.st.prop(Prop::Bin(BinOp::Minus, left, right))?;
         }
+        self.chain_step(n)?;
+        self.chain_end(outer, n);
         Ok(left)
     }
 
@@ -319,20 +354,32 @@ impl<'s> Parser<'s> {
     }
 
     fn or(&mut self) -> R<PropId> {
+        let outer = self.chain_start();
         let mut left = self.and()?;
+        let mut n = 0;
         while self.eat(&Tok::Or) {
+            n += 1;
+            self.chain_step(n)?;
             let right = self.and()?;
             left = self.st.prop(Prop::Bin(BinOp::Or, left, right))?;
         }
+        self.chain_step(n)?;
+        self.chain_end(outer, n);
         Ok(left)
     }
 
     fn and(&mut self) -> R<PropId> {
+        let outer = self.chain_start();
         let mut left = self.unary()?;
+        let mut n = 0;
         while self.eat(&Tok::And) {
+            n += 1;
+            self.chain_step(n)?;
             let right = self.unary()?;
             left = self.st.prop(Prop::Bin(BinOp::And, left, right))?;
         }
+        self.chain_step(n)?;
+        self.chain_end(outer, n);
         Ok(left)
     }
 
@@ -377,12 +424,16 @@ impl<'s> Parser<'s> {
     }
 
     fn app(&mut self) -> R<PropId> {
+        let outer = self.chain_start();
         let mut p = self.prop_atom()?;
+        let mut n = 0;
         loop {
+            n += 1;
             if self.mode == Mode::Command {
                 if !self.eat(&Tok::LBrack) {
                     break;
                 }
+                self.chain_step(n)?;
                 let t = self.foterm()?;
                 self.expect(&Tok::RBrack, "]")?;
                 p = self.st.prop(Prop::App(p, t))?;
@@ -390,10 +441,13 @@ impl<'s> Parser<'s> {
                 if !self.starts_fo_atom() {
                     break;
                 }
+                self.chain_step(n)?;
                 let t = self.fo_atom()?;
                 p = self.st.prop(Prop::App(p, t))?;
             }
         }
+        self.chain_step(n - 1)?;
+        self.chain_end(outer, n - 1);
         Ok(p)
     }
 
@@ -434,13 +488,13 @@ impl<'s> Parser<'s> {
     }
 
     fn annot(&mut self) -> R<Annot> {
-        let save = self.pos;
+        let (save, peak) = (self.pos, self.peak);
         if let Ok(p) = self.prop() {
             if self.peek() == Some(&Tok::Dot) {
                 return Ok(Annot::Prop(p));
             }
         }
-        self.pos = save;
+        (self.pos, self.peak) = (save, peak);
         Ok(Annot::Sort(self.sort()?))
     }
 
@@ -538,10 +592,10 @@ impl<'s> Parser<'s> {
                 }
             }
             Some(Tok::Name(_)) => {
-                let save = self.pos;
+                let (save, peak) = (self.pos, self.peak);
                 let n = self.ident()?;
                 if self.starts_fo_atom() {
-                    self.pos = save;
+                    (self.pos, self.peak) = (save, peak);
                     Ok(U::Fo(self.foterm()?))
                 } else {
                     Ok(U::Leaf(n))
@@ -565,7 +619,7 @@ impl<'s> Parser<'s> {
             return Ok(destruct(x, s, body));
         }
         // (u,t)
-        let save = self.pos;
+        let (save, peak) = (self.pos, self.peak);
         if self.starts_fo_atom() {
             if let Ok(u) = self.foterm() {
                 if self.eat(&Tok::Comma) {
@@ -575,7 +629,7 @@ impl<'s> Parser<'s> {
                 }
             }
         }
-        self.pos = save;
+        (self.pos, self.peak) = (save, peak);
         let inner = self.chain()?;
         self.expect(&Tok::RParen, ")")?;
         Ok(U::Group(Box::new(inner)))
@@ -637,10 +691,10 @@ impl<'s> Parser<'s> {
             let Some((left, rest)) = split_destruct_tail(u.clone(), k) else {
                 break;
             };
-            let save = self.pos;
+            let (save, peak) = (self.pos, self.peak);
             let reading =
                 self.classify_ctx(left).and_then(|c| Ok(Term::Sonc(Box::new(c), Box::new(self.classify_term(rest)?))));
-            self.pos = save;
+            (self.pos, self.peak) = (save, peak);
             if let Ok(t) = reading {
                 for mode in [print::Commands::Fellowship, print::Commands::Traced] {
                     let mut printed = String::new();

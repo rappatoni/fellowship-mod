@@ -1,8 +1,11 @@
 """The kernel's Python module ``aida_kernel`` (kernel/PLAN.md M5, gate G4; plan item 23): deep
 texts and terms do not end the interpreter, and the reviewer's certificates get the same
-answer through the module as through ``aida-kernel check``.  Skipped where the module is not
-built (``make kernel``).  AI-written (Claude Opus 5.5)."""
+answer through the module as through ``aida-kernel check``; and the G4 conditions 2 to 5
+(the direct route's sites, sorts with brackets, the reader of the wrapper's grammar against
+Lark, left chains and the depth limit).  Skipped where the module is not built
+(``make kernel``).  AI-written (Claude Opus 5.5)."""
 
+import json
 import shutil
 import subprocess
 import sys
@@ -76,3 +79,145 @@ def test_the_reviewers_certificates_through_the_module_as_through_the_tool(cert)
     assert tool.returncode == 0, tool.stdout + tool.stderr
     reported = tool.stdout.strip().split(": ", 1)[1]
     assert aida_kernel.check_certificate(cert.read_text()) == reported
+
+
+# -- G4 conditions (kernel/reviews/G4-review.md section 5) ----------------------------------
+
+G4_TEXTS = [json.loads(line) for line in
+            (ROOT / "tests" / "kernel_reader" / "g4-parser-differences.jsonl").read_text().splitlines()]
+
+
+def _read(reader, text, start):
+    try:
+        return kernel_tree.shape(reader(text, start))
+    except Exception:
+        return "refused"
+
+
+@pytest.mark.parametrize("row", G4_TEXTS, ids=[f"{i}-{r['start']}" for i, r in enumerate(G4_TEXTS)])
+def test_the_reviewers_texts_are_read_as_lark_reads_them(row):
+    # condition 4: a first-order application beginning with a bracket, a destructor to the
+    # left of `*` in a proof, chains of λs and destructors (review 2.3)
+    from core.ac.syntax import _parse_lark
+    assert _read(kernel_tree.parse, row["text"], row["start"]) == _read(_parse_lark, row["text"], row["start"])
+
+
+@pytest.mark.parametrize("text, start", [
+    ("A" + " - A" * 200_000, "prop"),
+    ("P" + " a" * 200_000, "prop"),
+    ("f" + " a" * 200_000, "foterm"),
+    # about 90,000 levels of brackets (three each), then a chain that passes the limit inside
+    ("(" * 30_000 + "A" + " - A" * 60_000 + ")" * 30_000, "prop"),
+], ids=["subtractions", "arguments", "applications", "brackets-and-subtractions"])
+def test_a_left_chain_deeper_than_the_limit_is_refused(text, start):
+    # condition 5: chains built in a loop count towards the depth (review 2.4)
+    with pytest.raises(ValueError, match="nested less deeply"):
+        aida_kernel.parse_wrapper_tree(text, start)
+
+
+def test_a_left_chain_within_the_limit_is_read():
+    tree = aida_kernel.parse_wrapper_tree("A" + " - A" * 50_000, "prop")
+    depth = 0
+    while tree[0] == "PBin":
+        tree, depth = tree[1], depth + 1
+    assert depth == 50_000
+
+
+def test_a_statement_with_a_left_chain_deeper_than_the_limit_is_refused():
+    statement = "A" + " - A" * 200_000
+    certificate = ("aida-certificate 1\nid deep-subtractions\nlogic lk full\ndeclare A : bool.\n"
+                   f"statement theorem t : ({statement}).\nside proof\nterm-origin caller\nterm ?1\n")
+    with pytest.raises(ValueError, match="nested less deeply"):
+        aida_kernel.check_direct(certificate)
+
+
+def _fresh(*lines):
+    import warnings
+    from wrap.cli import setup_prover
+    from wrap.interpreter import Interpreter
+    prover = setup_prover()
+    interpreter = Interpreter(prover)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        for line in lines:
+            for outcome in interpreter.run(line):
+                assert outcome.status in ("ok", "comment"), (line, outcome.message)
+    return prover
+
+
+def _site_nodes(term):
+    from core.ac.ast import Deleg, Geled, Goal, Laog, ProofTerm
+    found, stack = [], [term]
+    while stack:
+        n = stack.pop()
+        if isinstance(n, (Goal, Laog, Deleg, Geled)):
+            found.append(n)
+        stack.extend(c for c in (getattr(n, "term", None), getattr(n, "context", None)) if isinstance(c, ProofTerm))
+    return found
+
+
+class TestTheDirectRouteComparesSites:
+    """Condition 2 (review 2.1; plan items 28, 31 a): the sites the kernel reports against the
+    term's own, by kind, side and proposition; a site without a proposition is refused."""
+
+    @pytest.fixture(scope="class")
+    def case(self):
+        from core.dc.unfold import unfold
+        prover = _fresh("lk.", "declare P0, P1 : bool.", "declare r : (P0 -> P1).",
+                        "argument a0 : (P0).", "by default.", "dixi.",
+                        "argument a1 : (P1).", "cut (P0 -> P1) th.", "axiom r.", "elim.", "next.", "axiom.", "dixi.")
+        doc = prover.graph
+        statement = next(s for s in doc.statements() if doc.nodes[s[0]] == "P1" and s[1] == "term")
+        yield prover, unfold(doc, statement)
+        prover.close()
+
+    def check(self, prover, term, route):
+        from core.dc.typecheck import _typecheck_direct, _typecheck_replay
+        (_typecheck_direct if route == "direct" else _typecheck_replay)(prover, term, "t", "P1", False)
+
+    def test_the_unchanged_term_is_accepted_on_both_routes(self, case):
+        prover, term = case
+        assert _site_nodes(term), "the fixture has no site"
+        self.check(prover, term, "replay")
+        self.check(prover, term, "direct")
+
+    @pytest.mark.parametrize("change", ["another proposition", "no proposition"])
+    def test_a_site_with_a_wrong_or_no_proposition_is_refused_on_both_routes(self, case, change):
+        from copy import deepcopy
+        from core.dc.typecheck import TypeCheckFailed
+        prover, term = case
+        changed = deepcopy(term)
+        site = _site_nodes(changed)[0]
+        site.prop = None if change == "no proposition" else ("P1" if str(site.prop).strip("() ") == "P0" else "P0")
+        with pytest.raises(TypeCheckFailed):
+            self.check(prover, changed, "replay")
+        with pytest.raises(TypeCheckFailed, match="sites differ"):
+            self.check(prover, changed, "direct")
+
+
+def test_a_sort_taking_a_function_is_written_with_brackets():
+    # condition 3 and plan item 31 b (review 2.2): Fellowship's language groups sorts with
+    # brackets only; the direct route's certificate and a registered debate's session read it
+    from core.ac.prop_render import sort_to_command
+    from core.dc.typecheck import _typecheck_direct, _typecheck_replay
+    from core.dc.unfold import unfold
+    from wrap.debate_session import declaration_command
+    assert sort_to_command("(termf->form)->form") == "[termf -> form] -> form"
+    assert sort_to_command("((A->B)->C)->D") == "[[A -> B] -> C] -> D"
+    assert sort_to_command("N -> N -> bool") == "N -> N -> bool"
+    prover = _fresh("lk.", "declare form, termf : type.", "declare forallf : [termf -> form] -> form.",
+                    "declare holds : form -> bool.", "declare phi : termf -> form.",
+                    "argument a : (holds (forallf phi)).", "by default.", "dixi.",
+                    'register debate r : holds (forallf phi).',
+                    'term "μx:holds (forallf phi).<?1:holds (forallf phi)||x>".', "cedat tempus.")
+    try:
+        assert declaration_command("forallf", prover.declarations["forallf"]) == \
+            "declare forallf : [termf -> form] -> form."
+        assert "r" in prover.debates
+        doc = prover.graph
+        statement = next(s for s in doc.statements() if s[1] == "term")
+        term = unfold(doc, statement)
+        _typecheck_replay(prover, term, "t", doc.nodes[statement[0]], False)
+        _typecheck_direct(prover, term, "t", doc.nodes[statement[0]], False)
+    finally:
+        prover.close()

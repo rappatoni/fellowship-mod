@@ -245,6 +245,8 @@ struct P {
     pos: usize,
     len: usize,
     depth: usize,
+    /// the deepest level `nested` reached (for the left chains built in loops)
+    peak: usize,
 }
 
 impl P {
@@ -286,9 +288,30 @@ impl P {
             return self.fail("text nested less deeply");
         }
         self.depth += 1;
+        self.peak = self.peak.max(self.depth);
         let r = f(self);
         self.depth -= 1;
         r
+    }
+
+    /// A left-nested chain built in a loop (`A - B - C`, `P a b c`, `f a b`) is one level deeper
+    /// per element, which the recursion of `nested` does not count (G4 review 2.4).  Start one:
+    /// returns the enclosing peak, to be handed to `chain_end`.
+    fn chain_start(&mut self) -> usize {
+        std::mem::replace(&mut self.peak, self.depth)
+    }
+
+    /// The chain has `n` links: refused when they and its deepest element pass the limit, so
+    /// that no tree is deeper than `MAX_DEPTH`.
+    fn chain_step(&self, n: usize) -> R<()> {
+        if self.peak.saturating_add(n) > MAX_DEPTH {
+            return self.fail("text nested less deeply");
+        }
+        Ok(())
+    }
+
+    fn chain_end(&mut self, outer: usize, n: usize) {
+        self.peak = outer.max(self.peak.saturating_add(n));
     }
 
     fn name(&mut self) -> R<String> {
@@ -366,13 +389,17 @@ impl P {
 
     /// A first-order term and its number of atoms.
     fn foterm_counted(&mut self) -> R<(WTerm, usize)> {
+        let outer = self.chain_start();
         let mut t = self.fatom()?;
         let mut n = 1;
         while self.starts_fatom() {
+            self.chain_step(n)?;
             let a = self.fatom()?;
             t = WTerm::App(Box::new(t), Box::new(a));
             n += 1;
         }
+        self.chain_step(n - 1)?;
+        self.chain_end(outer, n - 1);
         Ok((t, n))
     }
 
@@ -383,11 +410,17 @@ impl P {
             if matches!(p.peek(), Some(T::Forall | T::Exists)) {
                 return p.quant();
             }
+            let outer = p.chain_start();
             let mut left = p.imp()?;
+            let mut n = 0;
             while p.eat(&T::Minus) {
+                n += 1;
+                p.chain_step(n)?;
                 let right = p.imp()?;
                 left = WProp::Bin(WOp::Minus, Box::new(left), Box::new(right));
             }
+            p.chain_step(n)?;
+            p.chain_end(outer, n);
             Ok(left)
         })
     }
@@ -427,11 +460,17 @@ impl P {
             if p.eat(&T::Minus) {
                 return Ok(WProp::CoNeg(Box::new(p.neg()?)));
             }
+            let outer = p.chain_start();
             let mut pred = p.patom()?;
+            let mut n = 0;
             while p.starts_fatom() {
+                n += 1;
+                p.chain_step(n)?;
                 let a = p.fatom()?;
                 pred = WProp::App(Box::new(pred), a);
             }
+            p.chain_step(n)?;
+            p.chain_end(outer, n);
             Ok(pred)
         })
     }
@@ -597,21 +636,30 @@ impl P {
             }
             Some(T::LParen) => {
                 // `(f x) y * e`: a first-order term of two atoms or more before `*` (`fo_app`)
-                let save = self.pos;
+                let (save, peak) = (self.pos, self.peak);
                 if let Ok((t, n)) = self.foterm_counted() {
                     if n >= 2 && self.peek() == Some(&T::Star) {
                         return Ok(U::Fo(t));
                     }
                 }
-                self.pos = save;
+                (self.pos, self.peak) = (save, peak);
                 self.parenthesised()
+            }
+            Some(T::LBrack) => {
+                // `[x] y * e`: only a first-order term of two atoms or more begins with `[`
+                // (`fo_app`; G4 review 2.3)
+                let (t, n) = self.foterm_counted()?;
+                if n >= 2 {
+                    return Ok(U::Fo(t));
+                }
+                self.fail("a proof term")
             }
             _ => self.fail("a proof term"),
         }
     }
 
     fn parenthesised(&mut self) -> R<U> {
-        let save = self.pos;
+        let (save, peak) = (self.pos, self.peak);
         self.expect(&T::LParen, "(")?;
         // (x:S).e, a destructor: its body extends as far as it can
         if matches!(self.peek(), Some(T::Name(_))) && self.peek_at(1) == Some(&T::Colon) {
@@ -622,7 +670,7 @@ impl P {
                     return Ok(U::Destruct(x, s, Box::new(self.chain()?)));
                 }
             }
-            self.pos = save + 1;
+            (self.pos, self.peak) = (save + 1, peak);
         }
         // (u,t), a pair
         if self.starts_fatom() {
@@ -633,7 +681,7 @@ impl P {
                     return Ok(U::Pair(u, Box::new(t)));
                 }
             }
-            self.pos = save + 1;
+            (self.pos, self.peak) = (save + 1, peak);
         }
         let inner = self.chain()?;
         self.expect(&T::RParen, ")")?;
@@ -650,10 +698,13 @@ impl P {
         Ok(match u {
             U::Chain(l, r) => WProof::Sonc(Box::new(self.ctx(*l)?), Box::new(self.term(*r)?)),
             U::Lam(x, a, b) => {
-                if let Some(n) = destruct_tail(&b) {
-                    return self.destruct_split(U::Lam(x, a, b), n);
+                if reaches_chain(&b) {
+                    return self.split_reading(U::Lam(x, a, b));
                 }
                 WProof::Lamda(x, a, Box::new(self.term(*b)?))
+            }
+            U::Destruct(x, s, b) if reaches_chain(&b) || matches!(*b, U::Chain(..)) => {
+                return self.split_reading(U::Destruct(x, s, b));
             }
             U::Mu(x, a, t, e) => WProof::Mu(x, a, Box::new(self.term(*t)?), Box::new(self.ctx(*e)?)),
             U::Goal(n, a) => WProof::Goal(n, a),
@@ -693,14 +744,23 @@ impl P {
         })
     }
 
-    /// A λ in a proof slot whose body ends in a destructor with a `*`-chain: the destructor's
-    /// body, read as far as it could, took parts that belong to the proof on the right
-    /// (`sonc(admal(y, A, destruct(x, S, e)), t)`).  Of the splits that read, the one with the
-    /// longest destructor body.
-    fn destruct_split(&mut self, u: U, n: usize) -> R<WProof> {
-        for k in (1..n).rev() {
-            let Some((left, rest)) = split_tail(u.clone(), k) else { break };
-            let save = self.pos;
+    /// A λ or a destructor in a proof slot whose destructor body is a `*`-chain, as first read
+    /// (every destructor's body as long as it can be): in a proof slot it is the left operand of
+    /// a `*` (`sonc(admal(y, A, destruct(x, S, e)), t)`), so some of the chain belongs to the
+    /// proof on the right.  The chain is laid out flat, with the binders opened before each
+    /// part (`flatten`), and split after the last part that still lets both sides read: the
+    /// left operand as long as it can be, the proof on the right read again the same way.
+    /// This is the reading Lark's resolution chooses (G4 review 2.3).
+    fn split_reading(&mut self, u: U) -> R<WProof> {
+        let parts = flatten(u);
+        let save = self.pos;
+        for j in (0..parts.len().saturating_sub(1)).rev() {
+            let (Some(left), Some(rest)) = (parts.get(..=j), parts.get(j + 1..)) else {
+                break;
+            };
+            let (Some(left), Some(rest)) = (rebuild(left.to_vec()), rebuild(rest.to_vec())) else {
+                break;
+            };
             let reading = self.ctx(left).and_then(|c| Ok(WProof::Sonc(Box::new(c), Box::new(self.term(rest)?))));
             self.pos = save;
             if reading.is_ok() {
@@ -711,73 +771,83 @@ impl P {
     }
 }
 
-/// The number of `*`-separated parts of the destructor at the end of a λ's body (through
-/// λs and destructors), when more than one.
-fn destruct_tail(u: &U) -> Option<usize> {
+/// A binder whose body, as first read, runs to the end of a `*`-chain: `\x:A.` or `(x:S).`.
+#[derive(Clone)]
+enum Opener {
+    Lam(String, WProp),
+    Destruct(String, WSort),
+}
+
+/// Whether a λ's or destructor's body leads, through λs and destructors, to a destructor whose
+/// body is a `*`-chain.
+fn reaches_chain(u: &U) -> bool {
     let mut cur = u;
     loop {
         match cur {
             U::Lam(_, _, b) => cur = b,
-            U::Destruct(_, _, b) => match &**b {
-                U::Chain(..) => {
-                    let mut n = 1;
-                    let mut c: &U = b;
-                    while let U::Chain(_, r) = c {
-                        n += 1;
-                        c = r;
-                    }
-                    return Some(n);
+            U::Destruct(_, _, b) => {
+                if matches!(**b, U::Chain(..)) {
+                    return true;
                 }
-                other => cur = other,
-            },
-            _ => return None,
+                cur = b;
+            }
+            _ => return false,
         }
     }
 }
 
-/// `\y:A.(x:S).l1*...*ln` split after `lk`: the co-abstraction with the destructor body
-/// `l1*...*lk`, and `l(k+1)*...*ln`.
-fn split_tail(u: U, k: usize) -> Option<(U, U)> {
-    match u {
-        U::Lam(x, a, b) => {
-            let (inner, rest) = split_tail(*b, k)?;
-            Some((U::Lam(x, a, Box::new(inner)), rest))
-        }
-        U::Destruct(x, s, body) if !matches!(*body, U::Chain(..)) => {
-            let (inner, rest) = split_tail(*body, k)?;
-            Some((U::Destruct(x, s, Box::new(inner)), rest))
-        }
-        U::Destruct(x, s, body) => {
-            let mut parts = Vec::new();
-            let mut cur = *body;
-            loop {
-                match cur {
-                    U::Chain(l, r) => {
-                        parts.push(*l);
-                        cur = *r;
-                    }
-                    last => {
-                        parts.push(last);
-                        break;
-                    }
-                }
+/// The `*`-separated parts of a λ or destructor whose destructor body is a chain, each with the
+/// binders opened just before it: `\y:A.(x:S).a*\z:B.(w:T).b*c` gives
+/// `[([λy, (x)], a), ([λz, (w)], b), ([], c)]`.  A λ or destructor that leads to no chain is a
+/// part, not an opener.
+fn flatten(u: U) -> Vec<(Vec<Opener>, U)> {
+    let mut parts = Vec::new();
+    let mut ops = Vec::new();
+    let mut cur = u;
+    loop {
+        cur = match cur {
+            U::Lam(x, a, b) if reaches_chain(&b) => {
+                ops.push(Opener::Lam(x, a));
+                *b
             }
-            if k == 0 || k >= parts.len() {
-                return None;
+            U::Destruct(x, s, b) if reaches_chain(&b) || matches!(*b, U::Chain(..)) => {
+                ops.push(Opener::Destruct(x, s));
+                *b
             }
-            let tail = parts.split_off(k);
-            let rebuild = |v: Vec<U>| v.into_iter().rev().reduce(|acc, l| U::Chain(Box::new(l), Box::new(acc)));
-            Some((U::Destruct(x, s, Box::new(rebuild(parts)?)), rebuild(tail)?))
+            U::Chain(l, r) => {
+                parts.push((std::mem::take(&mut ops), *l));
+                *r
+            }
+            last => {
+                parts.push((ops, last));
+                return parts;
+            }
         }
-        _ => None,
     }
+}
+
+/// The parts laid out by `flatten`, nested again as first read: each binder's body runs to the
+/// end of the parts given.
+fn rebuild(parts: Vec<(Vec<Opener>, U)>) -> Option<U> {
+    let mut acc: Option<U> = None;
+    for (ops, part) in parts.into_iter().rev() {
+        let body = match acc.take() {
+            None => part,
+            Some(rest) => U::Chain(Box::new(part), Box::new(rest)),
+        };
+        acc = Some(ops.into_iter().rev().fold(body, |b, op| match op {
+            Opener::Lam(x, a) => U::Lam(x, a, Box::new(b)),
+            Opener::Destruct(x, s) => U::Destruct(x, s, Box::new(b)),
+        }));
+    }
+    acc
 }
 
 /// Read `text` at a start symbol of the wrapper's grammar: `prop`, `sort`, `foterm`, `term`
 /// or `context`.
 pub fn parse_wrapper(text: &str, start: &str) -> Result<Wrapper, String> {
     let toks = lex(text)?;
-    let mut p = P { toks, pos: 0, len: text.len(), depth: 0 };
+    let mut p = P { toks, pos: 0, len: text.len(), depth: 0, peak: 0 };
     let out = match start {
         "prop" => Wrapper::Prop(p.prop()?),
         "sort" => Wrapper::Sort(p.sort()?),
