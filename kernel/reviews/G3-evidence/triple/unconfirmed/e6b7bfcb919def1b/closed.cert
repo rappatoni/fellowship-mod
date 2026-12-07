@@ -1,0 +1,11 @@
+aida-certificate 1
+id e6b7bfcb919def1b-closed
+logic lj full
+declare A, B, C, D : bool.
+declare a : (A).
+declare na : (A -> false).
+statement theorem r_closed : ((true-A)->false).
+side proof
+term-origin caller
+term \z_refuted:true-A.;:k_refuted:false.<z_refuted:true-A:\x:A.;:'H1:true.<a:A:x>>
+verdict accepted strict

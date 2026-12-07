@@ -1,0 +1,17 @@
+aida-certificate 1
+id ea2055f06bdb8781-closed
+# closed in full logic: _F_ closes a site on the left or a denial (a weaker check)
+logic lj full
+declare B:bool.
+declare site_1_1_1 : (B-B).
+declare site_1_1_2_1_2_1_1_1 : ((B-B)->B->false).
+declare site_1_1_2_1_2_1_1_2 : ((B-B)->B).
+declare site_1_1_2_1_2_2_1_2_2_2 : ((B-B)->(B-B)->(B-B)->(B-B)->false).
+declare site_1_1_2_1_2_2_2 : ((B-B)->(B-B)->(B-B)->false).
+declare site_1_1_2_2 : ((B-B)->(B-B)->false).
+declare site_1_2 : ((B-B)->false).
+statement theorem typecheck_attacked_1_closed : (B-B).
+side proof
+term-origin caller
+term ;:alt2:B-B.<;:alt1:B-B.<;:k_site_1_1_1:B-B.<site_1_1_1:B-B:k_site_1_1_1>:B-B:;:'b1:B-B.<;:_:B-B.<b1:B-B:;:'_:B-B.<;:attacked:B-B.<;:'x_site_1_1_2_1_2_1_1_1:B.<site_1_1_2_1_2_1_1_1:(B-B)->B->false:b1*x_site_1_1_2_1_2_1_1_1*_F_>*;:k_site_1_1_2_1_2_1_1_2:B.<site_1_1_2_1_2_1_1_2:(B-B)->B:b1*k_site_1_1_2_1_2_1_1_2>:B-B:attacked>:B-B:;:'b2:B-B.<;:_:B-B.<b2:B-B:;:'alt3:B-B.<;:b3:B-B.<;:_:B-B.<alt3:B-B:;:'tset:B-B.<tset:B-B:\x:B.x>>:B-B:;:'_:B-B.<alt3:B-B:b3>>:B-B:;:'_:B-B.<b2:B-B:;:'x_site_1_1_2_1_2_2_1_2_2_2:B-B.<site_1_1_2_1_2_2_1_2_2_2:(B-B)->(B-B)->(B-B)->(B-B)->false:b1*b2*alt3*x_site_1_1_2_1_2_2_1_2_2_2*_F_>>>>:B-B:;:'x_site_1_1_2_1_2_2_2:B-B.<site_1_1_2_1_2_2_2:(B-B)->(B-B)->(B-B)->false:b1*b2*x_site_1_1_2_1_2_2_2*_F_>>>>:B-B:;:'x_site_1_1_2_2:B-B.<site_1_1_2_2:(B-B)->(B-B)->false:b1*x_site_1_1_2_2*_F_>>>:B-B:;:'x_site_1_2:B-B.<site_1_2:(B-B)->false:x_site_1_2*_F_>>
+verdict accepted strict

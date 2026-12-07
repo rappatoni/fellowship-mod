@@ -1,0 +1,17 @@
+minimal.
+declare A, B, C, P, Q : bool.
+theorem typecheck_dual_closed : ((P-(P-(Q-P)))->false).
+elim z_refuted.
+cut (P-(P-(Q-P))) k_refuted.
+axiom z_refuted.
+elim f.
+cut (P-(Q-P)) a.
+elim.
+elim x.
+cut (P) b.
+axiom a.
+moxia x.
+axiom a.
+moxia f.
+qed.
+checkout proof term coq.

@@ -1,0 +1,18 @@
+lk.
+minimal.
+declare Ind : type.
+declare pedro : Ind.
+declare farmer : Ind -> bool.
+declare donkey : Ind -> bool.
+declare refq_u : Ind.
+declare site_1_1_1 : (farmer[refq_u]->(exists y:Ind,donkey[y])).
+theorem rally_closed : (exists x:Ind,farmer[x]->(exists y:Ind,donkey[y])).
+elim [refq_u].
+elim h.
+cut (farmer[refq_u]->(exists y:Ind,donkey[y])) k_site_1_1_1.
+axiom site_1_1_1.
+elim.
+axiom h.
+moxia k_site_1_1_1.
+qed.
+checkout proof term coq.

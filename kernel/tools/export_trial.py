@@ -2,6 +2,7 @@
 """The export trial of gate G0 (kernel/PLAN.md, M0 and section 7).
 
     kernel/tools/export_trial.py CORPUS_DIR OUT_DIR [--count 200] [--seed 1]
+    kernel/tools/export_trial.py CORPUS_DIR OUT_DIR --ids EARLIER/results.jsonl   # M4
 
 Takes accepted attempts of the corpus (build_corpus.py's output), stratified
 by side, sites, linearity and fragment, and runs the Rocq check of PLAN
@@ -386,6 +387,8 @@ def main() -> int:
     ap.add_argument("--count", type=int, default=200)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--rocq", default=shutil.which("rocq") or "rocq")
+    ap.add_argument("--ids", type=Path, metavar="RESULTS_JSONL",
+                    help="run exactly the certificates of an earlier trial (M4: G0's sample again)")
     ap.add_argument("--reclassify", type=Path, metavar="WORK_DIR",
                     help="classify the Rocq errors of the run in OUT again from its work files")
     reference.add_argument(ap)
@@ -401,7 +404,18 @@ def main() -> int:
         reclassify(args.out, args.reclassify, args.rocq)
         return 0
     index = [json.loads(l) for l in (args.corpus / "index.jsonl").read_text().splitlines() if l]
-    chosen = select(index, args.count, args.seed, args.corpus)
+    if args.ids:
+        wanted = [json.loads(l)["id"] for l in args.ids.read_text().splitlines() if l]
+        by_id = {e["id"]: e for e in index}
+        missing = [i for i in wanted if i not in by_id]
+        if missing:
+            print(f"not in the corpus: {', '.join(missing)}", file=sys.stderr)
+            return 1
+        chosen = [by_id[i] for i in wanted]
+        for e in chosen:
+            e["non_linear"] = linearity(args.corpus, e["id"])
+    else:
+        chosen = select(index, args.count, args.seed, args.corpus)
     args.out.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="export-trial-"))
     results = []

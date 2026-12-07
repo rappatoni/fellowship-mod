@@ -1,0 +1,11 @@
+aida-certificate 1
+id 279841467beb8cc0-closed
+logic lj minimal
+declare S : type.
+declare c : S.
+declare P, Q : S -> bool.
+statement theorem typecheck_dual_closed : ((P[c]-(exists x:S,P[x]))->false).
+side proof
+term-origin caller
+term \z_refuted:P c-(exists x:S,P x).;:k_refuted:false.<z_refuted:P c-(exists x:S,P x):\h:exists x:S,P x.;:'a:P c.<(c,a):exists x:S,P x:h>>
+verdict accepted strict

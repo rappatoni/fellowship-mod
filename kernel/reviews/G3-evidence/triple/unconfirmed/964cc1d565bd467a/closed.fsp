@@ -1,0 +1,29 @@
+lk.
+declare iota : type.
+declare farmer, donkey : iota -> bool.
+declare has, bites : iota -> iota -> bool.
+declare refb_a : iota.
+declare refb_b : iota.
+declare site_1_1_1_1_1 : (has[refb_a][refb_b]).
+declare site_1_1_1_2_1_1 : (donkey[refb_b]).
+declare site_1_1_1_2_2 : (farmer[refb_a]).
+theorem a_farmer_has_a_donkey_closed : (exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false).
+elim [refb_a].
+elim [refb_b].
+elim.
+elim.
+cut (has[refb_a][refb_b]) k_site_1_1_1_1_1.
+axiom site_1_1_1_1_1.
+moxia k_site_1_1_1_1_1.
+elim.
+elim.
+elim.
+cut (donkey[refb_b]) k_site_1_1_1_2_1_1.
+axiom site_1_1_1_2_1_1.
+moxia k_site_1_1_1_2_1_1.
+elim.
+cut (farmer[refb_a]) k_site_1_1_1_2_2.
+axiom site_1_1_1_2_2.
+moxia k_site_1_1_1_2_2.
+qed.
+checkout proof term coq.

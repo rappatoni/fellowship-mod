@@ -1,0 +1,19 @@
+minimal.
+declare S : type.
+declare c : S.
+declare P, Q : S -> bool.
+theorem typecheck_dual_closed : (((forall x:S,P[x])-(forall x:S,Q[x]->P[x]))->false).
+elim z_refuted.
+cut ((forall x:S,P[x])-(forall x:S,Q[x]->P[x])) k_refuted.
+axiom z_refuted.
+elim h.
+cut (forall x:S,Q[x]->P[x]) a.
+elim x.
+elim q.
+cut (forall x:S,P[x]) p.
+axiom a.
+elim [x].
+moxia p.
+moxia h.
+qed.
+checkout proof term coq.

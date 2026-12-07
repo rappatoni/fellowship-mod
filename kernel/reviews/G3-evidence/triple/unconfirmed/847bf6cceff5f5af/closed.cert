@@ -1,0 +1,10 @@
+aida-certificate 1
+id 847bf6cceff5f5af-closed
+logic lj full
+declare A,B:bool.
+declare site_1_1_1 : (A->A->B).
+statement theorem contra_closed : ((A-B)->false).
+side proof
+term-origin caller
+term \z_refuted:A-B.;:k_refuted:false.<z_refuted:A-B:\h:B.;:'rule:A.<;:k_site_1_1_1:A->B.<site_1_1_1:A->A->B:rule*k_site_1_1_1>:A->B:rule*h>>
+verdict accepted strict

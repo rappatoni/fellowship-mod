@@ -1,0 +1,11 @@
+declare P : bool.
+theorem lnc_closed : ((P-P)->false).
+elim H2.
+cut (P-P) H3.
+axiom H2.
+elim h.
+cut (P) k.
+axiom k.
+moxia h.
+qed.
+checkout proof term coq.

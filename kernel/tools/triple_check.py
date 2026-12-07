@@ -178,13 +178,25 @@ def check_one(binary: str, fsp: str, cert: Path, work: Path, vampire_time: int) 
     _, out = run(["vampire", "--mode", "casc", "-t", str(vampire_time), str(d / "axioms.p")],
                  timeout=vampire_time + 30)
     if szs(out) == "Unsatisfiable":
-        result["vampire"] = "no information (axioms contradict)"
+        result["vampire"] = contradiction_source(d, vampire_time)
         return result
     _, out = run(["vampire", "--mode", "casc", "-t", str(vampire_time), str(d / "closed.p")],
                  timeout=vampire_time + 30)
     status = szs(out)
     result["vampire"] = {"Theorem": "confirmed", "CounterSatisfiable": "counter-model"}.get(status, f"inconclusive ({status})")
     return result
+
+
+def contradiction_source(d: Path, vampire_time: int) -> str:
+    """Which axioms contradict: the certificate's own (declared axioms and denials), or
+    only together with the axioms the closing made of its open sites."""
+    own = [ln for ln in (d / "axioms.p").read_text().splitlines() if not ln.startswith("tff(ax_site_")]
+    (d / "own-axioms.p").write_text("\n".join(own) + "\n")
+    _, out = run(["vampire", "--mode", "casc", "-t", str(vampire_time), str(d / "own-axioms.p")],
+                 timeout=vampire_time + 30)
+    if szs(out) == "Unsatisfiable":
+        return "no information: the certificate's axioms and denials contradict"
+    return "no information: they contradict with the site axioms"
 
 
 def report(results: list, out: Path, fsp_line: str, kernel_hash: str):
@@ -200,6 +212,10 @@ def report(results: list, out: Path, fsp_line: str, kernel_hash: str):
     for key, title in keys:
         c = collections.Counter(r.get(key, "—") for r in results)
         lines += [f"* {title}", "", table(sorted(c.items(), key=lambda x: -x[1]), ["outcome", "certificates"]), ""]
+    cross = collections.Counter((r.get("rocq", "—"), r.get("vampire", "—")) for r in results
+                                if r.get("rocq") != "confirmed")
+    lines += ["* Vampire where Rocq did not confirm", "",
+              table([[a, b, n] for (a, b), n in sorted(cross.items())], ["Rocq", "Vampire", "certificates"]), ""]
     by = collections.Counter((r["logic"], r["side"], "sites" if r["sites"] else "closed",
                               "first-order" if r.get("first_order") else "propositional",
                               r.get("rocq", "—"), r.get("vampire", "—")) for r in results)
@@ -229,6 +245,8 @@ def main(argv=None) -> int:
     ap.add_argument("--jobs", type=int, default=2)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--vampire-time", type=int, default=10)
+    ap.add_argument("--reclassify", action="store_true",
+                    help="split the contradicting axioms of an earlier run in OUT by source, from OUT/work")
     reference.add_argument(ap)
     args = ap.parse_args(argv)
     path, digest, is_ref = reference.resolve(args.fsp)
@@ -236,6 +254,17 @@ def main(argv=None) -> int:
     print(fsp_line, flush=True)
     import hashlib
     kernel_hash = hashlib.sha256(Path(args.binary).read_bytes()).hexdigest()
+    if args.reclassify:
+        results = [json.loads(ln) for ln in (args.out / "results.jsonl").read_text().splitlines() if ln]
+        todo = [r for r in results if str(r.get("vampire", "")).startswith("no information")]
+        with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
+            for r, v in zip(todo, pool.map(lambda r: contradiction_source(args.out / "work" / r["id"],
+                                                                          args.vampire_time), todo)):
+                r["vampire"] = v
+        (args.out / "results.jsonl").write_text("".join(json.dumps(r) + "\n" for r in results))
+        report(results, args.out, fsp_line, kernel_hash)
+        print(dict(collections.Counter(r.get("vampire", "—") for r in results)))
+        return 0
     certs = [c for c in sorted((args.corpus / "certs").glob("*.cert")) if selected(c.read_text())]
     if args.limit:
         certs = certs[: args.limit]

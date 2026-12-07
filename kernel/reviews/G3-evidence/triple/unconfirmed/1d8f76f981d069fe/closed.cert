@@ -1,0 +1,22 @@
+aida-certificate 1
+id 1d8f76f981d069fe-closed
+logic lj full
+declare iota : type.
+declare farmer, donkey : iota -> bool.
+declare has, beat, kick, bite : iota -> iota -> bool.
+declare a_farmer_has_a_donkey: (exists x:iota, exists y:iota, farmer[x]-donkey[y] -> false-has[x][y] -> false).
+declare refq_u : iota.
+declare refq_v : iota.
+declare den_no_farmer_bites_a_donkey : ((exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-bite[x][y]->false)->false).
+declare site_1_1 : (exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false).
+declare site_1_2_1_2_1_1_1_1_1_1 : ((exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false)->bite[refq_u][refq_v]).
+declare site_1_2_1_2_1_1_1_1_2_1_1 : ((exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false)->has[refq_u][refq_v]).
+declare site_1_2_1_2_1_1_1_1_2_2_1_1 : ((exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false)->donkey[refq_v]).
+declare site_1_2_1_2_1_1_1_1_2_2_2 : ((exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false)->farmer[refq_u]).
+declare site_1_2_1_2_2 : ((exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false)->(exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false)->false).
+declare site_1_2_2 : ((exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false)->(exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false)->false).
+statement theorem typecheck_issue_exists_x_iota_exists_y_iota_farmer_x_donkey_y_has_x_y_bite_x_y_closed : (exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false).
+side proof
+term-origin caller
+term ;:alt1:exists x:iota,exists y:iota,farmer x-donkey y->false-has x y->false-bite x y->false.<;:k_site_1_1:exists x:iota,exists y:iota,farmer x-donkey y->false-has x y->false-bite x y->false.<site_1_1:exists x:iota,exists y:iota,farmer x-donkey y->false-has x y->false-bite x y->false:k_site_1_1>:exists x:iota,exists y:iota,farmer x-donkey y->false-has x y->false-bite x y->false:;:'b1:exists x:iota,exists y:iota,farmer x-donkey y->false-has x y->false-bite x y->false.<;:_:exists x:iota,exists y:iota,farmer x-donkey y->false-has x y->false-bite x y->false.<b1:exists x:iota,exists y:iota,farmer x-donkey y->false-has x y->false-bite x y->false:;:'_:exists x:iota,exists y:iota,farmer x-donkey y->false-has x y->false-bite x y->false.<;:interpretation1:exists x:iota,exists y:iota,farmer x-donkey y->false-has x y->false-bite x y->false.<(refq_u,(refq_v,(;:k_site_1_2_1_2_1_1_1_1_1_1:bite refq_u refq_v.<site_1_2_1_2_1_1_1_1_1_1:(exists x:iota,exists y:iota,farmer x-donkey y->false-has x y->false-bite x y->false)->bite refq_u refq_v:b1*k_site_1_2_1_2_1_1_1_1_1_1>*_F_)*(;:k_site_1_2_1_2_1_1_1_1_2_1_1:has refq_u refq_v.<site_1_2_1_2_1_1_1_1_2_1_1:(exists x:iota,exists y:iota,farmer x-donkey y->false-has x y->false-bite x y->false)->has refq_u refq_v:b1*k_site_1_2_1_2_1_1_1_1_2_1_1>*_F_)*(;:k_site_1_2_1_2_1_1_1_1_2_2_1_1:donkey refq_v.<site_1_2_1_2_1_1_1_1_2_2_1_1:(exists x:iota,exists y:iota,farmer x-donkey y->false-has x y->false-bite x y->false)->donkey refq_v:b1*k_site_1_2_1_2_1_1_1_1_2_2_1_1>*_F_)*;:k_site_1_2_1_2_1_1_1_1_2_2_2:farmer refq_u.<site_1_2_1_2_1_1_1_1_2_2_2:(exists x:iota,exists y:iota,farmer x-donkey y->false-has x y->false-bite x y->false)->farmer refq_u:b1*k_site_1_2_1_2_1_1_1_1_2_2_2>)):exists x:iota,exists y:iota,farmer x-donkey y->false-has x y->false-bite x y->false:interpretation1>:exists x:iota,exists y:iota,farmer x-donkey y->false-has x y->false-bite x y->false:;:'x_site_1_2_1_2_2:exists x:iota,exists y:iota,farmer x-donkey y->false-has x y->false-bite x y->false.<site_1_2_1_2_2:(exists x:iota,exists y:iota,farmer x-donkey y->false-has x y->false-bite x y->false)->(exists x:iota,exists y:iota,farmer x-donkey y->false-has x y->false-bite x y->false)->false:b1*x_site_1_2_1_2_2*_F_>>>:exists x:iota,exists y:iota,farmer x-donkey y->false-has x y->false-bite x y->false:;:'x_site_1_2_2:exists x:iota,exists y:iota,farmer x-donkey y->false-has x y->false-bite x y->false.<site_1_2_2:(exists x:iota,exists y:iota,farmer x-donkey y->false-has x y->false-bite x y->false)->(exists x:iota,exists y:iota,farmer x-donkey y->false-has x y->false-bite x y->false)->false:b1*x_site_1_2_2*_F_>>>
+verdict accepted strict

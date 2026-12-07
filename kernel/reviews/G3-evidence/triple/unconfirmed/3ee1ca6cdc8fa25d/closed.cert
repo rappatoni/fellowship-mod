@@ -1,0 +1,9 @@
+aida-certificate 1
+id 3ee1ca6cdc8fa25d-closed
+logic lj minimal
+declare P : bool.
+statement theorem lnc_closed : ((P-P)->false).
+side proof
+term-origin caller
+term \H2:P-P.;:H3:false.<H2:P-P:\h:P.;:'k:P.<k:P:h>>
+verdict accepted strict

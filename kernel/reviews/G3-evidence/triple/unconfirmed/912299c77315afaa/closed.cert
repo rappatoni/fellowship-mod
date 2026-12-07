@@ -1,0 +1,9 @@
+aida-certificate 1
+id 912299c77315afaa-closed
+logic lj minimal
+declare A, B, C, P, Q : bool.
+statement theorem typecheck_dual_closed : ((A-A)->false).
+side proof
+term-origin caller
+term \z_refuted:A-A.;:k_refuted:false.<z_refuted:A-A:\x:A.;:'a:A.<a:A:x>>
+verdict accepted strict

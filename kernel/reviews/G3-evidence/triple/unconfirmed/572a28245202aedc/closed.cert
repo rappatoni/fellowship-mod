@@ -1,0 +1,19 @@
+aida-certificate 1
+id 572a28245202aedc-closed
+logic lk full
+declare A,B,C:bool.
+declare rule1 : (B -> A).
+declare rule3 : (A -> C).
+declare rule4: (A -> C -> false).
+declare den_elur1 : ((true-A-B)->false).
+declare den_rule2 : ((B-C)->false).
+declare site_1_1 : (A).
+declare site_1_2_2_1_1_1_1_1_2_1_1_2_2_1_1_2_2 : (A->B->B->B->B->C->C->C->false).
+declare site_1_2_2_1_1_1_1_1_2_2 : (A->B->B->B->false).
+declare site_1_2_2_1_2_2_1_1_2_1_1 : (A->A->B).
+declare site_1_2_2_1_2_2_1_1_2_1_2_1_2_1_1_2_2_1_1_2_2 : (A->A->B->B->B->B->C->C->C->false).
+statement theorem typecheck_olon_closed : (A).
+side proof
+term-origin caller
+term ;:alt1:A.<;:k_site_1_1:A.<site_1_1:A:k_site_1_1>:A:;:'b1:A.<;:_:A.<b1:A:alt1>:A:;:'_:A.<;:alt2:A.<;:tester:A.<;:elur:A.<;:'alt14:B.<;:b14:B.<;:_:B.<alt14:B:b14>:B:;:'_:B.<alt14:B:b14>>:B:;:'alt9:B.<;:b9:B.<;:_:B.<alt9:B:;:'second_2:B.<second_2:B:;:'rule_6:B.<;:'alt12:C.<;:b12:C.<;:_:C.<alt12:C:b12>:C:;:'_:C.<;:alt13:C.<alt12:C:;:'b13:C.<;:_:C.<b13:C:alt13>:C:;:'_:C.<;:third_2:C.<;:rule_9:C.<rule3:A->C:b1*rule_9>:C:third_2>:C:alt13>>>:C:b12>>:C:;:'alt10:C.<;:b10:C.<;:_:C.<alt10:C:;:'alt11:C.<;:b11:C.<;:_:C.<alt11:C:;:'olonMaker_2:C.<olonMaker_2:C:;:'rule_8:C.<rule4:A->C->false:b1*rule_8*_F_>>>:C:;:'_:C.<alt11:C:b11>>:C:;:'test_2:C.<test_2:C:;:'rule_7:C.<rule4:A->C->false:b1*rule_7*_F_>>>>:C:;:'_:C.<alt10:C:b10>>:C:;:'x_site_1_2_2_1_1_1_1_1_2_1_1_2_2_1_1_2_2:C.<site_1_2_2_1_1_1_1_1_2_1_1_2_2_1_1_2_2:A->B->B->B->B->C->C->C->false:b1*alt14*alt9*second_2*rule_6*alt12*alt10*x_site_1_2_2_1_1_1_1_1_2_1_1_2_2_1_1_2_2*_F_>>>*rule_6:B-C:;:'y_denial:B-C.<den_rule2:(B-C)->false:y_denial*_F_>>>>:B:;:'_:B.<alt9:B:b9>>:B:;:'x_site_1_2_2_1_1_1_1_1_2_2:B.<site_1_2_2_1_1_1_1_1_2_2:A->B->B->B->false:b1*alt14*alt9*x_site_1_2_2_1_1_1_1_1_2_2*_F_>>>*elur*_T_:true-A-B:;:'y_denial_2:true-A-B.<den_elur1:(true-A-B)->false:y_denial_2*_F_>>:A:tester>:A:;:'b2:A.<;:_:A.<b2:A:alt2>:A:;:'_:A.<;:first:A.<;:rule:A.<rule1:B->A:;:alt3:B.<;:k_site_1_2_2_1_2_2_1_1_2_1_1:B.<site_1_2_2_1_2_2_1_1_2_1_1:A->A->B:b1*b2*k_site_1_2_2_1_2_2_1_1_2_1_1>:B:;:'b3:B.<;:_:B.<b3:B:;:'alt4:B.<;:b4:B.<;:_:B.<alt4:B:;:'second:B.<second:B:;:'rule_2:B.<;:'alt7:C.<;:b7:C.<;:_:C.<alt7:C:b7>:C:;:'_:C.<;:alt8:C.<alt7:C:;:'b8:C.<;:_:C.<b8:C:alt8>:C:;:'_:C.<;:third:C.<;:rule_5:C.<rule3:A->C:b2*rule_5>:C:third>:C:alt8>>>:C:b7>>:C:;:'alt5:C.<;:b5:C.<;:_:C.<alt5:C:;:'alt6:C.<;:b6:C.<;:_:C.<alt6:C:;:'olonMaker:C.<olonMaker:C:;:'rule_4:C.<rule4:A->C->false:b2*rule_4*_F_>>>:C:;:'_:C.<alt6:C:b6>>:C:;:'test:C.<test:C:;:'rule_3:C.<rule4:A->C->false:b2*rule_3*_F_>>>>:C:;:'_:C.<alt5:C:b5>>:C:;:'x_site_1_2_2_1_2_2_1_1_2_1_2_1_2_1_1_2_2_1_1_2_2:C.<site_1_2_2_1_2_2_1_1_2_1_2_1_2_1_1_2_2_1_1_2_2:A->A->B->B->B->B->C->C->C->false:b1*b2*b3*alt4*second*rule_2*alt7*alt5*x_site_1_2_2_1_2_2_1_1_2_1_2_1_2_1_1_2_2_1_1_2_2*_F_>>>*rule_2:B-C:;:'y_denial_3:B-C.<den_rule2:(B-C)->false:y_denial_3*_F_>>>>:B:;:'_:B.<alt4:B:b4>>:B:alt3>>:B:;:'_:B.<b3:B:alt3>>>*rule>:A:first>:A:alt2>>>:A:alt1>>>
+verdict accepted strict

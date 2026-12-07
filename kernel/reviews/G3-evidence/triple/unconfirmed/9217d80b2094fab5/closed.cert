@@ -1,0 +1,14 @@
+aida-certificate 1
+id 9217d80b2094fab5-closed
+logic lk full
+declare iota : type.
+declare conrad, peter : iota.
+declare beat : iota -> iota -> bool.
+declare site_1_1 : (beat[conrad][peter]-beat[peter][conrad]->false).
+declare site_1_2_2_1_1_1_1 : ((beat[conrad][peter]-beat[peter][conrad]->false)->beat[peter][conrad]).
+declare site_1_2_2_1_1_2 : ((beat[conrad][peter]-beat[peter][conrad]->false)->beat[conrad][peter]).
+statement theorem typecheck_brawl_1_closed : (beat[conrad][peter]-beat[peter][conrad]->false).
+side proof
+term-origin caller
+term ;:alt1:beat conrad peter-beat peter conrad->false.<;:k_site_1_1:beat conrad peter-beat peter conrad->false.<site_1_1:beat conrad peter-beat peter conrad->false:k_site_1_1>:beat conrad peter-beat peter conrad->false:;:'b1:beat conrad peter-beat peter conrad->false.<;:_:beat conrad peter-beat peter conrad->false.<b1:beat conrad peter-beat peter conrad->false:alt1>:beat conrad peter-beat peter conrad->false:;:'_:beat conrad peter-beat peter conrad->false.<;:brawl:beat conrad peter-beat peter conrad->false.<(;:k_site_1_2_2_1_1_1_1:beat peter conrad.<site_1_2_2_1_1_1_1:(beat conrad peter-beat peter conrad->false)->beat peter conrad:b1*k_site_1_2_2_1_1_1_1>*_F_)*;:k_site_1_2_2_1_1_2:beat conrad peter.<site_1_2_2_1_1_2:(beat conrad peter-beat peter conrad->false)->beat conrad peter:b1*k_site_1_2_2_1_1_2>:beat conrad peter-beat peter conrad->false:brawl>:beat conrad peter-beat peter conrad->false:alt1>>>
+verdict accepted strict

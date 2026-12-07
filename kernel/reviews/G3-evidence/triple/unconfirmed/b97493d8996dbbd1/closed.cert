@@ -1,0 +1,15 @@
+aida-certificate 1
+id b97493d8996dbbd1-closed
+logic lk full
+declare A,B,C:bool.
+declare rule1 : (B -> A).
+declare rule3 : (A -> C).
+declare rule4: (A -> C -> false).
+declare den_elur1 : ((true-A-B)->false).
+declare den_rule2 : ((B-C)->false).
+declare site_1_1_1 : (B->false).
+statement theorem tester2_closed : (A).
+side proof
+term-origin caller
+term ;:elur:A.<;:'x_site_1_1_1:B.<site_1_1_1:B->false:x_site_1_1_1*_F_>*elur*_T_:true-A-B:;:'y_denial:true-A-B.<den_elur1:(true-A-B)->false:y_denial*_F_>>
+verdict accepted strict

@@ -1,0 +1,38 @@
+declare form : type.
+declare termf : type.
+declare botf : form.
+declare andf, orf, implf : form -> form -> form.
+declare forallf, existsf : [termf -> form] -> form.
+declare truef : form -> bool.
+declare andfi: (forall p:form, forall q:form, truef [p] -> truef [q] -> truef [andf (p)(q)] ).
+declare andfe1 : (forall p:form, forall q:form, truef [andf p q] -> truef [p]).
+declare andfe2 : (forall p:form, forall q:form, truef [andf p q] -> truef [q]).
+declare orfi1 : (forall p:form, forall q:form, truef [p] -> truef [orf p q]).
+declare orfi2 : (forall p:form, forall q:form, truef [q] -> truef [orf p q]).
+declare orfe : (forall p:form, forall q:form, forall r:form, truef [orf p q] -> (truef [p] -> truef [r]) -> (truef [q] -> truef [r]) -> truef [r]).
+declare implfi : (forall p:form, forall q:form, (truef [p] -> truef [q]) -> truef [implf p q]).
+declare implfe : (forall p:form, forall q:form, truef [implf p q] -> truef [p] -> truef [q]).
+declare botfe : (forall p:form, truef [botf] -> truef [p]).
+declare forallfi : (forall f:termf -> form, (forall x:termf, truef[f(x)]) -> truef[forallf(f)]).
+declare forallfe : (forall f:termf -> form, forall x:termf, truef[forallf(f)] -> truef[f(x)]).
+declare existsfi : (forall f:termf -> form, forall x:termf, truef[f(x)] -> truef[existsf(f)]).
+declare existsfe : (forall f:termf -> form, forall c:form, truef[existsf(f)] -> (forall x:termf, truef[f(x)] -> truef[c]) -> truef[c]).
+declare P : termf -> form.
+declare c : termf.
+theorem all_ex_closed : (truef[forallf P]->truef[existsf P]).
+elim H.
+cut (forall f:termf->form,forall x:termf,truef[f x]->truef[existsf f]) th.
+axiom existsfi.
+elim [P].
+elim [c].
+elim.
+cut (forall f:termf->form,forall x:termf,truef[forallf f]->truef[f x]) th2.
+axiom forallfe.
+elim [P].
+elim [c].
+elim.
+axiom H.
+moxia th2.
+moxia th.
+qed.
+checkout proof term coq.

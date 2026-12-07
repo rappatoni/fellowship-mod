@@ -1,0 +1,20 @@
+lk.
+declare N, M : type.
+declare c : N.
+declare m : M.
+declare f : N -> N.
+declare P : N -> bool.
+declare A : bool.
+declare z : c.
+declare site_1 : (P[c]->false).
+theorem u_closed : (P[c]->false).
+elim z_refuted.
+cut (P[c]) k_refuted.
+axiom z_refuted.
+cut (P[c]->false) x_site_1.
+axiom site_1.
+elim.
+axiom x_site_1.
+elim.
+qed.
+checkout proof term coq.

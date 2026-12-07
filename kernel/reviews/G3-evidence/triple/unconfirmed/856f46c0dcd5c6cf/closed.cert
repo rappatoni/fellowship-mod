@@ -1,0 +1,14 @@
+aida-certificate 1
+id 856f46c0dcd5c6cf-closed
+logic lj full
+declare Ind : type.
+declare pedro : Ind.
+declare farmer : Ind -> bool.
+declare donkey : Ind -> bool.
+declare refq_u : Ind.
+declare site_1_1_1 : (farmer[refq_u]->(exists y:Ind,donkey[y])).
+statement theorem rally_closed : (exists x:Ind,farmer[x]->(exists y:Ind,donkey[y])).
+side proof
+term-origin caller
+term (refq_u,\h:farmer refq_u.;:k_site_1_1_1:exists y:Ind,donkey y.<site_1_1_1:farmer refq_u->(exists y:Ind,donkey y):h*k_site_1_1_1>)
+verdict accepted strict

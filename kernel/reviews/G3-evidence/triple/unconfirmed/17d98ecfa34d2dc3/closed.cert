@@ -1,0 +1,10 @@
+aida-certificate 1
+id 17d98ecfa34d2dc3-closed
+logic lk full
+declare A : bool.
+declare site_1_1_2 : ((forall x:bool,x)->(forall x:bool,x)->false).
+statement theorem t_closed : ((forall x:bool,x)->A).
+side proof
+term-origin caller
+term \h:forall x:bool,x.;:k:A.<h:forall x:bool,x:;:'x_site_1_1_2:forall x:bool,x.<site_1_1_2:(forall x:bool,x)->(forall x:bool,x)->false:h*x_site_1_1_2*_F_>>
+verdict accepted strict

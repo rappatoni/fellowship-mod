@@ -1,0 +1,49 @@
+declare person : type.
+declare conrad : person.
+declare father : person -> person.
+declare rich, happy : person -> bool.
+declare site_1_1 : (rich[father conrad]-happy[father conrad]->false).
+declare site_1_2_1_2_1_1_1_1 : ((rich[father conrad]-happy[father conrad]->false)->happy[father conrad]).
+declare site_1_2_1_2_1_1_2 : ((rich[father conrad]-happy[father conrad]->false)->rich[father conrad]).
+declare site_1_2_1_2_2 : ((rich[father conrad]-happy[father conrad]->false)->(rich[father conrad]-happy[father conrad]->false)->false).
+declare site_1_2_2 : ((rich[father conrad]-happy[father conrad]->false)->(rich[father conrad]-happy[father conrad]->false)->false).
+theorem typecheck_h_1_closed : (rich[father conrad]-happy[father conrad]->false).
+cut (rich[father conrad]-happy[father conrad]->false) alt1.
+cut (rich[father conrad]-happy[father conrad]->false) k_site_1_1.
+axiom site_1_1.
+moxia k_site_1_1.
+cut (rich[father conrad]-happy[father conrad]->false) b1.
+cut (rich[father conrad]-happy[father conrad]->false) _.
+axiom b1.
+cut (rich[father conrad]-happy[father conrad]->false) _.
+cut (rich[father conrad]-happy[father conrad]->false) h.
+elim.
+elim.
+cut ((rich[father conrad]-happy[father conrad]->false)->happy[father conrad]) k_site_1_2_1_2_1_1_1_1.
+axiom site_1_2_1_2_1_1_1_1.
+elim.
+axiom b1.
+moxia k_site_1_2_1_2_1_1_1_1.
+elim.
+cut ((rich[father conrad]-happy[father conrad]->false)->rich[father conrad]) k_site_1_2_1_2_1_1_2.
+axiom site_1_2_1_2_1_1_2.
+elim.
+axiom b1.
+moxia k_site_1_2_1_2_1_1_2.
+moxia h.
+cut ((rich[father conrad]-happy[father conrad]->false)->(rich[father conrad]-happy[father conrad]->false)->false) x_site_1_2_1_2_2.
+axiom site_1_2_1_2_2.
+elim.
+axiom b1.
+elim.
+axiom x_site_1_2_1_2_2.
+elim.
+cut ((rich[father conrad]-happy[father conrad]->false)->(rich[father conrad]-happy[father conrad]->false)->false) x_site_1_2_2.
+axiom site_1_2_2.
+elim.
+axiom b1.
+elim.
+axiom x_site_1_2_2.
+elim.
+qed.
+checkout proof term coq.

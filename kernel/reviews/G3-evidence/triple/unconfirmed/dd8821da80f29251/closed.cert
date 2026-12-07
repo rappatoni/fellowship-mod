@@ -1,0 +1,10 @@
+aida-certificate 1
+id dd8821da80f29251-closed
+logic lk full
+declare N : type.
+declare site_1_1_1 : (forall x:bool,forall q:N,p).
+statement theorem b1_closed : (forall p:bool,forall q:N,p).
+side proof
+term-origin caller
+term \x:bool.\q:N.;:k_site_1_1_1:p.<site_1_1_1:forall x:bool,forall q:N,p:x*q*k_site_1_1_1>
+verdict accepted strict

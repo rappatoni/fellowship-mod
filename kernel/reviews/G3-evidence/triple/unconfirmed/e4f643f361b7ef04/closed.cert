@@ -1,0 +1,12 @@
+aida-certificate 1
+id e4f643f361b7ef04-closed
+logic lk minimal
+declare Pub : type.
+declare c : Pub.
+declare Dr : Pub -> bool.
+declare refq_x : Pub.
+statement theorem w_closed : (exists y:Pub,Dr[y]->Dr[y]).
+side proof
+term-origin caller
+term (refq_x,\p:Dr refq_x.p)
+verdict accepted strict

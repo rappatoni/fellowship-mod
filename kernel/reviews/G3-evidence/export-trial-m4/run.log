@@ -1,0 +1,201 @@
+fsp /Users/maxrapp/Work/Uni/fellowship-mod-kernel/wrap/fellowship/fsp SHA-256 4779fd96afe7b843c2db5279a235eee5a21280b610c251da99d2f19d37834a09 (pinned: reference from M4: the sources of gate G0's reference (fd2f50b4…, built on the MacBook, Apple A18 Pro, macOS 27, OCaml 5.5.2) with the three printing fixes of the Rocq exporter decided by the author (kernel/PLAN.md item 12; interpreter.ml, interpreter_proof_terms.ml; the proof-checking code unchanged); the build is reproducible (the unchanged sources give fd2f50b4… again); pinned 2026-12-07 after the committed subset (703 attempts) replayed on it as recorded and the corpus and adversarial step scripts met all 2,084 expectations (kernel/reviews/G3-evidence/fsp-m4/))
+   1 b7597c9c5d19d789 rocq         compiles                                                     compiles
+   2 36701ee8cef98f38 rocq         compiles                                                     compiles
+   3 8e2b7f628b3f704e rocq         compiles                                                     compiles
+   4 69a112146a64d566 rocq         compiles                                                     compiles
+   5 1fd069c367ecbb59 rocq         compiles                                                     compiles
+   6 f09e9d43b95c34f2 rocq         compiles                                                     compiles
+   7 911fd8ba5983edb0 rocq         compiles                                                     compiles
+   8 853f5272cbddda03 rocq         compiles                                                     compiles
+   9 a92aeb1054a3a7cd rocq         compiles                                                     compiles
+  10 cbb72ec9a3953514 rocq         compiles                                                     compiles
+  11 5272908bfca8fa1e rocq         compiles                                                     compiles
+  12 93314094fc3cf956 rocq         The term "…" has type "OnTable a" while it is expected to ha The term "…" has type "OnTable a" while 
+  13 96efba008e04d178 rocq         compiles                                                     compiles
+  14 95d5a9ba2c4a749b rocq         The term "…" has type "…" while it is expected to have type  The term "…" has type "…" while it is ex
+  15 52adae4fcaacbe4a rocq         compiles                                                     compiles
+  16 ae561f4cabed24e3 rocq         compiles                                                     compiles
+  17 3af818f78f3e5b55 rocq         compiles                                                     compiles
+  18 2ccdaca31242b37f rocq         compiles                                                     compiles
+  19 f5513c8674f9c059 rocq         compiles                                                     compiles
+  20 511e9bb8a51753d4 rocq         compiles                                                     compiles
+  21 027f86c7485cb8fc rocq         compiles                                                     compiles
+  22 d291056344c8b391 rocq         compiles                                                     compiles
+  23 84d213e90620f156 rocq         compiles                                                     compiles
+  24 713e9a91f20f3fb7 rocq         compiles                                                     compiles
+  25 1467712a795d4836 rocq         compiles                                                     compiles
+  26 fb3a0a8cf7b60667 rocq         compiles                                                     compiles
+  27 4b21c36c55308d0d rocq         Found a matching with no clauses on a term unknown to have a Found a matching with no clauses on a te
+  28 1039f384246299d4 rocq         compiles                                                     compiles
+  29 68f1eb5593febd16 rocq         compiles                                                     compiles
+  30 6721d1eb2a15c4bc rocq         The term "…" has type "…" while it is expected to have type  The term "…" has type "…" while it is ex
+  31 c74d22c4150e10e2 rocq         compiles                                                     compiles
+  32 ccf1ddd6b5dee9d6 rocq         compiles                                                     compiles
+  33 86825a4bb4401d1d rocq         compiles                                                     compiles
+  34 242eceff2e62b2d0 rocq         compiles                                                     compiles
+  35 9e4a70d7bc400b19 rocq         compiles                                                     compiles
+  36 a5b956277415a8ca rocq         compiles                                                     compiles
+  37 0c6be095f0f4e6c8 rocq         compiles                                                     compiles
+  38 b601e71eda24e4e3 rocq         compiles                                                     compiles
+  39 4fdaf879b9b6f90d rocq         compiles                                                     compiles
+  40 2322b4e0833690be rocq         compiles                                                     compiles
+  41 97b38d4d71ba4af4 rocq         compiles                                                     compiles
+  42 b7022e23ca772186 rocq         compiles                                                     compiles
+  43 93815dbf75d0747a rocq         compiles                                                     compiles
+  44 554d362d7aae496d rocq         compiles                                                     compiles
+  45 bfecceeaca29eba4 rocq         compiles                                                     compiles
+  46 412297f50020d8bf rocq         compiles                                                     compiles
+  47 ab6e6eef1a45f3d2 rocq         compiles                                                     compiles
+  48 847bf6cceff5f5af rocq         The term "…" has type "B" while it is expected to have type  The term "…" has type "B" while it is ex
+  49 4a5a44aa83a75b38 rocq         compiles                                                     compiles
+  50 0dd0649789ed6826 rocq         compiles                                                     compiles
+  51 7615b526ace5174b rocq         compiles                                                     compiles
+  52 eef459596dd00cb1 rocq         compiles                                                     compiles
+  53 1257b3a29838d380 rocq         The term "…" has type "…" while it is expected to have type  The term "…" has type "…" while it is ex
+  54 62d5ee2123dc9d90 rocq         compiles                                                     compiles
+  55 148608bfee9bed5f rocq         compiles                                                     compiles
+  56 f2dbb32b4b5d2d4f rocq         compiles                                                     compiles
+  57 60cd757f13076a73 rocq         compiles                                                     compiles
+  58 cc3376e3a3419254 rocq         compiles                                                     compiles
+  59 19cf8404e8a84f37 rocq         compiles                                                     compiles
+  60 85b7960d626cfd04 rocq         compiles                                                     compiles
+  61 76582bfe7cad06aa rocq         compiles                                                     compiles
+  62 9b9201cb9fb28d88 rocq         The term "…" has type "…" while it is expected to have type  The term "…" has type "…" while it is ex
+  63 a464476ecc48ee09 rocq         compiles                                                     compiles
+  64 92285468e8c856f6 rocq         compiles                                                     compiles
+  65 0ccd780309442623 rocq         compiles                                                     compiles
+  66 dfa7660eb0ff5b9f rocq         compiles                                                     compiles
+  67 55e01c4ea65b146c rocq         compiles                                                     compiles
+  68 67147fe1290209a3 rocq         compiles                                                     compiles
+  69 6efe06de2cde0201 rocq         compiles                                                     compiles
+  70 7d0b4de6f62128d3 rocq         compiles                                                     compiles
+  71 3ee9c10b39f2c94c rocq         compiles                                                     compiles
+  72 a7064c8d9b726f35 rocq         compiles                                                     compiles
+  73 aeb8b94dfcf2609c rocq         compiles                                                     compiles
+  74 e81a5dbce23f8c00 rocq         compiles                                                     compiles
+  75 a2c0ca113ec88da9 rocq         The term "thesis" has type "OnTable a" while it is expected  The term "thesis" has type "OnTable a" w
+  76 30f7fe9a2db9a8e5 rocq         compiles                                                     compiles
+  77 d907b092f658bf48 rocq         The term "…" has type "…" while it is expected to have type  The term "…" has type "…" while it is ex
+  78 35dd4570edbcb7ae rocq         compiles                                                     compiles
+  79 9c1e65f2a29a9872 rocq         compiles                                                     compiles
+  80 ed0fda5c14a15584 rocq         compiles                                                     compiles
+  81 00725aabe83f98cd rocq         compiles                                                     compiles
+  82 8877c2f7a97253e5 rocq         compiles                                                     compiles
+  83 29573c46c1909097 rocq         compiles                                                     compiles
+  84 a810c62cad8fe3b8 rocq         compiles                                                     compiles
+  85 9457102bd41e8a9a rocq         compiles                                                     compiles
+  86 6acc355c7d610d50 rocq         compiles                                                     compiles
+  87 f634850c3e6a4a27 rocq         compiles                                                     compiles
+  88 f1cbbeb6fa36111d rocq         compiles                                                     compiles
+  89 c73638756ae70098 rocq         The term "thesis" has type "P c" while it is expected to hav The term "thesis" has type "P c" while i
+  90 89a555524f2ce11d rocq         compiles                                                     compiles
+  91 607edd7c23fa09d3 rocq         compiles                                                     compiles
+  92 80b4e61bef567665 rocq         compiles                                                     compiles
+  93 bacc25c831b1bb9b rocq         compiles                                                     compiles
+  94 63fb7d63e943bfb5 rocq         compiles                                                     compiles
+  95 fa74bc0483870e19 rocq         compiles                                                     compiles
+  96 5d775ee92c87085b rocq         compiles                                                     compiles
+  97 ca2238d414d3ee1d rocq         compiles                                                     compiles
+  98 ae3b429bec245002 rocq         compiles                                                     compiles
+  99 0998ac9f2a7cbf2c rocq         compiles                                                     compiles
+ 100 6a1db611f01da860 rocq         compiles                                                     compiles
+ 101 f6f7bc28afd4e7d2 rocq         Found a matching with no clauses on a term unknown to have a Found a matching with no clauses on a te
+ 102 53ed15f0f142f20a rocq         compiles                                                     compiles
+ 103 0d28b7b2fe47d9eb rocq         compiles                                                     compiles
+ 104 cb77921a1fe379ed rocq         compiles                                                     compiles
+ 105 2ab92789ffcf6399 rocq         compiles                                                     compiles
+ 106 e490ce78066f9333 rocq         compiles                                                     compiles
+ 107 6da9f595c086faa6 rocq         compiles                                                     compiles
+ 108 04e564477967964b rocq         compiles                                                     compiles
+ 109 dd1090aa5fa65719 rocq         compiles                                                     compiles
+ 110 0e0c4f97ad0309b2 rocq         compiles                                                     compiles
+ 111 cce562782792ef56 rocq         compiles                                                     compiles
+ 112 dddb9a53415335a6 rocq         compiles                                                     compiles
+ 113 511634a08c51570e rocq         compiles                                                     compiles
+ 114 9c735e95d47770d2 rocq         compiles                                                     compiles
+ 115 096a0100552c6e60 rocq         compiles                                                     compiles
+ 116 563c268da622127a rocq         compiles                                                     compiles
+ 117 2f24fe0e1e9784df rocq         The term "…" has type "…" while it is expected to have type  The term "…" has type "…" while it is ex
+ 118 4da49ee28327d678 rocq         The term "…" has type "…" while it is expected to have type  The term "…" has type "…" while it is ex
+ 119 4b802f3c87bee0c7 rocq         compiles                                                     compiles
+ 120 a5fb986d835f490c rocq         compiles                                                     compiles
+ 121 8ca410b98de178e8 rocq         compiles                                                     compiles
+ 122 518126b3fe431d4a rocq         compiles                                                     compiles
+ 123 3bdbe378d27d4af2 rocq         compiles                                                     compiles
+ 124 7327f731ac5ed5f2 rocq         compiles                                                     compiles
+ 125 7243fe7059b09589 rocq         compiles                                                     compiles
+ 126 bc661979dcc362bb rocq         compiles                                                     compiles
+ 127 90d075a5782cda1b rocq         The term "thesis" has type "Red b" while it is expected to h The term "thesis" has type "Red b" while
+ 128 eb718664440b5300 rocq         compiles                                                     compiles
+ 129 094e2395e390f08b rocq         compiles                                                     compiles
+ 130 5de163b902a37936 rocq         compiles                                                     compiles
+ 131 a9171be9d6a40359 rocq         compiles                                                     compiles
+ 132 8717ac118f52ab79 rocq         compiles                                                     compiles
+ 133 f6ec56d1e44af921 rocq         compiles                                                     compiles
+ 134 123380fd5d801d65 rocq         compiles                                                     compiles
+ 135 fe9668fa4496d39d rocq         compiles                                                     compiles
+ 136 56acd88021dd93df rocq         compiles                                                     compiles
+ 137 0c85db5f60d2c3fa rocq         compiles                                                     compiles
+ 138 f27f35e203ff044d rocq         compiles                                                     compiles
+ 139 90797b44c118a43c rocq         The term "thesis" has type "…" while it is expected to have  The term "thesis" has type "…" while it 
+ 140 aad1052a79696c6b rocq         compiles                                                     compiles
+ 141 83e4118d32a4d187 rocq         compiles                                                     compiles
+ 142 284f5f38850140e8 rocq         compiles                                                     compiles
+ 143 71ab0d3dff9c3bfb rocq         The term "…" has type "…" while it is expected to have type  The term "…" has type "…" while it is ex
+ 144 2e3c86ed8d4957bb rocq         compiles                                                     compiles
+ 145 1c2461792a9d5c87 rocq         compiles                                                     compiles
+ 146 0ea209ff2a731849 rocq         compiles                                                     compiles
+ 147 391a1b9e2c2a5a12 rocq         compiles                                                     compiles
+ 148 e857c2f27b6b3381 rocq         compiles                                                     compiles
+ 149 18d026cfbffcd4a9 rocq         compiles                                                     compiles
+ 150 db9fd0b940bc5626 rocq         compiles                                                     compiles
+ 151 d5db3f2d25bf5686 rocq         compiles                                                     compiles
+ 152 601a502c766d0f3f rocq         compiles                                                     compiles
+ 153 c640a1ff1dd07dd4 rocq         compiles                                                     compiles
+ 154 5668bf3ea2efd597 rocq         compiles                                                     compiles
+ 155 2319e5618327bece rocq         compiles                                                     compiles
+ 156 c2ae54114cb56739 rocq         compiles                                                     compiles
+ 157 7700f7af04460b3c rocq         compiles                                                     compiles
+ 158 1474154df9d8b1e5 rocq         compiles                                                     compiles
+ 159 edb9537e4d0e9205 rocq         compiles                                                     compiles
+ 160 dbfd79ad3e470fea rocq         compiles                                                     compiles
+ 161 323d1392ce7070e5 rocq         compiles                                                     compiles
+ 162 1752c59db85f2d43 rocq         compiles                                                     compiles
+ 163 d0127484d209be60 rocq         The term "…" has type "OnTable a" while it is expected to ha The term "…" has type "OnTable a" while 
+ 164 e33566fc5bdb912a rocq         compiles                                                     compiles
+ 165 4f53692f5531ad47 rocq         compiles                                                     compiles
+ 166 4f0bf0159fd35ac4 rocq         compiles                                                     compiles
+ 167 eff9e75804ea9711 rocq         Found a matching with no clauses on a term unknown to have a Found a matching with no clauses on a te
+ 168 ae26ba212c33dbe9 rocq         compiles                                                     compiles
+ 169 b88bd5033e78cf18 rocq         compiles                                                     compiles
+ 170 9b2b383507d4e960 rocq         compiles                                                     compiles
+ 171 7a7835715d96e028 rocq         compiles                                                     compiles
+ 172 88ff592432073591 rocq         compiles                                                     compiles
+ 173 b7121d85d8e27d52 replay       This is not trivial. Work some more.                         
+ 174 ae1c516125fe962c rocq         compiles                                                     compiles
+ 175 67c38b53cf33781e rocq         compiles                                                     compiles
+ 176 9c46b8b92c67744c rocq         compiles                                                     compiles
+ 177 c90c52b4454b9ee0 rocq         compiles                                                     compiles
+ 178 154ef1594cb8718a rocq         compiles                                                     compiles
+ 179 9cd850e196a87cd6 rocq         compiles                                                     compiles
+ 180 219f30c7328e58ee rocq         compiles                                                     compiles
+ 181 2583fe630c9c4139 rocq         compiles                                                     compiles
+ 182 cd398a3f6d9413c1 rocq         compiles                                                     compiles
+ 183 dea8be502862e07c rocq         compiles                                                     compiles
+ 184 e6669fcbf350319d rocq         compiles                                                     compiles
+ 185 cbf4aa3df3fd948b rocq         compiles                                                     compiles
+ 186 bc44945a6b530f8b rocq         compiles                                                     compiles
+ 187 5456d491950a58ab rocq         compiles                                                     compiles
+ 188 08929180ef863ad3 rocq         The term "thesis" has type "B" while it is expected to have  The term "thesis" has type "B" while it 
+ 189 d167639c5dee5cd0 rocq         The term "…" has type "…" while it is expected to have type  The term "…" has type "…" while it is ex
+ 190 d26aa08cc229e47e rocq         compiles                                                     compiles
+ 191 c9ba4b0fb098aaf7 rocq         compiles                                                     compiles
+ 192 0c632a50f93d0ad0 rocq         compiles                                                     compiles
+ 193 ef425d4b60d6cd32 rocq         compiles                                                     compiles
+ 194 42981aebfbbf379c rocq         compiles                                                     compiles
+ 195 e4c3a87e6c12492e rocq         compiles                                                     compiles
+ 196 22d71d16452b2bdc rocq         compiles                                                     compiles
+ 197 dfc9d2e9ad4bc857 rocq         compiles                                                     compiles
+ 198 91a292b74a5e70ca rocq         compiles                                                     compiles
+ 199 88e484c793981b91 rocq         compiles                                                     compiles
+ 200 1eb34222ba20a583 rocq         compiles                                                     compiles

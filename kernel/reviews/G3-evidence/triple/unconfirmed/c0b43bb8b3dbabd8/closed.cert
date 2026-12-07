@@ -1,0 +1,13 @@
+aida-certificate 1
+id c0b43bb8b3dbabd8-closed
+logic lj full
+declare Pub : type.
+declare c : Pub.
+declare x0 : Pub.
+declare Dr : Pub -> bool.
+declare site_1_1_1_2 : (Dr[x0]->Dr[x0]->false).
+statement theorem b_closed : (exists x:Pub,Dr[x]->(forall y:Pub,Dr[y])).
+side proof
+term-origin caller
+term (x0,\d:Dr x0.;:m:forall y:Pub,Dr y.<d:Dr x0:;:'x_site_1_1_1_2:Dr x0.<site_1_1_1_2:Dr x0->Dr x0->false:d*x_site_1_1_1_2*_F_>>)
+verdict accepted strict

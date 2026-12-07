@@ -1,0 +1,62 @@
+lk.
+declare A,B,C:bool.
+declare rule1 : (B -> A).
+declare rule3 : (A -> C).
+declare rule4: (A -> C -> false).
+declare den_elur1 : ((true-A-B)->false).
+declare den_rule2 : ((B-C)->false).
+declare site_1_1 : (A).
+declare site_1_2_2_1_1_1_2_1 : (A->B).
+declare site_1_2_2_1_2_2_1_1_1_1 : (A->A->B->false).
+theorem typecheck_first_5_closed : (A).
+cut (A) alt12.
+cut (A) k_site_1_1.
+axiom site_1_1.
+moxia k_site_1_1.
+cut (A) b12.
+cut (A) _.
+axiom b12.
+moxia alt12.
+cut (A) _.
+cut (A) alt13.
+cut (A) first_2.
+cut (B->A) rule_7.
+axiom rule1.
+elim.
+cut (A->B) k_site_1_2_2_1_1_1_2_1.
+axiom site_1_2_2_1_1_1_2_1.
+elim.
+axiom b12.
+moxia k_site_1_2_2_1_1_1_2_1.
+moxia rule_7.
+moxia first_2.
+cut (A) b13.
+cut (A) _.
+axiom b13.
+moxia alt13.
+cut (A) _.
+cut (A) tester_2.
+cut (true-A-B) elur_2.
+elim.
+cut (A->A->B->false) x_site_1_2_2_1_2_2_1_1_1_1.
+axiom site_1_2_2_1_2_2_1_1_1_1.
+elim.
+axiom b12.
+elim.
+axiom b13.
+elim.
+axiom x_site_1_2_2_1_2_2_1_1_1_1.
+elim.
+elim.
+moxia elur_2.
+elim.
+cut ((true-A-B)->false) y_denial.
+axiom den_elur1.
+elim.
+axiom y_denial.
+elim.
+moxia tester_2.
+moxia alt13.
+moxia alt12.
+qed.
+checkout proof term coq.

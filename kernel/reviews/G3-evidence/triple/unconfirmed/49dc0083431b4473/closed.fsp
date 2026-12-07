@@ -1,0 +1,14 @@
+lk.
+declare A, B : bool.
+declare dne : (((A -> false) -> false) -> A).
+theorem nc_closed : (((true-A)->false)->A).
+elim h.
+cut ((true-A)->false) k.
+axiom h.
+elim.
+elim.
+moxia k.
+elim.
+elim.
+qed.
+checkout proof term coq.

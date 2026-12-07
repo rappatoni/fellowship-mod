@@ -1,0 +1,17 @@
+aida-certificate 1
+id 1746644bb90ba870-closed
+logic lk full
+declare A,B,C:bool.
+declare rule1 : (B -> A).
+declare rule3 : (A -> C).
+declare rule4: (A -> C -> false).
+declare den_elur1 : ((true-A-B)->false).
+declare den_rule2 : ((B-C)->false).
+declare site_1_1 : (A).
+declare site_1_2_2_1_1_1_2_1 : (A->B).
+declare site_1_2_2_1_2_2_1_1_1_1 : (A->A->B->false).
+statement theorem typecheck_tester_1_closed : (A).
+side proof
+term-origin caller
+term ;:alt1:A.<;:k_site_1_1:A.<site_1_1:A:k_site_1_1>:A:;:'b1:A.<;:_:A.<b1:A:alt1>:A:;:'_:A.<;:alt2:A.<;:first:A.<;:rule:A.<rule1:B->A:;:k_site_1_2_2_1_1_1_2_1:B.<site_1_2_2_1_1_1_2_1:A->B:b1*k_site_1_2_2_1_1_1_2_1>*rule>:A:first>:A:;:'b2:A.<;:_:A.<b2:A:alt2>:A:;:'_:A.<;:tester:A.<;:elur:A.<;:'x_site_1_2_2_1_2_2_1_1_1_1:B.<site_1_2_2_1_2_2_1_1_1_1:A->A->B->false:b1*b2*x_site_1_2_2_1_2_2_1_1_1_1*_F_>*elur*_T_:true-A-B:;:'y_denial:true-A-B.<den_elur1:(true-A-B)->false:y_denial*_F_>>:A:tester>:A:alt2>>>:A:alt1>>>
+verdict accepted strict

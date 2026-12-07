@@ -1,0 +1,15 @@
+aida-certificate 1
+id dfd681afeb09fc7e-closed
+logic lj full
+declare A, B, C, D : bool.
+declare a : (A).
+declare na : (A -> false).
+declare site_1_1_1 : (D).
+declare site_1_2_1_1 : (C).
+declare site_1_2_2_1_1 : (B).
+declare site_1_2_2_2 : (A).
+statement theorem d_closed : (A-B->false-C->false-D->false).
+side proof
+term-origin caller
+term (;:k_site_1_1_1:D.<site_1_1_1:D:k_site_1_1_1>*_F_)*(;:k_site_1_2_1_1:C.<site_1_2_1_1:C:k_site_1_2_1_1>*_F_)*(;:k_site_1_2_2_1_1:B.<site_1_2_2_1_1:B:k_site_1_2_2_1_1>*_F_)*;:k_site_1_2_2_2:A.<site_1_2_2_2:A:k_site_1_2_2_2>
+verdict accepted strict

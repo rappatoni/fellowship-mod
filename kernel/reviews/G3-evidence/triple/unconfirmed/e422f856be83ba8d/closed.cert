@@ -1,0 +1,16 @@
+aida-certificate 1
+id e422f856be83ba8d-closed
+logic lj full
+declare iota : type.
+declare conrad, peter : iota.
+declare beat : iota -> iota -> bool.
+declare site_1_1 : (beat[conrad][peter]-beat[peter][conrad]->false).
+declare site_1_2_1_2_1_1_1_1 : ((beat[conrad][peter]-beat[peter][conrad]->false)->beat[peter][conrad]).
+declare site_1_2_1_2_1_1_2 : ((beat[conrad][peter]-beat[peter][conrad]->false)->beat[conrad][peter]).
+declare site_1_2_1_2_2 : ((beat[conrad][peter]-beat[peter][conrad]->false)->(beat[conrad][peter]-beat[peter][conrad]->false)->false).
+declare site_1_2_2 : ((beat[conrad][peter]-beat[peter][conrad]->false)->(beat[conrad][peter]-beat[peter][conrad]->false)->false).
+statement theorem typecheck_brawl_1_closed : (beat[conrad][peter]-beat[peter][conrad]->false).
+side proof
+term-origin caller
+term ;:alt1:beat conrad peter-beat peter conrad->false.<;:k_site_1_1:beat conrad peter-beat peter conrad->false.<site_1_1:beat conrad peter-beat peter conrad->false:k_site_1_1>:beat conrad peter-beat peter conrad->false:;:'b1:beat conrad peter-beat peter conrad->false.<;:_:beat conrad peter-beat peter conrad->false.<b1:beat conrad peter-beat peter conrad->false:;:'_:beat conrad peter-beat peter conrad->false.<;:brawl:beat conrad peter-beat peter conrad->false.<(;:k_site_1_2_1_2_1_1_1_1:beat peter conrad.<site_1_2_1_2_1_1_1_1:(beat conrad peter-beat peter conrad->false)->beat peter conrad:b1*k_site_1_2_1_2_1_1_1_1>*_F_)*;:k_site_1_2_1_2_1_1_2:beat conrad peter.<site_1_2_1_2_1_1_2:(beat conrad peter-beat peter conrad->false)->beat conrad peter:b1*k_site_1_2_1_2_1_1_2>:beat conrad peter-beat peter conrad->false:brawl>:beat conrad peter-beat peter conrad->false:;:'x_site_1_2_1_2_2:beat conrad peter-beat peter conrad->false.<site_1_2_1_2_2:(beat conrad peter-beat peter conrad->false)->(beat conrad peter-beat peter conrad->false)->false:b1*x_site_1_2_1_2_2*_F_>>>:beat conrad peter-beat peter conrad->false:;:'x_site_1_2_2:beat conrad peter-beat peter conrad->false.<site_1_2_2:(beat conrad peter-beat peter conrad->false)->(beat conrad peter-beat peter conrad->false)->false:b1*x_site_1_2_2*_F_>>>
+verdict accepted strict

@@ -11,12 +11,16 @@ purpose: it is then reported as not pinned.  Each tool prints the hash it
 ran with, and which pinned build it is, in its report.
 
 The pin file has one line per build, ``SHA256  wrap/fellowship/fsp``,
-each after a comment line that labels it.  The first is the reference of
-gate G0.  A further line is a
-build of the same sources for another machine (decided by the author
-2026-12-06: the Mac Mini, macOS 26.1, cannot run the macOS 27 build),
-pinned only after the corpus recorded with the reference replayed on it
-without a difference; its label names that replay.
+each after a comment line that labels it.  The first is the reference.  A
+further line is a build of the same sources for another machine (decided by
+the author 2026-12-06: the Mac Mini, macOS 26.1, cannot run the macOS 27
+build), pinned only after the corpus recorded with the reference replayed
+on it without a difference; its label names that replay.
+
+Until M4 the reference was gate G0's build (fd2f50b4..., Mac Mini 0e4c7aa2...).
+From M4 it is the same sources with the three printing fixes of the Rocq
+exporter (kernel/PLAN.md item 12); the earlier builds are no longer pinned,
+and the logs of G0 to G2 record the hashes they ran with.
 """
 import argparse
 import hashlib
@@ -51,7 +55,7 @@ def pins() -> dict:
 
 
 def pinned() -> str:
-    """The reference of gate G0 (the first line)."""
+    """The reference (the first line)."""
     return next(iter(pins()))
 
 

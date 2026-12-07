@@ -1,0 +1,15 @@
+aida-certificate 1
+id a46b1351bdf0e44c-closed
+logic lk full
+declare person : type.
+declare conrad : person.
+declare father : person -> person.
+declare rich, happy : person -> bool.
+declare site_1_1 : (rich[father conrad]-happy[father conrad]->false).
+declare site_1_2_2_1_1_1_1 : ((rich[father conrad]-happy[father conrad]->false)->happy[father conrad]).
+declare site_1_2_2_1_1_2 : ((rich[father conrad]-happy[father conrad]->false)->rich[father conrad]).
+statement theorem typecheck_h_1_closed : (rich[father conrad]-happy[father conrad]->false).
+side proof
+term-origin caller
+term ;:alt1:rich (father conrad)-happy (father conrad)->false.<;:k_site_1_1:rich (father conrad)-happy (father conrad)->false.<site_1_1:rich (father conrad)-happy (father conrad)->false:k_site_1_1>:rich (father conrad)-happy (father conrad)->false:;:'b1:rich (father conrad)-happy (father conrad)->false.<;:_:rich (father conrad)-happy (father conrad)->false.<b1:rich (father conrad)-happy (father conrad)->false:alt1>:rich (father conrad)-happy (father conrad)->false:;:'_:rich (father conrad)-happy (father conrad)->false.<;:h:rich (father conrad)-happy (father conrad)->false.<(;:k_site_1_2_2_1_1_1_1:happy (father conrad).<site_1_2_2_1_1_1_1:(rich (father conrad)-happy (father conrad)->false)->happy (father conrad):b1*k_site_1_2_2_1_1_1_1>*_F_)*;:k_site_1_2_2_1_1_2:rich (father conrad).<site_1_2_2_1_1_2:(rich (father conrad)-happy (father conrad)->false)->rich (father conrad):b1*k_site_1_2_2_1_1_2>:rich (father conrad)-happy (father conrad)->false:h>:rich (father conrad)-happy (father conrad)->false:alt1>>>
+verdict accepted strict

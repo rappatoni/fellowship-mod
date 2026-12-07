@@ -1,0 +1,20 @@
+aida-certificate 1
+id 2b30524c193628bf-closed
+logic lj full
+declare iota : type.
+declare farmer, donkey : iota -> bool.
+declare has, beat, kick, bite : iota -> iota -> bool.
+declare a_farmer_has_a_donkey: (exists x:iota, exists y:iota, farmer[x]-donkey[y] -> false-has[x][y] -> false).
+declare refq_x : iota.
+declare refq_y : iota.
+declare den_no_farmer_bites_a_donkey : ((exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-bite[x][y]->false)->false).
+declare site_1_1_1_2_2_1_1_2_2_1_1_1_2_1_1 : (bite[refq_x][refq_y]->bite[refq_x][refq_y]->bite[refq_x][refq_y]->bite[refq_x][refq_y]->donkey[refq_y]).
+declare site_1_1_1_2_2_1_1_2_2_1_1_1_2_2 : (bite[refq_x][refq_y]->bite[refq_x][refq_y]->bite[refq_x][refq_y]->bite[refq_x][refq_y]->farmer[refq_x]).
+declare site_1_1_1_2_2_2 : (bite[refq_x][refq_y]->bite[refq_x][refq_y]->bite[refq_x][refq_y]->false).
+declare site_1_1_2 : (bite[refq_x][refq_y]->bite[refq_x][refq_y]->false).
+declare site_1_2 : (bite[refq_x][refq_y]->bite[refq_x][refq_y]->false).
+statement theorem typecheck_he_does_not_bite_him_closed : (bite[refq_x][refq_y]->false).
+side proof
+term-origin caller
+term \z_refuted:bite refq_x refq_y.;:k_refuted:false.<z_refuted:bite refq_x refq_y:;:'alt2:bite refq_x refq_y.<;:b2:bite refq_x refq_y.<;:_:bite refq_x refq_y.<alt2:bite refq_x refq_y:;:'_:bite refq_x refq_y.<alt2:bite refq_x refq_y:;:'alt1:bite refq_x refq_y.<;:b1:bite refq_x refq_y.<;:_:bite refq_x refq_y.<alt1:bite refq_x refq_y:;:'he_does_not_bite_him:bite refq_x refq_y.<he_does_not_bite_him:bite refq_x refq_y:;:'sth:bite refq_x refq_y.<(refq_x,(refq_y,(sth*_F_)*(;:k_site_1_1_1_2_2_1_1_2_2_1_1_1_2_1_1:donkey refq_y.<site_1_1_1_2_2_1_1_2_2_1_1_1_2_1_1:bite refq_x refq_y->bite refq_x refq_y->bite refq_x refq_y->bite refq_x refq_y->donkey refq_y:alt2*alt1*he_does_not_bite_him*sth*k_site_1_1_1_2_2_1_1_2_2_1_1_1_2_1_1>*_F_)*;:k_site_1_1_1_2_2_1_1_2_2_1_1_1_2_2:farmer refq_x.<site_1_1_1_2_2_1_1_2_2_1_1_1_2_2:bite refq_x refq_y->bite refq_x refq_y->bite refq_x refq_y->bite refq_x refq_y->farmer refq_x:alt2*alt1*he_does_not_bite_him*sth*k_site_1_1_1_2_2_1_1_2_2_1_1_1_2_2>)):exists x:iota,exists y:iota,farmer x-donkey y->false-bite x y->false:;:'y_denial:exists x:iota,exists y:iota,farmer x-donkey y->false-bite x y->false.<den_no_farmer_bites_a_donkey:(exists x:iota,exists y:iota,farmer x-donkey y->false-bite x y->false)->false:y_denial*_F_>>>>:bite refq_x refq_y:;:'_:bite refq_x refq_y.<alt1:bite refq_x refq_y:b1>>:bite refq_x refq_y:;:'x_site_1_1_1_2_2_2:bite refq_x refq_y.<site_1_1_1_2_2_2:bite refq_x refq_y->bite refq_x refq_y->bite refq_x refq_y->false:alt2*alt1*x_site_1_1_1_2_2_2*_F_>>>>:bite refq_x refq_y:;:'x_site_1_1_2:bite refq_x refq_y.<site_1_1_2:bite refq_x refq_y->bite refq_x refq_y->false:alt2*x_site_1_1_2*_F_>>:bite refq_x refq_y:;:'x_site_1_2:bite refq_x refq_y.<site_1_2:bite refq_x refq_y->bite refq_x refq_y->false:alt2*x_site_1_2*_F_>>>
+verdict accepted strict

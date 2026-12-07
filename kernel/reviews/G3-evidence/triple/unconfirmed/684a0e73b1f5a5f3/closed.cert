@@ -1,0 +1,14 @@
+aida-certificate 1
+id 684a0e73b1f5a5f3-closed
+logic lk full
+declare i : type.
+declare P, Q : i -> bool.
+declare upd : i -> bool -> bool.
+declare c : i.
+declare B : bool.
+declare site_1 : (forall x:i,P[x]->Q[x]).
+statement theorem a_closed : (forall x:i,P[x]->Q[x]).
+side proof
+term-origin caller
+term ;:k_site_1:forall x:i,P x->Q x.<site_1:forall x:i,P x->Q x:k_site_1>
+verdict accepted strict

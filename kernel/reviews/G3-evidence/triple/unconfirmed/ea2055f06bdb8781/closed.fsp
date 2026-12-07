@@ -1,0 +1,83 @@
+declare B:bool.
+declare site_1_1_1 : (B-B).
+declare site_1_1_2_1_2_1_1_1 : ((B-B)->B->false).
+declare site_1_1_2_1_2_1_1_2 : ((B-B)->B).
+declare site_1_1_2_1_2_2_1_2_2_2 : ((B-B)->(B-B)->(B-B)->(B-B)->false).
+declare site_1_1_2_1_2_2_2 : ((B-B)->(B-B)->(B-B)->false).
+declare site_1_1_2_2 : ((B-B)->(B-B)->false).
+declare site_1_2 : ((B-B)->false).
+theorem typecheck_attacked_1_closed : (B-B).
+cut (B-B) alt2.
+cut (B-B) alt1.
+cut (B-B) k_site_1_1_1.
+axiom site_1_1_1.
+moxia k_site_1_1_1.
+cut (B-B) b1.
+cut (B-B) _.
+axiom b1.
+cut (B-B) _.
+cut (B-B) attacked.
+elim.
+cut ((B-B)->B->false) x_site_1_1_2_1_2_1_1_1.
+axiom site_1_1_2_1_2_1_1_1.
+elim.
+axiom b1.
+elim.
+axiom x_site_1_1_2_1_2_1_1_1.
+elim.
+cut ((B-B)->B) k_site_1_1_2_1_2_1_1_2.
+axiom site_1_1_2_1_2_1_1_2.
+elim.
+axiom b1.
+moxia k_site_1_1_2_1_2_1_1_2.
+moxia attacked.
+cut (B-B) b2.
+cut (B-B) _.
+axiom b2.
+cut (B-B) alt3.
+cut (B-B) b3.
+cut (B-B) _.
+axiom alt3.
+cut (B-B) tset.
+axiom tset.
+elim x.
+moxia x.
+cut (B-B) _.
+axiom alt3.
+moxia b3.
+cut (B-B) _.
+axiom b2.
+cut ((B-B)->(B-B)->(B-B)->(B-B)->false) x_site_1_1_2_1_2_2_1_2_2_2.
+axiom site_1_1_2_1_2_2_1_2_2_2.
+elim.
+axiom b1.
+elim.
+axiom b2.
+elim.
+axiom alt3.
+elim.
+axiom x_site_1_1_2_1_2_2_1_2_2_2.
+elim.
+cut ((B-B)->(B-B)->(B-B)->false) x_site_1_1_2_1_2_2_2.
+axiom site_1_1_2_1_2_2_2.
+elim.
+axiom b1.
+elim.
+axiom b2.
+elim.
+axiom x_site_1_1_2_1_2_2_2.
+elim.
+cut ((B-B)->(B-B)->false) x_site_1_1_2_2.
+axiom site_1_1_2_2.
+elim.
+axiom b1.
+elim.
+axiom x_site_1_1_2_2.
+elim.
+cut ((B-B)->false) x_site_1_2.
+axiom site_1_2.
+elim.
+axiom x_site_1_2.
+elim.
+qed.
+checkout proof term coq.

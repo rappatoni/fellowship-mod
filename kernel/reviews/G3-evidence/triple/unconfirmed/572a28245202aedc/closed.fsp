@@ -1,0 +1,266 @@
+lk.
+declare A,B,C:bool.
+declare rule1 : (B -> A).
+declare rule3 : (A -> C).
+declare rule4: (A -> C -> false).
+declare den_elur1 : ((true-A-B)->false).
+declare den_rule2 : ((B-C)->false).
+declare site_1_1 : (A).
+declare site_1_2_2_1_1_1_1_1_2_1_1_2_2_1_1_2_2 : (A->B->B->B->B->C->C->C->false).
+declare site_1_2_2_1_1_1_1_1_2_2 : (A->B->B->B->false).
+declare site_1_2_2_1_2_2_1_1_2_1_1 : (A->A->B).
+declare site_1_2_2_1_2_2_1_1_2_1_2_1_2_1_1_2_2_1_1_2_2 : (A->A->B->B->B->B->C->C->C->false).
+theorem typecheck_olon_closed : (A).
+cut (A) alt1.
+cut (A) k_site_1_1.
+axiom site_1_1.
+moxia k_site_1_1.
+cut (A) b1.
+cut (A) _.
+axiom b1.
+moxia alt1.
+cut (A) _.
+cut (A) alt2.
+cut (A) tester.
+cut (true-A-B) elur.
+elim.
+cut (B) alt14.
+cut (B) b14.
+cut (B) _.
+axiom alt14.
+moxia b14.
+cut (B) _.
+axiom alt14.
+moxia b14.
+cut (B) alt9.
+cut (B) b9.
+cut (B) _.
+axiom alt9.
+cut (B) second_2.
+axiom second_2.
+cut (B-C) rule_6.
+elim.
+cut (C) alt12.
+cut (C) b12.
+cut (C) _.
+axiom alt12.
+moxia b12.
+cut (C) _.
+cut (C) alt13.
+axiom alt12.
+cut (C) b13.
+cut (C) _.
+axiom b13.
+moxia alt13.
+cut (C) _.
+cut (C) third_2.
+cut (A->C) rule_9.
+axiom rule3.
+elim.
+axiom b1.
+moxia rule_9.
+moxia third_2.
+moxia alt13.
+moxia b12.
+cut (C) alt10.
+cut (C) b10.
+cut (C) _.
+axiom alt10.
+cut (C) alt11.
+cut (C) b11.
+cut (C) _.
+axiom alt11.
+cut (C) olonMaker_2.
+axiom olonMaker_2.
+cut (A->C->false) rule_8.
+axiom rule4.
+elim.
+axiom b1.
+elim.
+axiom rule_8.
+elim.
+cut (C) _.
+axiom alt11.
+moxia b11.
+cut (C) test_2.
+axiom test_2.
+cut (A->C->false) rule_7.
+axiom rule4.
+elim.
+axiom b1.
+elim.
+axiom rule_7.
+elim.
+cut (C) _.
+axiom alt10.
+moxia b10.
+cut (A->B->B->B->B->C->C->C->false) x_site_1_2_2_1_1_1_1_1_2_1_1_2_2_1_1_2_2.
+axiom site_1_2_2_1_1_1_1_1_2_1_1_2_2_1_1_2_2.
+elim.
+axiom b1.
+elim.
+axiom alt14.
+elim.
+axiom alt9.
+elim.
+axiom second_2.
+elim.
+axiom rule_6.
+elim.
+axiom alt12.
+elim.
+axiom alt10.
+elim.
+axiom x_site_1_2_2_1_1_1_1_1_2_1_1_2_2_1_1_2_2.
+elim.
+axiom rule_6.
+cut ((B-C)->false) y_denial.
+axiom den_rule2.
+elim.
+axiom y_denial.
+elim.
+cut (B) _.
+axiom alt9.
+moxia b9.
+cut (A->B->B->B->false) x_site_1_2_2_1_1_1_1_1_2_2.
+axiom site_1_2_2_1_1_1_1_1_2_2.
+elim.
+axiom b1.
+elim.
+axiom alt14.
+elim.
+axiom alt9.
+elim.
+axiom x_site_1_2_2_1_1_1_1_1_2_2.
+elim.
+elim.
+moxia elur.
+elim.
+cut ((true-A-B)->false) y_denial_2.
+axiom den_elur1.
+elim.
+axiom y_denial_2.
+elim.
+moxia tester.
+cut (A) b2.
+cut (A) _.
+axiom b2.
+moxia alt2.
+cut (A) _.
+cut (A) first.
+cut (B->A) rule.
+axiom rule1.
+elim.
+cut (B) alt3.
+cut (A->A->B) k_site_1_2_2_1_2_2_1_1_2_1_1.
+axiom site_1_2_2_1_2_2_1_1_2_1_1.
+elim.
+axiom b1.
+elim.
+axiom b2.
+moxia k_site_1_2_2_1_2_2_1_1_2_1_1.
+cut (B) b3.
+cut (B) _.
+axiom b3.
+cut (B) alt4.
+cut (B) b4.
+cut (B) _.
+axiom alt4.
+cut (B) second.
+axiom second.
+cut (B-C) rule_2.
+elim.
+cut (C) alt7.
+cut (C) b7.
+cut (C) _.
+axiom alt7.
+moxia b7.
+cut (C) _.
+cut (C) alt8.
+axiom alt7.
+cut (C) b8.
+cut (C) _.
+axiom b8.
+moxia alt8.
+cut (C) _.
+cut (C) third.
+cut (A->C) rule_5.
+axiom rule3.
+elim.
+axiom b2.
+moxia rule_5.
+moxia third.
+moxia alt8.
+moxia b7.
+cut (C) alt5.
+cut (C) b5.
+cut (C) _.
+axiom alt5.
+cut (C) alt6.
+cut (C) b6.
+cut (C) _.
+axiom alt6.
+cut (C) olonMaker.
+axiom olonMaker.
+cut (A->C->false) rule_4.
+axiom rule4.
+elim.
+axiom b2.
+elim.
+axiom rule_4.
+elim.
+cut (C) _.
+axiom alt6.
+moxia b6.
+cut (C) test.
+axiom test.
+cut (A->C->false) rule_3.
+axiom rule4.
+elim.
+axiom b2.
+elim.
+axiom rule_3.
+elim.
+cut (C) _.
+axiom alt5.
+moxia b5.
+cut (A->A->B->B->B->B->C->C->C->false) x_site_1_2_2_1_2_2_1_1_2_1_2_1_2_1_1_2_2_1_1_2_2.
+axiom site_1_2_2_1_2_2_1_1_2_1_2_1_2_1_1_2_2_1_1_2_2.
+elim.
+axiom b1.
+elim.
+axiom b2.
+elim.
+axiom b3.
+elim.
+axiom alt4.
+elim.
+axiom second.
+elim.
+axiom rule_2.
+elim.
+axiom alt7.
+elim.
+axiom alt5.
+elim.
+axiom x_site_1_2_2_1_2_2_1_1_2_1_2_1_2_1_1_2_2_1_1_2_2.
+elim.
+axiom rule_2.
+cut ((B-C)->false) y_denial_3.
+axiom den_rule2.
+elim.
+axiom y_denial_3.
+elim.
+cut (B) _.
+axiom alt4.
+moxia b4.
+moxia alt3.
+cut (B) _.
+axiom b3.
+moxia alt3.
+moxia rule.
+moxia first.
+moxia alt2.
+moxia alt1.
+qed.
+checkout proof term coq.

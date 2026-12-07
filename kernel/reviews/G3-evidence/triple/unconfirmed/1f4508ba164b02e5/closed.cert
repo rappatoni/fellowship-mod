@@ -1,0 +1,13 @@
+aida-certificate 1
+id 1f4508ba164b02e5-closed
+logic lk full
+declare iota : type.
+declare conrad, peter : iota.
+declare beat : iota -> iota -> bool.
+declare site_1_1_1 : (beat[peter][conrad]).
+declare site_1_2 : (beat[conrad][peter]).
+statement theorem brawl_closed : (beat[conrad][peter]-beat[peter][conrad]->false).
+side proof
+term-origin caller
+term (;:k_site_1_1_1:beat peter conrad.<site_1_1_1:beat peter conrad:k_site_1_1_1>*_F_)*;:k_site_1_2:beat conrad peter.<site_1_2:beat conrad peter:k_site_1_2>
+verdict accepted strict

@@ -1,0 +1,947 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  4%]
+.................s...................................................... [  5%]
+........................................................................ [  6%]
+........................................................................ [  8%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+........................................................................ [ 12%]
+..........................s............................................. [ 13%]
+....................s................................................... [ 14%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+.....s.................................................................s [ 19%]
+........................................................................ [ 20%]
+........................................................................ [ 21%]
+........................................................................ [ 23%]
+........................................................................ [ 24%]
+........................................................................ [ 25%]
+........................................................................ [ 27%]
+........................................................................ [ 28%]
+........................................................................ [ 29%]
+........................................................................ [ 31%]
+...................F..............................F..................... [ 32%]
+..............................F........................F.......F.F..F... [ 34%]
+........................................................................ [ 35%]
+........................................................................ [ 36%]
+........................................................................ [ 38%]
+........................................................................ [ 39%]
+........................................................................ [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 43%]
+........................................................................ [ 44%]
+...........x...x........................................................ [ 46%]
+....................................................s......s............ [ 47%]
+........................................................................ [ 48%]
+........................................................................ [ 50%]
+........................................................................ [ 51%]
+........................................................................ [ 53%]
+........................................................................ [ 54%]
+........................................................................ [ 55%]
+.........ssssss......................................................... [ 57%]
+........................................................................ [ 58%]
+........................................................................ [ 59%]
+........................................................................ [ 61%]
+........................................................................ [ 62%]
+........................................................................ [ 63%]
+........................................................................ [ 65%]
+........................................................................ [ 66%]
+...........................................x............................ [ 68%]
+.........................s.............................................. [ 69%]
+......s................................................................. [ 70%]
+........................................................x............... [ 72%]
+........................................................................ [ 73%]
+.................ssssssssssssssssssssssssssssssssssssss................. [ 74%]
+........................................................................ [ 76%]
+........................................................................ [ 77%]
+........................................................................ [ 78%]
+........................................................................ [ 80%]
+........................................................................ [ 81%]
+........................................................................ [ 82%]
+........................................................................ [ 84%]
+........................................................................ [ 85%]
+........................................................................ [ 87%]
+..................................................................F..... [ 88%]
+...................................................................F.... [ 89%]
+.F...................................................................... [ 91%]
+........................................................................ [ 92%]
+........................................................................ [ 93%]
+......ss.....................................s....s..................... [ 95%]
+........................................................................ [ 96%]
+.........ss................................ss............s..s........... [ 97%]
+....................................................ss.................s [ 99%]
+..s................................s                                     [100%]
+=================================== FAILURES ===================================
+_________________ TestLesson8aUnfold.test_an_axiom_is_exposed __________________
+[gw0] darwin -- Python 3.12.12 /Users/maxrapp/Work/Uni/fellowship-mod-kernel/.venv/bin/python
+
+self = <test_evaluation_course.TestLesson8aUnfold object at 0x10777a7b0>
+caplog = <_pytest.logging.LogCaptureFixture object at 0x108dea180>
+
+    def test_an_axiom_is_exposed(self, caplog):
+        """lesson8a_attackrule.fspy: attackrule refutes A->B, the axiom pro
+        applies.  Since 2026-10-16 r1 is an exposed node of pro: the debate
+        about A->B stands where r1 stood, with attackrule in its attacker
+        wing, and phase 1 decides it for the strict axiom."""
+        from core.dc.strict import strict_resolve
+        from pres.gen import pres_scaffolds
+        from wrap.service import Service
+        prover, _ = debate_term(HERE / "lesson8a_attackrule.fspy", "pro")
+        try:
+            g = prover.graph
+            show = lambda k, s: f"{g.nodes.get(k, k)}[{s[0]}]"
+            assert [(e.name, show(e.target_key, e.target_side)) for e in g.edges[7:]] == [
+                ("r3", "D->~(A->B)[t]"), ("attackrule", "A->B[c]")]
+            lines, term = _unfold_trace(prover, "pro", caplog)
+            assert lines[:9] == [
+                "unfold: B[t] expanded, root 1 (Goal), 1 supporter(s), 'pro' on top",
+                "unfold: B[t] +support 'pro' (the argument unfolded, on top)",
+                "unfold: node 'r1' exposed as A->B[t] (its derivation on top)",
+                "unfold: A->B[t] expanded, root 2 (Goal), 1 supporter(s), 'r1' on top",
+                "unfold: A->B[t] +support 'r1' (the argument unfolded, on top)",
+                "unfold: A->B[t] attacked by the debate about A->B[c], 1 supporter(s) (alt alt3, b b3)",
+                "unfold: the bare A->B[c] captured as 'alt3'",
+                "unfold: A->B[c], the attacker wing, root 'alt3'",
+                "unfold: A->B[c] +support 'attackrule'",
+            ]
+>           assert pres_scaffolds(term) == ATTACKRULE_UNFOLDED
+E           AssertionError: assert 'SUP[alt1,b1]...))*th>||pro>)' == 'SUP[alt1,b1]...))*th>||pro>)'
+E             
+E             Skipping 137 identical leading characters in diff, use -v to show
+E             - <r3||!3:D*μ'H1:~(A->B).<H1||th_2*_F_>>>))||ATT[alt5,b5](!4:A, SUP~[alt6,b6](alt5, μ'con:A.<con||μ'x:A.<μth_3:~A.<r2||ATT[alt7,b7](!5:C, SUP~[alt8,b8](alt7, μ'killC:C.<killC||μ'x_2:C.<nc||μ'H1_2:~C.<H1_2||x_2*_F_>>>))*th_3>||μ'H1_3:~A.<H1_3||x*_F_>>>))*th>||pro>)
+E             ?           ------------------        -                                                                                                                                                      -----------------         ^^^^^^^^^^^^^^^^^^^^^^^^^^      ...
+E             
+E             ...Full output truncated (3 lines hidden), use '-vv' to show
+
+tests/minicourse/test_evaluation_course.py:163: AssertionError
+------------------------------ Captured log call -------------------------------
+DEBUG    core.dc.unfold:unfold.py:759 unfold: argument 'pro' on B[t] from a document of 9 edge(s), 9 node(s)
+DEBUG    core.dc.unfold:unfold.py:848 unfold: B[t] expanded, root 1 (Goal), 1 supporter(s), 'pro' on top
+DEBUG    core.dc.unfold:unfold.py:908   unfold: B[t] +support 'pro' (the argument unfolded, on top)
+DEBUG    core.dc.unfold:unfold.py:1405 unfold: node 'r1' exposed as A->B[t] (its derivation on top)
+DEBUG    core.dc.unfold:unfold.py:848 unfold: A->B[t] expanded, root 2 (Goal), 1 supporter(s), 'r1' on top
+DEBUG    core.dc.unfold:unfold.py:908   unfold: A->B[t] +support 'r1' (the argument unfolded, on top)
+DEBUG    core.dc.unfold:unfold.py:857   unfold: A->B[t] attacked by the debate about A->B[c], 1 supporter(s) (alt alt3, b b3)
+DEBUG    core.dc.unfold:unfold.py:960 unfold: the bare A->B[c] captured as 'alt3'
+DEBUG    core.dc.unfold:unfold.py:939 unfold: A->B[c], the attacker wing, root 'alt3'
+DEBUG    core.dc.unfold:unfold.py:908   unfold: A->B[c] +support 'attackrule'
+DEBUG    core.dc.unfold:unfold.py:848 unfold: D[t] expanded, root 3 (Deleg), 0 supporter(s)
+DEBUG    core.dc.unfold:unfold.py:848 unfold: A[t] expanded, root 4 (Deleg), 0 supporter(s)
+DEBUG    core.dc.unfold:unfold.py:857   unfold: A[t] attacked by the debate about A[c], 1 supporter(s) (alt alt5, b b5)
+DEBUG    core.dc.unfold:unfold.py:960 unfold: the bare A[c] captured as 'alt5'
+DEBUG    core.dc.unfold:unfold.py:939 unfold: A[c], the attacker wing, root 'alt5'
+DEBUG    core.dc.unfold:unfold.py:908   unfold: A[c] +support 'con'
+DEBUG    core.dc.unfold:unfold.py:848 unfold: C[t] expanded, root 5 (Deleg), 0 supporter(s)
+DEBUG    core.dc.unfold:unfold.py:857   unfold: C[t] attacked by the debate about C[c], 1 supporter(s) (alt alt7, b b7)
+DEBUG    core.dc.unfold:unfold.py:960 unfold: the bare C[c] captured as 'alt7'
+DEBUG    core.dc.unfold:unfold.py:939 unfold: C[c], the attacker wing, root 'alt7'
+DEBUG    core.dc.unfold:unfold.py:908   unfold: C[c] +support 'killC'
+DEBUG    core.dc.unfold:logging_util.py:53 unfold: the debate term unfolded from the document:
+DEBUG    core.dc.unfold:logging_util.py:55     SUP(?1:B) (
+DEBUG    core.dc.unfold:logging_util.py:55     └─ ++ μpro:B.<
+DEBUG    core.dc.unfold:logging_util.py:55           ├─ μth:B.<
+DEBUG    core.dc.unfold:logging_util.py:55           │  ├─ ATT(
+DEBUG    core.dc.unfold:logging_util.py:55           │  │     SUP(?2:A->B) (
+DEBUG    core.dc.unfold:logging_util.py:55           │  │     └─ ++ r1:A->B
+DEBUG    core.dc.unfold:logging_util.py:55           │  │     )
+DEBUG    core.dc.unfold:logging_util.py:55           │  │  ) (
+DEBUG    core.dc.unfold:logging_util.py:55           │  │  └─ -- PUS(alt3:A->B) (
+DEBUG    core.dc.unfold:logging_util.py:55           │  │        └─ ++ μ'attackrule:A->B.<
+DEBUG    core.dc.unfold:logging_util.py:55           │  │              ├─ attackrule:A->B||
+DEBUG    core.dc.unfold:logging_util.py:55           │  │              └─ μ'th_2:A->B.<
+DEBUG    core.dc.unfold:logging_util.py:55           │  │                 ├─ r3:D->~(A->B)||
+DEBUG    core.dc.unfold:logging_util.py:55           │  │                 └─ !3:D*th_2:A->B*_F_
+DEBUG    core.dc.unfold:logging_util.py:55           │  │                 >
+DEBUG    core.dc.unfold:logging_util.py:55           │  │              >
+DEBUG    core.dc.unfold:logging_util.py:55           │  │        )
+DEBUG    core.dc.unfold:logging_util.py:55           │  │  )||
+DEBUG    core.dc.unfold:logging_util.py:55           │  └─ ATT(!4:A) (
+DEBUG    core.dc.unfold:logging_util.py:55           │     └─ -- PUS(alt5:A) (
+DEBUG    core.dc.unfold:logging_util.py:55           │           └─ ++ μ'con:A.<
+DEBUG    core.dc.unfold:logging_util.py:55           │                 ├─ con:A||
+DEBUG    core.dc.unfold:logging_util.py:55           │                 └─ μ'x:A.<
+DEBUG    core.dc.unfold:logging_util.py:55           │                    ├─ μth_3:~A.<
+DEBUG    core.dc.unfold:logging_util.py:55           │                    │  ├─ r2:C->~A||
+DEBUG    core.dc.unfold:logging_util.py:55           │                    │  └─ ATT(!5:C) (
+DEBUG    core.dc.unfold:logging_util.py:55           │                    │     └─ -- PUS(alt7:C) (
+DEBUG    core.dc.unfold:logging_util.py:55           │                    │           └─ ++ μ'killC:C.<
+DEBUG    core.dc.unfold:logging_util.py:55           │                    │                 ├─ killC:C||
+DEBUG    core.dc.unfold:logging_util.py:55           │                    │                 └─ μ'x_2:C.<
+DEBUG    core.dc.unfold:logging_util.py:55           │                    │                    ├─ nc:~C||
+DEBUG    core.dc.unfold:logging_util.py:55           │                    │                    └─ x_2:C*_F_
+DEBUG    core.dc.unfold:logging_util.py:55           │                    │                    >
+DEBUG    core.dc.unfold:logging_util.py:55           │                    │                 >
+DEBUG    core.dc.unfold:logging_util.py:55           │                    │           )
+DEBUG    core.dc.unfold:logging_util.py:55           │                    │     )
+DEBUG    core.dc.unfold:logging_util.py:55           │                    │     *th_3:~A
+DEBUG    core.dc.unfold:logging_util.py:55           │                    │  >||
+DEBUG    core.dc.unfold:logging_util.py:55           │                    └─ x:A*_F_
+DEBUG    core.dc.unfold:logging_util.py:55           │                    >
+DEBUG    core.dc.unfold:logging_util.py:55           │                 >
+DEBUG    core.dc.unfold:logging_util.py:55           │           )
+DEBUG    core.dc.unfold:logging_util.py:55           │     )
+DEBUG    core.dc.unfold:logging_util.py:55           │     *th:B
+DEBUG    core.dc.unfold:logging_util.py:55           │  >||
+DEBUG    core.dc.unfold:logging_util.py:55           └─ pro:B
+DEBUG    core.dc.unfold:logging_util.py:55           >
+DEBUG    core.dc.unfold:logging_util.py:55     )
+____________________ TestLesson8aUnfold.test_trace_and_term ____________________
+[gw0] darwin -- Python 3.12.12 /Users/maxrapp/Work/Uni/fellowship-mod-kernel/.venv/bin/python
+
+self = <test_evaluation_course.TestLesson8aUnfold object at 0x10777aa50>
+caplog = <_pytest.logging.LogCaptureFixture object at 0x108f12360>
+
+    def test_trace_and_term(self, caplog):
+        prover, _ = debate_term(HERE / "lesson9_evaluation.fspy", "pro")
+        try:
+            lines, term = _unfold_trace(prover, "pro", caplog)
+            assert lines == [
+                "unfold: B[t] expanded, root 1 (Goal), 1 supporter(s), 'pro' on top",
+                "unfold: B[t] +support 'pro' (the argument unfolded, on top)",
+                "unfold: A[t] expanded, root 2 (Deleg), 0 supporter(s)",
+                "unfold: A[t] attacked by the debate about A[c], 1 supporter(s) (alt alt2, b b2)",
+                "unfold: the bare A[c] captured as 'alt2'",
+                "unfold: A[c], the attacker wing, root 'alt2'",
+                "unfold: A[c] +support 'con'",
+                "unfold: C[t] expanded, root 3 (Deleg), 0 supporter(s)",
+                "unfold: C[t] attacked by the debate about C[c], 1 supporter(s) (alt alt4, b b4)",
+                "unfold: the bare C[c] captured as 'alt4'",
+                "unfold: C[c], the attacker wing, root 'alt4'",
+                "unfold: C[c] +support 'killC'",
+            ]
+>           assert pres_str(term) == UNFOLDED
+E           AssertionError: assert 'μalt1:B.<?1:...B>||alt1:B>>>' == 'μalt1:B.<?1:...B>||alt1:B>>>'
+E             
+E             Skipping 276 identical leading characters in diff, use -v to show
+E             - C.<nc:~C||μ'H1:~C.<H1:~C||x_2:C*_F_>>>>||μ'_:C.<alt5:C||b5:C>>||alt4:C>>||μ'_:C.<b4:C||alt4:C>>>*th_2:~A>||μ'H1_2:~A.<H1_2:~A||x:A*_F_>>>>||μ'_:A.<alt3:A||b3:A>>||alt2:A>>||μ'_:A.<b2:A||alt2:A>>>*th:B>||pro:B>||alt1:B>>>
+E             ?      ----------------              -                                                                       --------------------       -
+E             + C.<nc:~C||x_2:C*_F_>>>||μ'_:C.<alt5:C||b5:C>>||alt4:C>>||μ'_:C.<b4:C||alt4:C>>>*th_2:~A>||x:A*_F_>>>||μ'_:A.<alt3:A||b3:A>>||alt2:A>>||μ'_:A.<b2:A||alt2:A>>>*th:B>||pro:B>||alt1:B>>>
+
+tests/minicourse/test_evaluation_course.py:202: AssertionError
+------------------------------ Captured log call -------------------------------
+DEBUG    core.dc.unfold:unfold.py:759 unfold: argument 'pro' on B[t] from a document of 7 edge(s), 7 node(s)
+DEBUG    core.dc.unfold:unfold.py:848 unfold: B[t] expanded, root 1 (Goal), 1 supporter(s), 'pro' on top
+DEBUG    core.dc.unfold:unfold.py:908   unfold: B[t] +support 'pro' (the argument unfolded, on top)
+DEBUG    core.dc.unfold:unfold.py:848 unfold: A[t] expanded, root 2 (Deleg), 0 supporter(s)
+DEBUG    core.dc.unfold:unfold.py:857   unfold: A[t] attacked by the debate about A[c], 1 supporter(s) (alt alt2, b b2)
+DEBUG    core.dc.unfold:unfold.py:960 unfold: the bare A[c] captured as 'alt2'
+DEBUG    core.dc.unfold:unfold.py:939 unfold: A[c], the attacker wing, root 'alt2'
+DEBUG    core.dc.unfold:unfold.py:908   unfold: A[c] +support 'con'
+DEBUG    core.dc.unfold:unfold.py:848 unfold: C[t] expanded, root 3 (Deleg), 0 supporter(s)
+DEBUG    core.dc.unfold:unfold.py:857   unfold: C[t] attacked by the debate about C[c], 1 supporter(s) (alt alt4, b b4)
+DEBUG    core.dc.unfold:unfold.py:960 unfold: the bare C[c] captured as 'alt4'
+DEBUG    core.dc.unfold:unfold.py:939 unfold: C[c], the attacker wing, root 'alt4'
+DEBUG    core.dc.unfold:unfold.py:908   unfold: C[c] +support 'killC'
+DEBUG    core.dc.unfold:logging_util.py:53 unfold: the debate term unfolded from the document:
+DEBUG    core.dc.unfold:logging_util.py:55     SUP(?1:B) (
+DEBUG    core.dc.unfold:logging_util.py:55     └─ ++ μpro:B.<
+DEBUG    core.dc.unfold:logging_util.py:55           ├─ μth:B.<
+DEBUG    core.dc.unfold:logging_util.py:55           │  ├─ r1:A->B||
+DEBUG    core.dc.unfold:logging_util.py:55           │  └─ ATT(!2:A) (
+DEBUG    core.dc.unfold:logging_util.py:55           │     └─ -- PUS(alt2:A) (
+DEBUG    core.dc.unfold:logging_util.py:55           │           └─ ++ μ'con:A.<
+DEBUG    core.dc.unfold:logging_util.py:55           │                 ├─ con:A||
+DEBUG    core.dc.unfold:logging_util.py:55           │                 └─ μ'x:A.<
+DEBUG    core.dc.unfold:logging_util.py:55           │                    ├─ μth_2:~A.<
+DEBUG    core.dc.unfold:logging_util.py:55           │                    │  ├─ r2:C->~A||
+DEBUG    core.dc.unfold:logging_util.py:55           │                    │  └─ ATT(!3:C) (
+DEBUG    core.dc.unfold:logging_util.py:55           │                    │     └─ -- PUS(alt4:C) (
+DEBUG    core.dc.unfold:logging_util.py:55           │                    │           └─ ++ μ'killC:C.<
+DEBUG    core.dc.unfold:logging_util.py:55           │                    │                 ├─ killC:C||
+DEBUG    core.dc.unfold:logging_util.py:55           │                    │                 └─ μ'x_2:C.<
+DEBUG    core.dc.unfold:logging_util.py:55           │                    │                    ├─ nc:~C||
+DEBUG    core.dc.unfold:logging_util.py:55           │                    │                    └─ x_2:C*_F_
+DEBUG    core.dc.unfold:logging_util.py:55           │                    │                    >
+DEBUG    core.dc.unfold:logging_util.py:55           │                    │                 >
+DEBUG    core.dc.unfold:logging_util.py:55           │                    │           )
+DEBUG    core.dc.unfold:logging_util.py:55           │                    │     )
+DEBUG    core.dc.unfold:logging_util.py:55           │                    │     *th_2:~A
+DEBUG    core.dc.unfold:logging_util.py:55           │                    │  >||
+DEBUG    core.dc.unfold:logging_util.py:55           │                    └─ x:A*_F_
+DEBUG    core.dc.unfold:logging_util.py:55           │                    >
+DEBUG    core.dc.unfold:logging_util.py:55           │                 >
+DEBUG    core.dc.unfold:logging_util.py:55           │           )
+DEBUG    core.dc.unfold:logging_util.py:55           │     )
+DEBUG    core.dc.unfold:logging_util.py:55           │     *th:B
+DEBUG    core.dc.unfold:logging_util.py:55           │  >||
+DEBUG    core.dc.unfold:logging_util.py:55           └─ pro:B
+DEBUG    core.dc.unfold:logging_util.py:55           >
+DEBUG    core.dc.unfold:logging_util.py:55     )
+______________ TestLesson17Instances.test_the_debate_names_three _______________
+[gw1] darwin -- Python 3.12.12 /Users/maxrapp/Work/Uni/fellowship-mod-kernel/.venv/bin/python
+
+self = <test_sharing_course.TestLesson17Instances object at 0x109ddcad0>
+fresh = <wrap.prover.ProverWrapper object at 0x10a0c4b00>
+
+    def test_the_debate_names_three(self, fresh):
+        doc, issue, names, kinds, shared = load(fresh, "lesson17_instances.fspy", "P2", "a2_0")
+        lines = shared.to_text().splitlines()
+        assert lines[0] == ROOT14
+        assert lines[1] == DEF14.replace("!5:P0*th_3:P1", "a0:P0*th_3:P1").replace(
+            "!6:P0*th_4:P1", "a0:P0*th_4:P1")
+        assert lines[2] == DEF14_RULE1.replace("7", "5")
+>       assert lines[3] == DEF17_A0
+E       AssertionError: assert 'a0[!:P0] := ...||alt12:P0>>>' == 'a0[!:P0] := ...||alt12:P0>>>'
+E         
+E         Skipping 114 identical leading characters in diff, use -v to show
+E         - <np0:~P0||μ'H1:~P0.<H1:~P0||x:P0*_F_>>>>||μ'_:P0.<alt13:P0||b13:P0>>||alt12:P0>>||μ'_:P0.<b12:P0||alt12:P0>>>
+E         ?     ------------------              -
+E         + <np0:~P0||x:P0*_F_>>>||μ'_:P0.<alt13:P0||b13:P0>>||alt12:P0>>||μ'_:P0.<b12:P0||alt12:P0>>>
+
+tests/minicourse/test_sharing_course.py:364: AssertionError
+_____________________ TestLesson9Input.test_unfolded_term ______________________
+[gw0] darwin -- Python 3.12.12 /Users/maxrapp/Work/Uni/fellowship-mod-kernel/.venv/bin/python
+
+self = <test_evaluation_course.TestLesson9Input object at 0x107778260>
+debate = (<core.ac.ast.Mu object at 0x108f9cc20>, {'A', 'B', 'C', 'killC', 'nc', 'r1', ...}, {'A': 'sort', 'B': 'sort', 'C': 'sort', 'killC': 'moxia', ...})
+
+    def test_unfolded_term(self, debate):
+        term, _, _ = debate
+>       assert pres_str(term) == UNFOLDED
+E       AssertionError: assert 'μalt1:B.<?1:...B>||alt1:B>>>' == 'μalt1:B.<?1:...B>||alt1:B>>>'
+E         
+E         Skipping 276 identical leading characters in diff, use -v to show
+E         - C.<nc:~C||μ'H1:~C.<H1:~C||x_2:C*_F_>>>>||μ'_:C.<alt5:C||b5:C>>||alt4:C>>||μ'_:C.<b4:C||alt4:C>>>*th_2:~A>||μ'H1_2:~A.<H1_2:~A||x:A*_F_>>>>||μ'_:A.<alt3:A||b3:A>>||alt2:A>>||μ'_:A.<b2:A||alt2:A>>>*th:B>||pro:B>||alt1:B>>>
+E         ?      ----------------              -                                                                       --------------------       -
+E         + C.<nc:~C||x_2:C*_F_>>>||μ'_:C.<alt5:C||b5:C>>||alt4:C>>||μ'_:C.<b4:C||alt4:C>>>*th_2:~A>||x:A*_F_>>>||μ'_:A.<alt3:A||b3:A>>||alt2:A>>||μ'_:A.<b2:A||alt2:A>>>*th:B>||pro:B>||alt1:B>>>
+
+tests/minicourse/test_evaluation_course.py:244: AssertionError
+_________ TestLesson10Strict.test_two_decisions_in_the_debate_about_c __________
+[gw0] darwin -- Python 3.12.12 /Users/maxrapp/Work/Uni/fellowship-mod-kernel/.venv/bin/python
+
+self = <test_evaluation_course.TestLesson10Strict object at 0x10777b5f0>
+debate = (<core.ac.ast.Mu object at 0x108f9cc20>, {'A', 'B', 'C', 'killC', 'nc', 'r1', ...}, {'A': 'sort', 'B': 'sort', 'C': 'sort', 'killC': 'moxia', ...})
+
+    def test_two_decisions_in_the_debate_about_c(self, debate):
+        term, names, _ = debate
+        trace = []
+        out, edges = strict_resolve(term, names, trace=trace)
+        assert [(s, what) for (_, s), what in trace] == [
+            ("context", "supporter strict"), ("context", "attacker strict: defeat")]
+        assert [e.name for e in edges] == []            # lesson 10: no strict edge
+>       assert pres_str(scaffold_at(out, "3")) == AFTER_STRICT_C
+E       AssertionError: assert 'μalt4:C.<!3:...|x_2:C*_F_>>>' == 'μalt4:C.<!3:...x_2:C*_F_>>>>'
+E         
+E         Skipping 41 identical leading characters in diff, use -v to show
+E         - C.<nc:~C||μ'H1:~C.<H1:~C||x_2:C*_F_>>>>
+E         + C.<nc:~C||x_2:C*_F_>>>
+
+tests/minicourse/test_evaluation_course.py:275: AssertionError
+__________ TestLesson10Strict.test_substitution_renames_every_binder ___________
+[gw0] darwin -- Python 3.12.12 /Users/maxrapp/Work/Uni/fellowship-mod-kernel/.venv/bin/python
+
+self = <test_evaluation_course.TestLesson10Strict object at 0x10777bb90>
+debate = (<core.ac.ast.Mu object at 0x108f9cc20>, {'A', 'B', 'C', 'killC', 'nc', 'r1', ...}, {'A': 'sort', 'B': 'sort', 'C': 'sort', 'killC': 'moxia', ...})
+
+    def test_substitution_renames_every_binder(self, debate):
+        term, _, _ = debate
+        c = scaffold_at(deepcopy(term), "3")
+        fire(c, ">mu")
+>       assert pres_str(c) == (
+            "μalt4:C.<μ_:C.<!3:C||μ'b1:C.<μb2:C.<μ_:C.<b1:C||μ'b3:C.<b3:C||μ'b6:C.<nc:~C||"
+            "μ'b7:~C.<b7:~C||b6:C*_F_>>>>||μ'_:C.<b1:C||b2:C>>||alt4:C>>||μ'_:C.<!3:C||"
+            "alt4:C>>")
+E       AssertionError: assert 'μalt4:C.<μ_:...3:C||alt4:C>>' == 'μalt4:C.<μ_:...3:C||alt4:C>>'
+E         
+E         Skipping 67 identical leading characters in diff, use -v to show
+E         - C.<nc:~C||μ'b7:~C.<b7:~C||b6:C*_F_>>>>||μ'_:C.<b1:C||b2:C>>||alt4:C>>||μ'_:C.<!3:C||alt4:C>>
+E         ?      ----------------             -
+E         + C.<nc:~C||b6:C*_F_>>>||μ'_:C.<b1:C||b2:C>>||alt4:C>>||μ'_:C.<!3:C||alt4:C>>
+
+tests/minicourse/test_evaluation_course.py:307: AssertionError
+___________________ TestLesson11Sigma.test_the_labelled_term ___________________
+[gw0] darwin -- Python 3.12.12 /Users/maxrapp/Work/Uni/fellowship-mod-kernel/.venv/bin/python
+
+self = <test_evaluation_course.TestLesson11Sigma object at 0x10779c170>
+debate = (<core.ac.ast.Mu object at 0x108f9cc20>, {'A', 'B', 'C', 'killC', 'nc', 'r1', ...}, {'A': 'sort', 'B': 'sort', 'C': 'sort', 'killC': 'moxia', ...})
+
+    def test_the_labelled_term(self, debate):
+        term, names, kinds = debate
+        graph = compile_issue(term, "pro", strict_names=names, strict_kinds=kinds)
+        sigma = labellings(graph, "preferred")[0]
+        strict_body, _ = strict_resolve(term, names)
+>       assert pres_str(label_term(strict_body, sigma)) == LABELLED
+E       AssertionError: assert 'μalt1:B{IN}....B>||alt1:B>>>' == 'μalt1:B{IN}....B>||alt1:B>>>'
+E         
+E         Skipping 341 identical leading characters in diff, use -v to show
+E         - c:~C{IN}||μ'H1:~C.<H1:~C{IN}||x_2:C{OUT}*_F_>>>>*th_2:~A>||μ'H1_2:~A.<H1_2:~A{OUT}||x:A{IN}*_F_>>>>||μ'_:{OUT}A.<alt3:A{IN}||b3:{OUT}A>>||alt2:{OUT}A>>||μ'_:{OUT}A.<b2:A{IN}||alt2:{OUT}A>>>*th:B>||pro:B>||alt1:B>>>
+E         ?  --------------------                          -         -------------------------             -
+E         + c:~C{IN}||x_2:C{OUT}*_F_>>>*th_2:~A>||x:A{IN}*_F_>>>||μ'_:{OUT}A.<alt3:A{IN}||b3:{OUT}A>>||alt2:{OUT}A>>||μ'_:{OUT}A.<b2:A{IN}||alt2:{OUT}A>>>*th:B>||pro:B>||alt1:B>>>
+
+tests/minicourse/test_evaluation_course.py:340: AssertionError
+_____ TestALemmaIsExposed.test_bound_where_it_stands_the_lemma_is_captured _____
+[gw5] darwin -- Python 3.12.12 /Users/maxrapp/Work/Uni/fellowship-mod-kernel/.venv/bin/python
+
+self = <test_unfold_exposure.TestALemmaIsExposed object at 0x10cdc43e0>
+
+    def test_bound_where_it_stands_the_lemma_is_captured(self):
+        """Unfolded for argP: argQ's P is argP's own statement, bound by the
+        scaffold's b2, and argQ has no primacy, so the lemma is the captured
+        variable alone (decision 2); the lemma itself stands below argP."""
+        prover, svc = session("exposure/lemma_captured.fspy")
+        try:
+>           assert pres_scaffolds(term_of(svc, "argP").term) == (
+                f"SUP[alt1,b1](?1:P, SUP[alt2,b2](μth2:P.<rp||{R_DEBATE}*th2>, "
+                "μargP:P.<μth:P.<qp||SUP[alt3,b3](!2:Q, μargQ:Q.<μth_2:Q.<pq||b2*th_2>||argQ>)"
+                "*th>||argP>))")
+E               AssertionError: assert 'SUP[alt1,b1]...*th>||argP>))' == 'SUP[alt1,b1]...*th>||argP>))'
+E                 
+E                 Skipping 102 identical leading characters in diff, use -v to show
+E                 - 'x:R.<nR||μ'H1:~R.<H1||x*_F_>>>))*th2>, μargP:P.<μth:P.<qp||SUP[alt3,b3](!2:Q, μargQ:Q.<μth_2:Q.<pq||b2*th_2>||argQ>)*th>||argP>))
+E                 ?           -------------     -
+E                 + 'x:R.<nR||x*_F_>>))*th2>, μargP:P.<μth:P.<qp||SUP[alt3,b3](!2:Q, μargQ:Q.<μth_2:Q.<pq||b2*th_2>||argQ>)*th>||argP>))
+
+tests/test_unfold_exposure.py:172: AssertionError
+------------------------------ Captured log call -------------------------------
+INFO     fsp.wrapper:prover.py:427 Prover note: Current logic: classic sequent calculus.
+INFO     fsp.wrapper:prover.py:427 Prover note: P,Q,R defined.
+INFO     fsp.wrapper:prover.py:515 'P' : 'bool'  declared.
+INFO     fsp.wrapper:prover.py:515 'Q' : 'bool'  declared.
+INFO     fsp.wrapper:prover.py:515 'R' : 'bool'  declared.
+INFO     fsp.wrapper:prover.py:427 Prover note: rp defined.
+INFO     fsp.wrapper:prover.py:523 'rp' : 'R->P'  declared.
+INFO     fsp.wrapper:prover.py:427 Prover note: pq defined.
+INFO     fsp.wrapper:prover.py:523 'pq' : 'P->Q'  declared.
+INFO     fsp.wrapper:prover.py:427 Prover note: qp defined.
+INFO     fsp.wrapper:prover.py:523 'qp' : 'Q->P'  declared.
+INFO     fsp.wrapper:prover.py:427 Prover note: nR defined.
+INFO     fsp.wrapper:prover.py:523 'nR' : '~R'  declared.
+INFO     core.dc.argument:argument.py:374 Executing argument 'argP'.
+INFO     core.dc.argument:argument.py:404 Starting theorem 'argP' for issue 'P'
+INFO     core.dc.argument:argument.py:1004 Enriching argument 'argP'.
+INFO     core.dc.argument:argument.py:1010 Argument 'argP' enriched.
+INFO     core.dc.argument:argument.py:1017 Starting proof term generation for enriched argument 'argP'
+INFO     core.dc.argument:argument.py:1021 Finished proof term generation for enriched argument 'argP'
+INFO     core.dc.argument:argument.py:1022 
+INFO     core.dc.argument:argument.py:1023 Enriched proof term: 'μargP:P.<μth:P.<qp:Q->P||!1.2.1:Q*th:P>||argP:P>'.
+INFO     core.dc.argument:argument.py:1024 
+INFO     fsp.wrapper:prover.py:427 Prover note: Pulling out: trashing the current proof.
+INFO     core.dc.argument:argument.py:635 Argument 'argP' executed.
+INFO     core.dc.argument:argument.py:636 
+INFO     core.dc.argument:argument.py:637 Argument term: 'μthesis:P.<μth:P.<qp||!1.2.1*th>||thesis>'.
+INFO     core.dc.argument:argument.py:638 
+INFO     core.dc.argument:argument.py:374 Executing argument 'argQ'.
+INFO     core.dc.argument:argument.py:404 Starting theorem 'argQ' for issue 'Q'
+INFO     core.dc.argument:argument.py:1004 Enriching argument 'argQ'.
+INFO     core.dc.argument:argument.py:1010 Argument 'argQ' enriched.
+INFO     core.dc.argument:argument.py:1017 Starting proof term generation for enriched argument 'argQ'
+INFO     core.dc.argument:argument.py:1021 Finished proof term generation for enriched argument 'argQ'
+INFO     core.dc.argument:argument.py:1022 
+INFO     core.dc.argument:argument.py:1023 Enriched proof term: 'μargQ:Q.<μth:Q.<pq:P->Q||μth2:P.<rp:R->P||!1.2.1.2.1:R*th2:P>*th:Q>||argQ:Q>'.
+INFO     core.dc.argument:argument.py:1024 
+INFO     fsp.wrapper:prover.py:427 Prover note: Pulling out: trashing the current proof.
+INFO     core.dc.argument:argument.py:635 Argument 'argQ' executed.
+INFO     core.dc.argument:argument.py:636 
+INFO     core.dc.argument:argument.py:637 Argument term: 'μthesis:Q.<μth:Q.<pq||μth2:P.<rp||!1.2.1.2.1*th2>*th>||thesis>'.
+INFO     core.dc.argument:argument.py:638 
+INFO     core.dc.argument:argument.py:374 Executing argument 'killR'.
+INFO     core.dc.argument:argument.py:401 Starting antitheorem 'killR' for issue 'R'
+INFO     core.dc.argument:argument.py:1004 Enriching argument 'killR'.
+INFO     core.dc.argument:argument.py:1010 Argument 'killR' enriched.
+INFO     core.dc.argument:argument.py:1017 Starting proof term generation for enriched argument 'killR'
+INFO     core.dc.argument:argument.py:1021 Finished proof term generation for enriched argument 'killR'
+INFO     core.dc.argument:argument.py:1022 
+INFO     core.dc.argument:argument.py:1023 Enriched proof term: 'μ'killR:R.<killR:R||μ'x:R.<nR:~R||x:R*_F_>>'.
+INFO     core.dc.argument:argument.py:1024 
+INFO     fsp.wrapper:prover.py:427 Prover note: killR defined.
+INFO     fsp.wrapper:prover.py:531 'killR' : 'R'  denied.
+INFO     core.dc.argument:argument.py:632 'killR' is strict; Fellowship now holds it as a theorem.
+INFO     core.dc.argument:argument.py:635 Argument 'killR' executed.
+INFO     core.dc.argument:argument.py:636 
+INFO     core.dc.argument:argument.py:637 Argument term: 'μ'thesis:R.<thesis||μ'x:R.<nR||x*_F_>>'.
+INFO     core.dc.argument:argument.py:638 
+INFO     fsp.wrapper:registry.py:228 'killR' is strict: `axiom killR` and `cite killR` both use it.
+_ TestAnAxiomIsExposed.test_the_debate_about_the_axiom_stands_where_the_axiom_stood _
+[gw9] darwin -- Python 3.12.12 /Users/maxrapp/Work/Uni/fellowship-mod-kernel/.venv/bin/python
+
+self = <test_unfold_exposure.TestAnAxiomIsExposed object at 0x108fd0050>
+
+    def test_the_debate_about_the_axiom_stands_where_the_axiom_stood(self):
+        prover, svc = session("minicourse/lesson8a_attackrule.fspy")
+        try:
+            term = pres_scaffolds(term_of(svc, "pro").term)
+            # r1's statement A->B: an obligation root (Q3), r1 on top (pro's
+            # primacy extends to it), attackrule in the attacker wing
+>           assert term.startswith(
+                "SUP[alt1,b1](?1:B, μpro:B.<μth:B.<ATT[alt3,b3](SUP[alt2,b2](?2:A->B, r1), "
+                "SUP~[alt4,b4](alt3, μ'attackrule:A->B.<attackrule||μ'th_2:A->B.<r3||!3:D*"
+                "μ'H1:~(A->B).<H1||th_2*_F_>>>))||ATT[alt5,b5](!4:A, ")
+E               assert False
+E                +  where False = <built-in method startswith of str object at 0xc6cf8e100>("SUP[alt1,b1](?1:B, μpro:B.<μth:B.<ATT[alt3,b3](SUP[alt2,b2](?2:A->B, r1), SUP~[alt4,b4](alt3, μ'attackrule:A->B.<attackrule||μ'th_2:A->B.<r3||!3:D*μ'H1:~(A->B).<H1||th_2*_F_>>>))||ATT[alt5,b5](!4:A, ")
+E                +    where <built-in method startswith of str object at 0xc6cf8e100> = "SUP[alt1,b1](?1:B, μpro:B.<μth:B.<ATT[alt3,b3](SUP[alt2,b2](?2:A->B, r1), SUP~[alt4,b4](alt3, μ'attackrule:A->B.<atta...:~A.<r2||ATT[alt7,b7](!5:C, SUP~[alt8,b8](alt7, μ'killC:C.<killC||μ'x_2:C.<nc||x_2*_F_>>))*th_3>||x*_F_>>))*th>||pro>)".startswith
+
+tests/test_unfold_exposure.py:108: AssertionError
+____ TestALemmaIsExposed.test_the_lemma_is_a_stack_element_of_its_statement ____
+[gw9] darwin -- Python 3.12.12 /Users/maxrapp/Work/Uni/fellowship-mod-kernel/.venv/bin/python
+
+self = <test_unfold_exposure.TestALemmaIsExposed object at 0x108fd01d0>
+
+    def test_the_lemma_is_a_stack_element_of_its_statement(self):
+        prover, svc = session("exposure/lemma_captured.fspy")
+        try:
+            # the canonical term of P: argP, then the lemma (registration
+            # order); inside argQ the lemma's P is bound by the root's b1
+>           assert pres_scaffolds(term_of(svc, "issue :P").term) == (
+                "SUP[alt1,b1](?1:P, SUP[alt2,b2](μargP:P.<μth:P.<qp||SUP[alt3,b3](!2:Q, "
+                "μargQ:Q.<μth_2:Q.<pq||b1*th_2>||argQ>)*th>||argP>, "
+                f"μth2:P.<rp||{R_DEBATE}*th2>))")
+E               AssertionError: assert 'SUP[alt1,b1]...F_>>))*th2>))' == 'SUP[alt1,b1]..._>>>))*th2>))'
+E                 
+E                 Skipping 192 identical leading characters in diff, use -v to show
+E                 - 'x:R.<nR||μ'H1:~R.<H1||x*_F_>>>))*th2>))
+E                 ?           -------------     -
+E                 + 'x:R.<nR||x*_F_>>))*th2>))
+
+tests/test_unfold_exposure.py:149: AssertionError
+=============================== warnings summary ===============================
+tests/test_debate_context.py::test_a_closed_debate_answers_for_its_arguments
+tests/test_debate_context.py::test_a_closed_debate_answers_for_its_arguments
+tests/test_debate_context.py::test_an_open_debate_hears_the_document_in_its_order
+tests/test_debate_context.py::test_an_open_debate_hears_the_document_in_its_order
+tests/test_debate_context.py::test_an_evaluation_in_context_is_cached_with_the_debate
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/adf_label.py:253: OpposingPresumptions: opposing presumptions on B: both sides delegate the onus of refutation, so neither side holds it; the contest is decided by the contrariness guard alone
+    conditions = compile_conditions(graph)
+
+tests/test_discipline.py::test_register_takes_the_same_discipline
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node b not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_discipline.py::test_register_takes_the_same_discipline
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node alt not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_debate_session.py::TestSameResults::test_a_closed_debate
+tests/test_debate_session.py::TestRegisteredByTerm::test_the_same_debate[lines0]
+tests/test_debate_session.py::TestRegisteredByTerm::test_the_same_debate[lines1]
+tests/test_debate_session.py::TestRegisteredByTerm::test_the_same_debate[lines2]
+tests/test_debate_session.py::TestIsolation::test_the_document_does_not_reach_the_session
+tests/test_prefix.py::test_a_local_counterargument_changes_the_debate_and_not_the_document
+tests/test_unit_closing_elim.py::test_arrow_into_falsum_gets_a_closing_elim
+tests/test_unit_closing_elim.py::test_a_negation_falsum_gets_its_closing_elim_too
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node rule not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_debate_session.py::TestSameResults::test_a_closed_debate
+tests/test_debate_session.py::TestRegisteredByTerm::test_the_same_debate[lines0]
+tests/test_debate_session.py::TestRegisteredByTerm::test_the_same_debate[lines1]
+tests/test_debate_session.py::TestRegisteredByTerm::test_the_same_debate[lines2]
+tests/test_debate_session.py::TestIsolation::test_the_document_does_not_reach_the_session
+tests/test_prefix.py::test_a_local_counterargument_changes_the_debate_and_not_the_document
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node penguin not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_debate_session.py::TestSameResults::test_fixture_debates[tests/rationality/cyclic_undercut.fspy-d]
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node th not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_debate_session.py::TestSameResults::test_fixture_debates[tests/rationality/cyclic_undercut.fspy-d]
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node cQ not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_debate_session.py::TestSameResults::test_fixture_debates[tests/rationality/cyclic_undercut.fspy-d]
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node cR not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_debate_session.py: 4 warnings
+tests/test_evaluate.py: 1 warning
+tests/script_test.py: 5 warnings
+tests/test_unfold.py: 1 warning
+tests/test_unfold_entrypoints.py: 1 warning
+tests/test_witness.py: 10 warnings
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/adf_label.py:253: OpposingPresumptions: opposing presumptions on S: both sides delegate the onus of refutation, so neither side holds it; the contest is decided by the contrariness guard alone
+    conditions = compile_conditions(graph)
+
+tests/test_debate_session.py::TestSameResults::test_fixture_debates[tests/rationality/two_witnesses.fspy-d]
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node sChal not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_debate_session.py::TestSameResults::test_fixture_debates[tests/simple_tautology.fspy-d1]
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node s2alt not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_debate_session.py::TestSameResults::test_fixture_debates[tests/simple_tautology.fspy-d1]
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node p3alt not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_debate_session.py::TestRegisteredByTerm::test_the_same_debate[lines0]
+tests/test_debate_session.py::TestRegisteredByTerm::test_the_same_debate[lines1]
+tests/test_debate_session.py::TestRegisteredByTerm::test_the_same_debate[lines2]
+tests/test_roundtrip.py::test_what_the_arguments_unfold_to_comes_back[simple_pred]
+tests/test_roundtrip.py::test_what_the_arguments_unfold_to_comes_back[simple]
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node b2 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_debate_session.py::TestRegisteredByTerm::test_the_same_debate[lines0]
+tests/test_debate_session.py::TestRegisteredByTerm::test_the_same_debate[lines1]
+tests/test_debate_session.py::TestRegisteredByTerm::test_the_same_debate[lines2]
+tests/test_roundtrip.py::test_what_the_arguments_unfold_to_comes_back[simple_pred]
+tests/test_roundtrip.py::test_what_the_arguments_unfold_to_comes_back[simple]
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node alt3 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_debate_session.py: 2 warnings
+tests/test_extends.py: 11 warnings
+tests/test_extract.py: 4 warnings
+tests/test_http_adapter.py: 1 warning
+tests/test_import_debate.py: 5 warnings
+tests/test_registered_debate.py: 9 warnings
+tests/test_roundtrip.py: 4 warnings
+tests/test_serialize.py: 1 warning
+tests/test_shapes.py: 1 warning
+tests/test_statements_and_citations.py: 1 warning
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node b4 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_debate_session.py: 2 warnings
+tests/test_extends.py: 11 warnings
+tests/test_extract.py: 4 warnings
+tests/test_http_adapter.py: 1 warning
+tests/test_import_debate.py: 5 warnings
+tests/test_registered_debate.py: 10 warnings
+tests/test_roundtrip.py: 6 warnings
+tests/test_shapes.py: 4 warnings
+tests/test_serialize.py: 1 warning
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node alt5 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_debate_session.py::TestRegisteredByTerm::test_the_same_debate[lines0]
+tests/test_debate_session.py::TestRegisteredByTerm::test_the_same_debate[lines2]
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node rule_2 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_debate_session.py::TestRegisteredByTerm::test_the_same_debate[lines0]
+tests/test_debate_session.py::TestRegisteredByTerm::test_the_same_debate[lines2]
+tests/test_debate_session.py::TestIsolation::test_the_document_does_not_reach_the_session
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node photo not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_debate_session.py::TestRegisteredByTerm::test_the_same_debate[lines0]
+tests/test_debate_session.py::TestRegisteredByTerm::test_the_same_debate[lines1]
+tests/test_debate_session.py::TestRegisteredByTerm::test_the_same_debate[lines2]
+tests/test_roundtrip.py::test_what_the_arguments_unfold_to_comes_back[simple_pred]
+tests/test_roundtrip.py::test_what_the_arguments_unfold_to_comes_back[simple]
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node b1 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_discourse_referents.py::test_a_generic_presumption_reaches_each_instance_and_an_attack_one_only
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/adf_label.py:253: OpposingPresumptions: opposing presumptions on beat conrad peter: both sides delegate the onus of refutation, so neither side holds it; the contest is decided by the contrariness guard alone
+    conditions = compile_conditions(graph)
+
+tests/test_discourse_referents.py::test_instances_form_a_lattice_of_nearest_generalisations
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/adf_label.py:253: OpposingPresumptions: opposing presumptions on beat conrad conrad, beat peter conrad: both sides delegate the onus of refutation, so neither side holds it; the contest is decided by the contrariness guard alone
+    conditions = compile_conditions(graph)
+
+tests/test_enrich_prop.py::test_a_binder_does_not_outlive_its_subtree
+tests/test_enrich_prop.py::test_a_shadowing_binder_restores_the_outer_one
+tests/test_enrich_prop.py::test_a_first_order_binder_is_scoped_too
+tests/test_enrich_prop.py::test_the_first_order_namespace_is_unwound
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node a not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_enrich_prop.py::test_a_first_order_binder_does_not_give_a_proof_leaf_a_sort
+tests/test_enrich_prop.py::test_a_shadowed_proof_variable_is_not_given_the_outer_proposition
+tests/test_enrich_prop.py::test_a_shadowed_axiom_is_not_reached_through_either
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:378: UserWarning: 'x' is bound as a first-order variable here, so it has no proposition in scope
+    warnings.warn(
+
+tests/test_evaluate.py: 1 warning
+tests/minicourse/test_minicourse.py: 5 warnings
+tests/script_test.py: 6 warnings
+tests/test_pipeline_logging.py: 17 warnings
+tests/test_document.py: 1 warning
+tests/test_unfold.py: 2 warnings
+tests/test_witness.py: 15 warnings
+tests/test_adf_label.py: 4 warnings
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/adf_label.py:253: OpposingPresumptions: opposing presumptions on Q: both sides delegate the onus of refutation, so neither side holds it; the contest is decided by the contrariness guard alone
+    conditions = compile_conditions(graph)
+
+tests/test_extends.py: 11 warnings
+tests/test_extract.py: 4 warnings
+tests/test_http_adapter.py: 1 warning
+tests/test_import_debate.py: 5 warnings
+tests/test_registered_debate.py: 10 warnings
+tests/test_roundtrip.py: 4 warnings
+tests/test_shapes.py: 4 warnings
+tests/test_serialize.py: 1 warning
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node att3 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_extends.py: 11 warnings
+tests/test_extract.py: 4 warnings
+tests/test_http_adapter.py: 1 warning
+tests/test_import_debate.py: 5 warnings
+tests/test_registered_debate.py: 11 warnings
+tests/test_roundtrip.py: 5 warnings
+tests/test_shapes.py: 5 warnings
+tests/test_serialize.py: 1 warning
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node att6 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_extends.py: 21 warnings
+tests/test_extract.py: 4 warnings
+tests/test_http_adapter.py: 2 warnings
+tests/test_import_debate.py: 5 warnings
+tests/test_registered_debate.py: 10 warnings
+tests/test_roundtrip.py: 6 warnings
+tests/test_shapes.py: 4 warnings
+tests/test_serialize.py: 2 warnings
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node x4 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_extends.py: 21 warnings
+tests/test_extract.py: 4 warnings
+tests/test_http_adapter.py: 2 warnings
+tests/test_import_debate.py: 5 warnings
+tests/test_registered_debate.py: 11 warnings
+tests/test_roundtrip.py: 7 warnings
+tests/test_shapes.py: 5 warnings
+tests/test_serialize.py: 2 warnings
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node x7 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_extends.py::TestExtension::test_an_extension_of_an_extension
+tests/test_extends.py::TestExtension::test_an_attack_changes_the_extension_not_the_parent
+tests/test_extends.py::TestExtension::test_its_session_restarts_with_its_moves
+tests/test_extends.py::TestExtension::test_its_session_restarts_with_its_moves
+tests/test_extends.py::TestExtension::test_what_it_adds_is_its_own
+tests/test_http_adapter.py::test_registered_debates_over_http
+tests/test_registered_debate.py::TestRegistration::test_a_refutation_is_a_con_debate
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node x not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/minicourse/test_minicourse.py::TestLesson4Conditions::test_contested_is_a_negation_two_cycle
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/tests/minicourse/test_minicourse.py:121: OpposingPresumptions: opposing presumptions on Q: both sides delegate the onus of refutation, so neither side holds it; the contest is decided by the contrariness guard alone
+    for s, c in compile_conditions(graph).items()
+
+tests/test_hammer.py::test_hammer_registers_arguments_and_debates
+tests/test_hammer.py::test_hammer_command
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node y not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_hammer.py::test_hammer_registers_arguments_and_debates
+tests/test_hammer.py::test_hammer_command
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node h_nofly not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_hammer.py::test_hammer_registers_arguments_and_debates
+tests/test_hammer.py::test_hammer_command
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node nosuch not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_extends.py::TestExtension::test_a_document_argument_is_brought_in
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node nob_arg not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/minicourse/test_minicourse.py::TestLesson4GuardSideConditions::test_a_presumption_keeps_its_guard_next_to_a_dropped_one
+tests/minicourse/test_minicourse.py::TestLesson5EdgeAcyclicButUndecided::test_zero_edges_still_grounds_undecided
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/tests/minicourse/coursekit.py:66: OpposingPresumptions: opposing presumptions on Q: both sides delegate the onus of refutation, so neither side holds it; the contest is decided by the contrariness guard alone
+    for statement, condition in compile_conditions(graph).items():
+
+tests/test_default_eta_long.py::test_argument_eta_reduce_body_refreshes_enriched_proof_term
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node demo not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_register_proof_term_cmd.py::test_register_argument_cmd_strict_replays_and_qeds
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node ax not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_registered_debate.py::TestRegistration::test_the_other_imports[tests/import/orphans.fspy-Orphan[Bob]]
+tests/test_roundtrip.py::test_an_import_parts_at_the_entry_point[orphans]
+tests/test_shapes.py::test_an_import_replays_and_compiles_acyclic_once_rewritten[orphans]
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node b12 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_registered_debate.py::TestRegistration::test_the_other_imports[tests/import/orphans.fspy-Orphan[Bob]]
+tests/test_roundtrip.py::test_what_the_arguments_unfold_to_comes_back[simple_pred]
+tests/test_roundtrip.py::test_an_import_parts_at_the_entry_point[orphans]
+tests/test_roundtrip.py::test_what_the_arguments_unfold_to_comes_back[simple]
+tests/test_shapes.py::test_an_import_replays_and_compiles_acyclic_once_rewritten[orphans]
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node b8 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_registered_debate.py::TestRegistration::test_the_other_imports[tests/import/orphans.fspy-Orphan[Bob]]
+tests/test_roundtrip.py::test_an_import_parts_at_the_entry_point[orphans]
+tests/test_shapes.py::test_an_import_replays_and_compiles_acyclic_once_rewritten[orphans]
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node alt8 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_registered_debate.py::TestRegistration::test_the_other_imports[tests/import/orphans.fspy-Orphan[Bob]]
+tests/test_roundtrip.py::test_an_import_parts_at_the_entry_point[orphans]
+tests/test_shapes.py::test_an_import_replays_and_compiles_acyclic_once_rewritten[orphans]
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node att9 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_registered_debate.py::TestRegistration::test_the_other_imports[tests/import/orphans.fspy-Orphan[Bob]]
+tests/test_roundtrip.py::test_an_import_parts_at_the_entry_point[orphans]
+tests/test_shapes.py::test_an_import_replays_and_compiles_acyclic_once_rewritten[orphans]
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node alt11 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_registered_debate.py::TestRegistration::test_the_other_imports[tests/import/orphans.fspy-Orphan[Bob]]
+tests/test_roundtrip.py::test_an_import_parts_at_the_entry_point[orphans]
+tests/test_shapes.py::test_an_import_replays_and_compiles_acyclic_once_rewritten[orphans]
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node att12 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_registered_debate.py::TestRegistration::test_the_other_imports[tests/import/orphans.fspy-Orphan[Bob]]
+tests/test_roundtrip.py::test_an_import_parts_at_the_entry_point[orphans]
+tests/test_shapes.py::test_an_import_replays_and_compiles_acyclic_once_rewritten[orphans]
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node alt14 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_registered_debate.py::TestRegistration::test_the_other_imports[tests/import/orphans.fspy-Orphan[Bob]]
+tests/test_roundtrip.py::test_an_import_parts_at_the_entry_point[orphans]
+tests/test_shapes.py::test_an_import_replays_and_compiles_acyclic_once_rewritten[orphans]
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node att15 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_registered_debate.py::TestRegistration::test_the_other_imports[tests/import/orphans.fspy-Orphan[Bob]]
+tests/test_roundtrip.py::test_an_import_parts_at_the_entry_point[orphans]
+tests/test_shapes.py::test_an_import_replays_and_compiles_acyclic_once_rewritten[orphans]
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node att19 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_registered_debate.py::TestRegistration::test_the_other_imports[tests/import/orphans.fspy-Orphan[Bob]]
+tests/test_roundtrip.py::test_an_import_parts_at_the_entry_point[orphans]
+tests/test_shapes.py::test_an_import_replays_and_compiles_acyclic_once_rewritten[orphans]
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node alt21 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_registered_debate.py::TestRegistration::test_the_other_imports[tests/import/orphans.fspy-Orphan[Bob]]
+tests/test_roundtrip.py::test_an_import_parts_at_the_entry_point[orphans]
+tests/test_shapes.py::test_an_import_replays_and_compiles_acyclic_once_rewritten[orphans]
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node att22 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_registered_debate.py::TestRegistration::test_the_other_imports[tests/import/orphans.fspy-Orphan[Bob]]
+tests/test_roundtrip.py::test_an_import_parts_at_the_entry_point[orphans]
+tests/test_shapes.py::test_an_import_replays_and_compiles_acyclic_once_rewritten[orphans]
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node x20 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_registered_debate.py::TestRegistration::test_the_other_imports[tests/import/orphans.fspy-Orphan[Bob]]
+tests/test_roundtrip.py::test_an_import_parts_at_the_entry_point[orphans]
+tests/test_shapes.py::test_an_import_replays_and_compiles_acyclic_once_rewritten[orphans]
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node x10 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_registered_debate.py::TestRegistration::test_the_other_imports[tests/import/orphans.fspy-Orphan[Bob]]
+tests/test_roundtrip.py::test_an_import_parts_at_the_entry_point[orphans]
+tests/test_shapes.py::test_an_import_replays_and_compiles_acyclic_once_rewritten[orphans]
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node x13 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_registered_debate.py::TestRegistration::test_the_other_imports[tests/import/orphans.fspy-Orphan[Bob]]
+tests/test_roundtrip.py::test_an_import_parts_at_the_entry_point[orphans]
+tests/test_shapes.py::test_an_import_replays_and_compiles_acyclic_once_rewritten[orphans]
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node x16 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_registered_debate.py::TestRegistration::test_the_other_imports[tests/import/orphans.fspy-Orphan[Bob]]
+tests/test_roundtrip.py::test_an_import_parts_at_the_entry_point[orphans]
+tests/test_shapes.py::test_an_import_replays_and_compiles_acyclic_once_rewritten[orphans]
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node x23 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_roundtrip.py::test_what_the_arguments_unfold_to_comes_back[simple_pred]
+tests/test_roundtrip.py::test_what_the_arguments_unfold_to_comes_back[simple]
+tests/test_statements_and_citations.py::TestAdopt::test_adopt_makes_the_thesis_citable
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node b6 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_roundtrip.py::test_what_the_arguments_unfold_to_comes_back[simple_pred]
+tests/test_roundtrip.py::test_what_the_arguments_unfold_to_comes_back[simple]
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node alt4 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_roundtrip.py::test_what_the_arguments_unfold_to_comes_back[simple_pred]
+tests/test_roundtrip.py::test_what_the_arguments_unfold_to_comes_back[simple]
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node alt7 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_shapes.py::test_simple_once_rewritten
+tests/test_shapes.py::test_an_import_replays_and_compiles_acyclic_once_rewritten[simple]
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node b5 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_statements_and_citations.py::TestCitation::test_a_citation_shows_the_name
+tests/test_statements_and_citations.py::TestCitation::test_expand_grafts_on_demand
+tests/test_statements_and_citations.py::TestCitation::test_the_citing_edge_has_an_obligation_the_cited_edge_meets
+tests/test_statements_and_citations.py::TestStatements::test_a_theorem_is_refined_into_a_strict_witness
+tests/test_statements_and_citations.py::TestStatements::test_qed_on_an_open_witness_is_refused_and_the_claim_stays
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node efficient not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_statements_and_citations.py::TestCitation::test_citing_the_sole_goal
+tests/test_statements_and_citations.py::TestRefinement::test_strictness_propagates_to_citers
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node guess not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_statements_and_citations.py::TestAdopt::test_adopt_makes_the_thesis_citable
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node theta_2 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_statements_and_citations.py::TestAdopt::test_adopt_makes_the_thesis_citable
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node f not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_statements_and_citations.py::TestAdopt::test_adopt_makes_the_thesis_citable
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node s3_2 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_statements_and_citations.py::TestAdopt::test_adopt_makes_the_thesis_citable
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node h_2 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_statements_and_citations.py::TestAdopt::test_adopt_makes_the_thesis_citable
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node alt9 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_statements_and_citations.py::TestAdopt::test_adopt_makes_the_thesis_citable
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node theta not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_statements_and_citations.py::TestAdopt::test_adopt_makes_the_thesis_citable
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node s3 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_statements_and_citations.py::TestAdopt::test_adopt_makes_the_thesis_citable
+tests/test_unit_closing_elim.py::test_free_standing_negation_proof_keeps_its_own_commands
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node h not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_statements_and_citations.py::TestLogicDefault::test_a_debate_type_checks_without_lk
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node test not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_adf_label.py::TestProductionAgainstOracle::test_kleene_cross_check_equals_oracle_grounded[Q0]
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/adf_label.py:425: OpposingPresumptions: opposing presumptions on Q: both sides delegate the onus of refutation, so neither side holds it; the contest is decided by the contrariness guard alone
+    conditions = compile_conditions(graph)
+
+tests/test_adf_label.py::TestProductionAgainstOracle::test_unipolarity_of_compiled_conditions
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/tests/test_adf_label.py:153: OpposingPresumptions: opposing presumptions on Q: both sides delegate the onus of refutation, so neither side holds it; the contest is decided by the contrariness guard alone
+    for stmt, condition in compile_conditions(graph).items():
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_an_axiom_is_exposed
+FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_trace_and_term
+FAILED tests/minicourse/test_sharing_course.py::TestLesson17Instances::test_the_debate_names_three
+FAILED tests/minicourse/test_evaluation_course.py::TestLesson9Input::test_unfolded_term
+FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_two_decisions_in_the_debate_about_c
+FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_substitution_renames_every_binder
+FAILED tests/minicourse/test_evaluation_course.py::TestLesson11Sigma::test_the_labelled_term
+FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_bound_where_it_stands_the_lemma_is_captured
+FAILED tests/test_unfold_exposure.py::TestAnAxiomIsExposed::test_the_debate_about_the_axiom_stands_where_the_axiom_stood
+FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_the_lemma_is_a_stack_element_of_its_statement
+10 failed, 5210 passed, 68 skipped, 4 xfailed, 503 warnings in 77.42s (0:01:17)
+pytest-done
+
+
+real	1m17.690s
+user	7m13.553s
+sys	0m47.760s

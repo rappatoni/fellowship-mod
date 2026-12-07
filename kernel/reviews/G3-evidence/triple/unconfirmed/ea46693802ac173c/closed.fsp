@@ -1,0 +1,12 @@
+lk.
+minimal.
+declare i : type.
+declare P, Q : i -> bool.
+declare upd : i -> bool -> bool.
+declare c : i.
+declare B : bool.
+declare site_1 : (upd[c][B]).
+theorem u_closed : (upd[c][B]).
+axiom site_1.
+qed.
+checkout proof term coq.

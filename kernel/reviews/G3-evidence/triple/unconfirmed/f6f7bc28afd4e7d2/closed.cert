@@ -1,0 +1,16 @@
+aida-certificate 1
+id f6f7bc28afd4e7d2-closed
+logic lk full
+declare iota : type.
+declare farmer, donkey : iota -> bool.
+declare has, bites : iota -> iota -> bool.
+declare refb_a : iota.
+declare refb_b : iota.
+declare site_1_1 : (farmer[refb_a]-donkey[refb_b]->false).
+declare site_1_2_2_1_1_1 : ((farmer[refb_a]-donkey[refb_b]->false)->donkey[refb_b]).
+declare site_1_2_2_1_2 : ((farmer[refb_a]-donkey[refb_b]->false)->farmer[refb_a]).
+statement theorem typecheck_issue_a_iota_b_iota_farmer_a_donkey_b_closed : (farmer[refb_a]-donkey[refb_b]->false).
+side proof
+term-origin caller
+term ;:alt1:farmer refb_a-donkey refb_b->false.<;:k_site_1_1:farmer refb_a-donkey refb_b->false.<site_1_1:farmer refb_a-donkey refb_b->false:k_site_1_1>:farmer refb_a-donkey refb_b->false:;:'b1:farmer refb_a-donkey refb_b->false.<;:_:farmer refb_a-donkey refb_b->false.<b1:farmer refb_a-donkey refb_b->false:alt1>:farmer refb_a-donkey refb_b->false:;:'_:farmer refb_a-donkey refb_b->false.<(;:k_site_1_2_2_1_1_1:donkey refb_b.<site_1_2_2_1_1_1:(farmer refb_a-donkey refb_b->false)->donkey refb_b:b1*k_site_1_2_2_1_1_1>*_F_)*;:k_site_1_2_2_1_2:farmer refb_a.<site_1_2_2_1_2:(farmer refb_a-donkey refb_b->false)->farmer refb_a:b1*k_site_1_2_2_1_2>:farmer refb_a-donkey refb_b->false:alt1>>>
+verdict accepted strict

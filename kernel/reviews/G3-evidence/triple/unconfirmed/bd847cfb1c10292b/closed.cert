@@ -1,0 +1,20 @@
+aida-certificate 1
+id bd847cfb1c10292b-closed
+logic lj full
+declare iota : type.
+declare farmer, donkey : iota -> bool.
+declare has, beat, kick, bite : iota -> iota -> bool.
+declare a_farmer_has_a_donkey: (exists x:iota, exists y:iota, farmer[x]-donkey[y] -> false-has[x][y] -> false).
+declare refq_x : iota.
+declare refq_y : iota.
+declare den_no_farmer_bites_a_donkey : ((exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-bite[x][y]->false)->false).
+declare site_1_1 : (farmer[refq_x]-donkey[refq_y]->false).
+declare site_1_2_1_2_1_1_1 : ((farmer[refq_x]-donkey[refq_y]->false)->donkey[refq_y]).
+declare site_1_2_1_2_1_2 : ((farmer[refq_x]-donkey[refq_y]->false)->farmer[refq_x]).
+declare site_1_2_1_2_2 : ((farmer[refq_x]-donkey[refq_y]->false)->(farmer[refq_x]-donkey[refq_y]->false)->false).
+declare site_1_2_2 : ((farmer[refq_x]-donkey[refq_y]->false)->(farmer[refq_x]-donkey[refq_y]->false)->false).
+statement theorem typecheck_issue_x_iota_y_iota_farmer_x_donkey_y_false_closed : (farmer[refq_x]-donkey[refq_y]->false).
+side proof
+term-origin caller
+term ;:alt1:farmer refq_x-donkey refq_y->false.<;:k_site_1_1:farmer refq_x-donkey refq_y->false.<site_1_1:farmer refq_x-donkey refq_y->false:k_site_1_1>:farmer refq_x-donkey refq_y->false:;:'b1:farmer refq_x-donkey refq_y->false.<;:_:farmer refq_x-donkey refq_y->false.<b1:farmer refq_x-donkey refq_y->false:;:'_:farmer refq_x-donkey refq_y->false.<(;:k_site_1_2_1_2_1_1_1:donkey refq_y.<site_1_2_1_2_1_1_1:(farmer refq_x-donkey refq_y->false)->donkey refq_y:b1*k_site_1_2_1_2_1_1_1>*_F_)*;:k_site_1_2_1_2_1_2:farmer refq_x.<site_1_2_1_2_1_2:(farmer refq_x-donkey refq_y->false)->farmer refq_x:b1*k_site_1_2_1_2_1_2>:farmer refq_x-donkey refq_y->false:;:'x_site_1_2_1_2_2:farmer refq_x-donkey refq_y->false.<site_1_2_1_2_2:(farmer refq_x-donkey refq_y->false)->(farmer refq_x-donkey refq_y->false)->false:b1*x_site_1_2_1_2_2*_F_>>>:farmer refq_x-donkey refq_y->false:;:'x_site_1_2_2:farmer refq_x-donkey refq_y->false.<site_1_2_2:(farmer refq_x-donkey refq_y->false)->(farmer refq_x-donkey refq_y->false)->false:b1*x_site_1_2_2*_F_>>>
+verdict accepted strict

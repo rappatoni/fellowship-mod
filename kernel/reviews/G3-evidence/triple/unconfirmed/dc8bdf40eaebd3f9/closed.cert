@@ -1,0 +1,13 @@
+aida-certificate 1
+id dc8bdf40eaebd3f9-closed
+# closed in full logic: _F_ closes a site on the left or a denial (a weaker check)
+logic lj full
+declare A, B, C, D, E : bool.
+declare site_1_1_1 : (true-A).
+declare site_1_1_2_1_1 : (true->A).
+declare site_1_2 : (B->false).
+statement theorem t_closed : (E).
+side proof
+term-origin caller
+term ;:w:E.<;:x:B.<;:k_site_1_1_1:true-A.<site_1_1_1:true-A:k_site_1_1_1>:true-A:\H1:A.;:'H2:true.<;:k_site_1_1_2_1_1:A.<site_1_1_2_1_1:true->A:H2*k_site_1_1_2_1_1>:A:H1>>:B:;:'x_site_1_2:B.<site_1_2:B->false:x_site_1_2*_F_>>
+verdict accepted strict

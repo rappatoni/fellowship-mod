@@ -30,7 +30,9 @@ somewhere, then the place:
 - annotation: a binder's annotation changed (Fellowship's steps carry none, so its
   acceptance of the steps is no evidence: the kernel must answer AnnotationMismatch);
 - binder-left-out: a λ and its step left out: the term is ill-formed, the kernel must
-  refuse it (any code); Fellowship's answer to the shortened steps is reported beside.
+  refuse it (any code, reported); Fellowship's answer to the shortened steps is reported
+  beside.  Fellowship accepts them when the child is a cut whose conclusion is never used:
+  its term then differs from the certificate's in the cut's annotation only.
 The verdict is otherwise Fellowship's: its first refusal (by code) or the registration of
 the closed statement.  A disagreement keeps the script, the certificate and the seed.
 AI-written (Claude Opus 5.5).
@@ -436,8 +438,12 @@ def compare(seed, fsp, kernel, failures):
         (failures / f"{seed}.fsp").write_text(script)
         (failures / f"{seed}.cert").write_text(cert)
         return family, kind, "DISAGREEMENT", f"seed {seed} ({family}, {kind}): {result.stderr.strip()[:300]}"
-    shown = expect if expect != "refused ?" else f"kernel refuses; Fellowship {reference_verdict}"
-    return family, kind, shown, None
+    if expect == "refused ?":
+        # the kernel's own code (`check` prints `FILE: refused CODE at PATH`)
+        words = result.stdout.split(": ", 1)[-1].split()
+        code = words[1] if len(words) > 1 and words[0] == "refused" else "?"
+        return family, kind, f"kernel refused {code}; Fellowship {reference_verdict}", None
+    return family, kind, expect, None
 
 
 def main(argv=None) -> int:
