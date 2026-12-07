@@ -6001,6 +6001,12 @@ Implementation notes:
   in-tree fixpoint as the production path and adf-bdd as test-only;
   update them when this lands.
 
+Trust order superseded by the author 2026-12-08 ([[id:aida-bass-stable]]):
+adf-bdd and BAss are both untrusted solvers, neither the reference; they
+re-check each other at random in the background
+([[id:aida-labeller-cross-audit]]). Refusing rather than falling back to
+the in-tree labeller stands; for stable, adf-bdd is BAss's fallback.
+
 *** DONE Record strict refutations as context-side edges
 CLOSED: [2026-09-16 Wed]
 :PROPERTIES:
@@ -12291,6 +12297,181 @@ candidate. The nogood-learning routines (=--stmng=, =--twoval=) search
 instead and took 0.02-0.06 s where plain =--stm= took 7.3 s - but only
 with =--lib hybrid=; with =naive= they print nothing.
 
+Stable is covered by [[id:aida-bass-stable]] (2026-12-08): BAss computes
+the stable labellings symbolically and answered every measured graph
+(worst 1.5 s). Still open here: complete and preferred through BAss
+(=--complete=, =--preferred=, also symbolic), which needs a memory guard
+first - BAss's own recorded benchmark has 54 complete and 59 preferred
+runs above 4 GB, and a subprocess timeout does not cap memory; and
+counting labellings without listing them (=BAss -n 0= prints only the
+count), so the CLI can refuse before listing 3^u labellings.
+
+** NEXT Compute stable labellings with BAss; adf-bdd as fallback
+:PROPERTIES:
+:ID:             aida-bass-stable
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         4:00
+:DEFERRALS:      0
+:OUTCOME:        =label ARG stable= and every evaluation under stable obtain their labellings from BAss, built at a pinned commit by =make install=; when BAss is missing or fails, adf-bdd =naive --stm= answers and a warning says so; grounded, complete and preferred still come from adf-bdd.
+:VERIFY:         A fresh =make install= provides =.venv/bin/BAss=; a test asserts that stable invokes BAss and another that a missing BAss falls back to adf-bdd with a warning; BAss agrees with =naive --stm= and the oracle on the fixtures; a run of the suite with an agreement plugin shows no disagreement; =make test-all= and =make test-perf= pass; =bench/stable-2026-12/= reproduces the timings below (3 runs each).
+:END:
+
+AI-written (Claude Opus 5.5), 2026-12-08, from the investigation the
+author asked for: replace adf-bdd by BAss as the default ADF solver?
+
+*BAss.* sybila/biodivine-bass (Pastva, Trinh; arXiv 2604.27576), Rust,
+MIT. A fully symbolic BDD solver for admissible, complete, preferred,
+two-valued and stable interpretations; *no grounded*. Unreleased:
+version 0.1.0, no tags, not on crates.io, a git-pinned BDD library
+(=ruddy=), last commit 2026-02-16. Reads AIDA's DIAMOND export as it
+is; prints =t(s1) f(s2) u(s3)=; rejects an unknown mode flag (so empty
+output always means "no model", unlike adf-bdd's naive branch, which
+ignores =--stmng= silently); panics (exit 101) on an empty file.
+
+*Evidence* (session scratchpad, to be committed as
+=bench/stable-2026-12/=). About 3,800 ADFs compiled from the test suite
+(917), 197 eval documents (2,071), the 37 tangled IRIS scripts (748) and
+the DIREGA demonstrator's tests (29). Stable has work only where
+grounded leaves statements undecided: at most 3 in DIREGA, 12 in the
+suite, 16 in IRIS, 41 in eval (ASPIC random documents). On the 68
+hardest (10 or more undecided; median of 3 runs; 30 s timeout):
+
+| Route                              | Timeouts | Median  | Max    | Total  |
+|------------------------------------+----------+---------+--------+--------|
+| =naive --stm= (AIDA today)         |       23 | 220 ms  | 26.1 s | 101 s  |
+| =hybrid --stmng=                   |        1 | 13.9 ms | 15.5 s | 37.8 s |
+| grounded reduction + =--stmng=     |        1 | 9.2 ms  | 6.9 s  | 15.1 s |
+| BAss =--stable=                    |        0 | 12.2 ms | 1.5 s  | 5.3 s  |
+| grounded reduction + BAss          |        0 | 10.8 ms | 0.37 s | 1.6 s  |
+
+Identical model sets wherever two routes finished (67 of 68 confirmed by
+an adf-bdd route; on the largest, 124 statements and 41 undecided, only
+the two BAss routes finished, with the same 328 models). BAss was more
+than twice as fast as =hybrid --stmng= on 21 graphs, more than twice as
+slow on 1 (8 ms against 3 ms). Support chains (stable; every statement
+decided by grounded):
+
+| Statements | adf-bdd =--grd= | =naive --stm= | =hybrid --stmng= | BAss    |
+|------------+-----------------+---------------+------------------+---------|
+|        100 | 0.007 s         | 0.009 s       | 0.13 s           | 0.016 s |
+|        400 | 0.29 s          | 0.58 s        | 28.4 s           | 0.36 s  |
+|        800 | 2.4 s           | 5.5 s         | timeout (60 s)   | 2.0 s   |
+|       1600 | 20.0 s          | 43.5 s        | timeout          | 14.0 s  |
+
+Caveats: BAss's paper counts models without printing them and ran
+adf-bdd with plain =--stm=; on the 300 near-acyclic =adfgen_acyc=
+instances of its own benchmark adf-bdd was never slower (up to 280x
+faster, 0.07 s against 19.7 s), because adf-bdd solves grounded first.
+Grounded reduction before BAss would cover that case; it is not needed
+for adoption.
+
+*Decisions of the author (2026-12-08).*
+- Both solvers are *untrusted*; neither is the reference. Now and then,
+  at random and with low priority, one re-checks the other in the
+  background, logs, and tells the author on divergence
+  ([[id:aida-labeller-cross-audit]], on [[id:aida-audit-architecture]]).
+  This supersedes the trust order of [[id:aida-adf-bdd-primary]].
+- When BAss cannot run (missing, failing self-test, non-zero exit), adf-bdd
+  =naive --stm= gives the stable labellings, with a warning. A BAss
+  timeout is not retried with adf-bdd: adf-bdd is slower on exactly those
+  graphs.
+- BAss is pinned to commit =1366658cb1c7be653035ae2510851c11bf66c888=.
+- The error codes (=adf_bdd_missing=, =adf_bdd_timeout=) and
+  =ADF_BDD_TIMEOUT= are kept for both solvers; the message names the
+  solver.
+
+
+** BACKLOG A background audit: random re-checks by an independent checker, with log, alarm and issue
+:PROPERTIES:
+:ID:             aida-audit-architecture
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         6:00
+:DEFERRALS:      0
+:OUTCOME:        =wrap/audit/= picks results by hash at a configured rate, queues them and returns at once; a detached, low-priority worker runs the check registered for each kind of result, appends every outcome to =audit.jsonl=, and on divergence writes a report and an alarm file; the alarm appears as a WARNING, a CLI line and a service diagnostic with code =audit_alarm=; with =ACDC_AUDIT_ISSUES=github= it also opens one GitHub issue per report.
+:VERIFY:         Unit tests per part; an end-to-end test at rate 1 with a fake check; a stalled worker never blocks a session; a missing tool is logged as inconclusive, not fatal; the issue hook is tested against a stub =gh= and never runs in the suite; README.md documents the settings and the one-time steps.
+:END:
+
+AI-written (Claude Opus 5.5), 2026-12-08. Asked for by the author: the
+solvers' cross-check ([[id:aida-labeller-cross-audit]]) and the kernel's
+audit ([[id:aida-kernel-audit]] on branch kernel-rewrite, kernel/PLAN.md
+section 7) are the same mechanism, so build it once, on main, with the
+solvers as its first client.
+
+Design (kernel/PLAN.md section 7, made general):
+- =submit(kind, payload, key)=: selected when =sha256(kind + key)= falls
+  under the rate (reproducible; a key is audited at most once).
+  =ACDC_AUDIT=on|off= (off in the suite except the audit's own tests),
+  =ACDC_AUDIT_RATE_<KIND>=, =ACDC_AUDIT_DIR= (default
+  =~/.cache/acdc/audit/=). The selected payload is written atomically to
+  =queue/= and the call returns.
+- Checks are registered per kind and return agree, diverge or
+  inconclusive, with details, files, and a /public body/: what may go to
+  a public issue.
+- One worker at a time (=python -m wrap.audit.worker=, lock file, =nice
+  19=, detached, exits when idle), a timeout per item, every outcome in
+  =audit.jsonl= with tool versions and times; a divergence writes
+  =reports/<kind>-<hash>/= (payload, each tool's input and output,
+  =REPORT.md=) and an alarm file.
+- Alarms are looked for when a session starts and at most every few
+  seconds: a WARNING once per process, one CLI line, a service diagnostic
+  with the stable code =audit_alarm= (DIREGA sees it too). A CLI command
+  =audit= lists the queue, recent outcomes and open alarms.
+- Issues (decided by the author 2026-12-08): GitHub,
+  rappatoni/fellowship-mod, once the author has enabled issues there and
+  set =ACDC_AUDIT_ISSUES=github=; one issue per report, deduplicated by
+  the report's hash, label =audit-divergence=; a failure to create one is
+  logged, never fatal. The repository is public: the issue carries only
+  the check's public body. The solvers' body is the anonymised ADF; the
+  kernel's certificates contain statement text and need redaction before
+  its check may use the hook.
+
+
+** BACKLOG The two ADF solvers audit each other
+:PROPERTIES:
+:ID:             aida-labeller-cross-audit
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            1
+:EFFORT:         3:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-bass-stable id:aida-audit-architecture
+:OUTCOME:        A sample of labelling calls is recomputed by the other solver in the background - stable from BAss by adf-bdd =naive --stm=, stable from the fallback by BAss, grounded (adf-bdd) by the statement-wise meet of BAss's complete labellings, complete by BAss =--complete=, preferred by BAss =--preferred= - and any difference raises the audit alarm and opens an issue carrying only the anonymised ADF.
+:VERIFY:         A rate-1 test on a small script; an injected wrong solver (a stub script printing a wrong model) raises an alarm and writes a report with both outputs; a timeout is recorded as inconclusive; the default rate is documented.
+:END:
+
+AI-written (Claude Opus 5.5), 2026-12-08. The first client of
+[[id:aida-audit-architecture]], realising the author's decision that both
+solvers are untrusted ([[id:aida-bass-stable]]).
+- Core does not import =wrap=: =core/comp/adf_label.py= calls a hook after
+  each solver call (the exported ADF, the semantics, the solver, the
+  sorted models); =wrap/audit/labeller.py= installs it when a session
+  starts.
+- The grounded labelling is the statement-wise meet of all complete
+  labellings, so BAss can check it without a grounded mode; on many
+  complete labellings that is slow, and a timeout is inconclusive.
+- Default rate 1 in 20 distinct (ADF, semantics) pairs.
+- Public body: the ADF with statements renamed =s1..sn=, both command
+  lines and outputs, the models only one side found, the versions
+  (=adf-bdd --version=, the BAss commit). The local report also keeps
+  the map back to the statements.
+
+
 ** BACKLOG Make grounded or stable the default semantics instead of preferred
 :PROPERTIES:
 :ID:             aida-default-semantics-not-preferred
@@ -12303,8 +12484,8 @@ with =--lib hybrid=; with =naive= they print nothing.
 :ICK:            2
 :EFFORT:         3:00
 :DEFERRALS:      0
-:BLOCKED_BY:     id:aida-multi-extension-labelling-cost
-:OUTCOME:        =evaluate=, =explain= and =graph ... skeptical|credulous= (and the service's =evaluate=) default to a semantics chosen by the author - grounded or stable - instead of preferred; stable is computed by an adf-bdd routine that searches (nogood learning) rather than by generate-and-test; preferred stays available on request, with a warning about its cost.
+:BLOCKED_BY:     id:aida-bass-stable
+:OUTCOME:        =evaluate=, =explain= and =graph ... skeptical|credulous= (and the service's =evaluate=) default to a semantics chosen by the author - grounded or stable - instead of preferred; stable is computed by BAss, with adf-bdd as fallback ([[id:aida-bass-stable]]), rather than by generate-and-test; preferred stays available on request, with a warning about its cost.
 :VERIFY:         The defaults are stated in README.md (=evaluate=, =label=, the phases) and wrap/service.py; the IRIS combined RQ 3 document (lib/iris_experiment/rq3-combined.org, 101 ADF statements) evaluates under the default in a few seconds; every fixture whose documented verdict was computed under preferred is re-run and its verdict restated or pinned to =preferred= explicitly; the suite passes.
 :END:
 
@@ -12382,6 +12563,24 @@ Proposal: stable = grounded (=naive --grd=) + =hybrid --stmng= on the
 reduced ADF, with the self-test guard; skeptical intersects the
 enumerated models (cautious reasoning without enumeration is not
 offered by adf-bdd); grounded as the no-model fallback with a warning.
+
+Superseded by the author 2026-12-08 ([[id:aida-bass-stable]]): stable is
+computed by BAss on the whole ADF, with adf-bdd =naive --stm= as fallback;
+=hybrid --stmng= is dropped (support chains: 28 s at 400 statements,
+timeout at 800; 10-40x slower than BAss on the large ASPIC random graphs;
+and it needs the self-test against adf-bdd's silent empty answer, which
+BAss does not). Grounded reduction stays an optional speed-up for later
+(4-6x for BAss on the large graphs), not needed for this task, so the
+reduction lemma above is not a precondition. Decided at the same time:
+- Default stable, for both modes, as decided 2026-11-13.
+- No stable labelling (an odd cycle): the /default/ falls back to
+  grounded with a warning, and the result says grounded was used; an
+  /explicit/ =stable= keeps the refusal ("no labelling exists under
+  stable semantics; choose another semantics").
+- Preferred on request, with a warning on its cost when grounded leaves
+  10 or more statements undecided.
+- =graph ... skeptical|credulous= without a semantics word defaults to
+  stable; =graph= and =label= without a mode stay grounded.
 
 ** BACKLOG Design: registering tactics in the wrapper
 :PROPERTIES:
