@@ -32,3 +32,10 @@ Written by the implementing model (Claude Opus 5.5).
   548,069 texts (548,036 read by both alike, 33 refused by both) and 7,838 type checks (7,834
   accepted by both; 4 refused by both, Fellowship's reason `Not_trivial` and the kernel's
   `Not_trivial`). 2 min 15 s against 1 min 28 s for the baseline.
+- `adversarial-terms.md` — G3 review section 7: every certificate of
+  `kernel/tests/adversarial/terms/` (95) with its expected verdict, the report of
+  `aida-kernel check` and that of `aida_kernel.check_certificate`: all 95 the same.
+- `bench/kernel-2026-12/m5/` (beside the benchmark scripts, not here): the benchmark rows
+  (`m5-bench.jsonl`), the IRIS profile (`m5-profile.json`), the suite timings
+  (`suite-times.jsonl`) and the sweep of the type check's two routes (`typecheck-sweep.jsonl`);
+  `bench/kernel-2026-12/REPORT.org`, section M5, describes them.

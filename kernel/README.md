@@ -4,7 +4,7 @@ Work in progress on branch `kernel-rewrite` (worktree `../fellowship-mod-kernel`
 following `PLAN.md` (AI-written plan, Claude Fable 5.2, 2026-12-06) one milestone at a
 time; each gate is reviewed in `reviews/G<n>-review.md` before work continues.
 
-What is here so far (M0 through M4):
+What is here so far (M0 through M4, and M5 in progress):
 
 - `PLAN.md` — the plan; section 15 holds the amendments of the gate reviews.
 - `SPEC.org` — the calculus the kernel checks, read off Fellowship's OCaml (M1).
@@ -71,6 +71,13 @@ What is here so far (M0 through M4):
     printed propositions, sorts, terms and proof terms (Fellowship's `<t||e>` and the
     kernel's `<t:P:e>`), the printer (Fellowship's printing byte for byte), referent sorts,
     `~A` replaced by `A -> false`, Fellowship's wording of the refusals;
+  - the reader also reads the wrapper's grammar (`wrapper.rs`, for the parser switch below):
+    Lark's language exactly, with the wrapper's own tree (co-negation `-A`, annotated leaves
+    and sites, `<t||e>` only, unicode spellings); nothing it reads is interned or checked;
+  - `aida-kernel-py`, the Python module `aida_kernel` (PyO3, built into the venv by
+    `make kernel`, which `make install` runs where cargo exists; plain cargo commands do not
+    build it): `parse_wrapper_tree`, `check_direct`, `check_certificate`.  Every call runs on
+    a thread with a 1 GiB stack, the interpreter released (plan item 23);
   - `aida-kernel-cli`, the `aida-kernel` binary: a line protocol for the tests
     (`parse`, `print`, `subst`, `inst`, `script`; see its source), `check`, and the audit's
     tools `close` (the closed certificate: sites, denials and referents as declarations),
@@ -118,3 +125,16 @@ check (`reviews/G3-evidence/triple/unconfirmed/`: Rocq as exported and with the 
 hint, Vampire on the problem and on the axioms alone) gives the same 32 results on both
 machines, each as the triple check recorded it (`reviews/G4-evidence/mini-provers/`). From
 M5 on, runs that need Rocq or Vampire (the triple check, the export trial) go to the Mac Mini.
+
+## The wrapper's switches (M5)
+
+- `ACDC_PARSER=lark|kernel|shadow` — who reads the wrapper's syntax (`core/ac/syntax.parse`,
+  and so `Prop.parse` and `parse_proof_term`): Lark (the default and the reference), the
+  kernel (`core/ac/kernel_tree.py`), or both, Lark's answer returned.
+- `ACDC_TYPECHECK_ROUTE=replay|direct|shadow` — how `core/dc/typecheck.typecheck` (and
+  `typecheck_shared`) checks an unfolded term: by Fellowship's replay (the default), by the
+  kernel on a certificate built from the document (`direct_certificate`), or both, the
+  replay's answer returned.
+- Under `shadow` a difference is written to `kernel/shadow-mismatches.jsonl` (or
+  `ACDC_SHADOW_LOG`) and fails the test that caused it (`tests/conftest.py`);
+  `ACDC_SHADOW_STATS` names a file for the counts of comparisons.

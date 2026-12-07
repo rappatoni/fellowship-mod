@@ -12116,6 +12116,25 @@ quantifier's other names), 25 (the Rocq exporter); =kernel/HANDOFF.md=.
 :VERIFY:         =make test-all= green with both switches on =shadow= and zero mismatches; the benchmark table of PLAN section 8 measured five times; gate G4 recorded as PASS.
 :END:
 
+Evidence (2026-12-07, =d5235dc=..; [[file:kernel/reviews/G4-packet.md][G4 packet]], =kernel/reviews/G4-evidence/=,
+=bench/kernel-2026-12/REPORT.org= section M5; Mac Mini, under the load of the DIREGA
+demonstrator). M5 stays =DOING= until the G4 verdict.
+- The module =aida_kernel= (=make kernel=, PyO3, maturin), the wrapper's grammar read by the kernel
+  (=aida-elab/src/wrapper.rs=), =ACDC_PARSER= and =ACDC_TYPECHECK_ROUTE= (also =--parser=,
+  =--typecheck-route=) with shadow modes that fail a test on a difference.
+- The whole suite with the slow tests, both switches on shadow: no mismatch (548,069 texts,
+  7,838 type checks); only the 10 failures of G0. =make test=: 77.2 s by default, 17.5 s on the
+  kernel's routes, 90.1 s with both on shadow (medians of five).
+- The type check of the 44,969-node term: 0.58 s direct (the kernel 0.019 s) against 71.9 s by
+  replay; 12.3-15.2 us per node for k = 4..9.  Deep terms: a 100,000-node chain refused at the
+  reader's limit, 30,000 checked, no crash.  The 95 reviewer certificates the same through the
+  module as through =aida-kernel check=.
+- The two routes on 4,177 statements of 320 lk scripts: 4,119 accepted by both, 58 refused by
+  both, none by one only.  What remains of label/evaluate on the IRIS documents: the ADF solver
+  process (about 90 % on the larger two).
+- G3 conditions 2 and 3 done (=ad55e3f=, =fb48d58=, =2f253b6=); Rocq and Vampire on the Mac Mini
+  (plan item 27, =e82821d=).
+
 Beside M5, reported in the G4 packet (G3 review section 5):
 - Condition 2, the generator: the =lj= mutation at each of the four places where conclusions
   are dropped (proof side of =μ=, of =μ'=, of =t*e=, the co-abstraction), counted per place;

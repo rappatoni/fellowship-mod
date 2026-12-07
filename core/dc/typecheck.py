@@ -185,9 +185,13 @@ def _typecheck_direct(prover, term, name, conclusion, is_anti, referents=None) -
 
     certificate = direct_certificate(prover, term, name, conclusion, is_anti, referents)
     try:
-        verdict, _sites = aida_kernel.check_direct(certificate)
+        verdict, sites = aida_kernel.check_direct(certificate)
     except ValueError as e:
         raise TypeCheckFailed(f"the kernel did not read the unfolded term for '{name}': {e}") from e
+    if logger.isEnabledFor(logging.DEBUG):
+        from pres.gen import pres_tree
+        artifact(logger, "typecheck: the term sent", pres_tree(term))
+        artifact(logger, "typecheck: what the kernel reports", "\n".join([verdict, *sites]))
     if verdict.startswith("refused"):
         raise TypeCheckFailed(f"the kernel refused the unfolded term for '{name}': {verdict}")
     logger.debug("typecheck: '%s' checked by the kernel: %s", name, verdict)

@@ -1466,7 +1466,18 @@ def main() -> None:
                          'where it stopped instead of exiting')
     g.add_argument('--import', dest='import_args', nargs='+', metavar='IMPORT_ARG',
                    help='import SOURCE_LANGUAGE SOURCE_JSON MODE [TARGET_FILE_NAME]; MODE is file or interactive')
+    ap.add_argument('--typecheck-route', dest='typecheck_route', choices=('replay', 'direct', 'shadow'),
+                    help='how a debate term is type-checked: replayed through Fellowship (the default), '
+                         'checked by the kernel, or both (kernel/PLAN.md 4.4); wins over ACDC_TYPECHECK_ROUTE')
+    ap.add_argument('--parser', dest='parser_route', choices=('lark', 'kernel', 'shadow'),
+                    help="who reads the wrapper's syntax: Lark (the default), the kernel, or both "
+                         "(kernel/PLAN.md, M5); wins over ACDC_PARSER")
     args = ap.parse_args()
+    # read where they are used (core/dc/typecheck.py, core/ac/syntax.py): set for this process
+    if args.typecheck_route:
+        os.environ['ACDC_TYPECHECK_ROUTE'] = args.typecheck_route
+    if args.parser_route:
+        os.environ['ACDC_PARSER'] = args.parser_route
 
     # Configure CLI logging (explicit --log-level wins; else env FSP_LOGLEVEL; default INFO)
     configure_logging_cli(args.log_level, args.log_file)
