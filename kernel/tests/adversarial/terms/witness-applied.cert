@@ -1,0 +1,14 @@
+aida-certificate 1
+id witness-applied
+logic lk full
+declare N : type.
+declare P : N -> bool.
+declare c : N.
+declare f : N -> N.
+declare M : type.
+declare m : M.
+statement theorem t : (exists x:N, P [x]).
+side proof
+term (f (f c),?1)
+verdict accepted
+site 1 obligation right : hyps  ; ccls  ; vars  ; P (f (f c))

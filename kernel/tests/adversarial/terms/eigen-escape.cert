@@ -1,0 +1,9 @@
+aida-certificate 1
+id eigen-escape
+logic lk full
+declare N : type.
+declare P : N -> bool.
+statement theorem t : ((exists x:N, P [x]) -> forall y:N, P [y]).
+side proof
+term \h:exists x:N,P x.\y:N.;:k:P y.<h:exists x:N,P x:(z:N).k>
+verdict refused Not_trivial

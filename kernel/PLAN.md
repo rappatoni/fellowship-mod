@@ -808,3 +808,30 @@ above. Each is explained in the review named.
     build it in `make install`, the pin file naming the reference builds. The ten tests
     that fail on `main` are known there (`tasks.org`, evidence under the unfolder's
     tasks) and are not this branch's to fix.
+19. **Mutation testing counts only where the mutants compile and the corpus is among the
+    tests** (gate G2, amends §6.6). At G2 the checker's result type was abbreviated, so 79 of
+    the 115 mutants of `check.rs` did not compile and no "this check always succeeds" mutant
+    was run; and the committed corpus was not among the tests the mutation run executes. From
+    now on a packet gives, per file, the mutants caught, missed, timed out and not compiled,
+    and the Rust tests check the committed corpus certificates. At every checker gate the
+    reviewer also makes wrong checkers by hand (`kernel/reviews/G2-review-checks/hand_mutants.py`).
+20. **Growth is measured on the text route too** (amends §8). From G3 on the evidence includes
+    `aida-kernel check` on generated certificates of the four shapes of
+    `kernel/reviews/G2-review-checks/growth_text.py` (chain of `λ`, chain of first-order `λ`,
+    nested cuts, a long `*`), time per node within ±25 % from 5,000 to 40,000. The parser's
+    nesting limit is stated in SPEC Part C and admits the 44,969-node benchmark term.
+21. **Open, for the author: quantifiers over propositions, predicates and sorts**
+    (`kernel/reviews/G2-notice-predicate-variables.md`). Fellowship does not instantiate such
+    a variable under an inner quantifier and so accepts a proof of a statement that does not
+    follow; the kernel copies this until the author decides. The reviewer recommends that the
+    kernel refuse the four quantifier rules for a quantifier whose sort ends in `bool` or is
+    `type`. The two certificates in `kernel/tests/adversarial/pending/` wait for the decision.
+22. **Open, for the author to confirm**: the two decisions the G2 packet reports as taken
+    during M3 (a term rebuilt by Fellowship has its `thesis` wrapper verified and peeled
+    whatever the body uses, a caller's term only when the binder is unused, SPEC F.5; a
+    recorded proof that uses a step for `/\` or `\/` keeps Fellowship's verdict and is marked
+    `fragment outside …`, SPEC E.1). The reviewer finds both sound.
+23. **For G4**: the checker, substitution, comparison up to bound names and the release of a
+    term recurse once per level, and `check_statement` copies the signature on every call.
+    The binding must not end the interpreter on a 100,000-node chain (§9, G4), without a new
+    dependency in `aida-kernel`; the signature copy is measured in the declaration benchmark.

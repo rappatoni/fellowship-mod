@@ -1,0 +1,10 @@
+aida-certificate 1
+id binder-named-as-sort
+logic lk full
+declare A, B : bool.
+declare ax : (A).
+declare N : type.
+statement theorem t : (A -> A).
+side proof
+term \N:A.N
+verdict refused Name_clash

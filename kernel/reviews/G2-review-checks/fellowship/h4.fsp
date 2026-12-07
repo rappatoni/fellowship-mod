@@ -1,0 +1,8 @@
+lk.
+declare N : type.
+declare P : N -> bool.
+declare ax : (forall x:N, P [x]).
+theorem t : (forall x,x:N, P [x]).
+elim y.
+axiom ax.
+qed.

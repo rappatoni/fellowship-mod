@@ -1,0 +1,24 @@
+lam-5000.cert  nodes    5001 median      84.2 ms  min      82.5  max      85.0    16.84 us/node
+lam-10000.cert nodes   10001 median     327.0 ms  min     298.4  max     331.5    32.70 us/node
+lam-20000.cert nodes   20001 median    1152.8 ms  min    1150.0  max    1153.2    57.64 us/node
+lam-40000.cert nodes   40001 median    4448.5 ms  min    4446.7  max    4457.3   111.21 us/node
+lam-80000.cert nodes   80001 median   17614.9 ms  min   17607.0  max   17664.6   220.18 us/node
+cut-5000.cert  nodes   10002 median       5.3 ms  min       5.1  max       5.6     0.53 us/node
+cut-10000.cert nodes   20002 median       8.9 ms  min       8.7  max       9.0     0.44 us/node
+cut-20000.cert nodes   40002 median      16.3 ms  min      16.0  max      16.7     0.41 us/node
+cut-40000.cert nodes   80002 median      32.3 ms  min      31.9  max      32.8     0.40 us/node
+cut-80000.cert NOT ACCEPTED: /tmp/g2-fable/growth/cut-80000.cert: FAIL proof term: Syntax { at: 588884, expected: "text nested less deeply" }
+aida-kernel: 1 certificate(s) failed
+
+fo-5000.cert   nodes    5004 median      81.5 ms  min      81.1  max      82.5    16.28 us/node
+fo-10000.cert  nodes   10004 median     305.7 ms  min     305.1  max     306.6    30.55 us/node
+fo-20000.cert  nodes   20004 median    1168.5 ms  min    1165.3  max    1172.7    58.41 us/node
+fo-40000.cert  nodes   40004 median    4494.9 ms  min    4490.1  max    4526.0   112.36 us/node
+fo-80000.cert NOT ACCEPTED: /tmp/g2-fable/growth/fo-80000.cert: FAIL statement: Syntax { at: 838904, expected: "text nested less deeply" }
+aida-kernel: 1 certificate(s) failed
+
+app-5000.cert  nodes   10004 median       5.7 ms  min       5.6  max       6.2     0.57 us/node
+app-10000.cert nodes   20004 median       9.9 ms  min       9.8  max      10.1     0.49 us/node
+app-20000.cert nodes   40004 median      18.3 ms  min      18.0  max      18.4     0.46 us/node
+app-40000.cert nodes   80004 median      35.4 ms  min      35.3  max      35.9     0.44 us/node
+app-80000.cert nodes  160004 median      74.2 ms  min      72.3  max      75.5     0.46 us/node

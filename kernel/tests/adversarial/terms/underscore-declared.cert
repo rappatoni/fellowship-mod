@@ -1,0 +1,9 @@
+aida-certificate 1
+id underscore-declared
+logic lk full
+declare A, _ : bool.
+declare _ : (A).
+statement theorem t : (A).
+side proof
+term _
+verdict refused Affine_in_context_bug

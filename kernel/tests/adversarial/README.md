@@ -44,3 +44,33 @@ Ground truth for each: the Fellowship step that builds (or refuses to build) the
 | `denial-as-term`, `theorem-as-context` | refused `Hyp_ccl_match` | `corpus-src/rules/01-identity.fsp:r1`, `:r2` |
 | `formula-agrees`, `formula-wrong-sides-agree`, `formula-left-out` | accepted strict / refused `Not_trivial` / accepted strict | `cut (A) k. axiom a. moxia d.`; the second states the formula `C` although both sides are about `A`: a checker that compares the two sides and ignores the formula accepts it wrongly; the third leaves the formula to the reader |
 | `sites-lk`, `sites-lj` | accepted, with the sites given | `elim x. cut (A) k.`: in `lj` site 1.1.1 has no conclusion |
+
+## `terms/` — certificates added at gate G2
+
+37 further certificates, written before reading the implementation's tests and run for the
+first time at G2 (`kernel/reviews/G2-review-checks/unseen_certificates.py` writes them; the
+kernel at `1696a0b` answers all 37 as expected). Terms are given without a statement wrapper
+(caller origin, SPEC F.5), so paths start at the body. Ground truth: my derivation from SPEC
+Part A; for the starred ones also Fellowship, step by step
+(`kernel/reviews/G2-review-checks/fellowship/`).
+
+| Certificates | What they test |
+|---|---|
+| `colam-outer-lj`\*, `colam-outer-lk`\*, `colam-own` | the co-abstraction drops the outer conclusions in `lj` and keeps its own binder |
+| `mutilde-term-outer-lj`\*, `mutilde-term-outer-lk`\* | the proof side of a left cut loses the conclusions in `lj` |
+| `sub-denial-axiom`, `sub-swapped` | `e*t`: a denial and an axiom; the operands the wrong way round |
+| `eigen-escape`, `eigen-clash` | the variable of `(x:S).e` must be new, and the instance uses it |
+| `witness-out-of-scope`, `formula-out-of-scope`, `scope-ok` | a first-order variable used outside its binder (as witness, in a cut formula) |
+| `renaming-lk`, `renaming-lj`\*, `renaming-wrong-annotation`, `renaming-capture-claim` | a witness named like a bound variable: the binder is renamed (`y2`) |
+| `repeated-name` | `forall x,x:N` instantiates like `forall x:N, forall x:N` (Fellowship's goal differs: D-16) |
+| `referent-not-strict` | a closed proof about a discourse referent is accepted, not strict |
+| `underscore-theorem`\*, `underscore-declared` | a theorem named `_`; `_` declared as a symbol (D-06) |
+| `hidden-theorem`, `affine-keeps-theorem`, `variable-named-as-theorem`, `binder-named-as-sort` | which names a binder may take and what it hides (D-04, D-17) |
+| `negation-spellings`, `negation-annotation` | `~A` and `A -> false` are one proposition, in statements and annotations |
+| `pair-against-forall`, `true-against-false`, `false-against-true`, `binder-sort` | a constructor against the wrong proposition; a binder of another sort |
+| `anti-full`, `anti-minimal` | `_F_` under `t*e`, refused in minimal logic at path 2 |
+| `witness-function`, `witness-not-a-function`, `witness-other-sort`, `witness-applied`, `self-witness` | sorts of witnesses; a witness that contains the variable it replaces |
+
+## `pending/`
+
+Two certificates that wait for the author's decision; see its README.

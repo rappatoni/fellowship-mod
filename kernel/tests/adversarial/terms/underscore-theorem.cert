@@ -1,0 +1,9 @@
+aida-certificate 1
+id underscore-theorem
+logic lk full
+declare A : bool.
+declare _ : (A).
+statement theorem t : (A).
+side proof
+term _
+verdict accepted strict

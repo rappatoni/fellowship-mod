@@ -1,0 +1,10 @@
+aida-certificate 1
+id sub-swapped
+logic lj full
+declare A, B : bool.
+declare a : (A).
+deny d : (B).
+statement theorem t : (A - B).
+side proof
+term a*d
+verdict refused Hyp_ccl_match

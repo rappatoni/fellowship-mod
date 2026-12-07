@@ -1,0 +1,10 @@
+baseline: rust tests failed 0; reviewer certs failing 0; unseen certs failing 2; corpus certs failing 0
+lj-keeps-conclusions-in-t*e : rust tests failed 1; reviewer certs failing 1; unseen certs failing 2; corpus certs failing 16
+lam-binder-not-fresh : rust tests failed 1; reviewer certs failing 1; unseen certs failing 3; corpus certs failing 0
+leaf-up-to-bound-names : rust tests failed 1; reviewer certs failing 1; unseen certs failing 2; corpus certs failing 1
+instance-in-body-as-fellowship : rust tests failed 1; reviewer certs failing 0; unseen certs failing 3; corpus certs failing 2
+first-order-binder-not-fresh : rust tests failed 0; reviewer certs failing 0; unseen certs failing 3; corpus certs failing 0
+colam-keeps-outer-conclusions-lj : rust tests failed 0; reviewer certs failing 0; unseen certs failing 3; corpus certs failing 3
+mutilde-term-keeps-conclusions-lj : rust tests failed 0; reviewer certs failing 0; unseen certs failing 3; corpus certs failing 16
+witness-sort-unchecked : rust tests failed 0; reviewer certs failing 0; unseen certs failing 4; corpus certs failing 0
+restored: rust tests failed 0; reviewer certs failing 0; unseen certs failing 2; corpus certs failing 0

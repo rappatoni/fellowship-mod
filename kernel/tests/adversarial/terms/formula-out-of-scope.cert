@@ -1,0 +1,9 @@
+aida-certificate 1
+id formula-out-of-scope
+logic lk full
+declare N : type.
+declare P : N -> bool.
+statement theorem t : ((forall x:N, P [x]) -> forall y:N, P [y]).
+side proof
+term \h:forall x:N,P x.;:k:forall y:N,P y.<?1:P y:2?>
+verdict refused Undefined

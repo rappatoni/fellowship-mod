@@ -1,0 +1,10 @@
+aida-certificate 1
+id variable-named-as-theorem
+logic lk full
+declare A, B : bool.
+declare ax : (A).
+declare N : type.
+statement theorem t : (forall x:N, A).
+side proof
+term \ax:N.ax
+verdict accepted strict

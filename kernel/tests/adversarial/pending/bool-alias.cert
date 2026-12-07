@@ -1,0 +1,10 @@
+aida-certificate 1
+id bool-alias
+logic lk full
+declare N : type.
+declare p : bool.
+declare ax : (p).
+statement theorem bad : (forall p:bool, forall y:N, p).
+side proof
+term \q:bool.\y:N.ax
+verdict refused ?

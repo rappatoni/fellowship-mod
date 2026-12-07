@@ -1,0 +1,13 @@
+aida-certificate 1
+id binder-sort
+logic lk full
+declare N : type.
+declare P : N -> bool.
+declare c : N.
+declare f : N -> N.
+declare M : type.
+declare m : M.
+statement theorem t : (forall x:N, P [x]).
+side proof
+term \x:M.?1
+verdict refused AnnotationMismatch

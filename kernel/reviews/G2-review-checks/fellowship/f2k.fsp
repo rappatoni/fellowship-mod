@@ -1,0 +1,12 @@
+lk.
+declare A, B : bool.
+theorem t : (A -> A).
+elim h.
+cut (A) k.
+axiom h.
+cut (A) x.
+cut (A) j.
+axiom x.
+axiom k.
+axiom k.
+qed.

@@ -1,0 +1,10 @@
+aida-certificate 1
+id repeated-name
+logic lk full
+declare N : type.
+declare P : N -> bool.
+declare ax : (forall x:N, P [x]).
+statement theorem t : (forall x,x:N, P [x]).
+side proof
+term \y:N.ax
+verdict accepted strict

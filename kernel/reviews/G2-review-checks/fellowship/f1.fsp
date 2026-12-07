@@ -1,0 +1,8 @@
+lj.
+declare A, B : bool.
+theorem t : ((A - B) -> A).
+elim h.
+cut (A - B) k.
+axiom h.
+elim x.
+axiom k.

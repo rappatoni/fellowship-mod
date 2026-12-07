@@ -1,0 +1,15 @@
+lj.
+declare N : type.
+declare R : N -> N -> bool.
+declare ax : (forall x:N, exists y:N, R [x] [y]).
+theorem t : (forall y:N, exists z:N, R [y] [z]).
+elim y.
+cut (forall x:N, exists y:N, R [x] [y]) k.
+axiom ax.
+elim [y].
+elim w.
+cut (exists z:N, R [y] [z]) h.
+elim [w].
+axiom h.
+axiom k.
+qed.

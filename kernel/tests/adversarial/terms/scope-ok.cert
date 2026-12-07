@@ -1,0 +1,9 @@
+aida-certificate 1
+id scope-ok
+logic lk full
+declare N : type.
+declare P : N -> bool.
+statement theorem t : ((forall x:N, P [x]) -> forall y:N, P [y]).
+side proof
+term \h:forall x:N,P x.;:k:forall y:N,P y.<\y:N.;:j:P y.<h:forall x:N,P x:y*j>:forall y:N,P y:k>
+verdict accepted strict

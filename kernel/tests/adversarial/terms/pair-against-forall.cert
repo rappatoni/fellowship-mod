@@ -1,0 +1,10 @@
+aida-certificate 1
+id pair-against-forall
+logic lk full
+declare N : type.
+declare P : N -> bool.
+declare c : N.
+statement theorem t : (forall x:N, P [x]).
+side proof
+term (c,?1)
+verdict refused ConstructorMismatch

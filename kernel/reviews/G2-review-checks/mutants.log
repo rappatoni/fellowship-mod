@@ -1,0 +1,6 @@
+Found 228 mutants to test
+ok       Unmutated baseline in 0s build + 0s test
+TIMEOUT  crates/aida-kernel/src/infer.rs:41:31: replace > with == in Sigma::reset in 0s build + 20s test
+TIMEOUT  crates/aida-kernel/src/infer.rs:41:31: replace > with >= in Sigma::reset in 0s build + 20s test
+TIMEOUT  crates/aida-kernel/src/subst.rs:31:12: delete ! in fresh_variant in 0s build + 20s test
+228 mutants tested in 2m: 121 caught, 104 unviable, 3 timeouts

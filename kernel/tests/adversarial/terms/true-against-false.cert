@@ -1,0 +1,8 @@
+aida-certificate 1
+id true-against-false
+logic lk full
+declare A, B : bool.
+statement theorem t : (false).
+side proof
+term _T_
+verdict refused ConstructorMismatch
