@@ -112,7 +112,7 @@ def check_one(binary: str, fsp: str, cert: Path, work: Path, vampire_time: int) 
     result = {"id": cert.stem, "logic": logic, "side": side, "sites": sites,
               "first_order": any(re.search(r"\b(forall|exists)\b", ln) or "[" in ln
                                  for ln in lines if ln.startswith(("statement ", "declare ")))}
-    d = work / cert.stem
+    d = (work / cert.stem).resolve()          # absolute: Fellowship runs in d and writes to -o
     d.mkdir(parents=True, exist_ok=True)
     code, out = run([binary, "close", "--recorded", str(cert)])
     if code != 0:
@@ -139,14 +139,19 @@ def check_one(binary: str, fsp: str, cert: Path, work: Path, vampire_time: int) 
         v = d / "closed.v"
         v.unlink(missing_ok=True)
         code, out = run([fsp, "-ascii", "-o", str(d / "closed"), "-c", "closed.fsp"], cwd=d, env=env)
-        # compile mode ends with status 255 at the first refusal (and writes no file)
-        if code != 0 or not v.exists():
+        # Fellowship's verdict is its own: the closed theorem is "defined" or it is not (the
+        # exit status also reflects the export, G3 review condition 3)
+        name = re.search(r"(?m)^statement theorem (\w+)", (d / "closed.cert").read_text())
+        accepted = bool(name) and re.search(rf"\b{re.escape(name.group(1))} defined\b", out or "")
+        if not accepted:
             message = FSP_ERROR.search(out)
             divergence = next((ln.split()[1] for ln in lines if ln.startswith("divergence ")), None)
-            result["rocq"] = ("no file exported" if code == 0 else
-                              f"Fellowship refuses the closed term: listed divergence {divergence}" if divergence else
+            result["rocq"] = (f"Fellowship refuses the closed term: listed divergence {divergence}" if divergence else
                               "Fellowship refuses the closed term")
             result["rocq_error"] = (message.group(2) if message else out.strip()[-200:])[:200]
+        elif not v.exists():
+            result["rocq"] = "no file exported (Fellowship accepted the closed term)"
+            result["rocq_error"] = f"exit {code}; " + out.strip()[-160:]
         else:
             code, out = run(["rocq", "compile", v.name], cwd=d, timeout=300)
             if code == 0:
@@ -249,6 +254,8 @@ def main(argv=None) -> int:
                     help="split the contradicting axioms of an earlier run in OUT by source, from OUT/work")
     reference.add_argument(ap)
     args = ap.parse_args(argv)
+    args.out = args.out.resolve()            # G3 review, condition 3
+    args.corpus = args.corpus.resolve()
     path, digest, is_ref = reference.resolve(args.fsp)
     fsp_line = reference.describe(path, digest, is_ref)
     print(fsp_line, flush=True)
