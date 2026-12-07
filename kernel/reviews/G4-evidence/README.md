@@ -19,3 +19,8 @@ Written by the implementing model (Claude Opus 5.5).
   disagreements; `lj-keeps-conclusions-in-t*e` 14, `mutilde-term-keeps-conclusions-lj` 10,
   `instance-drops-the-other-names` 435, `subst-variant-ignores-the-body` 26 (all 0 at G3),
   with the mutation kinds of the disagreeing seeds.
+- `shadow-parser/` — M5, the parser switch: the whole suite with the slow tests
+  (`pytest -q -n auto -m "slow or not slow" tests`, `ACDC_PARSER=shadow`, `ACDC_FSP` the Mac
+  Mini's pinned build, the binding built by `make kernel` on the Mac Mini): 5,450 passed, the
+  10 failures of G0, 143 skipped, 4 xfailed; 502,690 texts compared (502,657 read by both with
+  the same tree, 33 refused by both), no mismatch (`stats.jsonl`, one line per worker).

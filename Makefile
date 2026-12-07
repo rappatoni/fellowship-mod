@@ -6,7 +6,7 @@ PIP := $(VENV)/bin/pip
 ADF_BDD_VERSION := 0.3.0
 ADF_BDD := $(VENV)/bin/adf-bdd
 
-.PHONY: venv install reset-venv cli test test-all test-perf test-tm lint format typecheck binlink clean adf-bdd fsp kernel-corpus kernel-reader kernel-check kernel-growth
+.PHONY: kernel venv install reset-venv cli test test-all test-perf test-tm lint format typecheck binlink clean adf-bdd fsp kernel-corpus kernel-reader kernel-check kernel-growth
 
 # Create the venv only if none exists: re-running `python3 -m venv` over a
 # venv made by a different interpreter (e.g. uv's 3.12 vs Homebrew's 3.14)
@@ -18,6 +18,16 @@ venv:
 install: venv adf-bdd fsp
 	$(PIP) install -e .
 	$(PIP) install -r requirements-dev.txt
+	$(MAKE) kernel
+
+# The kernel's Python module `aida_kernel` (kernel/PLAN.md, M5), built into the venv with
+# maturin.  Without cargo it is not built, with a message: the wrapper then runs with
+# ACDC_PARSER=lark (the default) only.
+kernel:
+	@if command -v cargo >/dev/null 2>&1; then \
+	  cd kernel/crates/aida-kernel-py && VIRTUAL_ENV=$(abspath $(VENV)) PYO3_PYTHON=$(abspath $(PY)) \
+	    $(abspath $(VENV))/bin/maturin develop --release -q; \
+	else echo "cargo not found: the kernel's Python module aida_kernel is not built"; fi
 
 # Fellowship (wrap/fellowship/Makefile): native code where ocamlopt exists,
 # bytecode otherwise (tasks.org, aida-fsp-native-build).  Without an OCaml
@@ -114,7 +124,7 @@ kernel-reader:
 
 # M3 checker against the committed certificates. check_corpus.py also accepts the full corpus.
 kernel-check:
-	cd kernel && cargo clippy --workspace --all-targets -- -D warnings && cargo test -q && cargo build --release -q
+	cd kernel && export PYO3_PYTHON=$(abspath $(PY)) && cargo clippy --workspace --all-targets -- -D warnings && cargo test -q && cargo build --release -q
 	$(KERNEL_BIN) check kernel/tests/adversarial/terms/*.cert
 	$(PY) kernel/tools/check_corpus.py $(KERNEL_BIN) kernel/corpus --log kernel/target/m3-corpus.log
 	$(PY) kernel/tools/m3_properties.py $(KERNEL_BIN)

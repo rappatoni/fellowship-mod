@@ -1,0 +1,14 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "aida-kernel"
+description = "AIDA's kernel for the wrapper (kernel/PLAN.md)"
+requires-python = ">=3.11"
+license = { text = "GPL-3.0-only" }
+dynamic = ["version"]
+
+[tool.maturin]
+module-name = "aida_kernel"
+features = ["extension-module"]

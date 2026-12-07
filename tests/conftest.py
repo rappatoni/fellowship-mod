@@ -176,6 +176,20 @@ def pytest_sessionstart(session):
                     f"or point ACDC_FSP at it.", returncode=3)
 
 @pytest.fixture(autouse=True)
+def shadow_mismatches_fail_the_test():
+    """Under a shadow route (``ACDC_PARSER=shadow``, kernel/PLAN.md M5) a difference between
+    the reference and the kernel fails the test that caused it."""
+    from core.ac import kernel_tree
+
+    kernel_tree.MISMATCHES.clear()
+    yield
+    if kernel_tree.MISMATCHES:
+        found = list(kernel_tree.MISMATCHES)
+        kernel_tree.MISMATCHES.clear()
+        pytest.fail(f"{len(found)} shadow mismatch(es); the first: {found[0]}", pytrace=False)
+
+
+@pytest.fixture(autouse=True)
 def fresh_document(request):
     """Every test that uses the session-wide `prover` starts on a fresh
     document (wrap/document.py): nothing a test registers or declares leaks

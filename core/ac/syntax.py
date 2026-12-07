@@ -166,6 +166,7 @@ NUMBER:     /[0-9]+/
 """
 
 
+import os
 from functools import lru_cache
 
 from lark import Lark, Transformer, v_args
@@ -206,7 +207,63 @@ def _parser(ambiguity: str = "resolve") -> Lark:
 
 
 def parse(text: str, start: str):
-    """Parse ``text`` at the given start symbol into the AC AST."""
+    """Parse ``text`` at the given start symbol into the AC AST.
+
+    ``ACDC_PARSER`` chooses who reads it (kernel/PLAN.md, M5): ``lark`` (the default and the
+    reference), ``kernel`` (the kernel's reader of this grammar, through ``aida_kernel``), or
+    ``shadow`` (both; Lark's answer is returned and a difference is recorded,
+    ``core/ac/kernel_tree.py``).
+    """
+    route = os.environ.get("ACDC_PARSER", "lark")
+    if route == "lark":
+        return _parse_lark(text, start)
+    if route == "kernel":
+        return _parse_kernel(text, start)
+    if route == "shadow":
+        return _parse_shadow(text, start)
+    raise ValueError(f"ACDC_PARSER must be lark, kernel or shadow, not {route!r}")
+
+
+def _parse_kernel(text: str, start: str):
+    from core.ac import kernel_tree
+
+    try:
+        return kernel_tree.parse(text, start)
+    except kernel_tree.KernelSyntaxError as error:
+        raise SyntaxErrorInSource(f"cannot parse {text!r} as a {start}: {error}") from None
+
+
+def _parse_shadow(text: str, start: str):
+    from core.ac import kernel_tree
+
+    try:
+        reference = _parse_lark(text, start)
+    except SyntaxErrorInSource as refused:
+        reference, lark_refused = None, refused
+    else:
+        lark_refused = None
+    try:
+        kernel = kernel_tree.parse(text, start)
+    except kernel_tree.KernelSyntaxError as refused:
+        kernel, kernel_refused = None, refused
+    else:
+        kernel_refused = None
+    kernel_tree.count("parser", "both read" if lark_refused is None and kernel_refused is None else
+                      "both refuse" if lark_refused is not None and kernel_refused is not None else "one refuses")
+    if lark_refused is None and kernel_refused is None:
+        if kernel_tree.shape(reference) != kernel_tree.shape(kernel):
+            kernel_tree.record_mismatch("parser", start=start, text=text,
+                                        lark=kernel_tree.shape(reference), kernel=kernel_tree.shape(kernel))
+    elif (lark_refused is None) != (kernel_refused is None):
+        kernel_tree.record_mismatch("parser", start=start, text=text,
+                                    lark=str(lark_refused) if lark_refused else kernel_tree.shape(reference),
+                                    kernel=str(kernel_refused) if kernel_refused else kernel_tree.shape(kernel))
+    if lark_refused is not None:
+        raise lark_refused
+    return reference
+
+
+def _parse_lark(text: str, start: str):
     try:
         tree = _parser().parse(text, start=start)
     except LarkError as error:

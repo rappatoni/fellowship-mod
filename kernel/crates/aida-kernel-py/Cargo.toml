@@ -1,0 +1,33 @@
+[package]
+name = "aida-kernel-py"
+description = "The Python module aida_kernel: AIDA's kernel for the wrapper (kernel/PLAN.md 4.1, 4.3)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "aida_kernel"
+crate-type = ["cdylib"]
+# an extension module links against the interpreter only when loaded: no test binary
+test = false
+doctest = false
+
+[dependencies]
+aida-kernel = { path = "../aida-kernel" }
+aida-elab = { path = "../aida-elab" }
+pyo3 = { version = "0.30", features = ["abi3-py311"] }
+
+[features]
+extension-module = ["pyo3/extension-module"]
+
+# PyO3's macros expand to unsafe code, so `unsafe_code` is denied here, not forbidden as in
+# the workspace; the checker and the reader stay forbidden from it.
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
