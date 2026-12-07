@@ -8,6 +8,7 @@ declare P : N -> bool.
 declare R : N -> N -> bool.
 statement theorem f2 : (forall x:N, P[x] -> P[x]).
 side proof
+term-origin fellowship
 term ;:thesis:forall x:N,P x->P x.<?1:forall x:N,P x->P x:thesis>
 verdict accepted
 site 1 obligation right : hyps  ; ccls  ; vars  ; forall x:N,P x->P x

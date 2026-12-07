@@ -4,6 +4,7 @@ logic lj full
 declare B:bool.
 statement theorem typecheck_attacked_3 : (B).
 side proof
+term-origin fellowship
 term ;:thesis:B.<;:alt6:B.<!1.1:B:;:'b6:B.<;:_:B.<b6:B:;:'_:B.<b6:B:1.2.1.2.2?>>:B:1.2.2?>>:B:thesis>
 verdict accepted
 site 1.1 delegation right : hyps  ; ccls  ; vars  ; B

@@ -4,6 +4,7 @@ logic lk full
 declare P:bool.
 statement theorem s0 : (P).
 side proof
+term-origin fellowship
 term ;:thesis:P.<;:alt:P.<!1.1:P:;:'b:P.<;:_:P.<b:P:alt>:P:;:'_:P.<!1.2.2.1:P:alt>>>:P:thesis>
 verdict accepted
 site 1.1 delegation right : hyps  ; ccls alt:P ; vars  ; P

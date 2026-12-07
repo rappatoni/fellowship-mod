@@ -5,6 +5,7 @@ declare P,Q:bool.
 declare pRule : (Q->P).
 statement antitheorem typecheck_x : (Q).
 side refutation
+term-origin fellowship
 term ;:'thesis:Q.<thesis:Q:;:'alt1:Q.<;:b1:Q.<;:_:Q.<alt1:Q:;:'_:Q.<alt1:Q:1.1.1.2.2!>>:Q:1.1.2?>:Q:1.2?>>
 verdict accepted
 site 1.1.1.2.2 delegation left : hyps alt1:Q ; ccls  ; vars  ; Q

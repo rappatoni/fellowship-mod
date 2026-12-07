@@ -8,6 +8,7 @@ declare rule3 : (A -> C).
 declare rule4: (A -> C -> false).
 statement antitheorem neg_tester : (A -> false).
 side refutation
+term-origin fellowship
 term ;:'thesis:A->false.<thesis:A->false:?1.1*1.2?>
 verdict accepted
 site 1.1 obligation right : hyps  ; ccls  ; vars  ; A

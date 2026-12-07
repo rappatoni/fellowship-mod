@@ -5,6 +5,7 @@ declare iota : type.
 declare rich : iota -> bool.
 statement theorem typecheck_issue_a_iota_rich_a : [?a:iota] (rich[?a]).
 side proof
+term-origin fellowship
 term ;:thesis:rich ?a.<!1:rich ?a:thesis>
 verdict accepted
 site 1 delegation right : hyps  ; ccls  ; vars ?a:iota ; rich ?a

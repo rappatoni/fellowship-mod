@@ -5,6 +5,7 @@ declare iota : type.
 declare farmer : iota -> bool.
 statement theorem typecheck_some_farmer_owed : [?x:iota] (exists x:iota, farmer[x]).
 side proof
+term-origin fellowship
 term ;:thesis:exists x:iota,farmer x.<;:alt1:exists x:iota,farmer x.<?1.1:exists x:iota,farmer x:;:'b1:exists x:iota,farmer x.<;:_:exists x:iota,farmer x.<b1:exists x:iota,farmer x:alt1>:exists x:iota,farmer x:;:'_:exists x:iota,farmer x.<;:some_farmer_owed:exists x:iota,farmer x.<(?x,!1.2.2.1.1.1):exists x:iota,farmer x:some_farmer_owed>:exists x:iota,farmer x:alt1>>>:exists x:iota,farmer x:thesis>
 verdict accepted
 site 1.1 obligation right : hyps  ; ccls alt1:exists x:iota,farmer x ; vars ?x:iota ; exists x:iota,farmer x

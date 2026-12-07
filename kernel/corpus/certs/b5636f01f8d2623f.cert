@@ -6,6 +6,7 @@ declare c : Pub.
 declare Dr : Pub -> bool.
 statement theorem typecheck_issue_Dr_c_1 : (Dr[c]).
 side proof
+term-origin fellowship
 term ;:thesis:Dr c.<;:alt1:Dr c.<!1.1:Dr c:;:'b1:Dr c.<;:_:Dr c.<b1:Dr c:alt1>:Dr c:;:'_:Dr c.<b1:Dr c:alt1>>>:Dr c:thesis>
 verdict accepted
 site 1.1 delegation right : hyps  ; ccls alt1:Dr c ; vars  ; Dr c

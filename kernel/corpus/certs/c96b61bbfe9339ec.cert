@@ -6,6 +6,7 @@ declare farmer : iota -> bool.
 deny none : (exists x:iota, true).
 statement antitheorem no_farmer : (exists x:iota, farmer[x]).
 side refutation
+term-origin fellowship
 term ;:'thesis:exists x:iota,farmer x.<thesis:exists x:iota,farmer x:(x:iota).;:'s:farmer x.<(x,_T_):exists x:iota,true:1.1.2!>>
 verdict accepted
 site 1.1.2 delegation left : hyps s:farmer x ; ccls  ; vars x:iota ; exists x:iota,true

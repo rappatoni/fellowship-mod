@@ -6,5 +6,6 @@ declare cj : (A /\ B).
 declare dj : (A \/ B).
 statement theorem o1 : (A /\ B).
 side proof
+term-origin fellowship
 term ;:thesis:A/\B.<cj:A/\B:thesis>
 verdict accepted strict

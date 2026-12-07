@@ -8,6 +8,7 @@ declare P : N -> bool.
 declare R : N -> N -> bool.
 statement antitheorem g : (exists c:N, P[c]).
 side refutation
+term-origin fellowship
 term ;:'thesis:exists c:N,P c.<thesis:exists c:N,P c:1?>
 verdict accepted
 site 1 obligation left : hyps  ; ccls  ; vars  ; exists c:N,P c

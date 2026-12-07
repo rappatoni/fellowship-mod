@@ -15,6 +15,7 @@ deny d__h_H_Bird_list_List_tweety_clumsy_Bird_Clumsy : (d__H_Bird_list_List_twee
 deny d__h_H_Bird_list_List_tweety_clumsy_Bird_Tweety : (d__H_Bird_list_List_tweety_clumsy-Bird[Tweety]).
 statement theorem d__a3 : (Bird[Clumsy]).
 side proof
+term-origin fellowship
 term ;:thesis:Bird Clumsy.<d__bird_clumsy:Bird Clumsy:thesis>
 verdict accepted strict
 sent-term μalpha2:Bird Clumsy.<d__bird_clumsy:Bird Clumsy||alpha2:Bird Clumsy>

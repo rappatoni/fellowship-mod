@@ -6,5 +6,6 @@ declare mp : (A -> (A -> B) -> B).
 declare tr : ((A -> B) -> (B -> C) -> A -> C).
 statement theorem af : (A -> B -> A).
 side proof
+term-origin fellowship
 term ;:thesis:A->B->A.<\a:A.\_:B.a:A->B->A:thesis>
 verdict accepted strict

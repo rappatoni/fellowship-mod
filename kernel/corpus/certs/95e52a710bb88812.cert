@@ -8,6 +8,7 @@ declare a2: (StrikeMetro).
 declare metro_down : (EfficientMetro -> false).
 statement theorem clash : (false).
 side proof
+term-origin fellowship
 term ;:thesis:false.<;:th:false.<metro_down:EfficientMetro->false:?1.2.1*1.2.2!>:false:thesis>
 verdict accepted
 site 1.2.1 obligation right : hyps  ; ccls th:false ; vars  ; EfficientMetro

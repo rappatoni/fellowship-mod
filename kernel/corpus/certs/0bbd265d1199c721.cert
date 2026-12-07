@@ -6,5 +6,6 @@ declare ax : (A).
 deny d : (B).
 statement theorem t1 : (A -> A).
 side proof
+term-origin fellowship
 term ;:thesis:A->A.<\a:A.a:A->A:thesis>
 verdict accepted strict

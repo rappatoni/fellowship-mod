@@ -6,6 +6,7 @@ declare farmer, donkey : iota -> bool.
 declare has, bites : iota -> iota -> bool.
 statement theorem a_farmer_has_a_donkey : [!a:iota, !b:iota] (exists x:iota, exists y:iota, farmer[x]-donkey[y] -> false-has[x][y] -> false).
 side proof
+term-origin fellowship
 term ;:thesis:exists x:iota,exists y:iota,farmer x-donkey y->false-has x y->false.<(!a,(!b,(!1.1.1.1.1*1.1.1.1.2!)*!1.1.1.2)):exists x:iota,exists y:iota,farmer x-donkey y->false-has x y->false:thesis>
 verdict accepted
 site 1.1.1.1.1 delegation right : hyps  ; ccls  ; vars !a:iota, !b:iota ; has !a !b

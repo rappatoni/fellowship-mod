@@ -5,6 +5,7 @@ declare Pub : type.
 declare Q : Pub -> bool.
 statement theorem typecheck_issue_x_Pub_Q_x : [?x:Pub] (Q[?x]).
 side proof
+term-origin fellowship
 term ;:thesis:Q ?x.<?1:Q ?x:thesis>
 verdict accepted
 site 1 obligation right : hyps  ; ccls  ; vars ?x:Pub ; Q ?x

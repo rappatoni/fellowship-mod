@@ -9,5 +9,6 @@ declare t2 : (A -> A).
 declare t3 : (A).
 statement theorem t4 : (B -> B).
 side proof
+term-origin fellowship
 term ;:thesis:B->B.<\b:B.b:B->B:thesis>
 verdict accepted strict

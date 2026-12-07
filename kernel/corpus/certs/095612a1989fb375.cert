@@ -5,5 +5,6 @@ declare A, B : bool.
 declare a3 : (true).
 statement antitheorem a4 : (false).
 side refutation
+term-origin fellowship
 term ;:'thesis:false.<thesis:false:_F_>
 verdict accepted strict

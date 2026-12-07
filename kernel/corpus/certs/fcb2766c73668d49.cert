@@ -7,6 +7,7 @@ declare b : (B).
 declare r : (B -> A).
 statement theorem reg__term : (A).
 side proof
+term-origin fellowship
 term ;:thesis:A.<;:f:A.<r:B->A:b*f>:A:thesis>
 verdict accepted
 sent-term μthesis:A.<μf:A.<r:B->A||b:B*f:A>||thesis:A>

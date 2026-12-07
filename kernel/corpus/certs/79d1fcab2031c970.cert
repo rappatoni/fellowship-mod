@@ -4,6 +4,7 @@ logic lk full
 declare A, B, C : bool.
 statement antitheorem s : (A -> B).
 side refutation
+term-origin fellowship
 term ;:'thesis:A->B.<thesis:A->B:?1.1*1.2?>
 verdict accepted
 divergence D-19 goals differ from step 2

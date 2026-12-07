@@ -8,6 +8,7 @@ declare r2_0 : (P1 -> P2).
 declare r2_1 : (P1 -> P2).
 statement theorem typecheck_y_4 : (P0 -> P1).
 side proof
+term-origin fellowship
 term ;:thesis:P0->P1.<;:alt7:P0->P1.<?1.1:P0->P1:;:'b7:P0->P1.<;:_:P0->P1.<b7:P0->P1:alt7>:P0->P1:;:'_:P0->P1.<;:alt8:P0->P1.<?1.2.2.1.1:P0->P1:1.2.2.1.2?>:P0->P1:1.2.2.2?>>>:P0->P1:thesis>
 verdict accepted
 site 1.1 obligation right : hyps  ; ccls alt7:P0->P1 ; vars  ; P0->P1

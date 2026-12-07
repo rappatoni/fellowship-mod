@@ -7,5 +7,6 @@ deny d : (B).
 declare t1 : (A -> A).
 statement theorem t2 : (A -> A).
 side proof
+term-origin fellowship
 term ;:thesis:A->A.<t1:A->A:thesis>
 verdict accepted strict

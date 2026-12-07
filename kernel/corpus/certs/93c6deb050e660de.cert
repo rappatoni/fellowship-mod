@@ -5,6 +5,7 @@ declare A, B : bool.
 declare ab : (A -> B).
 statement theorem typecheck_usesA_2 : (A).
 side proof
+term-origin fellowship
 term ;:thesis:A.<;:alt3:A.<?1.1:A:;:'b3:A.<;:_:A.<b3:A:alt3>:A:;:'_:A.<!1.2.2.1:A:alt3>>>:A:thesis>
 verdict accepted
 site 1.1 obligation right : hyps  ; ccls alt3:A ; vars  ; A

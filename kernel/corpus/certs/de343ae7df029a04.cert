@@ -6,6 +6,7 @@ declare farmer, donkey : iota -> bool.
 declare has, bites : iota -> iota -> bool.
 statement theorem typecheck_issue_a_iota_b_iota_farmer_a_donkey_b : [!a:iota, !b:iota] (farmer[!a]-donkey[!b] -> false).
 side proof
+term-origin fellowship
 term ;:thesis:farmer !a-donkey !b->false.<;:alt1:farmer !a-donkey !b->false.<?1.1:farmer !a-donkey !b->false:;:'b1:farmer !a-donkey !b->false.<;:_:farmer !a-donkey !b->false.<b1:farmer !a-donkey !b->false:alt1>:farmer !a-donkey !b->false:;:'_:farmer !a-donkey !b->false.<(!1.2.2.1.1.1*1.2.2.1.1.2!)*?1.2.2.1.2:farmer !a-donkey !b->false:1.2.2.2?>>>:farmer !a-donkey !b->false:thesis>
 verdict accepted
 site 1.1 obligation right : hyps  ; ccls alt1:farmer !a-donkey !b->false ; vars !a:iota, !b:iota ; farmer !a-donkey !b->false

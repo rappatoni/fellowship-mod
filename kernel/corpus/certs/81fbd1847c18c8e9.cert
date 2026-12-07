@@ -11,6 +11,7 @@ deny s2 : (A - B).
 deny s3 : (A - B).
 statement antitheorem s4 : (A - B).
 side refutation
+term-origin fellowship
 term ;:'thesis:A-B.<thesis:A-B:1?>
 verdict accepted
 site 1 obligation left : hyps  ; ccls  ; vars  ; A-B

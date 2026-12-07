@@ -10,6 +10,7 @@ declare D : bool.
 declare r3 : (D -> (A -> B) -> false).
 statement theorem typecheck_x : (D).
 side proof
+term-origin fellowship
 term ;:thesis:D.<!1:D:thesis>
 verdict accepted
 site 1 delegation right : hyps  ; ccls  ; vars  ; D

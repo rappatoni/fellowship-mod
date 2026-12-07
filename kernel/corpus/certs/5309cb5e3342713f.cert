@@ -6,6 +6,7 @@ declare parked0 : (P0).
 deny gone3 : (P3).
 statement theorem p2 : (P2).
 side proof
+term-origin fellowship
 term ;:thesis:P2.<;:r:P2.<!1.1:P1->P2:?1.2.1*r>:P2:thesis>
 verdict accepted
 site 1.1 delegation right : hyps  ; ccls r:P2 ; vars  ; P1->P2

@@ -7,6 +7,7 @@ declare P0, P1 : person -> bool.
 declare Q : person -> bool.
 statement theorem g1 : (P1[?x]).
 side proof
+term-origin fellowship
 term ;:thesis:P1 ?x.<;:h:P1 ?x.<!1.1:Q ?x:1.2?>:P1 ?x:thesis>
 verdict accepted
 site 1.1 delegation right : hyps  ; ccls  ; vars ?x:person ; Q ?x

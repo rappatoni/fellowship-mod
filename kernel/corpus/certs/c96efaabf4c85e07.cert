@@ -18,5 +18,6 @@ declare ax2 : (B).
 declare w1 : (B).
 statement theorem t1 : (B -> B).
 side proof
+term-origin fellowship
 term ;:thesis:B->B.<\b:B.b:B->B:thesis>
 verdict accepted strict

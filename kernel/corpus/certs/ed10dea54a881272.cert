@@ -5,6 +5,7 @@ declare A, B : bool.
 declare r : (A -> B).
 statement theorem a : (A -> B).
 side proof
+term-origin fellowship
 term ;:thesis:A->B.<?1:A->B:thesis>
 verdict accepted
 site 1 obligation right : hyps  ; ccls  ; vars  ; A->B

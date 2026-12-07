@@ -8,5 +8,6 @@ deny dA : (A).
 deny dB : (B).
 statement theorem s1 : (A - B).
 side proof
+term-origin fellowship
 term ;:thesis:A-B.<dB*axA:A-B:thesis>
 verdict accepted strict

@@ -5,6 +5,7 @@ declare A : bool.
 declare B : bool.
 statement antitheorem s2alt : (B -> A).
 side refutation
+term-origin fellowship
 term ;:'thesis:B->A.<thesis:B->A:1?>
 verdict accepted
 site 1 obligation left : hyps  ; ccls  ; vars  ; B->A

@@ -13,5 +13,6 @@ declare q3 : (forall x,z:N, R[x][z] -> R[x][z]).
 declare q4 : (forall x,z:N, R[x][z] -> R[x][z]).
 statement theorem q5 : ((forall x:N, P[x]) -> exists z:N, P[z]).
 side proof
+term-origin fellowship
 term ;:thesis:(forall x:N,P x)->(exists z:N,P z).<\h:forall x:N,P x.(f c,;:k:P (f c).<h:forall x:N,P x:f c*k>):(forall x:N,P x)->(exists z:N,P z):thesis>
 verdict accepted strict

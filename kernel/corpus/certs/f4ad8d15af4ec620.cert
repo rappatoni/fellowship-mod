@@ -6,6 +6,7 @@ declare conrad, peter, pedro : iota.
 declare beat : iota -> iota -> bool.
 statement theorem typecheck_fights_2 : (beat[peter][pedro]).
 side proof
+term-origin fellowship
 term ;:thesis:beat peter pedro.<;:alt6:beat peter pedro.<?1.1:beat peter pedro:;:'b6:beat peter pedro.<;:_:beat peter pedro.<b6:beat peter pedro:alt6>:beat peter pedro:;:'_:beat peter pedro.<!1.2.2.1:beat peter pedro:alt6>>>:beat peter pedro:thesis>
 verdict accepted
 site 1.1 obligation right : hyps  ; ccls alt6:beat peter pedro ; vars  ; beat peter pedro

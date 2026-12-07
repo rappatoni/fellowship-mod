@@ -6,6 +6,7 @@ declare r : (A -> B).
 declare a2 : (A -> B).
 statement theorem a3 : (B).
 side proof
+term-origin fellowship
 term ;:thesis:B.<?1:B:thesis>
 verdict accepted
 site 1 obligation right : hyps  ; ccls  ; vars  ; B

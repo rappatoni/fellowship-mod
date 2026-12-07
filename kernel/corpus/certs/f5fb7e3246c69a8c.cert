@@ -4,6 +4,7 @@ logic lk minimal
 declare B:bool.
 statement antitheorem sub : (B).
 side refutation
+term-origin fellowship
 term ;:'thesis:B.<thesis:B:1!>
 verdict accepted
 site 1 delegation left : hyps  ; ccls  ; vars  ; B

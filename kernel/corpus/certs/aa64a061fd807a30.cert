@@ -12,6 +12,7 @@ deny d__h_H_A_B : (d__H_A-B).
 deny d__h_H_A_C : (d__H_A-C).
 statement theorem d__a3 : (C).
 side proof
+term-origin fellowship
 term ;:thesis:C.<d__c:C:thesis>
 verdict accepted strict
 sent-term μalpha2:C.<d__c:C||alpha2:C>

@@ -6,5 +6,6 @@ declare c : S.
 declare P, Q : S -> bool.
 statement theorem typecheck_original : ((forall x:S, P[x]) -> P[c]).
 side proof
+term-origin fellowship
 term ;:thesis:(forall x:S,P x)->P c.<\h:forall x:S,P x.;:a:P c.<h:forall x:S,P x:c*a>:(forall x:S,P x)->P c:thesis>
 verdict accepted

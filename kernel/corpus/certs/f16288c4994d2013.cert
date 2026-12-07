@@ -6,6 +6,7 @@ declare q, r : bool.
 declare farmer : iota -> bool.
 statement theorem c : (r).
 side proof
+term-origin fellowship
 term ;:thesis:r.<;:k:r.<?1.1:exists x:iota,farmer x:1.2!>:r:thesis>
 verdict accepted
 site 1.1 obligation right : hyps  ; ccls  ; vars  ; exists x:iota,farmer x

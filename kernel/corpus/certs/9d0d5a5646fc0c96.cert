@@ -4,5 +4,6 @@ logic lj full
 declare A, B, C, P, Q : bool.
 statement theorem typecheck_original : (A -> A).
 side proof
+term-origin fellowship
 term ;:thesis:A->A.<\x:A.;:a:A.<x:A:a>:A->A:thesis>
 verdict accepted

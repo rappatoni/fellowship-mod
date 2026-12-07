@@ -14,6 +14,7 @@ deny u2 : (B).
 deny u3 : (B).
 statement theorem s1 : (B -> A).
 side proof
+term-origin fellowship
 term ;:thesis:B->A.<\ax:B.?1.1:B->A:thesis>
 verdict accepted
 site 1.1 obligation right : hyps ax:B ; ccls  ; vars  ; A

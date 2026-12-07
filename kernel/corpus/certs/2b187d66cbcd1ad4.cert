@@ -6,6 +6,7 @@ declare pedro : iota.
 declare farmer : iota -> bool.
 statement antitheorem c : (farmer[!y]).
 side refutation
+term-origin fellowship
 term ;:'thesis:farmer !y.<thesis:farmer !y:1!>
 verdict accepted
 site 1 delegation left : hyps  ; ccls  ; vars !y:iota ; farmer !y

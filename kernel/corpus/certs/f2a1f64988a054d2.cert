@@ -6,6 +6,7 @@ declare N : type.
 declare P : N -> bool.
 statement antitheorem tt : (true).
 side refutation
+term-origin fellowship
 term ;:'thesis:true.<thesis:true:1?>
 verdict accepted
 site 1 obligation left : hyps  ; ccls  ; vars  ; true

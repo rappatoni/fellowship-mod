@@ -6,5 +6,6 @@ declare pedro : iota.
 declare farmer : iota -> bool.
 statement theorem inh : (exists x:iota, true).
 side proof
+term-origin fellowship
 term ;:thesis:exists x:iota,true.<(pedro,_T_):exists x:iota,true:thesis>
 verdict accepted strict

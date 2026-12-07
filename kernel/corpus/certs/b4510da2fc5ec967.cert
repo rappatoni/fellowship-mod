@@ -6,6 +6,7 @@ declare ax : (A).
 deny d : (B).
 statement theorem t : (B -> A).
 side proof
+term-origin fellowship
 term ;:thesis:B->A.<\b:B.;:x:A.<b:B:1.1.2?>:B->A:thesis>
 verdict accepted
 site 1.1.2 obligation left : hyps b:B ; ccls x:A ; vars  ; B

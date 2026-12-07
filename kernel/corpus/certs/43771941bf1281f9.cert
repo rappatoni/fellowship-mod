@@ -8,6 +8,7 @@ declare rule3 : (A -> C).
 declare rule4: (A -> C -> false).
 statement antitheorem olonMaker : (C).
 side refutation
+term-origin fellowship
 term ;:'thesis:C.<thesis:C:;:'rule:C.<rule4:A->C->false:!1.2.1*rule*1.2.2.2?>>
 verdict accepted
 site 1.2.1 delegation right : hyps rule:C ; ccls  ; vars  ; A

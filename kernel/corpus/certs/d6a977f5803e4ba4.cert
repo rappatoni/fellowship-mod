@@ -9,5 +9,6 @@ declare P, Q : N -> bool.
 declare R : N -> N -> bool.
 statement theorem q1 : (forall x:N, P[x] -> P[x]).
 side proof
+term-origin fellowship
 term ;:thesis:forall x:N,P x->P x.<\x:N.\p:P x.p:forall x:N,P x->P x:thesis>
 verdict accepted strict

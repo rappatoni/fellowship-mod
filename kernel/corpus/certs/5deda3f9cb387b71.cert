@@ -5,6 +5,7 @@ declare A:bool.
 declare a:(A).
 statement theorem from_stub : (A).
 side proof
+term-origin fellowship
 term ;:thesis:A.<a:A:thesis>
 verdict accepted strict
 sent-term μalpha1:A.<a:A||alpha1:A>

@@ -6,6 +6,7 @@ declare conrad, peter : iota.
 declare beat : iota -> iota -> bool.
 statement antitheorem typecheck_issue_beat_conrad_peter_1 : (beat[conrad][peter]).
 side refutation
+term-origin fellowship
 term ;:'thesis:beat conrad peter.<thesis:beat conrad peter:;:'alt1:beat conrad peter.<;:b1:beat conrad peter.<;:_:beat conrad peter.<alt1:beat conrad peter:b1>:beat conrad peter:;:'_:beat conrad peter.<alt1:beat conrad peter:b1>>:beat conrad peter:1.2!>>
 verdict accepted
 site 1.2 delegation left : hyps alt1:beat conrad peter ; ccls  ; vars  ; beat conrad peter

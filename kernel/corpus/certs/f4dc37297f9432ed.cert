@@ -4,6 +4,7 @@ logic lj full
 declare A,B,C:bool.
 statement theorem typecheck_r1_7 : (B).
 side proof
+term-origin fellowship
 term ;:thesis:B.<;:alt8:B.<?1.1:B:;:'b8:B.<;:_:B.<b8:B:;:'_:B.<b8:B:1.2.1.2.2?>>:B:1.2.2?>>:B:thesis>
 verdict accepted
 site 1.1 obligation right : hyps  ; ccls  ; vars  ; B

@@ -9,6 +9,7 @@ declare rule4: (A -> C -> false).
 deny elur1: (true - A - B).
 statement theorem tester : (A).
 side proof
+term-origin fellowship
 term ;:thesis:A.<;:elur:A.<1.1.1!*1.1.2.1?*?1.1.2.2:true-A-B:1.2?>:A:thesis>
 verdict accepted
 site 1.1.1 delegation left : hyps  ; ccls  ; vars  ; B

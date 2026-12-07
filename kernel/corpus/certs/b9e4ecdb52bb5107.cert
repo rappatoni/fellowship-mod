@@ -4,5 +4,6 @@ logic lk minimal
 declare A : bool.
 statement theorem k1 : (true).
 side proof
+term-origin fellowship
 term ;:thesis:true.<_T_:true:thesis>
 verdict accepted strict

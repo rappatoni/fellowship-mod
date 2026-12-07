@@ -4,5 +4,6 @@ logic lk minimal
 declare P : bool.
 statement antitheorem c1 : (P-P).
 side refutation
+term-origin fellowship
 term ;:'thesis:P-P.<thesis:P-P:\k:P.k>
 verdict accepted strict

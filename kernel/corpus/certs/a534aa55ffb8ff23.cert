@@ -8,5 +8,6 @@ declare t1 : (A -> A).
 declare t2 : (A -> A).
 statement theorem t3 : (A).
 side proof
+term-origin fellowship
 term ;:thesis:A.<ax:A:thesis>
 verdict accepted strict

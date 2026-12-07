@@ -10,6 +10,7 @@ deny c2 : (B).
 declare c3 : (B -> A).
 statement theorem c5 : (A -> A).
 side proof
+term-origin fellowship
 term ;:thesis:A->A.<\a:A.?1.1:A->A:thesis>
 verdict accepted
 site 1.1 obligation right : hyps a:A ; ccls  ; vars  ; A

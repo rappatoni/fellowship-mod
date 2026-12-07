@@ -4,6 +4,7 @@ logic lk full
 declare P:bool.
 statement theorem t: ((P -> P) -> (P -> P)).
 side proof
+term-origin fellowship
 term ;:thesis:(P->P)->P->P.<\_:P->P.?1.1:(P->P)->P->P:thesis>
 verdict accepted
 site 1.1 obligation right : hyps  ; ccls  ; vars  ; P->P

@@ -133,3 +133,30 @@ fn every_reviewers_certificate_runs_through_the_checker() -> Result<(), String> 
     assert!(count >= 18);
     Ok(())
 }
+
+/// The committed corpus (G2 review, condition 1; plan item 19): every certificate of
+/// `kernel/corpus/certs`, as recorded from Fellowship, agrees with the checker or is one
+/// of the listed divergences or outside the fragment, from its own lines only (the
+/// supplementary fields are written into the certificates by `trace_to_cert.py`).  The
+/// mutation run executes this test, so the corpus counts against wrong checkers.
+#[test]
+fn every_committed_corpus_certificate_runs_through_the_checker() -> Result<(), String> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../corpus/certs");
+    let (mut count, mut divergences, mut outside) = (0, 0, 0);
+    for entry in std::fs::read_dir(root).map_err(|e| e.to_string())? {
+        let path = entry.map_err(|e| e.to_string())?.path();
+        if path.extension().is_some_and(|ext| ext == "cert") {
+            let text = std::fs::read_to_string(&path).map_err(|e| e.to_string())?;
+            let verdict =
+                check_certificate(&text, Origin::Fellowship).map_err(|e| format!("{}: {e}", path.display()))?;
+            divergences += usize::from(verdict.contains(", divergence "));
+            outside += usize::from(verdict.starts_with("outside"));
+            count += 1;
+        }
+    }
+    // the subset of 3a03e1b's corpus regenerated after G2: 703 attempts, 11 listed
+    // divergences, 8 outside the fragment (kernel/tools/check_corpus.py reports the same)
+    assert!(count >= 700, "{count} certificates");
+    assert_eq!((divergences, outside), (11, 8));
+    Ok(())
+}

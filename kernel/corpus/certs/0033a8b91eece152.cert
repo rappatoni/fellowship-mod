@@ -28,6 +28,7 @@ declare do_aim : (Aim_t1_1).
 declare do_shoot : (Shoot_2).
 statement theorem inertia_alive_t2_2 : (Alive_t2_3).
 side proof
+term-origin fellowship
 term ;:thesis:Alive_t2_3.<;:th:Alive_t2_3.<!1.1:Alive_t2_2->Alive_t2_3:?1.2.1*th>:Alive_t2_3:thesis>
 verdict accepted
 site 1.1 delegation right : hyps  ; ccls th:Alive_t2_3 ; vars  ; Alive_t2_2->Alive_t2_3

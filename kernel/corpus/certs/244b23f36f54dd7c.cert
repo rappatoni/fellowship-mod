@@ -11,6 +11,7 @@ declare penguins_dont_fly : (Penguin -> Flies -> false).
 declare photos_show : (Photo -> Penguin -> false).
 statement theorem sings : (Sings).
 side proof
+term-origin fellowship
 term ;:thesis:Sings.<!1:Sings:thesis>
 verdict accepted
 site 1 delegation right : hyps  ; ccls  ; vars  ; Sings

@@ -7,6 +7,7 @@ declare father : person -> person.
 declare rich, happy : person -> bool.
 statement theorem h : (rich[father conrad]-happy[father conrad] -> false).
 side proof
+term-origin fellowship
 term ;:thesis:rich (father conrad)-happy (father conrad)->false.<(?1.1.1*1.1.2?)*!1.2:rich (father conrad)-happy (father conrad)->false:thesis>
 verdict accepted
 site 1.1.1 obligation right : hyps  ; ccls  ; vars  ; happy (father conrad)

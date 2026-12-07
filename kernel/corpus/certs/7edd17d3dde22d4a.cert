@@ -4,6 +4,7 @@ logic lj minimal
 declare P:bool.
 statement antitheorem s2 : (P).
 side refutation
+term-origin fellowship
 term ;:'thesis:P.<thesis:P:;:'alt:P.<;:b:P.<;:_:P.<alt:P:1.1.1.2!>:P:;:'_:P.<alt:P:b>>:P:1.2!>>
 verdict accepted
 site 1.1.1.2 delegation left : hyps alt:P ; ccls  ; vars  ; P

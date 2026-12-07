@@ -5,6 +5,7 @@ declare A : bool.
 deny nofalse : (false).
 statement theorem p3 : (A -> false).
 side proof
+term-origin fellowship
 term ;:thesis:A->false.<\h:A.;:k:false.<h:A:1.1.2?>:A->false:thesis>
 verdict accepted
 site 1.1.2 obligation left : hyps h:A ; ccls k:false ; vars  ; A

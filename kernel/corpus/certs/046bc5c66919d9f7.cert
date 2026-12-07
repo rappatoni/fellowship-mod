@@ -5,6 +5,7 @@ declare A, B : bool.
 declare _ : bool.
 statement theorem t : (A -> A).
 side proof
+term-origin fellowship
 term ;:thesis:A->A.<?1:A->A:thesis>
 verdict accepted
 site 1 obligation right : hyps  ; ccls  ; vars  ; A->A

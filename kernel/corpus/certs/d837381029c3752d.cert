@@ -6,6 +6,7 @@ declare conrad, peter, pedro : iota.
 declare beat : iota -> iota -> bool.
 statement antitheorem typecheck_issue_beat_peter_pedro_1 : (beat[peter][pedro] -> false).
 side refutation
+term-origin fellowship
 term ;:'thesis:beat peter pedro->false.<thesis:beat peter pedro->false:;:'alt1:beat peter pedro->false.<;:b1:beat peter pedro->false.<;:_:beat peter pedro->false.<alt1:beat peter pedro->false:!1.1.1.2.1*;:'_:false.<alt1:beat peter pedro->false:b1>>:beat peter pedro->false:1.1.2?>:beat peter pedro->false:1.2?>>
 verdict accepted
 site 1.1.1.2.1 delegation right : hyps alt1:beat peter pedro->false ; ccls b1:beat peter pedro->false ; vars  ; beat peter pedro

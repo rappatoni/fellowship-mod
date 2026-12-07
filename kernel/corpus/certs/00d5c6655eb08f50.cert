@@ -8,6 +8,7 @@ deny not_pc : (P [c]).
 deny not_c : (P[c]).
 statement antitheorem no : [?c:iota] (forall x:iota, P[x]).
 side refutation
+term-origin fellowship
 term ;:'thesis:forall x:iota,P x.<thesis:forall x:iota,P x:?c*1.1?>
 verdict accepted
 site 1.1 obligation left : hyps  ; ccls  ; vars ?c:iota ; P ?c

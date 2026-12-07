@@ -102,18 +102,16 @@ struct Checker<'a> {
     path: Vec<u32>,
 }
 
-type R<T> = Result<T, Refusal>;
-
 impl Checker<'_> {
-    fn fail<T>(&self, error: Error) -> R<T> {
+    fn fail<T>(&self, error: Error) -> Result<T, Refusal> {
         Err(Refusal { error, path: self.path.clone() })
     }
 
-    fn lift<T>(&self, r: Result<T, Error>) -> R<T> {
+    fn lift<T>(&self, r: Result<T, Error>) -> Result<T, Refusal> {
         r.map_err(|error| Refusal { error, path: self.path.clone() })
     }
 
-    fn child<T>(&mut self, k: u32, f: impl FnOnce(&mut Self) -> R<T>) -> R<T> {
+    fn child<T>(&mut self, k: u32, f: impl FnOnce(&mut Self) -> Result<T, Refusal>) -> Result<T, Refusal> {
         self.path.push(k);
         let r = f(self);
         self.path.pop();
@@ -122,7 +120,7 @@ impl Checker<'_> {
 
     /// `fresh(x)`: `_`, or not a visible hypothesis or conclusion, nor in
     /// `sign` or Ξ (SPEC A.3).
-    fn fresh(&self, x: Name) -> R<()> {
+    fn fresh(&self, x: Name) -> Result<(), Refusal> {
         if x != self.affine
             && (self.hyps.lookup(x).is_some() || self.ccls.lookup(x).is_some() || self.sigma.contains(x))
         {
@@ -132,7 +130,7 @@ impl Checker<'_> {
     }
 
     /// `fresh₁(x)`: never `_` (amendment 7), then `fresh(x)`.
-    fn fresh1(&self, x: Name) -> R<()> {
+    fn fresh1(&self, x: Name) -> Result<(), Refusal> {
         if x == self.affine {
             return self.fail(Error::AffineFirstOrderBinder);
         }
@@ -141,14 +139,14 @@ impl Checker<'_> {
 
     /// The binder of a cut: `_` in `sign` is Fellowship's internal bug
     /// (`tactics.ml:327`, D-06), then `fresh(x)`.
-    fn cut_binder(&self, x: Name) -> R<()> {
+    fn cut_binder(&self, x: Name) -> Result<(), Refusal> {
         if x == self.affine && self.sigma.contains(x) {
             return self.fail(Error::AffineInContextBug);
         }
         self.fresh(x)
     }
 
-    fn annotation(&self, given: PropId, expected: PropId) -> R<()> {
+    fn annotation(&self, given: PropId, expected: PropId) -> Result<(), Refusal> {
         if self.lift(alpha_eq(self.st, given, expected))? {
             Ok(())
         } else {
@@ -156,21 +154,21 @@ impl Checker<'_> {
         }
     }
 
-    fn bin(&self, a: PropId, op: BinOp) -> R<(PropId, PropId)> {
+    fn bin(&self, a: PropId, op: BinOp) -> Result<(PropId, PropId), Refusal> {
         match self.lift(self.st.prop_node(a))? {
             Prop::Bin(o, l, r) if *o == op => Ok((*l, *r)),
             _ => self.fail(Error::ConstructorMismatch),
         }
     }
 
-    fn quant(&self, a: PropId, q: Quantifier) -> R<SortId> {
+    fn quant(&self, a: PropId, q: Quantifier) -> Result<SortId, Refusal> {
         match self.lift(self.st.prop_node(a))? {
             Prop::Quant(k, _, s, _) if *k == q => Ok(*s),
             _ => self.fail(Error::ConstructorMismatch),
         }
     }
 
-    fn instance(&mut self, a: PropId, u: TermId) -> R<PropId> {
+    fn instance(&mut self, a: PropId, u: TermId) -> Result<PropId, Refusal> {
         match inst(self.st, a, u) {
             Ok(Some(p)) => Ok(p),
             Ok(None) => self.fail(Error::ConstructorMismatch),
@@ -179,7 +177,7 @@ impl Checker<'_> {
     }
 
     /// A witness: its sort under `sign` and Ξ must be `s`.
-    fn witness(&mut self, u: TermId, s: SortId) -> R<()> {
+    fn witness(&mut self, u: TermId, s: SortId) -> Result<(), Refusal> {
         let found = term_sort(self.st, &self.sigma, u);
         let found = self.lift(found)?;
         if found == s {
@@ -189,7 +187,12 @@ impl Checker<'_> {
         }
     }
 
-    fn with_var<T>(&mut self, x: Name, s: SortId, f: impl FnOnce(&mut Self) -> R<T>) -> R<T> {
+    fn with_var<T>(
+        &mut self,
+        x: Name,
+        s: SortId,
+        f: impl FnOnce(&mut Self) -> Result<T, Refusal>,
+    ) -> Result<T, Refusal> {
         let mark = self.sigma.mark();
         self.sigma.push(x, s);
         self.xi.push((x, s));
@@ -199,7 +202,12 @@ impl Checker<'_> {
         r
     }
 
-    fn with_hyp<T>(&mut self, x: Name, p: PropId, f: impl FnOnce(&mut Self) -> R<T>) -> R<T> {
+    fn with_hyp<T>(
+        &mut self,
+        x: Name,
+        p: PropId,
+        f: impl FnOnce(&mut Self) -> Result<T, Refusal>,
+    ) -> Result<T, Refusal> {
         if x == self.affine {
             return f(self);
         }
@@ -209,7 +217,12 @@ impl Checker<'_> {
         r
     }
 
-    fn with_ccl<T>(&mut self, x: Name, p: PropId, f: impl FnOnce(&mut Self) -> R<T>) -> R<T> {
+    fn with_ccl<T>(
+        &mut self,
+        x: Name,
+        p: PropId,
+        f: impl FnOnce(&mut Self) -> Result<T, Refusal>,
+    ) -> Result<T, Refusal> {
         if x == self.affine {
             return f(self);
         }
@@ -220,7 +233,7 @@ impl Checker<'_> {
     }
 
     /// Δ↓: in `lj` the conclusions so far are not visible inside `f`.
-    fn dropped<T>(&mut self, f: impl FnOnce(&mut Self) -> R<T>) -> R<T> {
+    fn dropped<T>(&mut self, f: impl FnOnce(&mut Self) -> Result<T, Refusal>) -> Result<T, Refusal> {
         if self.logic.classical {
             return f(self);
         }
@@ -238,13 +251,13 @@ impl Checker<'_> {
         self.sites.push(site);
     }
 
-    fn formula(&mut self, p: PropId) -> R<()> {
+    fn formula(&mut self, p: PropId) -> Result<(), Refusal> {
         let r = check_boolean(self.st, &mut self.sigma, p);
         self.lift(r)
     }
 
     /// `x` against `a`, found in `found` (SPEC A.4, A.5, row `x`).
-    fn leaf(&self, x: Name, found: Option<PropId>, a: PropId) -> R<()> {
+    fn leaf(&self, x: Name, found: Option<PropId>, a: PropId) -> Result<(), Refusal> {
         match found {
             None => self.fail(Error::HypCclMatch(x)),
             Some(p) if p == a => Ok(()),
@@ -253,7 +266,7 @@ impl Checker<'_> {
     }
 
     /// `t` proves `a` (SPEC A.4).
-    fn term(&mut self, t: &Term, a: PropId) -> R<()> {
+    fn term(&mut self, t: &Term, a: PropId) -> Result<(), Refusal> {
         match t {
             Term::Var(x) => {
                 if *x == self.affine && self.sigma.contains(*x) {
@@ -316,7 +329,7 @@ impl Checker<'_> {
     }
 
     /// `e` refutes `a` (SPEC A.5).
-    fn ctx(&mut self, e: &Ctx, a: PropId) -> R<()> {
+    fn ctx(&mut self, e: &Ctx, a: PropId) -> Result<(), Refusal> {
         match e {
             Ctx::Var(x) => {
                 // as moxia: a conclusion, else a denial (axiom on the left is the

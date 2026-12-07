@@ -4,6 +4,7 @@ logic lk full
 declare A,B,C:bool.
 statement theorem typecheck_r1_2 : (A).
 side proof
+term-origin fellowship
 term ;:thesis:A.<;:alt2:A.<?1.1:A:;:'b2:A.<;:_:A.<b2:A:alt2>:A:;:'_:A.<b2:A:alt2>>>:A:thesis>
 verdict accepted
 site 1.1 obligation right : hyps  ; ccls alt2:A ; vars  ; A

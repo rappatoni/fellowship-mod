@@ -5,6 +5,7 @@ declare P:bool.
 declare r1:((P->false) -> P).
 statement antitheorem cwa_p : (P).
 side refutation
+term-origin fellowship
 term ;:'thesis:P.<thesis:P:1!>
 verdict accepted
 site 1 delegation left : hyps  ; ccls  ; vars  ; P

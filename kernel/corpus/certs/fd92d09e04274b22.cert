@@ -8,6 +8,7 @@ declare P : N -> bool.
 declare R : N -> N -> bool.
 statement theorem t : (A -> A -> A).
 side proof
+term-origin fellowship
 term ;:thesis:A->A->A.<\a:A.\b:A.?1.1.1:A->A->A:thesis>
 verdict accepted
 site 1.1.1 obligation right : hyps b:A, a:A ; ccls  ; vars  ; A

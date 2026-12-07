@@ -4,6 +4,7 @@ logic lk full
 declare Q : bool.
 statement theorem typecheck_shortcut : (Q -> false).
 side proof
+term-origin fellowship
 term ;:thesis:Q->false.<;:alt:Q->false.<\h:Q.;:a:false.<h:Q:1.1.1.2?>:Q->false:;:'b:Q->false.<b:Q->false:alt>>:Q->false:thesis>
 verdict accepted
 site 1.1.1.2 obligation left : hyps h:Q ; ccls a:false, alt:Q->false ; vars  ; Q

@@ -27,6 +27,7 @@ deny d__h_H_Parents_dead_Bob_Father_Rich_Bob : (d__H_Parents_dead_Bob-Father[Ric
 deny d__h_H_Parents_dead_Bob_Mother_Patty_Bob : (d__H_Parents_dead_Bob-Mother[Patty][Bob]).
 statement theorem d__a1 : (Orphan[Bob]).
 side proof
+term-origin fellowship
 term ;:thesis:Orphan Bob.<;:alpha25:Orphan Bob.<d__f_H_Orphan_Bob_Orphan_Bob:d__H_Orphan_Bob->Orphan Bob:!1.2.1*alpha25>:Orphan Bob:thesis>
 verdict accepted
 site 1.2.1 delegation right : hyps  ; ccls alpha25:Orphan Bob ; vars  ; d__H_Orphan_Bob

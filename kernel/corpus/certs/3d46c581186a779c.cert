@@ -11,5 +11,6 @@ declare c3 : (B -> A).
 declare cutr : (((A -> B) -> A) -> A).
 statement theorem cutl : (A).
 side proof
+term-origin fellowship
 term ;:thesis:A.<;:c:A.<axC:C:;:'h:C.<\q:A.;:z:B.<q:A:c>:A->B:dAB>>:A:thesis>
 verdict accepted strict

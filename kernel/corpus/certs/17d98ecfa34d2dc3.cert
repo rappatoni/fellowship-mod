@@ -4,6 +4,7 @@ logic lk full
 declare A : bool.
 statement theorem t : ((forall x:bool, x) -> A).
 side proof
+term-origin fellowship
 term ;:thesis:(forall x:bool,x)->A.<\h:forall x:bool,x.;:k:A.<h:forall x:bool,x:1.1.2?>:(forall x:bool,x)->A:thesis>
 verdict accepted
 site 1.1.2 obligation left : hyps h:forall x:bool,x ; ccls k:A ; vars  ; forall x:bool,x

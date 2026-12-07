@@ -4,6 +4,7 @@ logic lj minimal
 declare A, B : bool.
 statement theorem dne : (((A -> false) -> false) -> A).
 side proof
+term-origin fellowship
 term ;:thesis:((A->false)->false)->A.<\h:(A->false)->false.;:k:A.<h:(A->false)->false:\a:A.;:y:false.<a:A:1.1.2.1.1.2?>*1.1.2.2?>:((A->false)->false)->A:thesis>
 verdict accepted
 site 1.1.2.1.1.2 obligation left : hyps a:A, h:(A->false)->false ; ccls y:false ; vars  ; A

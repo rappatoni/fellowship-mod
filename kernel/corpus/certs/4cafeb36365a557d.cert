@@ -8,6 +8,7 @@ declare a_farmer_has_a_donkey: (exists x:iota, exists y:iota, farmer[x]-donkey[y
 deny no_farmer_bites_a_donkey : (exists x:iota, exists y:iota, farmer[x]-donkey[y] -> false-bite[x][y] -> false).
 statement antitheorem he_does_not_bite_him : (bite[?x][?y]).
 side refutation
+term-origin fellowship
 term ;:'thesis:bite ?x ?y.<thesis:bite ?x ?y:;:'sth:bite ?x ?y.<(?x,(?y,(sth*_F_)*(!1.1.1.1.2.1.1*_F_)*!1.1.1.1.2.2)):exists x:iota,exists y:iota,farmer x-donkey y->false-bite x y->false:no_farmer_bites_a_donkey>>
 verdict accepted
 site 1.1.1.1.2.1.1 delegation right : hyps sth:bite ?x ?y ; ccls  ; vars ?x:iota, ?y:iota ; donkey ?y

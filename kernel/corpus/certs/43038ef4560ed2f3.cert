@@ -7,6 +7,7 @@ declare c : N.
 declare P : N -> bool.
 statement antitheorem w3 : (A /\ B).
 side refutation
+term-origin fellowship
 term ;:'thesis:A/\B.<thesis:A/\B:1?>
 verdict accepted
 site 1 obligation left : hyps  ; ccls  ; vars  ; A/\B

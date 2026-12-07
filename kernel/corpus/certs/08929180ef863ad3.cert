@@ -5,6 +5,7 @@ declare B : bool.
 deny nb__nob : (B).
 statement antitheorem nb__a1 : (B).
 side refutation
+term-origin fellowship
 term ;:'thesis:B.<thesis:B:nb__nob>
 verdict accepted strict
 sent-term μ'x:B.<x:B||nb__nob:B>

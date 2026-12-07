@@ -6,6 +6,7 @@ declare Dr : Pub -> bool.
 declare c : Pub.
 statement theorem r : (Dr [?x] -> Dr [?x]).
 side proof
+term-origin fellowship
 term ;:thesis:Dr ?x->Dr ?x.<\p:Dr ?x.p:Dr ?x->Dr ?x:thesis>
 verdict accepted
 refused-step 3 Referent_qed `qed.` : This proof is about the discourse referent ?x, a pseudo-constant: it cannot be registered. Discard it (discard theorem).

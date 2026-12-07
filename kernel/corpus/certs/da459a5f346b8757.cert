@@ -6,6 +6,7 @@ declare N : type.
 declare P : N -> bool.
 statement theorem r1 : (A -> A).
 side proof
+term-origin fellowship
 term ;:thesis:A->A.<;:k:A->A.<?1.1:A->A:1.2?>:A->A:thesis>
 verdict accepted
 site 1.1 obligation right : hyps  ; ccls k:A->A ; vars  ; A->A

@@ -6,5 +6,6 @@ declare k1 : (true).
 declare k2 : (A -> true).
 statement theorem k5 : (false -> false).
 side proof
+term-origin fellowship
 term ;:thesis:false->false.<\f:false.f:false->false:thesis>
 verdict accepted strict

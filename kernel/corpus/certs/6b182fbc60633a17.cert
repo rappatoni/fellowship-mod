@@ -10,6 +10,7 @@ declare grounded_pingu : (Flies [pingu] -> false).
 deny penguin : (forall x:Animal, Bird[x] -> Flies[x]).
 statement antitheorem typecheck_issue_Flies_pingu_1 : (Flies[pingu]).
 side refutation
+term-origin fellowship
 term ;:'thesis:Flies pingu.<thesis:Flies pingu:;:'alt1:Flies pingu.<;:b1:Flies pingu.<;:_:Flies pingu.<alt1:Flies pingu:;:'g:Flies pingu.<grounded_pingu:Flies pingu->false:g*;:'_:false.<alt1:Flies pingu:b1>>>:Flies pingu:1.1.2?>:Flies pingu:1.2?>>
 verdict accepted
 site 1.1.2 obligation left : hyps alt1:Flies pingu ; ccls b1:Flies pingu ; vars  ; Flies pingu

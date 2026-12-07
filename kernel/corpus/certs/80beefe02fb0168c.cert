@@ -7,6 +7,7 @@ declare axA : (A).
 declare aArg : (A).
 statement antitheorem typecheck_x : (B -> C).
 side refutation
+term-origin fellowship
 term ;:'thesis:B->C.<thesis:B->C:1!>
 verdict accepted
 site 1 delegation left : hyps  ; ccls  ; vars  ; B->C

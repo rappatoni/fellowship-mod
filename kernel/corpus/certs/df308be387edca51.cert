@@ -7,6 +7,7 @@ declare c : N.
 declare P : N -> bool.
 statement theorem v : (forall x:N, P[x]).
 side proof
+term-origin fellowship
 term ;:thesis:forall x:N,P x.<?1:forall x:N,P x:thesis>
 verdict accepted
 site 1 obligation right : hyps  ; ccls  ; vars  ; forall x:N,P x

@@ -19,6 +19,7 @@ declare w1 : (B).
 declare t1 : (B -> B).
 statement theorem t6 : (A -> A).
 side proof
+term-origin fellowship
 term ;:thesis:A->A.<?1:A->A:thesis>
 verdict accepted
 site 1 obligation right : hyps  ; ccls  ; vars  ; A->A

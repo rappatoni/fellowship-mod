@@ -11,6 +11,7 @@ declare clip : (Shoot1 -> Loaded1 -> Clipped1).
 deny dead : (Alive2).
 statement theorem loaded : (Loaded1).
 side proof
+term-origin fellowship
 term ;:thesis:Loaded1.<?1:Loaded1:thesis>
 verdict accepted
 site 1 obligation right : hyps  ; ccls  ; vars  ; Loaded1

@@ -8,6 +8,7 @@ declare P : N -> bool.
 declare R : N -> N -> bool.
 statement antitheorem m : (A - B).
 side refutation
+term-origin fellowship
 term ;:'thesis:A-B.<thesis:A-B:1?>
 verdict accepted
 site 1 obligation left : hyps  ; ccls  ; vars  ; A-B

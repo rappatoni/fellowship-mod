@@ -16,5 +16,6 @@ declare q6 : ((forall x:N, R[x][x]) -> exists x,z:N, R[x][z]).
 declare q7 : ((exists x:N, P[x]) -> exists z:N, P[z]).
 statement theorem q8 : ((exists x,z:N, R[x][z]) -> exists u:N, exists v:N, R[u][v]).
 side proof
+term-origin fellowship
 term ;:thesis:(exists x,z:N,R x z)->(exists u:N,exists v:N,R u v).<\h:exists x,z:N,R x z.;:k:exists u:N,exists v:N,R u v.<h:exists x,z:N,R x z:(x:N).(z:N).;:'n:R x z.<(x,(z,n)):exists u:N,exists v:N,R u v:k>>:(exists x,z:N,R x z)->(exists u:N,exists v:N,R u v):thesis>
 verdict accepted strict

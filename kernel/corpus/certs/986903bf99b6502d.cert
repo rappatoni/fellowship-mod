@@ -10,6 +10,7 @@ declare A : bool.
 declare z : c.
 statement theorem t : ((forall x:N, P[x]) -> exists y:N, P[y]).
 side proof
+term-origin fellowship
 term ;:thesis:(forall x:N,P x)->(exists y:N,P y).<\h:forall x:N,P x.;:k:exists y:N,P y.<h:forall x:N,P x:f c*1.1.2.1?>:(forall x:N,P x)->(exists y:N,P y):thesis>
 verdict accepted
 site 1.1.2.1 obligation left : hyps h:forall x:N,P x ; ccls k:exists y:N,P y ; vars  ; P (f c)

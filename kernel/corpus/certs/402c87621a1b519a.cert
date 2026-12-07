@@ -7,5 +7,6 @@ declare z : (Z).
 deny not_z : (Z).
 statement theorem zpro : (Z).
 side proof
+term-origin fellowship
 term ;:thesis:Z.<z:Z:thesis>
 verdict accepted strict

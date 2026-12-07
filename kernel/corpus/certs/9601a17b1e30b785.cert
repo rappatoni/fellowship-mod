@@ -13,5 +13,6 @@ deny u1 : (B).
 deny u2 : (B).
 statement antitheorem u3 : (B).
 side refutation
+term-origin fellowship
 term ;:'thesis:B.<thesis:B:d>
 verdict accepted strict

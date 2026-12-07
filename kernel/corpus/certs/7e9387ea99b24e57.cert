@@ -22,5 +22,6 @@ declare A : bool.
 declare ax : (A).
 statement theorem q13 : (forall z:N, A).
 side proof
+term-origin fellowship
 term ;:thesis:forall z:N,A.<\ax:N.ax:forall z:N,A:thesis>
 verdict accepted strict

@@ -4,6 +4,7 @@ logic lk full
 declare B:bool.
 statement theorem attacked : (B-B).
 side proof
+term-origin fellowship
 term ;:thesis:B-B.<1.1?*!1.2:B-B:thesis>
 verdict accepted
 site 1.1 obligation left : hyps  ; ccls  ; vars  ; B

@@ -6,6 +6,7 @@ declare pedro : iota.
 declare bites : iota -> iota -> bool.
 statement antitheorem self_biting_is_odd : (bites[?z][?z]).
 side refutation
+term-origin fellowship
 term ;:'thesis:bites ?z ?z.<thesis:bites ?z ?z:;:'n:bites ?z ?z.<!1.1:bites ?z ?z->false:?1.2.1*1.2.2?>>
 verdict accepted
 site 1.1 delegation right : hyps n:bites ?z ?z ; ccls  ; vars ?z:iota ; bites ?z ?z->false

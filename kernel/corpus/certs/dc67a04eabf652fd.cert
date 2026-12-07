@@ -6,6 +6,7 @@ declare ax : (A).
 deny d : (B).
 statement antitheorem u : (A).
 side refutation
+term-origin fellowship
 term ;:'thesis:A.<thesis:A:1?>
 verdict accepted
 site 1 obligation left : hyps  ; ccls  ; vars  ; A

@@ -10,5 +10,6 @@ declare s1 : (A - B).
 deny s2 : (A - B).
 statement antitheorem s3 : (A - B).
 side refutation
+term-origin fellowship
 term ;:'thesis:A-B.<thesis:A-B:\_:B.dA>
 verdict accepted strict

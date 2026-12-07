@@ -6,6 +6,7 @@ declare conrad, peter, pedro : iota.
 declare beat : iota -> iota -> bool.
 statement theorem typecheck_issue_beat_peter_conrad_beat_conrad_conrad_1 : (beat[peter][conrad]-beat[conrad][conrad] -> false).
 side proof
+term-origin fellowship
 term ;:thesis:beat peter conrad-beat conrad conrad->false.<;:alt1:beat peter conrad-beat conrad conrad->false.<?1.1:beat peter conrad-beat conrad conrad->false:;:'b1:beat peter conrad-beat conrad conrad->false.<;:_:beat peter conrad-beat conrad conrad->false.<b1:beat peter conrad-beat conrad conrad->false:alt1>:beat peter conrad-beat conrad conrad->false:;:'_:beat peter conrad-beat conrad conrad->false.<(!1.2.2.1.1.1*1.2.2.1.1.2!)*?1.2.2.1.2:beat peter conrad-beat conrad conrad->false:1.2.2.2?>>>:beat peter conrad-beat conrad conrad->false:thesis>
 verdict accepted
 site 1.1 obligation right : hyps  ; ccls alt1:beat peter conrad-beat conrad conrad->false ; vars  ; beat peter conrad-beat conrad conrad->false

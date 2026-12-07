@@ -7,6 +7,7 @@ declare k2 : (A -> true).
 declare k5 : (false -> false).
 statement theorem k6 : (false).
 side proof
+term-origin fellowship
 term ;:thesis:false.<?1:false:thesis>
 verdict accepted
 site 1 obligation right : hyps  ; ccls  ; vars  ; false

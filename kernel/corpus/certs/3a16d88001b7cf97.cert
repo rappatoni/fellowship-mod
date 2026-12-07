@@ -9,5 +9,6 @@ deny dB : (B).
 declare s1 : (A - B).
 statement antitheorem s2 : (A - B).
 side refutation
+term-origin fellowship
 term ;:'thesis:A-B.<thesis:A-B:\x:B.dA>
 verdict accepted strict

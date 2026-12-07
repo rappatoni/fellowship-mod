@@ -14,5 +14,6 @@ deny u2 : (B).
 deny u3 : (B).
 statement theorem s2 : (B -> B).
 side proof
+term-origin fellowship
 term ;:thesis:B->B.<\ax:B.ax:B->B:thesis>
 verdict accepted strict

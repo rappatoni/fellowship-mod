@@ -18,6 +18,7 @@ declare k87_rule : (A25 -> A2).
 deny k5 : (A30).
 statement antitheorem p14 : (A18).
 side refutation
+term-origin fellowship
 term ;:'thesis:A18.<thesis:A18:1!>
 verdict accepted
 site 1 delegation left : hyps  ; ccls  ; vars  ; A18

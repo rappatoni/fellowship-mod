@@ -4,6 +4,7 @@ logic lk full
 declare A, B : bool.
 statement theorem t : (A -> A).
 side proof
+term-origin fellowship
 term ;:thesis:A->A.<\a:A.a:A->A:thesis>
 verdict accepted strict
 refused-step 1 No_switch `next.` : There is only one goal, impossible to switch.

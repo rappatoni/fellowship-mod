@@ -4,6 +4,7 @@ logic lk full
 declare A, B, C : bool.
 statement theorem t : (A -> B -> C).
 side proof
+term-origin fellowship
 term ;:thesis:A->B->C.<\x:A.\y:B.?1.1.1:A->B->C:thesis>
 verdict accepted
 divergence D-19 goals differ from step 2

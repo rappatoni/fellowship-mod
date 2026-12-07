@@ -9,6 +9,7 @@ deny k4 : (false).
 declare k5 : (false -> false).
 statement antitheorem k7 : (true).
 side refutation
+term-origin fellowship
 term ;:'thesis:true.<thesis:true:1?>
 verdict accepted
 site 1 obligation left : hyps  ; ccls  ; vars  ; true

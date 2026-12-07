@@ -16,6 +16,7 @@ declare NoCoffee : bool.
 declare r6 : (NoCoffee -> BadNegotiations).
 statement antitheorem arg5 : (LowballOffer).
 side refutation
+term-origin fellowship
 term ;:'thesis:LowballOffer.<thesis:LowballOffer:;:'th:LowballOffer.<1.1.1?*th:LowballOffer-BadNegotiations:r5>>
 verdict accepted
 site 1.1.1 obligation left : hyps th:LowballOffer ; ccls  ; vars  ; BadNegotiations

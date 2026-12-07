@@ -4,6 +4,7 @@ logic lj full
 declare A, B : bool.
 statement theorem nc : (((true - A) -> false) -> A).
 side proof
+term-origin fellowship
 term ;:thesis:((true-A)->false)->A.<\h:(true-A)->false.;:k:A.<h:(true-A)->false:(1.1.2.1.1?*?1.1.2.1.2)*1.1.2.2?>:((true-A)->false)->A:thesis>
 verdict accepted
 site 1.1.2.1.1 obligation left : hyps h:(true-A)->false ; ccls  ; vars  ; A

@@ -18,5 +18,6 @@ declare q8 : ((exists x,z:N, R[x][z]) -> exists u:N, exists v:N, R[u][v]).
 declare q9 : ((forall x:N, exists y:N, R[x][y]) -> exists z:N, R[y][z]).
 statement theorem q10 : ((forall z:N, R[y][z]) -> exists x:N, forall y:N, R[x][y]).
 side proof
+term-origin fellowship
 term ;:thesis:(forall z:N,R y z)->(exists x:N,forall y:N,R x y).<\h:forall z:N,R y z.(y,\w:N.;:k:R y w.<h:forall z:N,R y z:w*k>):(forall z:N,R y z)->(exists x:N,forall y:N,R x y):thesis>
 verdict accepted strict

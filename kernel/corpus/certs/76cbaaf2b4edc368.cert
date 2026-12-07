@@ -4,6 +4,7 @@ logic lj full
 declare A,B,C:bool.
 statement antitheorem typecheck_r1_6 : (A).
 side refutation
+term-origin fellowship
 term ;:'thesis:A.<thesis:A:;:'alt7:A.<;:b7:A.<;:_:A.<alt7:A:;:'_:A.<alt7:A:1.1.1.2.2?>>:A:1.1.2?>:A:1.2?>>
 verdict accepted
 site 1.1.1.2.2 obligation left : hyps alt7:A ; ccls  ; vars  ; A

@@ -17,5 +17,6 @@ declare ax2 : (A).
 declare ax2 : (B).
 statement theorem w1 : (B).
 side proof
+term-origin fellowship
 term ;:thesis:B.<ax2:B:thesis>
 verdict accepted strict

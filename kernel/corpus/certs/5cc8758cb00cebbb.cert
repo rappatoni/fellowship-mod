@@ -5,6 +5,7 @@ declare A : bool.
 declare th1 : (A -> A).
 statement theorem th2 : (A).
 side proof
+term-origin fellowship
 term ;:thesis:A.<;:thesis:A.<?1.1:A:thesis>:A:thesis>
 verdict accepted
 site 1.1 obligation right : hyps  ; ccls thesis:A ; vars  ; A

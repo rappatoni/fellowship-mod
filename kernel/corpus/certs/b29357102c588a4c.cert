@@ -6,5 +6,6 @@ declare c : Pub.
 declare Dr : Pub -> bool.
 statement theorem t : (Dr[?x] -> Dr[?x]).
 side proof
+term-origin fellowship
 term ;:thesis:Dr ?x->Dr ?x.<\p:Dr ?x.p:Dr ?x->Dr ?x:thesis>
 verdict accepted

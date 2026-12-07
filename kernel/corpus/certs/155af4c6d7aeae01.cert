@@ -11,5 +11,6 @@ declare t4 : (B -> B).
 declare t5 : (A -> A).
 statement antitheorem u1 : (B).
 side refutation
+term-origin fellowship
 term ;:'thesis:B.<thesis:B:d>
 verdict accepted strict

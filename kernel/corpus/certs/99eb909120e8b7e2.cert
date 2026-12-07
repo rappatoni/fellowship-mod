@@ -7,6 +7,7 @@ declare x : N.
 declare h : (R [x] [x]).
 statement theorem w : (exists a,x:N, R [a] [x]).
 side proof
+term-origin fellowship
 term ;:thesis:exists a,x:N,R a x.<(x,(x,h)):exists a,x:N,R a x:thesis>
 verdict accepted strict
 divergence D-16 goals differ from step 1

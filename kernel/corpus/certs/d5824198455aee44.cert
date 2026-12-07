@@ -10,5 +10,6 @@ deny c2 : (B).
 declare c3 : (B -> A).
 statement theorem cutr : (((A -> B) -> A) -> A).
 side proof
+term-origin fellowship
 term ;:thesis:((A->B)->A)->A.<\h:(A->B)->A.;:x:A.<\a:A.;:y:B.<a:A:x>:A->B:;:'z:A->B.<h:(A->B)->A:z*x>>:((A->B)->A)->A:thesis>
 verdict accepted strict

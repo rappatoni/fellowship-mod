@@ -6,6 +6,7 @@ declare pRule : (Q->P).
 declare qRule : ((R->false)->Q).
 statement antitheorem typecheck_dctx : (P).
 side refutation
+term-origin fellowship
 term ;:'thesis:P.<thesis:P:1?>
 verdict accepted
 site 1 obligation left : hyps  ; ccls  ; vars  ; P

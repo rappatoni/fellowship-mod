@@ -11,5 +11,6 @@ deny r6: (A - D).
 declare r7: (A - D).
 statement theorem admaltest : (A).
 side proof
+term-origin fellowship
 term ;:thesis:A.<;:th:A.<r7:A-D:\alpha:D.th>:A:thesis>
 verdict accepted

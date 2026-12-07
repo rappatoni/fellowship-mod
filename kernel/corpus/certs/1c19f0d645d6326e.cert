@@ -4,6 +4,7 @@ logic lk full
 declare B:bool.
 statement antitheorem typecheck_attacked_2 : (B).
 side refutation
+term-origin fellowship
 term ;:'thesis:B.<thesis:B:;:'alt5:B.<;:b5:B.<;:_:B.<alt5:B:b5>:B:;:'_:B.<alt5:B:b5>>:B:;:'alt4:B.<;:b4:B.<;:_:B.<alt4:B:1.2.1.1.2!>:B:;:'_:B.<alt4:B:b4>>:B:1.2.2?>>>
 verdict accepted
 site 1.2.1.1.2 delegation left : hyps alt4:B, alt5:B ; ccls b4:B ; vars  ; B

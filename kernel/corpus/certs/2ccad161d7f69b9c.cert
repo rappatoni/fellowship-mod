@@ -7,6 +7,7 @@ declare tr : ((A -> B) -> (B -> C) -> A -> C).
 declare af : (A -> B -> A).
 statement theorem af2 : (A -> A).
 side proof
+term-origin fellowship
 term ;:thesis:A->A.<\_:A.?1.1:A->A:thesis>
 verdict accepted
 site 1.1 obligation right : hyps  ; ccls  ; vars  ; A

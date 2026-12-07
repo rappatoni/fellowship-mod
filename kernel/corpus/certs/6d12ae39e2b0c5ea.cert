@@ -10,6 +10,7 @@ declare A : bool.
 declare z : c.
 statement antitheorem u : (P[c]).
 side refutation
+term-origin fellowship
 term ;:'thesis:P c.<thesis:P c:1?>
 verdict accepted
 site 1 obligation left : hyps  ; ccls  ; vars  ; P c

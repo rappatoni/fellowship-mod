@@ -7,5 +7,6 @@ declare dj : (A \/ B).
 declare o1 : (A /\ B).
 statement theorem o2 : ((A \/ B) -> A \/ B).
 side proof
+term-origin fellowship
 term ;:thesis:A\/B->A\/B.<\h:A\/B.h:A\/B->A\/B:thesis>
 verdict accepted strict

@@ -5,6 +5,7 @@ declare iota : type.
 declare farmer : iota -> bool.
 statement antitheorem empty : (exists x:iota, true).
 side refutation
+term-origin fellowship
 term ;:'thesis:exists x:iota,true.<thesis:exists x:iota,true:1!>
 verdict accepted
 site 1 delegation left : hyps  ; ccls  ; vars  ; exists x:iota,true

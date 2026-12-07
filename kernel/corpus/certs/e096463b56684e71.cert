@@ -12,6 +12,7 @@ deny dn : (exists e:Ev, M [e] - InForce).
 deny n_cor : (exists f:Fact, Passed - Correct [f]).
 statement antitheorem gen : (M[?e]).
 side refutation
+term-origin fellowship
 term ;:'thesis:M ?e.<thesis:M ?e:;:'th:M ?e.<(?e,1.1.1.1?*th):exists e:Ev,M e-InForce:dn>>
 verdict accepted
 site 1.1.1.1 obligation left : hyps th:M ?e ; ccls  ; vars ?e:Ev ; InForce

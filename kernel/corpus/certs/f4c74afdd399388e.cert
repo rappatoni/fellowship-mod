@@ -6,6 +6,7 @@ declare a3 : (true).
 deny a4 : (false).
 statement theorem a5 : (A).
 side proof
+term-origin fellowship
 term ;:thesis:A.<?1:A:thesis>
 verdict accepted
 site 1 obligation right : hyps  ; ccls  ; vars  ; A

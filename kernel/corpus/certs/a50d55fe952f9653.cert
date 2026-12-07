@@ -11,5 +11,6 @@ deny s2 : (A - B).
 deny s3 : (A - B).
 statement theorem sl : (A).
 side proof
+term-origin fellowship
 term ;:thesis:A.<;:c:A.<axAB:A-B:\x:B.c>:A:thesis>
 verdict accepted strict

@@ -7,5 +7,6 @@ declare Pr : D -> bool.
 declare not_pd : (Pr [d] -> false).
 statement antitheorem refuted : (forall x:D, Pr[x]).
 side refutation
+term-origin fellowship
 term ;:'thesis:forall x:D,Pr x.<thesis:forall x:D,Pr x:d*;:'g:Pr d.<not_pd:Pr d->false:g*_F_>>
 verdict accepted strict

@@ -10,6 +10,7 @@ deny not_on_a : (OnTable [a]).
 deny a_abnormal : (Ab[a] -> false).
 statement antitheorem not_all_normal : (forall x:Block, Ab[x] -> false).
 side refutation
+term-origin fellowship
 term ;:'thesis:forall x:Block,Ab x->false.<thesis:forall x:Block,Ab x->false:a*1.1?>
 verdict accepted
 site 1.1 obligation left : hyps  ; ccls  ; vars  ; Ab a->false

@@ -19,6 +19,7 @@ declare q9 : ((forall x:N, exists y:N, R[x][y]) -> exists z:N, R[y][z]).
 declare q10 : ((forall z:N, R[y][z]) -> exists x:N, forall y:N, R[x][y]).
 statement theorem q12 : (exists x:N, P[x] -> P[x]).
 side proof
+term-origin fellowship
 term ;:thesis:exists x:N,P x->P x.<(c,\p:P c.p):exists x:N,P x->P x:thesis>
 verdict accepted strict
 refused-step 1 Type_mismatch `elim [m].` : Term m of type M does not match the type N.

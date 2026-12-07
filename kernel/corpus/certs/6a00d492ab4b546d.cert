@@ -4,5 +4,6 @@ logic lk full
 declare A : bool.
 statement theorem th1 : (A -> A).
 side proof
+term-origin fellowship
 term ;:thesis:A->A.<\thesis:A.thesis:A->A:thesis>
 verdict accepted strict

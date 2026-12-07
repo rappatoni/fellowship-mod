@@ -5,6 +5,7 @@ declare A, B : bool.
 deny c1 : (A-A).
 statement antitheorem c3 : (B-B).
 side refutation
+term-origin fellowship
 term ;:'thesis:B-B.<thesis:B-B:1?>
 verdict accepted
 site 1 obligation left : hyps  ; ccls  ; vars  ; B-B
