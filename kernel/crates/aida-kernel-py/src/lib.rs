@@ -138,8 +138,18 @@ fn check_direct(py: Python<'_>, certificate: String) -> PyResult<(String, Vec<St
     on_deep_stack(py, move || aida_elab::cert::check_direct(&certificate))?.map_err(PyValueError::new_err)
 }
 
+/// Checks a certificate as `aida-kernel check` does (a term without `term-origin` is the
+/// caller's): the kernel's report when it agrees with the certificate's verdict, sites and sent
+/// term; `ValueError` with the disagreement otherwise.
+#[pyfunction]
+fn check_certificate(py: Python<'_>, certificate: String) -> PyResult<String> {
+    on_deep_stack(py, move || aida_elab::cert::check_certificate(&certificate, aida_elab::root::Origin::Caller))?
+        .map_err(PyValueError::new_err)
+}
+
 #[pymodule]
 fn aida_kernel(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_function(wrap_pyfunction!(check_certificate, m)?)?;
     m.add_function(wrap_pyfunction!(parse_wrapper_tree, m)?)?;
     m.add_function(wrap_pyfunction!(check_direct, m)?)?;
     m.add("STACK_BYTES", STACK)?;

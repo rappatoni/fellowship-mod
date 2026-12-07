@@ -2,6 +2,9 @@
 # AI-written (Claude Opus 5.5), from kernel/SPEC.org; GPL-3.0-only.
 [workspace]
 members = ["crates/aida-kernel", "crates/aida-elab", "crates/aida-kernel-cli", "crates/aida-kernel-py"]
+# The Python module is built by maturin (`make kernel`) or with `--workspace`; plain cargo
+# commands build the rest, needing no Python.
+default-members = ["crates/aida-kernel", "crates/aida-elab", "crates/aida-kernel-cli"]
 exclude = ["fuzz"]
 resolver = "2"
 
