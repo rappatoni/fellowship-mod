@@ -129,9 +129,19 @@ fn parse_wrapper_tree(py: Python<'_>, text: String, start: String) -> PyResult<P
     })?
 }
 
+/// Checks a certificate without a verdict whose term the caller wrote (the wrapper's direct
+/// type check): `(verdict, sites)`, the verdict in a certificate's words (`accepted strict`,
+/// `accepted`, `refused CODE at PATH`), the sites as site lines; `ValueError` when the
+/// certificate cannot be read (a declaration or the statement refused, a term not read).
+#[pyfunction]
+fn check_direct(py: Python<'_>, certificate: String) -> PyResult<(String, Vec<String>)> {
+    on_deep_stack(py, move || aida_elab::cert::check_direct(&certificate))?.map_err(PyValueError::new_err)
+}
+
 #[pymodule]
 fn aida_kernel(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(parse_wrapper_tree, m)?)?;
+    m.add_function(wrap_pyfunction!(check_direct, m)?)?;
     m.add("STACK_BYTES", STACK)?;
     Ok(())
 }

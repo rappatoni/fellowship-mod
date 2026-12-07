@@ -24,3 +24,11 @@ Written by the implementing model (Claude Opus 5.5).
   Mini's pinned build, the binding built by `make kernel` on the Mac Mini): 5,450 passed, the
   10 failures of G0, 143 skipped, 4 xfailed; 502,690 texts compared (502,657 read by both with
   the same tree, 33 refused by both), no mismatch (`stats.jsonl`, one line per worker).
+- `shadow-both/` — M5, both switches: the whole suite with the slow tests under
+  `ACDC_PARSER=shadow ACDC_TYPECHECK_ROUTE=shadow` on the Mac Mini (`run.log`): 5,444 passed, the
+  10 failures of G0, 149 skipped (the same tests and reasons as the baseline run with both
+  switches at their defaults, `baseline.log`; Graphviz is not on the path of a non-login shell
+  there, hence 6 more skips than in `shadow-parser/`), no mismatch. Compared (`stats.jsonl`):
+  548,069 texts (548,036 read by both alike, 33 refused by both) and 7,838 type checks (7,834
+  accepted by both; 4 refused by both, Fellowship's reason `Not_trivial` and the kernel's
+  `Not_trivial`). 2 min 15 s against 1 min 28 s for the baseline.

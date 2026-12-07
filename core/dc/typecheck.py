@@ -11,9 +11,16 @@ up to alpha-equivalence, site numbering and proposition spelling.
 Every test that unfolds a fixture goes through this; the CLI does too
 unless `typecheck off` is given (FSP_TYPECHECK=0 sets the default), a
 switch for production runs where the replay's cost matters.
+
+``ACDC_TYPECHECK_ROUTE`` (kernel/PLAN.md 4.4, M5) chooses how: ``replay`` (the default,
+the above), ``direct`` (the kernel checks the term itself, ``aida_kernel.check_direct``:
+no instructions, no second term to compare), or ``shadow`` (both; the replay's answer is
+returned, and a difference - one accepting, or two refusals for different reasons where
+Fellowship's reason has a code - is recorded as in ``core/ac/kernel_tree.py``).
 """
 
 import logging
+import os
 from copy import deepcopy
 from itertools import count
 
@@ -119,6 +126,135 @@ def _path_text(path) -> str:
 
 def typecheck(prover, term: ProofTerm, name: str, conclusion: str, is_anti: bool,
               referents: str = None) -> ProofTerm:
+    """Type-check ``term`` for ``conclusion`` on the route ``ACDC_TYPECHECK_ROUTE`` chooses
+    (module docstring).  Returns the term Fellowship rebuilt (the term itself on the direct
+    route); raises TypeCheckFailed."""
+    route = os.environ.get("ACDC_TYPECHECK_ROUTE", "replay")
+    if route == "replay":
+        return _typecheck_replay(prover, term, name, conclusion, is_anti, referents)
+    if route == "direct":
+        return _typecheck_direct(prover, term, name, conclusion, is_anti, referents)
+    if route == "shadow":
+        return _typecheck_shadow(prover, term, name, conclusion, is_anti, referents)
+    raise ValueError(f"ACDC_TYPECHECK_ROUTE must be replay, direct or shadow, not {route!r}")
+
+
+def direct_certificate(prover, term: ProofTerm, name: str, conclusion: str, is_anti: bool,
+                       referents: str = None) -> str:
+    """The certificate the direct route checks: the document's logic and declarations as
+    Fellowship's commands (``wrap/debate_session.declaration_command``), the statement as the
+    replay starts it (``Argument``), and the term the replay would encode - enriched as for
+    the replay, printed and written in the kernel's syntax as the recorder's sent terms are
+    (``core/ac/kernel_syntax.py``), its author the caller.  The commands are elaborated as
+    the session elaborates every command it sends (``core/ac/derived.elaborate_command``:
+    ``~A`` and ``-A`` written out), so the kernel reads what Fellowship reads."""
+    import warnings
+    from core.ac.derived import elaborate_command
+    from core.ac.kernel_syntax import formulas_of, kernel_text
+    from core.ac.prop_render import prop_to_command
+    from core.ac.syntax import parse_proof_term
+    from pres.gen import ProofTermGenerationVisitor
+    from wrap.debate_session import declaration_command
+
+    quiet = logging.getLogger("core.comp.enrich")
+    level = quiet.level
+    quiet.setLevel(logging.WARNING)
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            body = PropEnrichmentVisitor(axiom_props=prover.declarations).visit(deepcopy(term))
+    finally:
+        quiet.setLevel(level)
+    plain, verbose = (ProofTermGenerationVisitor(verbose=v).visit(deepcopy(body)).pres for v in (False, True))
+    text = kernel_text(parse_proof_term(plain), formulas_of(verbose))
+    doc = prover.doc
+    env = f"[{referents}] " if referents else ""
+    verb = "antitheorem" if is_anti else "theorem"
+    lines = ["aida-certificate 1", f"id direct-{name}", f"logic {doc.logic} {'minimal' if doc.minimal else 'full'}"]
+    lines += [elaborate_command(declaration_command(n, d)) for n, d in prover.declarations.items()]
+    lines += ["statement " + elaborate_command(f"{verb} typecheck_{name} : {env}({prop_to_command(conclusion)})."),
+              f"side {'refutation' if is_anti else 'proof'}", "term-origin caller", f"term {text}"]
+    return "\n".join(lines) + "\n"
+
+
+def _typecheck_direct(prover, term, name, conclusion, is_anti, referents=None) -> ProofTerm:
+    """The kernel checks the term; nothing is replayed and nothing rebuilt."""
+    import aida_kernel
+
+    certificate = direct_certificate(prover, term, name, conclusion, is_anti, referents)
+    try:
+        verdict, _sites = aida_kernel.check_direct(certificate)
+    except ValueError as e:
+        raise TypeCheckFailed(f"the kernel did not read the unfolded term for '{name}': {e}") from e
+    if verdict.startswith("refused"):
+        raise TypeCheckFailed(f"the kernel refused the unfolded term for '{name}': {verdict}")
+    logger.debug("typecheck: '%s' checked by the kernel: %s", name, verdict)
+    return term
+
+
+def _reason(error) -> str:
+    """The code of a refusal: the kernel's from its verdict, Fellowship's from its message
+    (``core/ac/fellowship_codes.py``), ``shape`` for a replay that rebuilt another term."""
+    from core.ac.fellowship_codes import code_of
+
+    text = str(error)
+    if "the kernel refused" in text:
+        return text.rsplit(": refused ", 1)[-1].split()[0]
+    if "the kernel did not read" in text:
+        return "not read"
+    if "reconstructed a different term" in text:
+        return "shape"
+    cause = error.__cause__
+    return code_of(str(cause)) if cause is not None else "Unknown"
+
+
+def _typecheck_shadow(prover, term, name, conclusion, is_anti, referents=None) -> ProofTerm:
+    from core.ac import kernel_tree
+
+    try:
+        rebuilt, replayed = _typecheck_replay(prover, term, name, conclusion, is_anti, referents), None
+    except TypeCheckFailed as e:
+        rebuilt, replayed = None, e
+    try:
+        _typecheck_direct(prover, term, name, conclusion, is_anti, referents)
+        direct = None
+    except TypeCheckFailed as e:
+        direct = e
+    except Exception as e:                        # the kernel's route failed: that is a difference
+        direct = TypeCheckFailed(f"the kernel did not read the unfolded term for '{name}': "
+                                 f"{type(e).__name__}: {e}")
+    if replayed is None and direct is None:
+        kernel_tree.count("typecheck", "both accept")
+    elif replayed is not None and direct is not None:
+        mine, theirs = _reason(direct), _reason(replayed)
+        kernel_tree.count("typecheck", f"both refuse: Fellowship {theirs}, kernel {mine}")
+        if theirs not in ("Unknown", "shape") and theirs != mine:
+            kernel_tree.record_mismatch("typecheck", name=name, conclusion=conclusion, anti=is_anti,
+                                        replay=str(replayed), direct=str(direct),
+                                        certificate=_certificate_or_none(prover, term, name, conclusion,
+                                                                         is_anti, referents))
+    else:
+        kernel_tree.count("typecheck", "replay refuses, kernel accepts" if replayed else
+                          "replay accepts, kernel refuses")
+        kernel_tree.record_mismatch("typecheck", name=name, conclusion=conclusion, anti=is_anti,
+                                    replay=str(replayed) if replayed else "accepted",
+                                    direct=str(direct) if direct else "accepted",
+                                    certificate=_certificate_or_none(prover, term, name, conclusion,
+                                                                     is_anti, referents))
+    if replayed is not None:
+        raise replayed
+    return rebuilt
+
+
+def _certificate_or_none(*args):
+    try:
+        return direct_certificate(*args)
+    except Exception as e:
+        return f"<no certificate: {type(e).__name__}: {e}>"
+
+
+def _typecheck_replay(prover, term: ProofTerm, name: str, conclusion: str, is_anti: bool,
+                      referents: str = None) -> ProofTerm:
     """Replay ``term`` through Fellowship as a theorem (antitheorem if
     ``is_anti``) for ``conclusion``, in the referent environment
     ``referents`` (``?x:Pub, ...``) if the debate is about a statement in

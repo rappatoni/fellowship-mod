@@ -277,6 +277,28 @@ pub(crate) fn load(text: &str, fallback_origin: Origin) -> R<Loaded<'_>> {
     Ok(Loaded { data, st, env, header, logic, origin })
 }
 
+/// The wrapper's direct type check (PLAN 4.4, M5): a certificate without a verdict whose term
+/// the caller wrote (`term-origin caller`), checked as `check_certificate` checks a sent term.
+/// Returns the kernel's verdict in a certificate's words (`accepted strict`, `accepted`,
+/// `refused CODE at PATH`) and its sites as site lines.  `Err` when the certificate cannot be
+/// read: a declaration or the statement refused, or a term that is not read.
+pub fn check_direct(text: &str) -> R<(String, Vec<String>)> {
+    let Loaded { data, mut st, env, header, logic, .. } = load(text, Origin::Caller)?;
+    let statement = Statement { env: &env, logic, side: header.side, prop: header.prop, refs: &header.refs };
+    let result = evaluate(&mut st, &statement, data.get("term")?, Origin::Caller)?;
+    match result {
+        Ok(sites) => {
+            let verdict = if sites.is_empty() && header.refs.is_empty() { "accepted strict" } else { "accepted" };
+            let lines: R<Vec<String>> = sites.iter().map(|s| site_text(&st, s)).collect();
+            Ok((verdict.to_owned(), lines?))
+        }
+        Err(r) => {
+            let path = r.path.iter().map(u32::to_string).collect::<Vec<_>>().join(".");
+            Ok((format!("refused {} at {}", code(&r.error), if path.is_empty() { "root" } else { &path }), Vec::new()))
+        }
+    }
+}
+
 pub fn check_certificate(text: &str, fallback_origin: Origin) -> R<String> {
     let data = Certificate::parse(text)?;
     let _id = data.get("id")?;

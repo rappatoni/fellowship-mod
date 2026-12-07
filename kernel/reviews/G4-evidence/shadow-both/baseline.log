@@ -1,0 +1,30 @@
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_statements_and_citations.py::TestAdopt::test_adopt_makes_the_thesis_citable
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node s3_2 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_statements_and_citations.py::TestAdopt::test_adopt_makes_the_thesis_citable
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node h_2 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_statements_and_citations.py::TestAdopt::test_adopt_makes_the_thesis_citable
+tests/test_unit_closing_elim.py::test_free_standing_negation_proof_keeps_its_own_commands
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node h not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_statements_and_citations.py::TestLogicDefault::test_a_debate_type_checks_without_lk
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node test not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [20] tests/test_adequacy.py:304: no debate of this fixture is evaluated (refused in lj, or none)
+SKIPPED [4] tests/test_derived_connectives.py:298: no such goal in this shape
+SKIPPED [5] tests/test_graph_root_on_top.py:71: Graphviz is not installed
+SKIPPED [1] tests/test_graph_root_on_top.py:84: Graphviz is not installed
+SKIPPED [38] tests/test_scasp_correspondence.py:251: s(CASP) not installed (set SCASP_BIN)
+SKIPPED [60] tests/tm/test_tm.py:38: AIDA_TM_COURSE/GLIF/ELPI/ELPI_OLD not set
+SKIPPED [19] tests/tm/test_tm.py:66: AIDA_TM_COURSE/GLIF/ELPI/ELPI_OLD not set
+SKIPPED [2] tests/tm/test_tm.py:79: AIDA_TM_COURSE/GLIF/ELPI/ELPI_OLD not set
+10 failed, 5444 passed, 149 skipped, 4 xfailed, 574 warnings in 88.46s (0:01:28)
