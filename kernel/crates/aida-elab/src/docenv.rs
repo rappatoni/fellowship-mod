@@ -21,11 +21,12 @@ pub struct EnvError {
 }
 
 impl EnvError {
-    fn new(code: &str, message: impl Into<String>) -> Self {
+    pub fn new(code: &str, message: impl Into<String>) -> Self {
         Self { code: code.to_owned(), message: message.into() }
     }
 
-    fn kernel(st: &Store, e: &Error) -> Self {
+    /// A refusal of the kernel's, with its code and Fellowship's wording.
+    pub fn kernel(st: &Store, e: &Error) -> Self {
         let message = wording(st, e).unwrap_or_else(|_| format!("{e:?}"));
         Self::new(code(e), message)
     }
@@ -66,14 +67,33 @@ struct Entry {
 }
 
 /// A statement read against an environment (SPEC A.6).
-struct Read {
-    name: Name,
-    side: Side,
+#[derive(Clone, Debug)]
+pub struct Read {
+    pub name: Name,
+    pub side: Side,
     /// the proposition the checker works with (a negation read as an implication)
-    prop: PropId,
+    pub prop: PropId,
     /// the proposition as written
-    written: PropId,
-    refs: Vec<(Name, SortId)>,
+    pub written: PropId,
+    pub refs: Vec<(Name, SortId)>,
+}
+
+/// Referent_qed (SPEC Part D) for a statement about these referents, in Fellowship's words:
+/// "referent ?x" for one, "referents ?x, ?y" for more.
+pub fn referent_qed(st: &Store, refs: &[(Name, SortId)]) -> EnvError {
+    let names: Result<Vec<&str>, Error> = refs.iter().map(|(n, _)| st.text(*n)).collect();
+    let names = match names {
+        Ok(names) => names.join(", "),
+        Err(e) => return EnvError::kernel(st, &e),
+    };
+    let plural = if refs.len() > 1 { "s" } else { "" };
+    EnvError::new(
+        "Referent_qed",
+        format!(
+            "This proof is about the discourse referent{plural} {names}, a pseudo-constant: it cannot be \
+             registered. Discard it (discard theorem)."
+        ),
+    )
 }
 
 /// The kernel's environment in a logic, with its declarations in order (SPEC E.4).
@@ -92,6 +112,11 @@ impl DocEnv {
 
     pub fn logic(&self) -> Logic {
         self.logic
+    }
+
+    /// The same declarations in another logic (a logic switch at the head of a document).
+    pub fn with_logic(&self, logic: Logic) -> DocEnv {
+        DocEnv { env: self.env.clone(), logic, entries: self.entries.clone() }
     }
 
     /// The kernel's environment, for the checker.
@@ -135,7 +160,9 @@ impl DocEnv {
         Ok(next)
     }
 
-    fn statement(&self, st: &mut Store, line: &str) -> R<Read> {
+    /// A statement line (`theorem NAME : (P).`, `antitheorem …`, with its referents) read
+    /// against this environment (SPEC A.6).
+    pub fn statement(&self, st: &mut Store, line: &str) -> R<Read> {
         let c = parse_command(st, line).map_err(|e| EnvError::new("Parse_error", crate::messages::parse_wording(&e)))?;
         let side = match c.verb.as_str() {
             "theorem" => Side::Right,
@@ -186,21 +213,19 @@ impl DocEnv {
     pub fn add_theorem(&self, st: &mut Store, statement: &str, term: &str, origin: Origin) -> R<DocEnv> {
         let read = self.statement(st, statement)?;
         if !read.refs.is_empty() {
-            let names: Result<Vec<&str>, Error> = read.refs.iter().map(|(n, _)| st.text(*n)).collect();
-            let names = names.map_err(|e| EnvError::kernel(st, &e))?.join(", ");
-            return Err(EnvError::new(
-                "Referent_qed",
-                format!(
-                    "This proof is about the discourse referent(s) {names}, a pseudo-constant: it cannot be \
-                     registered. Discard it (discard theorem)."
-                ),
-            ));
+            return Err(referent_qed(st, &read.refs));
         }
         match self.run(st, &read, term, origin)? {
             Ok(sites) if sites.is_empty() => {}
             Ok(_) => return Err(EnvError::new("Instr_misuse", "Tut tut tut. Finish the proof before issuing instructions!")),
             Err(r) => return Err(EnvError::kernel(st, &r.error)),
         }
+        self.enter_theorem(st, &read)
+    }
+
+    /// The statement entered as a theorem (antitheorem: a denial), its term already checked
+    /// strict by the caller (`add_theorem`; the proof-state engine's `qed`).
+    pub fn enter_theorem(&self, st: &mut Store, read: &Read) -> R<DocEnv> {
         let mut next = self.clone();
         let (kind, done) = match read.side {
             Side::Right => (Kind::Prop, next.env.declare_axiom(st, read.name, read.prop)),

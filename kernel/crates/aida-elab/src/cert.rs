@@ -12,7 +12,8 @@ use crate::{parse_command, parse_proof_term, print, Arg};
 
 type R<T> = Result<T, String>;
 
-pub(crate) fn code(error: &Error) -> &'static str {
+/// The code of SPEC Part D a refusal is reported with.
+pub fn code(error: &Error) -> &'static str {
     match error {
         Error::Corrupt(_) => "Internal_error",
         Error::Undefined(_) => "Undefined",

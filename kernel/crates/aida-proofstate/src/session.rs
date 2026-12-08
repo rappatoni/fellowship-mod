@@ -1,0 +1,522 @@
+//! The command layer (kernel/PLAN.md 4.1, M7): Fellowship's commands answered with the
+//! machine payload Fellowship gives (`machine.ml`'s `(state …)`), from the kernel's
+//! environment and the proof-state engine.
+//!
+//! What it copies (recorded in the step traces and in kernel/SPEC.org Parts B and D):
+//! - the logic can be set (`lk`, `lj`, `minimal`, `full`) until the first instruction other
+//!   than a logic switch, a step or `machine` (`discard all` opens that window again); later
+//!   switches are refused with the too-late note, also while a theorem is open, where the
+//!   kernel keeps the proof (D-18);
+//! - a refusal inside a proof is an error and the state becomes an exception; at the top level
+//!   it is a note; a step with no theorem open is a note ("Where is the goal ?");
+//! - while no theorem is open the payload shows the last proof's term and focus (`discard
+//!   theorem`), or `?1` and 0 after `qed` and `discard all`;
+//! - `machine quiet on` leaves the goals, the term and the declarations out of the payload;
+//!   `machine` repeats the last messages.
+//!
+//! `qed` stores a theorem only after the checker has accepted the assembled term, with no
+//! site left (SPEC A.6).
+
+use aida_elab::docenv::{referent_qed, DocEnv, EnvError};
+use aida_elab::messages::{parse_wording, wording};
+use aida_elab::print::{self, explicit_ctx, explicit_term, Commands};
+use aida_elab::{parse_command, Arg, FCommand};
+use aida_kernel::{check_statement, Cmd, Ctx, Error, Logic, Name, Side, Sigma, SiteKind, Store, Term};
+
+use crate::list::List;
+use crate::md5;
+use crate::state::{Ambient, Body, ProofState, StepError};
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Mode {
+    Idle,
+    Subgoals,
+    Success,
+    Exception,
+}
+
+impl Mode {
+    fn word(self) -> &'static str {
+        match self {
+            Mode::Idle => "idle",
+            Mode::Subgoals => "subgoals",
+            Mode::Success => "success",
+            Mode::Exception => "exception",
+        }
+    }
+}
+
+/// One session: what one Fellowship process holds.
+pub struct Session {
+    env: DocEnv,
+    /// the signature, copied once per environment, extended and restored by the steps
+    sigma: Sigma,
+    /// whether the logic can still be set
+    window: bool,
+    proof: Option<ProofState>,
+    mode: Mode,
+    /// the proof the payload shows while no theorem is open (`discard theorem` keeps it)
+    shown: Option<ProofState>,
+    quiet: bool,
+    /// whether the payload lists the declarations (`decls`); the wrapper derives them from the
+    /// environment under ACDC_BACKEND=kernel and does not need them
+    pub with_decls: bool,
+    errors: Vec<String>,
+    warnings: Vec<String>,
+    notes: Vec<String>,
+    affine: Name,
+    thesis: Name,
+}
+
+const NO_GOAL: &str = "Where is the goal ?";
+const MISUSE: &str = "Tut tut tut. Finish the proof before issuing instructions!";
+
+fn step_message(st: &Store, e: &StepError) -> String {
+    match e {
+        StepError::Kernel(k) => wording(st, k).unwrap_or_else(|_| format!("{k:?}")),
+        StepError::NeedArgs(what) => format!("You need to specify {what}. "),
+        StepError::NoArgs => "You don't need to specify any argument.".to_owned(),
+        StepError::NoSwitch => "There is only one goal, impossible to switch.".to_owned(),
+        StepError::NoGoal => NO_GOAL.to_owned(),
+        StepError::ElimCoward => {
+            "Cowardly refusing to do something complex to obtain back the same goal.".to_owned()
+        }
+        StepError::NoElim => "Nothing to elim.".to_owned(),
+    }
+}
+
+fn logic_words(logic: Logic) -> (&'static str, &'static str) {
+    (if logic.minimal { "minimal" } else { "" }, if logic.classical { "classic" } else { "intuitionistic" })
+}
+
+/// The names a declaration declares, as written.
+fn declared_names(c: &FCommand) -> Vec<Name> {
+    match c.args.as_slice() {
+        [Arg::LabeledSort(ns, _)] | [Arg::LabeledProp(ns, _)] => ns.clone(),
+        _ => Vec::new(),
+    }
+}
+
+fn quoted(out: &mut String, text: &str) {
+    out.push('"');
+    out.push_str(text);
+    out.push('"');
+}
+
+fn messages(out: &mut String, tag: &str, list: &[String]) {
+    out.push('(');
+    out.push_str(tag);
+    for m in list {
+        out.push(' ');
+        quoted(out, m);
+    }
+    out.push(')');
+}
+
+fn entries(out: &mut String, list: &List<(Name, aida_kernel::PropId)>, st: &Store) -> Result<(), Error> {
+    let mut first = true;
+    for (n, p) in list.iter() {
+        if !first {
+            out.push(' ');
+        }
+        first = false;
+        out.push_str("((name ");
+        quoted(out, st.text(*n)?);
+        out.push_str(")(prop ");
+        quoted(out, &print::prop(st, *p)?);
+        out.push_str(")(visible t))");
+    }
+    Ok(())
+}
+
+impl Session {
+    /// A new session: Fellowship starts in `lj`, not minimal (SPEC A.2).
+    pub fn new(st: &mut Store) -> Result<Session, Error> {
+        let affine = st.name("_")?;
+        let thesis = st.name("thesis")?;
+        let env = DocEnv::new(Logic { classical: false, minimal: false });
+        Ok(Session {
+            sigma: env.env().sign.clone(),
+            env,
+            window: true,
+            proof: None,
+            mode: Mode::Idle,
+            shown: None,
+            quiet: false,
+            with_decls: true,
+            errors: Vec::new(),
+            warnings: Vec::new(),
+            notes: Vec::new(),
+            affine,
+            thesis,
+        })
+    }
+
+    pub fn env(&self) -> &DocEnv {
+        &self.env
+    }
+
+    pub fn proof(&self) -> Option<&ProofState> {
+        self.proof.as_ref()
+    }
+
+    pub fn mode(&self) -> Mode {
+        self.mode
+    }
+
+    fn set_env(&mut self, env: DocEnv) {
+        self.sigma = env.env().sign.clone();
+        self.env = env;
+    }
+
+    /// A refusal: an error inside a proof (the state becomes an exception), a note outside.
+    fn refuse(&mut self, message: String) {
+        if self.proof.is_some() {
+            self.errors.push(message);
+            self.mode = Mode::Exception;
+        } else {
+            self.notes.push(message);
+        }
+    }
+
+    /// One command, as Fellowship receives it: the payload of its reply.
+    pub fn request(&mut self, st: &mut Store, text: &str) -> String {
+        match parse_command(st, text) {
+            Ok(c) => {
+                self.errors.clear();
+                self.warnings.clear();
+                self.notes.clear();
+                self.command(st, text, &c);
+            }
+            Err(e) => {
+                // the state unchanged, the parse error put before the errors of the last
+                // reply, the notes emptied (`main.ml:80-85`)
+                self.errors.insert(0, format!("Line 1, character 0: {}", parse_wording(&e)));
+                self.notes.clear();
+            }
+        }
+        self.payload(st)
+    }
+
+    fn command(&mut self, st: &mut Store, text: &str, c: &FCommand) {
+        let verb = c.verb.as_str();
+        match verb {
+            "lk" | "lj" | "minimal" | "full" => return self.logic_switch(st, c),
+            "machine" => return self.machine(st, c),
+            "axiom" | "moxia" | "cut" | "elim" | "by default" | "idtac" => return self.step(st, c),
+            _ => {}
+        }
+        self.window = false;
+        match verb {
+            "declare" | "deny" => self.declare(st, text, c),
+            "theorem" | "antitheorem" => self.open(st, text),
+            "next" | "prev" => self.switch(st, c, verb == "next"),
+            "qed" => self.qed(st, c),
+            "discard theorem" => self.discard_theorem(st, c),
+            "discard all" => self.discard_all(),
+            other => self.refuse(format!("The instruction {other} is not part of AIDA's kernel (DIVERGENCES D-10).")),
+        }
+    }
+
+    fn logic_switch(&mut self, st: &Store, c: &FCommand) {
+        if !c.args.is_empty() {
+            return self.refuse(step_message(st, &StepError::NoArgs));
+        }
+        if !self.window || self.proof.is_some() {
+            // a theorem open stays open (D-18); the note is Fellowship's
+            let (m, l) = logic_words(self.env.logic());
+            self.notes.push(format!(
+                "Only the first instructions can be used to specify a logical setting. Current logic: {m}  {l}  sequent calculus."
+            ));
+            return;
+        }
+        let mut logic = self.env.logic();
+        match c.verb.as_str() {
+            "lk" => logic.classical = true,
+            "lj" => logic.classical = false,
+            "minimal" => logic.minimal = true,
+            _ => logic.minimal = false,
+        }
+        let env = self.env.with_logic(logic);
+        self.set_env(env);
+        let (m, l) = logic_words(logic);
+        let m = if m.is_empty() { String::new() } else { format!("{m} ") };
+        self.notes.push(format!("Current logic: {m}{l} sequent calculus."));
+    }
+
+    /// `machine quiet on.` / `machine quiet off.`: the messages of the last reply are kept.
+    fn machine(&mut self, st: &Store, c: &FCommand) {
+        if let [Arg::Ident(q), Arg::Ident(v)] = c.args.as_slice() {
+            if st.text(*q).ok() == Some("quiet") {
+                match st.text(*v).ok() {
+                    Some("on") => self.quiet = true,
+                    Some("off") => self.quiet = false,
+                    _ => {}
+                }
+            }
+        }
+    }
+
+    fn declare(&mut self, st: &mut Store, text: &str, c: &FCommand) {
+        if self.proof.is_some() {
+            return self.refuse(MISUSE.to_owned());
+        }
+        match self.env.command(st, text) {
+            Ok(env) => {
+                self.set_env(env);
+                let names: Vec<&str> = declared_names(c).iter().filter_map(|n| st.text(*n).ok()).collect();
+                self.notes.push(format!("{} defined.", names.join(",")));
+            }
+            Err(e) => self.notes.push(e.message),
+        }
+    }
+
+    fn open(&mut self, st: &mut Store, text: &str) {
+        if self.proof.is_some() {
+            return self.refuse(MISUSE.to_owned());
+        }
+        match self.env.statement(st, text) {
+            Ok(read) => {
+                self.proof = Some(ProofState::open(read));
+                self.shown = None;
+                self.mode = Mode::Subgoals;
+            }
+            Err(e) => self.notes.push(e.message),
+        }
+    }
+
+    fn step(&mut self, st: &mut Store, c: &FCommand) {
+        let Some(proof) = self.proof.as_ref() else {
+            return self.notes.push(NO_GOAL.to_owned());
+        };
+        let logic = self.env.logic();
+        let result = {
+            let mut amb = Ambient { st, env: self.env.env(), logic, sigma: &mut self.sigma, affine: self.affine };
+            proof.step(&mut amb, c)
+        };
+        match result {
+            Ok(next) => {
+                self.mode = if next.goals.is_empty() { Mode::Success } else { Mode::Subgoals };
+                self.proof = Some(next);
+            }
+            Err(e) => {
+                let message = step_message(st, &e);
+                self.refuse(message);
+            }
+        }
+    }
+
+    fn switch(&mut self, st: &Store, c: &FCommand, forward: bool) {
+        let Some(proof) = self.proof.as_ref() else {
+            return self.notes.push(NO_GOAL.to_owned());
+        };
+        if !c.args.is_empty() {
+            return self.refuse(step_message(st, &StepError::NoArgs));
+        }
+        match proof.switched(forward) {
+            Ok(next) => {
+                self.proof = Some(next);
+                self.mode = Mode::Subgoals;
+            }
+            Err(e) => {
+                let message = step_message(st, &e);
+                self.refuse(message);
+            }
+        }
+    }
+
+    fn qed(&mut self, st: &mut Store, c: &FCommand) {
+        let Some(proof) = self.proof.as_ref() else {
+            return self.notes.push("Quid erat demonstrandum?".to_owned());
+        };
+        if !proof.goals.is_empty() {
+            return self.refuse(MISUSE.to_owned());
+        }
+        if !c.args.is_empty() && self.mode == Mode::Success {
+            return self.refuse(step_message(st, &StepError::NoArgs));
+        }
+        let read = proof.statement.clone();
+        if !read.refs.is_empty() {
+            let e = referent_qed(st, &read.refs);
+            return self.refuse(e.message);
+        }
+        // the checker decides: the assembled term, with no site left (SPEC A.6)
+        let logic = self.env.logic();
+        let checked = match proof.body() {
+            Ok(Body::Proof(t)) => {
+                check_statement(st, self.env.env(), logic, read.prop, &read.refs, aida_kernel::Body::Proof(&t), vec![])
+                    .map_err(|r| r.error)
+            }
+            Ok(Body::Refutation(e)) => check_statement(
+                st,
+                self.env.env(),
+                logic,
+                read.prop,
+                &read.refs,
+                aida_kernel::Body::Refutation(&e),
+                vec![],
+            )
+            .map_err(|r| r.error),
+            Err(e) => Err(e),
+        };
+        match checked {
+            Ok(sites) if sites.is_empty() => {}
+            Ok(_) => return self.refuse(MISUSE.to_owned()),
+            Err(e) => {
+                let message = wording(st, &e).unwrap_or_else(|_| format!("{e:?}"));
+                return self.refuse(format!("The kernel refuses the proof: {message}"));
+            }
+        }
+        match self.env.enter_theorem(st, &read) {
+            Ok(env) => {
+                self.set_env(env);
+                let name = st.text(read.name).unwrap_or("?").to_owned();
+                self.proof = None;
+                self.shown = None;
+                self.mode = Mode::Idle;
+                self.notes.push(format!("{name} defined."));
+            }
+            Err(EnvError { message, .. }) => self.refuse(message),
+        }
+    }
+
+    fn discard_theorem(&mut self, st: &Store, c: &FCommand) {
+        if self.proof.is_none() {
+            return self.notes.push(NO_GOAL.to_owned());
+        }
+        if !c.args.is_empty() {
+            return self.refuse(step_message(st, &StepError::NoArgs));
+        }
+        // the payload keeps showing the dropped proof's term and focus
+        self.shown = self.proof.take();
+        self.mode = Mode::Idle;
+        self.notes.push("Pulling out: trashing the current proof.".to_owned());
+    }
+
+    fn discard_all(&mut self) {
+        let logic = self.env.logic();
+        self.set_env(DocEnv::new(logic));
+        self.proof = None;
+        self.shown = None;
+        self.mode = Mode::Idle;
+        self.window = true;
+        self.notes.push("Pulling out. Prover reset.".to_owned());
+    }
+
+    // -- the payload ---------------------------------------------------------------------
+
+    /// The term of a proof as Fellowship prints it, in its root wrapper (SPEC F.5).
+    pub fn term_text(&self, st: &Store, proof: &ProofState) -> Result<String, Error> {
+        let p = proof.statement.prop;
+        let thesis = self.thesis;
+        match proof.body()? {
+            Body::Proof(t) => {
+                let root = Term::Mu(thesis, p, Box::new(Cmd { term: t, formula: p, ctx: Ctx::Var(thesis) }));
+                explicit_term(st, &root, Commands::Fellowship)
+            }
+            Body::Refutation(e) => {
+                let root = Ctx::MuTilde(thesis, p, Box::new(Cmd { term: Term::Var(thesis), formula: p, ctx: e }));
+                explicit_ctx(st, &root, Commands::Fellowship)
+            }
+        }
+    }
+
+    /// The machine payload of the last reply.
+    pub fn payload(&self, st: &Store) -> String {
+        match self.payload_of(st) {
+            Ok(text) => text,
+            Err(e) => format!(
+                "(state (mode exception)(current-goal-index 0)(messages (errors \"Internal error: {e:?}\") (warnings) (notes)))"
+            ),
+        }
+    }
+
+    fn payload_of(&self, st: &Store) -> Result<String, Error> {
+        let open = self.proof.as_ref();
+        let shown = open.or(self.shown.as_ref());
+        let focus = shown.map_or(0, |p| p.focus);
+        let mut out = format!("(state (mode {})(current-goal-index {focus})", self.mode.word());
+        if !self.quiet {
+            out.push_str("(goals ");
+            if let Some(proof) = open {
+                for (i, g) in proof.goals.iter().enumerate() {
+                    if i > 0 {
+                        out.push(' ');
+                    }
+                    out.push_str("(goal (meta ");
+                    quoted(&mut out, &g.meta);
+                    out.push_str(")(kind ");
+                    out.push_str(if g.kind == SiteKind::Delegation { "delegation" } else { "goal" });
+                    out.push_str(")(side ");
+                    out.push_str(if g.side == Side::Right { "rhs" } else { "lhs" });
+                    out.push_str(")(active-prop ");
+                    quoted(&mut out, &print::prop(st, g.prop)?);
+                    out.push_str(")(hyps ");
+                    entries(&mut out, &g.hyps, st)?;
+                    out.push_str(")(ccls ");
+                    entries(&mut out, &g.ccls, st)?;
+                    out.push_str(")(env ");
+                    for (j, (n, s)) in g.vars.iter().enumerate() {
+                        if j > 0 {
+                            out.push(' ');
+                        }
+                        out.push_str("((name ");
+                        quoted(&mut out, st.text(*n)?);
+                        out.push_str(")(sort ");
+                        quoted(&mut out, &print::sort(st, *s)?);
+                        out.push_str("))");
+                    }
+                    out.push_str(")))");
+                }
+            }
+            out.push(')');
+            let term = match shown {
+                Some(p) => self.term_text(st, p)?,
+                None => "?1".to_owned(),
+            };
+            out.push_str("(proof-term ");
+            quoted(&mut out, &term);
+            out.push_str(")(proof-term-hash ");
+            quoted(&mut out, &md5::hex(term.as_bytes()));
+            out.push(')');
+            if self.with_decls {
+                out.push_str("(decls ");
+                out.push_str(&self.decls(st)?);
+                out.push(')');
+            }
+        }
+        out.push_str("(messages ");
+        messages(&mut out, "errors", &self.errors);
+        out.push(' ');
+        messages(&mut out, "warnings", &self.warnings);
+        out.push(' ');
+        messages(&mut out, "notes", &self.notes);
+        out.push_str("))");
+        Ok(out)
+    }
+
+    /// The declarations as the payload lists them: the sorts, the axioms and theorems, the
+    /// denials, each by name in byte order (Fellowship lists its denials in another order;
+    /// the shadow comparison takes them as a set).
+    fn decls(&self, st: &Store) -> Result<String, Error> {
+        let all = self.env.declarations(st).map_err(|_| Error::Corrupt("declarations"))?;
+        let mut out = String::new();
+        for kind in ["sort", "prop", "moxia"] {
+            let mut these: Vec<&(String, &str, String)> = all.iter().filter(|d| d.1 == kind).collect();
+            these.sort_by(|a, b| a.0.cmp(&b.0));
+            for (name, kind, text) in these {
+                if !out.is_empty() {
+                    out.push(' ');
+                }
+                out.push_str("((name ");
+                quoted(&mut out, name);
+                out.push_str(")(kind ");
+                out.push_str(kind);
+                out.push_str(if *kind == "sort" { ")(sort " } else { ")(prop " });
+                quoted(&mut out, text);
+                out.push_str("))");
+            }
+        }
+        Ok(out)
+    }
+}

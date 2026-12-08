@@ -247,7 +247,7 @@ impl Closer<'_> {
 
 // -- explicit terms as text (the kernel's syntax) ------------------------------------------
 
-fn syntax_term(t: &Term) -> syntax::Term {
+pub(crate) fn syntax_term(t: &Term) -> syntax::Term {
     match t {
         Term::Var(x) => syntax::Term::Leaf(*x),
         Term::Mu(x, a, c) => syntax::Term::Mu(*x, *a, Box::new(syntax_cmd(c))),
@@ -261,7 +261,7 @@ fn syntax_term(t: &Term) -> syntax::Term {
     }
 }
 
-fn syntax_ctx(e: &Ctx) -> syntax::Ctx {
+pub(crate) fn syntax_ctx(e: &Ctx) -> syntax::Ctx {
     match e {
         Ctx::Var(x) => syntax::Ctx::Leaf(*x),
         Ctx::MuTilde(x, a, c) => syntax::Ctx::MuTilde(*x, *a, Box::new(syntax_cmd(c))),

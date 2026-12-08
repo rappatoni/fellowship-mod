@@ -162,6 +162,22 @@ fn annot(st: &Store, a: &Annot) -> R<String> {
     }
 }
 
+/// An explicit proof of the kernel's (`aida_kernel::Term`) printed in `mode`: with
+/// [`Commands::Fellowship`], as Fellowship prints the term of a proof state (the proof-state
+/// engine's payload; plan item 32 f).
+pub fn explicit_term(st: &Store, t: &aida_kernel::Term, mode: Commands) -> R<String> {
+    let mut out = String::new();
+    term_into(st, &crate::close::syntax_term(t), mode, &mut out)?;
+    Ok(out)
+}
+
+/// An explicit refutation of the kernel's, printed in `mode`.
+pub fn explicit_ctx(st: &Store, e: &aida_kernel::Ctx, mode: Commands) -> R<String> {
+    let mut out = String::new();
+    ctx_into(st, &crate::close::syntax_ctx(e), mode, &mut out)?;
+    Ok(out)
+}
+
 pub fn proof_term(st: &Store, pt: &ProofTerm, mode: Commands) -> R<String> {
     let mut out = String::new();
     match pt {
