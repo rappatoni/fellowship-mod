@@ -311,6 +311,10 @@ Examples are cited as in =kernel/SPEC.org= (=SCRIPT:THEOREM= or =SCRIPT:LINE= of
   Unicode, the number of goals and the focused sequent in Fellowship's layout; no "Natural
   language" paragraph and no =Line 1, character 1:= line. The wrapper reads only the messages
   (the logic note, a refusal); no test reads the rest.
+- Found at M9 (2026-12-09, =lib/division.fspy= on both routes): Fellowship's text also echoes a
+  declaration (='Int' : 'type'  declared.=), which a script run prints; the kernel backend's
+  text does not. The notes of the payload (=Int defined.=) are the same on both, and so is
+  everything the session holds after the script.
 
 * Defects of the reference outside the calculus
 Recorded here so they are not copied into the kernel's interface by accident.

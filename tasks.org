@@ -12498,8 +12498,13 @@ extra =fellowship=, =fsp= is looked for on the Fellowship route only; =make inst
 Verified on the Mac Mini (=kernel/reviews/G7-evidence/cutover/=): the whole suite 6,182 passed
 under the defaults, on the Fellowship route and under shadow, each with the ten G6 failures; no
 shadow mismatch; 335/335 scripts the same on both routes; an offline installation without
-=fsp=, =pexpect= and =lark= runs scripts, a debate and a service check on the kernel. Still to
-do: the final benchmarks, the triple verification of the whole corpus, the G7 packet.
+=fsp=, =pexpect= and =lark= runs scripts, a debate and a service check on the kernel.
+2026-12-09: the final benchmarks meet every target of PLAN section 8
+(=bench/kernel-2026-12/REPORT.org=, M9 final); the wrong engine of G5 and the three wrong
+kernels of G6 are caught again on a fresh archive of =98a3f7c= (=kernel/reviews/G7-evidence/controls/=);
+the ten failing tests have one cause, a pinned negation wrapper (=G7-evidence/after/=); the
+triple verification of the whole corpus and the G7 packet (=kernel/reviews/G7-packet.md=). DONE
+when gate G7 is recorded as PASS and the author has decided the merge.
 
 ** BACKLOG Replace stepwise proof replay with certificate-oriented checking
 :PROPERTIES:

@@ -1,0 +1,458 @@
+Running script eval/tweety/af/_dung_ex3_apx.fspy (strict=False, stop_on_error=True, echo_notes=False)
+/dung_ex3.apx (apx): arguments a1, a10, a2, a3, a4, a5, a6, a7, a8, a9; attacks a1->a8, a10->a1, a10->a6, a10->a7, a10->a8, a10->a9, a2->a8, a3->a4, a3->a9, a4->a10, a4->a2, a4->a6, a5->a4, a6->a10, a7->a5, a7->a9, a8->a3, a8->a5, a8->a7, a9->a2, a9->a3, a9->a5, a9->a7, a9->a8, a9->a9
+Started recording argument 'a1' with conclusion 'A1'.
+Enriching argument 'a1'.
+Argument 'a1' enriched.
+Starting proof term generation for enriched argument 'a1'
+Finished proof term generation for enriched argument 'a1'
+
+Enriched proof term: 'μa1:A1.<!1:A1||a1:A1>'.
+
+Argument 'a1' executed.
+
+Argument term: 'μthesis:A1.<!1||thesis>'.
+
+Argument 'a1' executed and registered with conclusion 'A1'.
+Started recording argument 'a10' with conclusion 'A10'.
+Enriching argument 'a10'.
+Argument 'a10' enriched.
+Starting proof term generation for enriched argument 'a10'
+Finished proof term generation for enriched argument 'a10'
+
+Enriched proof term: 'μa10:A10.<!1:A10||a10:A10>'.
+
+Argument 'a10' executed.
+
+Argument term: 'μthesis:A10.<!1||thesis>'.
+
+Argument 'a10' executed and registered with conclusion 'A10'.
+Started recording argument 'a2' with conclusion 'A2'.
+Enriching argument 'a2'.
+Argument 'a2' enriched.
+Starting proof term generation for enriched argument 'a2'
+Finished proof term generation for enriched argument 'a2'
+
+Enriched proof term: 'μa2:A2.<!1:A2||a2:A2>'.
+
+Argument 'a2' executed.
+
+Argument term: 'μthesis:A2.<!1||thesis>'.
+
+Argument 'a2' executed and registered with conclusion 'A2'.
+Started recording argument 'a3' with conclusion 'A3'.
+Enriching argument 'a3'.
+Argument 'a3' enriched.
+Starting proof term generation for enriched argument 'a3'
+Finished proof term generation for enriched argument 'a3'
+
+Enriched proof term: 'μa3:A3.<!1:A3||a3:A3>'.
+
+Argument 'a3' executed.
+
+Argument term: 'μthesis:A3.<!1||thesis>'.
+
+Argument 'a3' executed and registered with conclusion 'A3'.
+Started recording argument 'a4' with conclusion 'A4'.
+Enriching argument 'a4'.
+Argument 'a4' enriched.
+Starting proof term generation for enriched argument 'a4'
+Finished proof term generation for enriched argument 'a4'
+
+Enriched proof term: 'μa4:A4.<!1:A4||a4:A4>'.
+
+Argument 'a4' executed.
+
+Argument term: 'μthesis:A4.<!1||thesis>'.
+
+Argument 'a4' executed and registered with conclusion 'A4'.
+Started recording argument 'a5' with conclusion 'A5'.
+Enriching argument 'a5'.
+Argument 'a5' enriched.
+Starting proof term generation for enriched argument 'a5'
+Finished proof term generation for enriched argument 'a5'
+
+Enriched proof term: 'μa5:A5.<!1:A5||a5:A5>'.
+
+Argument 'a5' executed.
+
+Argument term: 'μthesis:A5.<!1||thesis>'.
+
+Argument 'a5' executed and registered with conclusion 'A5'.
+Started recording argument 'a6' with conclusion 'A6'.
+Enriching argument 'a6'.
+Argument 'a6' enriched.
+Starting proof term generation for enriched argument 'a6'
+Finished proof term generation for enriched argument 'a6'
+
+Enriched proof term: 'μa6:A6.<!1:A6||a6:A6>'.
+
+Argument 'a6' executed.
+
+Argument term: 'μthesis:A6.<!1||thesis>'.
+
+Argument 'a6' executed and registered with conclusion 'A6'.
+Started recording argument 'a7' with conclusion 'A7'.
+Enriching argument 'a7'.
+Argument 'a7' enriched.
+Starting proof term generation for enriched argument 'a7'
+Finished proof term generation for enriched argument 'a7'
+
+Enriched proof term: 'μa7:A7.<!1:A7||a7:A7>'.
+
+Argument 'a7' executed.
+
+Argument term: 'μthesis:A7.<!1||thesis>'.
+
+Argument 'a7' executed and registered with conclusion 'A7'.
+Started recording argument 'a8' with conclusion 'A8'.
+Enriching argument 'a8'.
+Argument 'a8' enriched.
+Starting proof term generation for enriched argument 'a8'
+Finished proof term generation for enriched argument 'a8'
+
+Enriched proof term: 'μa8:A8.<!1:A8||a8:A8>'.
+
+Argument 'a8' executed.
+
+Argument term: 'μthesis:A8.<!1||thesis>'.
+
+Argument 'a8' executed and registered with conclusion 'A8'.
+Started recording argument 'a9' with conclusion 'A9'.
+Enriching argument 'a9'.
+Argument 'a9' enriched.
+Starting proof term generation for enriched argument 'a9'
+Finished proof term generation for enriched argument 'a9'
+
+Enriched proof term: 'μa9:A9.<!1:A9||a9:A9>'.
+
+Argument 'a9' executed.
+
+Argument term: 'μthesis:A9.<!1||thesis>'.
+
+Argument 'a9' executed and registered with conclusion 'A9'.
+Started recording counterargument 'a1_on_a8' with conclusion 'A8'.
+Enriching argument 'a1_on_a8'.
+Argument 'a1_on_a8' enriched.
+Starting proof term generation for enriched argument 'a1_on_a8'
+Finished proof term generation for enriched argument 'a1_on_a8'
+
+Enriched proof term: 'μ'a1_on_a8:A8.<a1_on_a8:A8||μ'x:A8.<μth:~A8.<att_a1_a8:A1->~A8||?1.1.2.1:A1*th:~A8>||x:A8*_F_>>'.
+
+Argument 'a1_on_a8' executed.
+
+Argument term: 'μ'thesis:A8.<thesis||μ'x:A8.<μth:A8->false.<att_a1_a8||?1.1.2.1*th>||x*_F_>>'.
+
+Argument 'a1_on_a8' executed and registered with conclusion 'A8'.
+Started recording counterargument 'a10_on_a1' with conclusion 'A1'.
+Enriching argument 'a10_on_a1'.
+Argument 'a10_on_a1' enriched.
+Starting proof term generation for enriched argument 'a10_on_a1'
+Finished proof term generation for enriched argument 'a10_on_a1'
+
+Enriched proof term: 'μ'a10_on_a1:A1.<a10_on_a1:A1||μ'x:A1.<μth:~A1.<att_a10_a1:A10->~A1||?1.1.2.1:A10*th:~A1>||x:A1*_F_>>'.
+
+Argument 'a10_on_a1' executed.
+
+Argument term: 'μ'thesis:A1.<thesis||μ'x:A1.<μth:A1->false.<att_a10_a1||?1.1.2.1*th>||x*_F_>>'.
+
+Argument 'a10_on_a1' executed and registered with conclusion 'A1'.
+Started recording counterargument 'a10_on_a6' with conclusion 'A6'.
+Enriching argument 'a10_on_a6'.
+Argument 'a10_on_a6' enriched.
+Starting proof term generation for enriched argument 'a10_on_a6'
+Finished proof term generation for enriched argument 'a10_on_a6'
+
+Enriched proof term: 'μ'a10_on_a6:A6.<a10_on_a6:A6||μ'x:A6.<μth:~A6.<att_a10_a6:A10->~A6||?1.1.2.1:A10*th:~A6>||x:A6*_F_>>'.
+
+Argument 'a10_on_a6' executed.
+
+Argument term: 'μ'thesis:A6.<thesis||μ'x:A6.<μth:A6->false.<att_a10_a6||?1.1.2.1*th>||x*_F_>>'.
+
+Argument 'a10_on_a6' executed and registered with conclusion 'A6'.
+Started recording counterargument 'a10_on_a7' with conclusion 'A7'.
+Enriching argument 'a10_on_a7'.
+Argument 'a10_on_a7' enriched.
+Starting proof term generation for enriched argument 'a10_on_a7'
+Finished proof term generation for enriched argument 'a10_on_a7'
+
+Enriched proof term: 'μ'a10_on_a7:A7.<a10_on_a7:A7||μ'x:A7.<μth:~A7.<att_a10_a7:A10->~A7||?1.1.2.1:A10*th:~A7>||x:A7*_F_>>'.
+
+Argument 'a10_on_a7' executed.
+
+Argument term: 'μ'thesis:A7.<thesis||μ'x:A7.<μth:A7->false.<att_a10_a7||?1.1.2.1*th>||x*_F_>>'.
+
+Argument 'a10_on_a7' executed and registered with conclusion 'A7'.
+Started recording counterargument 'a10_on_a8' with conclusion 'A8'.
+Enriching argument 'a10_on_a8'.
+Argument 'a10_on_a8' enriched.
+Starting proof term generation for enriched argument 'a10_on_a8'
+Finished proof term generation for enriched argument 'a10_on_a8'
+
+Enriched proof term: 'μ'a10_on_a8:A8.<a10_on_a8:A8||μ'x:A8.<μth:~A8.<att_a10_a8:A10->~A8||?1.1.2.1:A10*th:~A8>||x:A8*_F_>>'.
+
+Argument 'a10_on_a8' executed.
+
+Argument term: 'μ'thesis:A8.<thesis||μ'x:A8.<μth:A8->false.<att_a10_a8||?1.1.2.1*th>||x*_F_>>'.
+
+Argument 'a10_on_a8' executed and registered with conclusion 'A8'.
+Started recording counterargument 'a10_on_a9' with conclusion 'A9'.
+Enriching argument 'a10_on_a9'.
+Argument 'a10_on_a9' enriched.
+Starting proof term generation for enriched argument 'a10_on_a9'
+Finished proof term generation for enriched argument 'a10_on_a9'
+
+Enriched proof term: 'μ'a10_on_a9:A9.<a10_on_a9:A9||μ'x:A9.<μth:~A9.<att_a10_a9:A10->~A9||?1.1.2.1:A10*th:~A9>||x:A9*_F_>>'.
+
+Argument 'a10_on_a9' executed.
+
+Argument term: 'μ'thesis:A9.<thesis||μ'x:A9.<μth:A9->false.<att_a10_a9||?1.1.2.1*th>||x*_F_>>'.
+
+Argument 'a10_on_a9' executed and registered with conclusion 'A9'.
+Started recording counterargument 'a2_on_a8' with conclusion 'A8'.
+Enriching argument 'a2_on_a8'.
+Argument 'a2_on_a8' enriched.
+Starting proof term generation for enriched argument 'a2_on_a8'
+Finished proof term generation for enriched argument 'a2_on_a8'
+
+Enriched proof term: 'μ'a2_on_a8:A8.<a2_on_a8:A8||μ'x:A8.<μth:~A8.<att_a2_a8:A2->~A8||?1.1.2.1:A2*th:~A8>||x:A8*_F_>>'.
+
+Argument 'a2_on_a8' executed.
+
+Argument term: 'μ'thesis:A8.<thesis||μ'x:A8.<μth:A8->false.<att_a2_a8||?1.1.2.1*th>||x*_F_>>'.
+
+Argument 'a2_on_a8' executed and registered with conclusion 'A8'.
+Started recording counterargument 'a3_on_a4' with conclusion 'A4'.
+Enriching argument 'a3_on_a4'.
+Argument 'a3_on_a4' enriched.
+Starting proof term generation for enriched argument 'a3_on_a4'
+Finished proof term generation for enriched argument 'a3_on_a4'
+
+Enriched proof term: 'μ'a3_on_a4:A4.<a3_on_a4:A4||μ'x:A4.<μth:~A4.<att_a3_a4:A3->~A4||?1.1.2.1:A3*th:~A4>||x:A4*_F_>>'.
+
+Argument 'a3_on_a4' executed.
+
+Argument term: 'μ'thesis:A4.<thesis||μ'x:A4.<μth:A4->false.<att_a3_a4||?1.1.2.1*th>||x*_F_>>'.
+
+Argument 'a3_on_a4' executed and registered with conclusion 'A4'.
+Started recording counterargument 'a3_on_a9' with conclusion 'A9'.
+Enriching argument 'a3_on_a9'.
+Argument 'a3_on_a9' enriched.
+Starting proof term generation for enriched argument 'a3_on_a9'
+Finished proof term generation for enriched argument 'a3_on_a9'
+
+Enriched proof term: 'μ'a3_on_a9:A9.<a3_on_a9:A9||μ'x:A9.<μth:~A9.<att_a3_a9:A3->~A9||?1.1.2.1:A3*th:~A9>||x:A9*_F_>>'.
+
+Argument 'a3_on_a9' executed.
+
+Argument term: 'μ'thesis:A9.<thesis||μ'x:A9.<μth:A9->false.<att_a3_a9||?1.1.2.1*th>||x*_F_>>'.
+
+Argument 'a3_on_a9' executed and registered with conclusion 'A9'.
+Started recording counterargument 'a4_on_a10' with conclusion 'A10'.
+Enriching argument 'a4_on_a10'.
+Argument 'a4_on_a10' enriched.
+Starting proof term generation for enriched argument 'a4_on_a10'
+Finished proof term generation for enriched argument 'a4_on_a10'
+
+Enriched proof term: 'μ'a4_on_a10:A10.<a4_on_a10:A10||μ'x:A10.<μth:~A10.<att_a4_a10:A4->~A10||?1.1.2.1:A4*th:~A10>||x:A10*_F_>>'.
+
+Argument 'a4_on_a10' executed.
+
+Argument term: 'μ'thesis:A10.<thesis||μ'x:A10.<μth:A10->false.<att_a4_a10||?1.1.2.1*th>||x*_F_>>'.
+
+Argument 'a4_on_a10' executed and registered with conclusion 'A10'.
+Started recording counterargument 'a4_on_a2' with conclusion 'A2'.
+Enriching argument 'a4_on_a2'.
+Argument 'a4_on_a2' enriched.
+Starting proof term generation for enriched argument 'a4_on_a2'
+Finished proof term generation for enriched argument 'a4_on_a2'
+
+Enriched proof term: 'μ'a4_on_a2:A2.<a4_on_a2:A2||μ'x:A2.<μth:~A2.<att_a4_a2:A4->~A2||?1.1.2.1:A4*th:~A2>||x:A2*_F_>>'.
+
+Argument 'a4_on_a2' executed.
+
+Argument term: 'μ'thesis:A2.<thesis||μ'x:A2.<μth:A2->false.<att_a4_a2||?1.1.2.1*th>||x*_F_>>'.
+
+Argument 'a4_on_a2' executed and registered with conclusion 'A2'.
+Started recording counterargument 'a4_on_a6' with conclusion 'A6'.
+Enriching argument 'a4_on_a6'.
+Argument 'a4_on_a6' enriched.
+Starting proof term generation for enriched argument 'a4_on_a6'
+Finished proof term generation for enriched argument 'a4_on_a6'
+
+Enriched proof term: 'μ'a4_on_a6:A6.<a4_on_a6:A6||μ'x:A6.<μth:~A6.<att_a4_a6:A4->~A6||?1.1.2.1:A4*th:~A6>||x:A6*_F_>>'.
+
+Argument 'a4_on_a6' executed.
+
+Argument term: 'μ'thesis:A6.<thesis||μ'x:A6.<μth:A6->false.<att_a4_a6||?1.1.2.1*th>||x*_F_>>'.
+
+Argument 'a4_on_a6' executed and registered with conclusion 'A6'.
+Started recording counterargument 'a5_on_a4' with conclusion 'A4'.
+Enriching argument 'a5_on_a4'.
+Argument 'a5_on_a4' enriched.
+Starting proof term generation for enriched argument 'a5_on_a4'
+Finished proof term generation for enriched argument 'a5_on_a4'
+
+Enriched proof term: 'μ'a5_on_a4:A4.<a5_on_a4:A4||μ'x:A4.<μth:~A4.<att_a5_a4:A5->~A4||?1.1.2.1:A5*th:~A4>||x:A4*_F_>>'.
+
+Argument 'a5_on_a4' executed.
+
+Argument term: 'μ'thesis:A4.<thesis||μ'x:A4.<μth:A4->false.<att_a5_a4||?1.1.2.1*th>||x*_F_>>'.
+
+Argument 'a5_on_a4' executed and registered with conclusion 'A4'.
+Started recording counterargument 'a6_on_a10' with conclusion 'A10'.
+Enriching argument 'a6_on_a10'.
+Argument 'a6_on_a10' enriched.
+Starting proof term generation for enriched argument 'a6_on_a10'
+Finished proof term generation for enriched argument 'a6_on_a10'
+
+Enriched proof term: 'μ'a6_on_a10:A10.<a6_on_a10:A10||μ'x:A10.<μth:~A10.<att_a6_a10:A6->~A10||?1.1.2.1:A6*th:~A10>||x:A10*_F_>>'.
+
+Argument 'a6_on_a10' executed.
+
+Argument term: 'μ'thesis:A10.<thesis||μ'x:A10.<μth:A10->false.<att_a6_a10||?1.1.2.1*th>||x*_F_>>'.
+
+Argument 'a6_on_a10' executed and registered with conclusion 'A10'.
+Started recording counterargument 'a7_on_a5' with conclusion 'A5'.
+Enriching argument 'a7_on_a5'.
+Argument 'a7_on_a5' enriched.
+Starting proof term generation for enriched argument 'a7_on_a5'
+Finished proof term generation for enriched argument 'a7_on_a5'
+
+Enriched proof term: 'μ'a7_on_a5:A5.<a7_on_a5:A5||μ'x:A5.<μth:~A5.<att_a7_a5:A7->~A5||?1.1.2.1:A7*th:~A5>||x:A5*_F_>>'.
+
+Argument 'a7_on_a5' executed.
+
+Argument term: 'μ'thesis:A5.<thesis||μ'x:A5.<μth:A5->false.<att_a7_a5||?1.1.2.1*th>||x*_F_>>'.
+
+Argument 'a7_on_a5' executed and registered with conclusion 'A5'.
+Started recording counterargument 'a7_on_a9' with conclusion 'A9'.
+Enriching argument 'a7_on_a9'.
+Argument 'a7_on_a9' enriched.
+Starting proof term generation for enriched argument 'a7_on_a9'
+Finished proof term generation for enriched argument 'a7_on_a9'
+
+Enriched proof term: 'μ'a7_on_a9:A9.<a7_on_a9:A9||μ'x:A9.<μth:~A9.<att_a7_a9:A7->~A9||?1.1.2.1:A7*th:~A9>||x:A9*_F_>>'.
+
+Argument 'a7_on_a9' executed.
+
+Argument term: 'μ'thesis:A9.<thesis||μ'x:A9.<μth:A9->false.<att_a7_a9||?1.1.2.1*th>||x*_F_>>'.
+
+Argument 'a7_on_a9' executed and registered with conclusion 'A9'.
+Started recording counterargument 'a8_on_a3' with conclusion 'A3'.
+Enriching argument 'a8_on_a3'.
+Argument 'a8_on_a3' enriched.
+Starting proof term generation for enriched argument 'a8_on_a3'
+Finished proof term generation for enriched argument 'a8_on_a3'
+
+Enriched proof term: 'μ'a8_on_a3:A3.<a8_on_a3:A3||μ'x:A3.<μth:~A3.<att_a8_a3:A8->~A3||?1.1.2.1:A8*th:~A3>||x:A3*_F_>>'.
+
+Argument 'a8_on_a3' executed.
+
+Argument term: 'μ'thesis:A3.<thesis||μ'x:A3.<μth:A3->false.<att_a8_a3||?1.1.2.1*th>||x*_F_>>'.
+
+Argument 'a8_on_a3' executed and registered with conclusion 'A3'.
+Started recording counterargument 'a8_on_a5' with conclusion 'A5'.
+Enriching argument 'a8_on_a5'.
+Argument 'a8_on_a5' enriched.
+Starting proof term generation for enriched argument 'a8_on_a5'
+Finished proof term generation for enriched argument 'a8_on_a5'
+
+Enriched proof term: 'μ'a8_on_a5:A5.<a8_on_a5:A5||μ'x:A5.<μth:~A5.<att_a8_a5:A8->~A5||?1.1.2.1:A8*th:~A5>||x:A5*_F_>>'.
+
+Argument 'a8_on_a5' executed.
+
+Argument term: 'μ'thesis:A5.<thesis||μ'x:A5.<μth:A5->false.<att_a8_a5||?1.1.2.1*th>||x*_F_>>'.
+
+Argument 'a8_on_a5' executed and registered with conclusion 'A5'.
+Started recording counterargument 'a8_on_a7' with conclusion 'A7'.
+Enriching argument 'a8_on_a7'.
+Argument 'a8_on_a7' enriched.
+Starting proof term generation for enriched argument 'a8_on_a7'
+Finished proof term generation for enriched argument 'a8_on_a7'
+
+Enriched proof term: 'μ'a8_on_a7:A7.<a8_on_a7:A7||μ'x:A7.<μth:~A7.<att_a8_a7:A8->~A7||?1.1.2.1:A8*th:~A7>||x:A7*_F_>>'.
+
+Argument 'a8_on_a7' executed.
+
+Argument term: 'μ'thesis:A7.<thesis||μ'x:A7.<μth:A7->false.<att_a8_a7||?1.1.2.1*th>||x*_F_>>'.
+
+Argument 'a8_on_a7' executed and registered with conclusion 'A7'.
+Started recording counterargument 'a9_on_a2' with conclusion 'A2'.
+Enriching argument 'a9_on_a2'.
+Argument 'a9_on_a2' enriched.
+Starting proof term generation for enriched argument 'a9_on_a2'
+Finished proof term generation for enriched argument 'a9_on_a2'
+
+Enriched proof term: 'μ'a9_on_a2:A2.<a9_on_a2:A2||μ'x:A2.<μth:~A2.<att_a9_a2:A9->~A2||?1.1.2.1:A9*th:~A2>||x:A2*_F_>>'.
+
+Argument 'a9_on_a2' executed.
+
+Argument term: 'μ'thesis:A2.<thesis||μ'x:A2.<μth:A2->false.<att_a9_a2||?1.1.2.1*th>||x*_F_>>'.
+
+Argument 'a9_on_a2' executed and registered with conclusion 'A2'.
+Started recording counterargument 'a9_on_a3' with conclusion 'A3'.
+Enriching argument 'a9_on_a3'.
+Argument 'a9_on_a3' enriched.
+Starting proof term generation for enriched argument 'a9_on_a3'
+Finished proof term generation for enriched argument 'a9_on_a3'
+
+Enriched proof term: 'μ'a9_on_a3:A3.<a9_on_a3:A3||μ'x:A3.<μth:~A3.<att_a9_a3:A9->~A3||?1.1.2.1:A9*th:~A3>||x:A3*_F_>>'.
+
+Argument 'a9_on_a3' executed.
+
+Argument term: 'μ'thesis:A3.<thesis||μ'x:A3.<μth:A3->false.<att_a9_a3||?1.1.2.1*th>||x*_F_>>'.
+
+Argument 'a9_on_a3' executed and registered with conclusion 'A3'.
+Started recording counterargument 'a9_on_a5' with conclusion 'A5'.
+Enriching argument 'a9_on_a5'.
+Argument 'a9_on_a5' enriched.
+Starting proof term generation for enriched argument 'a9_on_a5'
+Finished proof term generation for enriched argument 'a9_on_a5'
+
+Enriched proof term: 'μ'a9_on_a5:A5.<a9_on_a5:A5||μ'x:A5.<μth:~A5.<att_a9_a5:A9->~A5||?1.1.2.1:A9*th:~A5>||x:A5*_F_>>'.
+
+Argument 'a9_on_a5' executed.
+
+Argument term: 'μ'thesis:A5.<thesis||μ'x:A5.<μth:A5->false.<att_a9_a5||?1.1.2.1*th>||x*_F_>>'.
+
+Argument 'a9_on_a5' executed and registered with conclusion 'A5'.
+Started recording counterargument 'a9_on_a7' with conclusion 'A7'.
+Enriching argument 'a9_on_a7'.
+Argument 'a9_on_a7' enriched.
+Starting proof term generation for enriched argument 'a9_on_a7'
+Finished proof term generation for enriched argument 'a9_on_a7'
+
+Enriched proof term: 'μ'a9_on_a7:A7.<a9_on_a7:A7||μ'x:A7.<μth:~A7.<att_a9_a7:A9->~A7||?1.1.2.1:A9*th:~A7>||x:A7*_F_>>'.
+
+Argument 'a9_on_a7' executed.
+
+Argument term: 'μ'thesis:A7.<thesis||μ'x:A7.<μth:A7->false.<att_a9_a7||?1.1.2.1*th>||x*_F_>>'.
+
+Argument 'a9_on_a7' executed and registered with conclusion 'A7'.
+Started recording counterargument 'a9_on_a8' with conclusion 'A8'.
+Enriching argument 'a9_on_a8'.
+Argument 'a9_on_a8' enriched.
+Starting proof term generation for enriched argument 'a9_on_a8'
+Finished proof term generation for enriched argument 'a9_on_a8'
+
+Enriched proof term: 'μ'a9_on_a8:A8.<a9_on_a8:A8||μ'x:A8.<μth:~A8.<att_a9_a8:A9->~A8||?1.1.2.1:A9*th:~A8>||x:A8*_F_>>'.
+
+Argument 'a9_on_a8' executed.
+
+Argument term: 'μ'thesis:A8.<thesis||μ'x:A8.<μth:A8->false.<att_a9_a8||?1.1.2.1*th>||x*_F_>>'.
+
+Argument 'a9_on_a8' executed and registered with conclusion 'A8'.
+Started recording counterargument 'a9_on_a9' with conclusion 'A9'.
+Enriching argument 'a9_on_a9'.
+Argument 'a9_on_a9' enriched.
+Starting proof term generation for enriched argument 'a9_on_a9'
+Finished proof term generation for enriched argument 'a9_on_a9'
+
+Enriched proof term: 'μ'a9_on_a9:A9.<a9_on_a9:A9||μ'x:A9.<μth:~A9.<att_a9_a9:A9->~A9||?1.1.2.1:A9*th:~A9>||x:A9*_F_>>'.
+
+Argument 'a9_on_a9' executed.
+
+Argument term: 'μ'thesis:A9.<thesis||μ'x:A9.<μth:A9->false.<att_a9_a9||?1.1.2.1*th>||x*_F_>>'.
+
+Argument 'a9_on_a9' executed and registered with conclusion 'A9'.
+Finished script eval/tweety/af/_dung_ex3_apx.fspy

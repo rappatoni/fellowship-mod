@@ -6,8 +6,8 @@ Every measurement runs in a fresh process; RUNS of each.  Rows (one JSON line ea
 
 - ``typecheck``: the issue term of P_k in replay_scale.py's document (k "double" steps, the
   term doubling with k; bench/perf-2026-11/scripts/replay_scale.py), type-checked by
-  ``core.dc.typecheck.typecheck`` on the route ``replay`` (Fellowship) and ``direct`` (the
-  kernel).  Total time; for ``direct`` also the certificate's construction (enrichment,
+  ``core.dc.typecheck.typecheck`` on the route ``replay`` (on the Fellowship backend) and
+  ``direct`` (the kernel, on the kernel backend; the backends are set since the cut-over).  Total time; for ``direct`` also the certificate's construction (enrichment,
   printing, the kernel's syntax) and the kernel's call (``aida_kernel.check_direct``) apart.
   Equivalence: both routes accept, the direct route with the verdict and number of sites
   recorded; the term's node count is the same on both.
@@ -65,6 +65,8 @@ def one_typecheck(route: str, k: int) -> dict:
     import logging
     logging.disable(logging.WARNING)
     os.environ["ACDC_TYPECHECK_ROUTE"] = route
+    # the replay on Fellowship, the direct check on the kernel, whatever the defaults (M9)
+    os.environ["ACDC_BACKEND"] = "fellowship" if route == "replay" else "kernel"
     os.environ["FSP_TYPECHECK"] = "0"            # the document's own checks off; we time one
     from wrap.cli import setup_prover
     from wrap.service import Service

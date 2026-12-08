@@ -1,0 +1,13 @@
+lk.                          accepted
+declare A, B : bool.         accepted
+theorem t : (A -> B).        accepted
+elim x.                      accepted
+axiom x.                     accepted
+qed.                         refused: ProverError: The kernel refuses the proof: This is not trivial. Work some more.
+t among the declarations: False
+discard theorem.             accepted
+antitheorem r : (A - B).     accepted
+elim k.                      accepted
+moxia k.                     accepted
+qed.                         refused: ProverError: The kernel refuses the proof: This is not trivial. Work some more.
+r among the declarations: False

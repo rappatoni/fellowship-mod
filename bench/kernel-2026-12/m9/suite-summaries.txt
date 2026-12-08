@@ -1,0 +1,10 @@
+suite-test-1.log: 10 failed, 5950 passed, 82 skipped, 4 xfailed, 496 warnings in 23.51s
+suite-test-2.log: 10 failed, 5950 passed, 82 skipped, 4 xfailed, 496 warnings in 24.51s
+suite-test-3.log: 10 failed, 5950 passed, 82 skipped, 4 xfailed, 496 warnings in 23.84s
+suite-test-4.log: 10 failed, 5950 passed, 82 skipped, 4 xfailed, 496 warnings in 23.51s
+suite-test-5.log: 10 failed, 5950 passed, 82 skipped, 4 xfailed, 496 warnings in 25.06s
+suite-test-fellowship-1.log: 10 failed, 5950 passed, 82 skipped, 4 xfailed, 496 warnings in 138.41s (0:02:18)
+suite-test-fellowship-2.log: 10 failed, 5950 passed, 82 skipped, 4 xfailed, 496 warnings in 137.97s (0:02:17)
+suite-test-fellowship-3.log: 10 failed, 5950 passed, 82 skipped, 4 xfailed, 496 warnings in 137.69s (0:02:17)
+suite-test-fellowship-4.log: 10 failed, 5950 passed, 82 skipped, 4 xfailed, 496 warnings in 137.87s (0:02:17)
+suite-test-fellowship-5.log: 10 failed, 5950 passed, 82 skipped, 4 xfailed, 496 warnings in 137.70s (0:02:17)
