@@ -1,0 +1,105 @@
+    Updating git repository `https://github.com/sybila/biodivine-bass`
+  Installing biodivine-bass v0.1.0 (https://github.com/sybila/biodivine-bass?rev=1366658cb1c7be653035ae2510851c11bf66c888#1366658c)
+    Updating crates.io index
+    Updating git repository `https://github.com/sybila/ruddy.git`
+warning: package `pin-project-lite v0.2.16` in Cargo.lock is yanked in registry `crates-io`
+ Downloading crates ...
+  Downloaded dyn-clone v1.0.20
+  Downloaded lazy_static v1.5.0
+  Downloaded rand_chacha v0.3.1
+  Downloaded rustc-hash v2.1.1
+  Downloaded colorchoice v1.0.4
+  Downloaded replace_with v0.1.8
+  Downloaded bitvector v0.1.5
+  Downloaded clap_lex v0.7.6
+  Downloaded aho-corasick v1.1.4
+  Downloaded anstyle v1.0.13
+  Downloaded autocfg v1.5.0
+  Downloaded byteorder v1.5.0
+  Downloaded num-integer v0.1.46
+  Downloaded num-rational v0.4.2
+  Downloaded quote v1.0.42
+  Downloaded rand_core v0.6.4
+  Downloaded cancel-this v0.3.0
+  Downloaded env_logger v0.11.8
+  Downloaded anstyle-parse v0.2.7
+  Downloaded env_filter v0.1.4
+  Downloaded ppv-lite86 v0.2.21
+  Downloaded anstream v0.6.21
+  Downloaded clap_derive v4.5.49
+  Downloaded getrandom v0.2.16
+  Downloaded unicode-ident v1.0.22
+  Downloaded log v0.4.28
+  Downloaded num-traits v0.2.19
+  Downloaded proc-macro2 v1.0.103
+  Downloaded roxmltree v0.20.0
+  Downloaded clap v4.5.53
+  Downloaded memchr v2.7.6
+  Downloaded rand v0.8.5
+  Downloaded biodivine-lib-bdd v0.6.2
+  Downloaded num-bigint v0.4.6
+  Downloaded regex v1.12.2
+  Downloaded clap_builder v4.5.53
+  Downloaded zerocopy v0.8.27
+  Downloaded syn v2.0.110
+  Downloaded regex-syntax v0.8.8
+  Downloaded regex-automata v0.4.13
+  Downloaded jiff v0.2.16
+  Downloaded libc v0.2.177
+  Downloaded biodivine-lib-param-bn v0.6.3
+   Compiling libc v0.2.177
+   Compiling zerocopy v0.8.27
+   Compiling cfg-if v1.0.4
+   Compiling autocfg v1.5.0
+   Compiling memchr v2.7.6
+   Compiling proc-macro2 v1.0.103
+   Compiling quote v1.0.42
+   Compiling unicode-ident v1.0.22
+   Compiling utf8parse v0.2.2
+   Compiling regex-syntax v0.8.8
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling anstyle-parse v0.2.7
+   Compiling colorchoice v1.0.4
+   Compiling anstyle-query v1.1.5
+   Compiling anstyle v1.0.13
+   Compiling byteorder v1.5.0
+   Compiling log v0.4.28
+   Compiling num-traits v0.2.19
+   Compiling aho-corasick v1.1.4
+   Compiling anstream v0.6.21
+   Compiling fxhash v0.2.1
+   Compiling lazy_static v1.5.0
+   Compiling heck v0.5.0
+   Compiling strsim v0.11.1
+   Compiling clap_lex v0.7.6
+   Compiling bitvector v0.1.5
+   Compiling clap_builder v4.5.53
+   Compiling rustc-hash v2.1.1
+   Compiling replace_with v0.1.8
+   Compiling jiff v0.2.16
+   Compiling regex-automata v0.4.13
+   Compiling dyn-clone v1.0.20
+   Compiling roxmltree v0.20.0
+   Compiling syn v2.0.110
+   Compiling getrandom v0.2.16
+   Compiling ppv-lite86 v0.2.21
+   Compiling rand_core v0.6.4
+   Compiling num-integer v0.1.46
+   Compiling rand_chacha v0.3.1
+   Compiling regex v1.12.2
+   Compiling cancel-this v0.3.0
+   Compiling rand v0.8.5
+   Compiling num-bigint v0.4.6
+   Compiling env_filter v0.1.4
+   Compiling ruddy v0.0.2 (https://github.com/sybila/ruddy.git?rev=e9b014b7fe3f5b1e8929632dc8a5ca4f9cde717e#e9b014b7)
+   Compiling env_logger v0.11.8
+   Compiling num-rational v0.4.2
+   Compiling clap_derive v4.5.49
+   Compiling biodivine-lib-bdd v0.6.2
+   Compiling biodivine-lib-param-bn v0.6.3
+   Compiling clap v4.5.53
+   Compiling biodivine-bass v0.1.0 (/Users/maxrapp/.cargo/git/checkouts/biodivine-bass-20bb42c592278497/1366658)
+    Finished `release` profile [optimized] target(s) in 48.94s
+  Installing /Users/maxrapp/Work/Uni/fellowship-mod-kernel/.venv/bin/BAss
+   Installed package `biodivine-bass v0.1.0 (https://github.com/sybila/biodivine-bass?rev=1366658cb1c7be653035ae2510851c11bf66c888#1366658c)` (executable `BAss`)
+warning: be sure to add `/Users/maxrapp/Work/Uni/fellowship-mod-kernel/.venv/bin` to your PATH to be able to run the installed binaries
