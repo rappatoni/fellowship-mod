@@ -18,7 +18,7 @@
 //! site left (SPEC A.6).
 
 use aida_elab::docenv::{referent_qed, DocEnv, EnvError};
-use aida_elab::messages::{parse_wording, wording};
+use aida_elab::messages::{parse_wording, wording, wording_quiet};
 use aida_elab::print::{self, explicit_ctx, explicit_term, Commands};
 use aida_elab::{parse_command, Arg, FCommand};
 use aida_kernel::{check_statement, Cmd, Ctx, Error, Logic, Name, Side, Sigma, SiteKind, Store, Term};
@@ -61,19 +61,45 @@ pub struct Session {
     /// whether the payload lists the declarations (`decls`); the wrapper derives them from the
     /// environment under ACDC_BACKEND=kernel and does not need them
     pub with_decls: bool,
-    errors: Vec<String>,
-    warnings: Vec<String>,
-    notes: Vec<String>,
+    errors: Vec<Msg>,
+    warnings: Vec<Msg>,
+    notes: Vec<Msg>,
     affine: Name,
     thesis: Name,
+}
+
+/// A message as the payload prints it in normal and in quiet mode (Fellowship formats its
+/// messages when it prints the payload: sorts with `→` in quiet mode).
+#[derive(Clone, Debug)]
+struct Msg {
+    plain: String,
+    quiet: String,
+}
+
+impl From<String> for Msg {
+    fn from(text: String) -> Self {
+        Msg { quiet: text.clone(), plain: text }
+    }
+}
+
+impl From<&str> for Msg {
+    fn from(text: &str) -> Self {
+        Msg::from(text.to_owned())
+    }
+}
+
+fn kernel_msg(st: &Store, e: &Error, prefix: &str) -> Msg {
+    let plain = wording(st, e).unwrap_or_else(|_| format!("{e:?}"));
+    let quiet = wording_quiet(st, e).unwrap_or_else(|_| plain.clone());
+    Msg { plain: format!("{prefix}{plain}"), quiet: format!("{prefix}{quiet}") }
 }
 
 const NO_GOAL: &str = "Where is the goal ?";
 const MISUSE: &str = "Tut tut tut. Finish the proof before issuing instructions!";
 
-fn step_message(st: &Store, e: &StepError) -> String {
-    match e {
-        StepError::Kernel(k) => wording(st, k).unwrap_or_else(|_| format!("{k:?}")),
+fn step_message(st: &Store, e: &StepError) -> Msg {
+    Msg::from(match e {
+        StepError::Kernel(k) => return kernel_msg(st, k, ""),
         StepError::NeedArgs(what) => format!("You need to specify {what}. "),
         StepError::NoArgs => "You don't need to specify any argument.".to_owned(),
         StepError::NoSwitch => "There is only one goal, impossible to switch.".to_owned(),
@@ -82,7 +108,7 @@ fn step_message(st: &Store, e: &StepError) -> String {
             "Cowardly refusing to do something complex to obtain back the same goal.".to_owned()
         }
         StepError::NoElim => "Nothing to elim.".to_owned(),
-    }
+    })
 }
 
 fn logic_words(logic: Logic) -> (&'static str, &'static str) {
@@ -103,12 +129,12 @@ fn quoted(out: &mut String, text: &str) {
     out.push('"');
 }
 
-fn messages(out: &mut String, tag: &str, list: &[String]) {
+fn messages(out: &mut String, tag: &str, list: &[Msg], quiet: bool) {
     out.push('(');
     out.push_str(tag);
     for m in list {
         out.push(' ');
-        quoted(out, m);
+        quoted(out, if quiet { &m.quiet } else { &m.plain });
     }
     out.push(')');
 }
@@ -164,13 +190,23 @@ impl Session {
         self.mode
     }
 
+    /// A refusal of the environment (a declaration, a statement): its message in both forms,
+    /// read again from the kernel's error where it has one.
+    fn env_msg(&self, _st: &Store, e: EnvError) -> Msg {
+        match e.quiet {
+            Some(q) => Msg { plain: e.message, quiet: q },
+            None => Msg::from(e.message),
+        }
+    }
+
     fn set_env(&mut self, env: DocEnv) {
         self.sigma = env.env().sign.clone();
         self.env = env;
     }
 
     /// A refusal: an error inside a proof (the state becomes an exception), a note outside.
-    fn refuse(&mut self, message: String) {
+    fn refuse(&mut self, message: impl Into<Msg>) {
+        let message = message.into();
         if self.proof.is_some() {
             self.errors.push(message);
             self.mode = Mode::Exception;
@@ -183,9 +219,12 @@ impl Session {
     pub fn request(&mut self, st: &mut Store, text: &str) -> String {
         match parse_command(st, text) {
             Ok(c) => {
-                self.errors.clear();
-                self.warnings.clear();
-                self.notes.clear();
+                // `machine` repeats the messages of the last reply
+                if c.verb != "machine" {
+                    self.errors.clear();
+                    self.warnings.clear();
+                    self.notes.clear();
+                }
                 self.command(st, text, &c);
             }
             Err(e) => {
@@ -196,7 +235,7 @@ impl Session {
                     aida_elab::ParseError::Lexical { at, .. } | aida_elab::ParseError::Syntax { at, .. } => *at,
                     aida_elab::ParseError::Store(_) => 0,
                 };
-                self.errors.insert(0, format!("Line 1, character {at}: {}", parse_wording(&e)));
+                self.errors.insert(0, Msg::from(format!("Line 1, character {at}: {}", parse_wording(&e))));
                 self.notes.clear();
             }
         }
@@ -228,11 +267,13 @@ impl Session {
             return self.refuse(step_message(st, &StepError::NoArgs));
         }
         if !self.window || self.proof.is_some() {
-            // a theorem open stays open (D-18); the note is Fellowship's
+            // a theorem open stays open (D-18); the note is Fellowship's, with its spaces:
+            // "Current logic:  classic  sequent calculus.", "… minimal  classic  …"
             let (m, l) = logic_words(self.env.logic());
-            self.notes.push(format!(
-                "Only the first instructions can be used to specify a logical setting. Current logic: {m}  {l}  sequent calculus."
-            ));
+            let m = if m.is_empty() { String::new() } else { format!("{m} ") };
+            self.notes.push(Msg::from(format!(
+                "Only the first instructions can be used to specify a logical setting. Current logic: {m} {l}  sequent calculus."
+            )));
             return;
         }
         let mut logic = self.env.logic();
@@ -246,7 +287,7 @@ impl Session {
         self.set_env(env);
         let (m, l) = logic_words(logic);
         let m = if m.is_empty() { String::new() } else { format!("{m} ") };
-        self.notes.push(format!("Current logic: {m}{l} sequent calculus."));
+        self.notes.push(Msg::from(format!("Current logic: {m}{l} sequent calculus.")));
     }
 
     /// `machine quiet on.` / `machine quiet off.`: the messages of the last reply are kept.
@@ -270,9 +311,9 @@ impl Session {
             Ok(env) => {
                 self.set_env(env);
                 let names: Vec<&str> = declared_names(c).iter().filter_map(|n| st.text(*n).ok()).collect();
-                self.notes.push(format!("{} defined.", names.join(",")));
+                self.notes.push(Msg::from(format!("{} defined.", names.join(","))));
             }
-            Err(e) => self.notes.push(e.message),
+            Err(e) => self.notes.push(self.env_msg(st, e)),
         }
     }
 
@@ -286,13 +327,13 @@ impl Session {
                 self.shown = None;
                 self.mode = Mode::Subgoals;
             }
-            Err(e) => self.notes.push(e.message),
+            Err(e) => self.notes.push(self.env_msg(st, e)),
         }
     }
 
     fn step(&mut self, st: &mut Store, c: &FCommand) {
         let Some(proof) = self.proof.as_ref() else {
-            return self.notes.push(NO_GOAL.to_owned());
+            return self.notes.push(Msg::from(NO_GOAL));
         };
         let logic = self.env.logic();
         let result = {
@@ -313,7 +354,7 @@ impl Session {
 
     fn switch(&mut self, st: &Store, c: &FCommand, forward: bool) {
         let Some(proof) = self.proof.as_ref() else {
-            return self.notes.push(NO_GOAL.to_owned());
+            return self.notes.push(Msg::from(NO_GOAL));
         };
         if !c.args.is_empty() {
             return self.refuse(step_message(st, &StepError::NoArgs));
@@ -332,7 +373,7 @@ impl Session {
 
     fn qed(&mut self, st: &mut Store, c: &FCommand) {
         let Some(proof) = self.proof.as_ref() else {
-            return self.notes.push("Quid erat demonstrandum?".to_owned());
+            return self.notes.push(Msg::from("Quid erat demonstrandum?"));
         };
         if !proof.goals.is_empty() {
             return self.refuse(MISUSE.to_owned());
@@ -372,8 +413,8 @@ impl Session {
             Ok(sites) if sites.is_empty() => {}
             Ok(_) => return self.refuse(MISUSE.to_owned()),
             Err(e) => {
-                let message = wording(st, &e).unwrap_or_else(|_| format!("{e:?}"));
-                return self.refuse(format!("The kernel refuses the proof: {message}"));
+                let message = kernel_msg(st, &e, "The kernel refuses the proof: ");
+                return self.refuse(message);
             }
         }
         match self.env.enter_theorem(st, &read) {
@@ -383,7 +424,7 @@ impl Session {
                 self.proof = None;
                 self.shown = None;
                 self.mode = Mode::Idle;
-                self.notes.push(format!("{name} defined."));
+                self.notes.push(Msg::from(format!("{name} defined.")));
             }
             Err(EnvError { message, .. }) => self.refuse(message),
         }
@@ -391,7 +432,7 @@ impl Session {
 
     fn discard_theorem(&mut self, st: &Store, c: &FCommand) {
         if self.proof.is_none() {
-            return self.notes.push(NO_GOAL.to_owned());
+            return self.notes.push(Msg::from(NO_GOAL));
         }
         if !c.args.is_empty() {
             return self.refuse(step_message(st, &StepError::NoArgs));
@@ -399,7 +440,7 @@ impl Session {
         // the payload keeps showing the dropped proof's term and focus
         self.shown = self.proof.take();
         self.mode = Mode::Idle;
-        self.notes.push("Pulling out: trashing the current proof.".to_owned());
+        self.notes.push(Msg::from("Pulling out: trashing the current proof."));
     }
 
     fn discard_all(&mut self) {
@@ -409,7 +450,7 @@ impl Session {
         self.shown = None;
         self.mode = Mode::Idle;
         self.window = true;
-        self.notes.push("Pulling out. Prover reset.".to_owned());
+        self.notes.push(Msg::from("Pulling out. Prover reset."));
     }
 
     // -- the payload ---------------------------------------------------------------------
@@ -495,11 +536,11 @@ impl Session {
             }
         }
         out.push_str("(messages ");
-        messages(&mut out, "errors", &self.errors);
+        messages(&mut out, "errors", &self.errors, self.quiet);
         out.push(' ');
-        messages(&mut out, "warnings", &self.warnings);
+        messages(&mut out, "warnings", &self.warnings, self.quiet);
         out.push(' ');
-        messages(&mut out, "notes", &self.notes);
+        messages(&mut out, "notes", &self.notes, self.quiet);
         out.push_str("))");
         Ok(out)
     }
@@ -527,5 +568,53 @@ impl Session {
             }
         }
         Ok(out)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn run(s: &mut Session, st: &mut Store, commands: &[&str]) -> String {
+        let mut last = String::new();
+        for c in commands {
+            last = s.request(st, c);
+        }
+        last
+    }
+
+    #[test]
+    fn qed_stores_nothing_the_checker_refuses() -> Result<(), Error> {
+        let mut st = Store::new();
+        let mut s = Session::new(&mut st)?;
+        run(&mut s, &mut st, &["lk.", "declare A, B : bool.", "theorem t : (A -> B).", "elim x."]);
+        // a wrong step: the goal B closed by the hypothesis x, which proves A
+        let x = st.name("x")?;
+        let wrong = s.proof().map(|p| p.closed_unchecked(x)).ok_or(Error::Corrupt("no proof"))?;
+        assert!(wrong.goals.is_empty());
+        s.proof = Some(wrong);
+        s.mode = Mode::Success;
+        let reply = s.request(&mut st, "qed.");
+        assert!(reply.contains("(mode exception)"), "{reply}");
+        assert!(reply.contains("The kernel refuses the proof: This is not trivial. Work some more."), "{reply}");
+        let names: Vec<String> = s.env().declarations(&st).map_err(|_| Error::Corrupt("decls"))?.into_iter().map(|d| d.0).collect();
+        assert!(!names.contains(&"t".to_owned()), "{names:?}");
+        // the right step is accepted
+        let reply = run(&mut s, &mut st, &["discard theorem.", "theorem u : (A -> A).", "elim x.", "axiom x.", "qed."]);
+        assert!(reply.contains("(notes \"u defined.\")"), "{reply}");
+        Ok(())
+    }
+
+    #[test]
+    fn the_payload_is_fellowships() -> Result<(), Error> {
+        let mut st = Store::new();
+        let mut s = Session::new(&mut st)?;
+        let reply = run(&mut s, &mut st, &["lk.", "declare A, B : bool.", "theorem t : (A -> (B -> A)).", "elim x."]);
+        // recorded from Fellowship (kernel/reviews/G5-evidence: the replay of the traces)
+        assert_eq!(
+            reply,
+            "(state (mode subgoals)(current-goal-index 1)(goals (goal (meta \"1.1\")(kind goal)(side rhs)(active-prop \"B->A\")(hyps ((name \"x\")(prop \"A\")(visible t)))(ccls )(env )))(proof-term \";:thesis:A->B->A.<\\x:A.?1.1||thesis>\")(proof-term-hash \"05d5300830114d13ca26da131354b079\")(decls ((name \"A\")(kind sort)(sort \"bool\")) ((name \"B\")(kind sort)(sort \"bool\")))(messages (errors) (warnings) (notes)))"
+        );
+        Ok(())
     }
 }

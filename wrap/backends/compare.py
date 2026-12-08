@@ -75,6 +75,8 @@ def only_d19(diffs):
         if len(a) != len(b):
             return False
         for x, y in zip(a, b):
+            if x == y:
+                continue
             x2, y2 = dict(x), dict(y)
             if x2.pop("kind") != "delegation" or y2.pop("kind") != "goal" or x2 != y2:
                 return False
@@ -123,10 +125,25 @@ def decls_of(state):
 _SWITCHES = ("lk", "lj", "minimal", "full")
 
 
-def classify(command, fs, ks):
+def several_names_at_focus(before):
+    """The focused goal of a state is a quantifier over several names (``forall x,y:N, …``)."""
+    if not before:
+        return False
+    goals = goals_of(before)
+    try:
+        focus = int(before.get("current-goal-index") or 0)
+    except ValueError:
+        return False
+    if not 1 <= focus <= len(goals):
+        return False
+    return re.match(r"\(?(forall|exists) [^:,]+,", goals[focus - 1].get("active-prop") or "") is not None
+
+
+def classify(command, fs, ks, before=None):
     """``(verdict, diffs)``: ``same``; a divergence (``D-19``, ``D-18``, ``D-16/D-21``,
     ``D-15``, ``D-20``, ``D-09``, ``D-10``) that explains every difference; or ``differ``.
-    After any verdict but ``same`` and ``D-19`` the two are no longer in step."""
+    ``before``: Fellowship's state before the command, where it is known.  After any verdict but
+    ``same`` and ``D-19`` the two are no longer in step."""
     d = compare(fs, ks)
     da, db = decls_of(fs), decls_of(ks)
     if da is not None and db is not None and da != db:
@@ -140,6 +157,6 @@ def classify(command, fs, ks):
     if why is None and word in _SWITCHES and fs.get("mode") == "idle" and ks.get("mode") != "idle":
         return "D-18", d
     if why is None and word.startswith("elim") and {f for f, _, _ in d} <= {"goals", "proof-term-hash"} \
-            and renamed(d):
+            and (renamed(d) or several_names_at_focus(before)):
         return "D-16/D-21", d
     return why or "differ", d

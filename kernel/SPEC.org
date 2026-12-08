@@ -314,6 +314,45 @@ Not ported (decision 10): =focus=, =elim … in=, =contraction=, =weaken=, the =
 =undo=, =help=, =checkout=, =export=, and the steps of =/\=, =\/= and =~= (decision 9). The kernel
 refuses each with a message (DIVERGENCES, D-09, D-10).
 
+*Arguments, as Fellowship reads them* (found by probing at M7 and replayed in the traces): a
+step that needs one name (=elim x= on the right of =A -> B=, on the left of =A - B=) refuses
+anything but exactly one name with Need_args "an identifier"; =cut= anything but =(P) x= with
+Need_args "a proposition"; a witness step (=elim [u]=) anything but exactly one =[u]= with
+Need_args "a term"; =axiom= and =moxia= more than one argument with Need_args "at most one
+identifier". A name repeated in one quantifier clashes at =elim.=, both occurrences reported
+(=Symbols named x,x …=). =axiom _= with =_= declared gives the internal-bug message (D-06).
+=qed= with an argument and no goal left: No_args right after a successful step, Instr_misuse
+after a refusal.
+
+*The command layer* (=aida-proofstate=, =session.rs=): what a Fellowship process holds besides
+the proof, answered with its machine payload (=machine.ml=):
+- The logic can be set (=lk=, =lj=, =minimal=, =full=, note =Current logic: [minimal ]classic
+  sequent calculus.=) until the first instruction other than a logic switch, a step or
+  =machine=; a step with no theorem open does not close that window, =next=, =qed=, =discard
+  theorem=, a refused =declare= do. =discard all= opens it again and keeps the logic. A later
+  switch is refused with the note =Only the first instructions can be used to specify a logical
+  setting. Current logic: [minimal ] classic  sequent calculus.= (the spaces are Fellowship's);
+  while a theorem is open Fellowship then drops the proof, the kernel keeps it (D-18).
+- A refusal inside a proof is an error and the mode becomes =exception=; outside a proof it is a
+  note and the mode stays =idle=. Modes: =idle= (no theorem open), =subgoals=, =success= (no
+  goal left), =exception=.
+- While no theorem is open the payload shows the term and the focus of the last proof
+  (=discard theorem= keeps them), or =?1= and 0 after =qed= and =discard all= and at the start.
+- =machine quiet on= leaves the goals, the term, its hash and the declarations out of the
+  payload; =machine= repeats the messages of the last reply. Fellowship formats a message when
+  it prints the payload, and in quiet mode it prints sorts with =→= (=Term f of type N→N does
+  not match the type N.=; Type_mismatch, Pred_apply_err, Fun_apply_err, Prop_kind, Not_a_pred,
+  Not_a_fun, the referent messages), so =machine quiet off= repeats such a message with =->=;
+  the kernel keeps both forms (=messages.rs=, =wording_quiet=).
+- A command that is not read: the state unchanged, =Line 1, character N: Parse error: …= (N
+  where the token that could not be read starts) put before the errors of the last reply, the
+  notes emptied.
+- =qed= assembles the term from the fillings of the sites and enters the theorem only if the
+  checker accepts it with no site left (A.6); a refusal is the error =The kernel refuses the
+  proof: …= (no step of the engine can produce one; a unit test injects a wrong step).
+- The payload lists the declarations by kind (sorts, then axioms and theorems, then denials),
+  each kind by name in byte order (Fellowship's order of denials differs: D-22).
+
 * Part C. Syntax
 
 ** C.1 Lexer (=lexer.mll=)
@@ -607,6 +646,25 @@ The wrapper keeps its document's environment in the kernel (PLAN 4.3, M6). The P
 - =env.logic=, =env.minimal=.
 
 Every call runs on the module's thread with the deep stack, the interpreter released (M5).
+
+** E.5 The proof-state engine's sessions (M7)
+
+- =kernel.session()= — a new session of the command layer (Part B) in the kernel's store,
+  in Fellowship's start: =lj=, not minimal, no declaration, no theorem open.
+- =session.request(text)= — one command of Fellowship's language, as Fellowship receives it;
+  returns the payload =(state …)= of its reply, as Fellowship's machine mode prints it (the
+  fields =mode=, =current-goal-index=, =goals=, =proof-term=, =proof-term-hash= (MD5 of the
+  printed term), =decls=, =messages=; the term printed exactly as Fellowship prints it).
+- =session.env()= — the session's environment now, an =Env= (E.4) that does not change
+  afterwards.
+- =session.with_decls= — whether the payload lists the declarations; the kernel backend leaves
+  them out (the wrapper derives the document's declarations from =env()=), the shadow backend
+  keeps them to compare.
+
+The wrapper's =KernelBackend= (=wrap/backends/kernel.py=) wraps the payload in Fellowship's
+machine block and reads it with the code that reads Fellowship's
+(=wrap/backends/fellowship.state_from_payload=); the text for people is made from the state
+(=wrap/goal_display.py=, D-23).
 
 * Part F. What the reader infers
 

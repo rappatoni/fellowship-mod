@@ -18,17 +18,20 @@ use crate::{parse_command, print, Arg};
 pub struct EnvError {
     pub code: String,
     pub message: String,
+    /// the wording of Fellowship's payload in quiet mode, where it differs (sorts with `→`)
+    pub quiet: Option<String>,
 }
 
 impl EnvError {
     pub fn new(code: &str, message: impl Into<String>) -> Self {
-        Self { code: code.to_owned(), message: message.into() }
+        Self { code: code.to_owned(), message: message.into(), quiet: None }
     }
 
     /// A refusal of the kernel's, with its code and Fellowship's wording.
     pub fn kernel(st: &Store, e: &Error) -> Self {
         let message = wording(st, e).unwrap_or_else(|_| format!("{e:?}"));
-        Self::new(code(e), message)
+        let quiet = crate::messages::wording_quiet(st, e).ok().filter(|q| *q != message);
+        Self { quiet, ..Self::new(code(e), message) }
     }
 }
 

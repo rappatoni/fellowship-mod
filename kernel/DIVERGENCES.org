@@ -122,7 +122,9 @@ Examples are cited as in =kernel/SPEC.org= (=SCRIPT:THEOREM= or =SCRIPT:LINE= of
 - Fellowship has =focus=, =elim … in=, =contraction=, =weaken=, the =;= tacticals, =undo=,
   =help=, =checkout=, =export= (decision 10). =focus= aborts on first-order goals; the tacticals
   lose the proof term (PLAN section 5). M0 found no script or test that uses them.
-- Version 1: each is refused with a message. The messages that only they can give
+- Version 1: each is refused with a message (M7: =The instruction NAME is not part of AIDA's
+  kernel (DIVERGENCES D-10).=; a step of =/\=, =\/=, =~=: Outside_fragment, D-09). The messages
+  that only they can give
   (=ContractionNotAllowed=, =Arg_count=, =Nothing_undo=, =Firing_prover=, =NL_written=) are
   therefore unreachable (SPEC Part D).
 
@@ -293,6 +295,22 @@ Examples are cited as in =kernel/SPEC.org= (=SCRIPT:THEOREM= or =SCRIPT:LINE= of
   the quantifier's own names* (SPEC A.3): the kernel gives =forall a3,a2:N, R a3 a=. Goals differ
   from Fellowship's wherever Fellowship would have chosen an unused name of the quantifier;
   verdicts differ where a proof depends on that choice.
+
+* D-22 The kernel's payload lists denials by name
+- Fellowship lists the declarations of its payload by kind; sorts and axioms by name, but its
+  denials in an order of its own (=deny m=, =deny z=, =deny c= gives =z, m, c=).
+- Version 1 (M7): the kernel lists each kind by name (byte order). Nothing reads the order:
+  the wrapper merges the payload by name, one denial per command, and under the kernel backend
+  derives its declarations from the environment; the shadow backend compares them as a set.
+
+* D-23 The kernel backend's text for people
+- Fellowship's human text (the =_ui= of a reply, the text of a refusal in the REPL) prints the
+  term in Unicode, a "Natural language" paragraph, the goals left and the focused sequent; an
+  error starts with =Line 1, character 1:=.
+- Version 1 (M7): =wrap/goal_display.py= prints the messages in Fellowship's words, the term in
+  Unicode, the number of goals and the focused sequent in Fellowship's layout; no "Natural
+  language" paragraph and no =Line 1, character 1:= line. The wrapper reads only the messages
+  (the logic note, a refusal); no test reads the rest.
 
 * Defects of the reference outside the calculus
 Recorded here so they are not copied into the kernel's interface by accident.

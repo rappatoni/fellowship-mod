@@ -45,6 +45,11 @@ What is here so far (M0 through M4, and M5 in progress):
     certificate in each logic);
   - `replay_cert.py` replays the corpus through `fsp` and compares it with what was
     recorded;
+  - `replay_engine.py` (M7) replays every recorded proof attempt through the kernel's
+    proof-state engine, state by state (`wrap/backends/compare.py`), each difference counted
+    under the divergence that explains it;
+  - `random_steps.py` (M7) sends random step sequences, many of them wrong, to Fellowship and
+    to the engine and compares them after every command;
   - `export_trial.py` runs the Rocq check of PLAN section 7 on accepted certificates
     (G0's driver; `--ids` reruns an earlier trial's certificates);
   - `triple_check.py` checks every accepted certificate of a corpus three ways (PLAN §6.8):
@@ -126,13 +131,17 @@ hint, Vampire on the problem and on the axioms alone) gives the same 32 results 
 machines, each as the triple check recorded it (`reviews/G4-evidence/mini-provers/`). From
 M5 on, runs that need Rocq or Vampire (the triple check, the export trial) go to the Mac Mini.
 
-## The wrapper's switches (M5, M6)
+## The wrapper's switches (M5, M6, M7)
 
-- `ACDC_BACKEND=fellowship|kernel|shadow` (also `--backend`) — who keeps the document's
-  environment (`wrap/kernel_env.py`; SPEC E.4): Fellowship's `decls` payload (the default), the
-  kernel's environment `Document.env` (the document's declarations derived from it; a theorem
-  enters only if the kernel accepts its term at `qed`), or both, compared after every
-  `declare`, `deny` and `qed`. Until M7 the proof steps are Fellowship's on every setting.
+- `ACDC_BACKEND=fellowship|kernel|shadow` (also `--backend`) — who executes the commands
+  (`wrap/backends/`): Fellowship (the default); the kernel's proof-state engine in process
+  (`aida-proofstate`, SPEC Part B and E.5; no Fellowship process is started, which the suite
+  asserts for every test not marked `fellowship`); or both, Fellowship's answer used and every
+  command's two states compared (`wrap/backends/compare.py`; a difference no divergence
+  explains is written to the mismatch log and fails the test). The document's environment
+  (`wrap/kernel_env.py`, SPEC E.4) is the engine's under `kernel`; under `shadow` it follows the
+  commands and is compared with Fellowship's declarations after every `declare`, `deny` and
+  `qed`.
 
 - `ACDC_PARSER=lark|kernel|shadow` — who reads the wrapper's syntax (`core/ac/syntax.parse`,
   and so `Prop.parse` and `parse_proof_term`): Lark (the default and the reference), the

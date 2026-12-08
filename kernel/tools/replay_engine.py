@@ -58,6 +58,7 @@ def replay(path, kernel, state_from_payload):
     if verdict != "same":
         events.append(("opened", head["statement"], d))
         return events, ks
+    before = head["opened"]
     for step in steps:
         cmd = step["command"]
         fs = step["state"]
@@ -65,7 +66,8 @@ def replay(path, kernel, state_from_payload):
             events.append(("unrecorded", cmd, []))
             break
         ks = state_from_payload(s.request(cmd))
-        verdict, d = classify(cmd, fs, ks)
+        verdict, d = classify(cmd, fs, ks, before)
+        before = fs
         if verdict == "same":
             continue
         events.append((verdict, cmd, d))

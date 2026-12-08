@@ -313,6 +313,16 @@ impl ProofState {
         ProofState { statement: self.statement.clone(), goals, focus, fills }
     }
 
+    /// The focused goal closed by the leaf `x` without any check: a deliberately wrong step,
+    /// for the test that `qed` stores nothing the checker refuses (gate G5).
+    #[cfg(test)]
+    pub(crate) fn closed_unchecked(&self, x: Name) -> ProofState {
+        match self.focused().cloned() {
+            Some(g) => self.replaced(&g, Made { goals: Vec::new(), fill: Some(leaf(g.side, x)) }),
+            None => self.clone(),
+        }
+    }
+
     /// The focus moved to the next (`forward`) or previous goal, wrapping around.
     pub fn switched(&self, forward: bool) -> R<ProofState> {
         let n = self.goals.len();
@@ -596,7 +606,7 @@ fn elim(amb: &mut Ambient<'_>, g: &Goal, args: &[Arg]) -> R<Made> {
         (side, Prop::Quant(_, names, s, _)) => {
             // forall on the left, exists on the right: a witness
             let s = amb.quantifier_sort(&names, s)?;
-            let Some(Arg::Expression(u)) = args.first() else {
+            let [Arg::Expression(u)] = args else {
                 return Err(StepError::NeedArgs("a term"));
             };
             let u = *u;

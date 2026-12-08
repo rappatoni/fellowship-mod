@@ -53,8 +53,13 @@ class KernelBackend:
         return KernelBackend(self.kernel, with_decls=self.with_decls)
 
     def restart(self) -> None:
+        """A new engine session in the logic of the old one: Fellowship keeps its logic across
+        ``discard all``, which the caller sends next."""
+        old = self.session.env()
         self.session = self.kernel.session()
         self.session.with_decls = self.with_decls
+        self.session.request(f"{old.logic}.")
+        self.session.request("minimal." if old.minimal else "full.")
 
     def request(self, command: str, *, allow_incomplete: bool = False) -> str:
         from wrap.backends.fellowship import IncompleteReply
@@ -96,6 +101,7 @@ class ShadowBackend:
     def __init__(self, fellowship: Any, kernel: KernelBackend):
         self.fellowship, self.kernel = fellowship, kernel
         self.in_step = True
+        self.before = None
 
     # what the session reads of its backend is Fellowship's
     @property
@@ -131,7 +137,8 @@ class ShadowBackend:
             theirs = state_from_payload(_payload(output))
         except Exception:
             return                     # no machine block (a parse error): nothing to compare
-        verdict, diffs = classify(command, theirs, mine)
+        verdict, diffs = classify(command, theirs, mine, self.before)
+        self.before = theirs
         kernel_tree.count("backend", verdict)
         if verdict in ("same", "D-19"):
             return

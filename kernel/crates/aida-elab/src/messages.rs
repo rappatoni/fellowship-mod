@@ -8,6 +8,20 @@ use crate::parser::ParseError;
 use crate::print::{prop, sort, term};
 
 pub fn wording(st: &Store, e: &Error) -> Result<String, Error> {
+    wording_in(st, e, false)
+}
+
+/// The wording Fellowship's payload gives in quiet mode (`machine quiet on`): its messages are
+/// formatted when the payload is printed, and then sorts are printed with `→` (found at M7).
+pub fn wording_quiet(st: &Store, e: &Error) -> Result<String, Error> {
+    wording_in(st, e, true)
+}
+
+fn wording_in(st: &Store, e: &Error, quiet: bool) -> Result<String, Error> {
+    let sort = |st: &Store, s: aida_kernel::SortId| -> Result<String, Error> {
+        let text = sort(st, s)?;
+        Ok(if quiet { text.replace("->", "\u{2192}") } else { text })
+    };
     Ok(match e {
         Error::Corrupt(what) => format!("Internal error: {what}"),
         Error::Undefined(n) => format!("Symbol {} undefined", st.text(*n)?),

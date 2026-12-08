@@ -1,0 +1,167 @@
+"""Random step sequences, Fellowship against the kernel's proof-state engine (kernel/PLAN.md M7;
+plan item 30: sequences that go wrong).
+
+    .venv/bin/python kernel/tools/random_steps.py [--seeds 0:2000] [--steps 30] [--out RUN.jsonl]
+
+For each seed: a random logic, environment and statement (a theorem or an antitheorem over
+`A`, `B`, `C`, predicates of one sort `N`, implication, subtraction, `true`, `false` and
+quantifiers over `N`), then random commands - steps with right, wrong or missing arguments,
+binders that clash, are affine or fresh, witnesses of the right and the wrong sort, `next`,
+`prev`, `qed` with and without arguments, instructions inside the proof, late logic switches,
+`machine quiet`.  The same commands go to one Fellowship process (FellowshipBackend, as the
+wrapper starts it) and to one engine session; after each command the two states are compared
+(``wrap/backends/compare.classify``).  A seed stops at the first difference; one a divergence
+explains is counted under it, any other is printed and fails the run.  Quantifiers over `bool`
+are left out (Fellowship ends its process on some of them, D-07; D-20 is the kernel's decision).
+AI-written (Claude Opus 5.5).
+"""
+
+from __future__ import annotations
+
+import argparse
+import collections
+import json
+import os
+import random
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
+ATOMS = ["A", "B", "C", "true", "false", "P[c]", "P[d]", "Q[c]", "R[c][d]"]
+BINDERS = ["x", "y", "z", "h", "k", "w", "c", "A", "_", "ax0", "x2"]
+TERMS = ["c", "d", "f c", "x", "y", "A", "f", "e"]
+
+
+def prop(rng, depth, bound=()):
+    if depth <= 0 or rng.random() < 0.25:
+        if bound and rng.random() < 0.5:
+            v = rng.choice(bound)
+            return rng.choice([f"P[{v}]", f"Q[{v}]", f"R[{v}][c]", f"R[c][{v}]"])
+        return rng.choice(ATOMS)
+    k = rng.random()
+    if k < 0.45:
+        return f"({prop(rng, depth - 1, bound)} -> {prop(rng, depth - 1, bound)})"
+    if k < 0.6:
+        return f"({prop(rng, depth - 1, bound)} - {prop(rng, depth - 1, bound)})"
+    names = rng.choice([["x"], ["y"], ["x", "y"], ["c"], ["x", "x"]])
+    q = rng.choice(["forall", "exists"])
+    return f"({q} {','.join(names)}:N, {prop(rng, depth - 1, tuple(bound) + tuple(names))})"
+
+
+def environment(rng):
+    logic = rng.choice(["lk", "lj"])
+    minimal = rng.random() < 0.2
+    env = ["declare N : type.", "declare c, d : N.", "declare f : N -> N.", "declare P, Q : N -> bool.",
+           "declare R : N -> N -> bool.", "declare A, B, C : bool."]
+    for i in range(rng.randint(0, 3)):
+        env.append(f"declare ax{i} : ({prop(rng, 2)}).")
+    for i in range(rng.randint(0, 2)):
+        env.append(f"deny dn{i} : ({prop(rng, 2)}).")
+    return logic, minimal, env
+
+
+def command(rng):
+    k = rng.random()
+    name = rng.choice(BINDERS + ["ax0", "dn0", "thesis", "nonsense"])
+    if k < 0.18:
+        return rng.choice(["axiom.", f"axiom {name}.", f"axiom {name} {name}."])
+    if k < 0.28:
+        return rng.choice(["moxia.", f"moxia {name}.", "moxia x y."])
+    if k < 0.40:
+        return rng.choice([f"cut ({prop(rng, 1)}) {rng.choice(BINDERS)}.", "cut.", f"cut {name}.",
+                           f"cut ({prop(rng, 1)})."])
+    if k < 0.70:
+        return rng.choice(["elim.", f"elim {rng.choice(BINDERS)}.", f"elim [{rng.choice(TERMS)}].",
+                           "elim x y.", f"elim [{rng.choice(TERMS)}] [c]."])
+    if k < 0.76:
+        return rng.choice(["by default.", "by default x.", "idtac.", "idtac y."])
+    if k < 0.86:
+        return rng.choice(["next.", "prev.", "next x."])
+    if k < 0.93:
+        return rng.choice(["qed.", "qed t.", "discard theorem."])
+    return rng.choice(["declare Z : bool.", f"deny dz : ({prop(rng, 1)}).", "theorem t2 : (A).", "lk.", "lj.",
+                       "machine quiet on.", "machine quiet off."])
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--seeds", default="0:500")
+    ap.add_argument("--steps", type=int, default=30)
+    ap.add_argument("--out", type=Path)
+    ap.add_argument("--show", type=int, default=5)
+    args = ap.parse_args(argv)
+    import aida_kernel
+    from wrap.backends.compare import classify
+    from wrap.backends.fellowship import FellowshipBackend, MACHINE_BLOCK_RE, state_from_payload
+    from wrap.cli import resolve_fsp_path
+
+    env = dict(os.environ, FSP_MACHINE="1")
+    fellowship = FellowshipBackend(str(resolve_fsp_path()), env)
+    kernel = aida_kernel.Kernel()
+    session = kernel.session()
+
+    def theirs(c):
+        out = fellowship.request(c)
+        blocks = MACHINE_BLOCK_RE.findall(out)
+        return state_from_payload(blocks[-1].strip()) if blocks else {}
+
+    def mine(c):
+        return state_from_payload(session.request(c))
+
+    lo, hi = (int(x) for x in args.seeds.split(":"))
+    counts, compared, shown = collections.Counter(), 0, 0
+    out = args.out.open("w") if args.out else None
+    for seed in range(lo, hi):
+        rng = random.Random(seed)
+        logic, minimal, decls = environment(rng)
+        side = rng.choice(["theorem", "antitheorem"])
+        # the prologue goes to both and is not compared: the last seed may have left them apart
+        prologue = ["machine quiet off.", "discard all.", "minimal." if minimal else "full.", f"{logic}."]
+        for c in prologue:
+            theirs(c)
+            mine(c)
+        script = [*decls, f"{side} t : ({prop(rng, 3)})."] + [command(rng) for _ in range(args.steps)]
+        verdict, at, diffs = "same", None, []
+        before = None
+        for i, c in enumerate(script):
+            if fellowship.lost:
+                verdict, at = "process-ended", i
+                break
+            try:
+                fs = theirs(c)
+            except Exception as e:                       # Fellowship ended its process (D-07)
+                verdict, at, diffs = "process-ended", i, [("exception", repr(e), None)]
+                fellowship = FellowshipBackend(str(resolve_fsp_path()), env)
+                session = kernel.session()
+                break
+            ks = mine(c)
+            if not fs or "mode" not in fs:
+                continue                                 # a parse error without a payload
+            compared += 1
+            v, d = classify(c, fs, ks, before)
+            before = fs
+            if v == "same" or v == "D-19":
+                if v == "D-19":
+                    counts["D-19 (continued)"] += 1
+                continue
+            verdict, at, diffs = v, i, d
+            break
+        counts[verdict] += 1
+        if out:
+            out.write(json.dumps({"seed": seed, "verdict": verdict, "at": at, "prologue": prologue, "script": script,
+                                  "diffs": [(f, repr(a)[:500], repr(b)[:500]) for f, a, b in diffs]}) + "\n")
+        if verdict == "differ" and shown < args.show:
+            shown += 1
+            print(f"--- seed {seed}: logic {logic}{' minimal' if minimal else ''}, at step {at}: {script[at]!r}")
+            print("    " + "\n    ".join(script[:at + 1]))
+            for f, a, b in diffs:
+                print(f"    {f}:\n      fellowship {str(a)[:400]}\n      kernel     {str(b)[:400]}")
+    fellowship.close()
+    print(f"seeds {lo}:{hi}, {compared} states compared:", dict(counts.most_common()))
+    return 0 if counts.get("differ", 0) == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
