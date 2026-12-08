@@ -14,9 +14,9 @@ outside the fragment, not a divergence the kernel refuses):
    closed term (`aida-kernel steps`, compile mode), `qed.`, `checkout proof term coq.`, and
    `rocq compile` checks the file.  Fellowship refusing the closed term is a contradiction
    with the kernel; Rocq refusing the file is "export or Fellowship suspect", unless its
-   error is a known class the exporter does not support (listed in the report);
+   certificate was excluded by the predeclared Rocq rule;
 3. Vampire: the closed statement as a TPTP problem (`aida-kernel tptp`).  First the axioms
-   alone: refutable means "no information (axioms contradict)" (G0 amendment 1).  Then the
+   alone: if contradictory, restrict to axioms named in the closed term (item 26b).  Then the
    conjecture: Theorem confirms, CounterSatisfiable contradicts, anything else is
    inconclusive; "not first-order" is skipped.  In lj and minimal logic a classical proof
    is only a necessary condition, and a certificate closed in full logic (a minimal one
@@ -44,6 +44,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import reference  # noqa: E402
+sys.path.insert(0, str(ROOT))
+from wrap.audit.kernel import rocq_unsupported, restrict_to_term  # noqa: E402
 
 FSP_ERROR = re.compile(r"(?m)^\s*> (?!.*(defined|EOF|Firing))(.*(not trivial|neither in your|Parse error|"
                        r"Name_clash|already defined|undefined|Cowardly|Nothing to|You need|Where is|Tut tut)).*$")
@@ -70,26 +72,6 @@ def rocq_class(output: str) -> str:
     text = " ".join(x.strip() for x in rest[:4])
     text = re.sub(r'"([^"]{13,})"', '"…"', text)
     return text[:160]
-
-
-#: Rocq's bidirectionality hint for ex_intro: the predicate is taken from the expected type
-#: before the arguments are typed.  Not part of the exporter (plan item 12 allows three fixes
-#: only); the driver tries it on a refused file and reports the result apart, for the author.
-EX_INTRO_HINT = "Arguments ex_intro _ _ & _ _."
-
-
-def export_class(cert_text: str, closed_text: str, error: str):
-    """The known reason an export is refused, or None (SPEC/DIVERGENCES, G0 review 5.1)."""
-    if re.search(r"(?m)^declare _ ", closed_text):
-        return "export not supported: _ declared as a symbol (D-06)"
-    if "which should be Set, Prop or Type" in error:
-        return "export not supported: a constant used as a sort (D-05)"
-    if re.search(r'In environment\s+(\w+) : \w+\s+The term "\1" has type', error):
-        return "export not supported: a variable named like an axiom (D-17)"
-    props = " ".join(ln for ln in closed_text.splitlines() if ln.startswith(("declare", "statement", "term ")))
-    if re.search(r"(?<![<-])-(?!>)", props.replace("->", "")):
-        return "export not supported: subtraction (G0 review 5.1)"
-    return None
 
 
 def selected(cert_text: str) -> bool:
@@ -128,13 +110,14 @@ def check_one(binary: str, fsp: str, cert: Path, work: Path, vampire_time: int) 
                   if result.get("bool_quantifier") else "refused by the kernel")
         return dict(result, closing=reason, closing_error=out.strip()[-200:])
     result["closing"] = "ok"
-    # Rocq
+    # Determine the export fragment before asking Fellowship or Rocq.
+    unsupported = rocq_unsupported(text)
     code, steps = run([binary, "steps", str(closed)])
     if code != 0:
         result["rocq"] = "no steps"
         result["rocq_error"] = steps.strip()[-200:]
     else:
-        (d / "closed.fsp").write_text(steps + "checkout proof term coq.\n")
+        (d / "closed.fsp").write_text(steps + ("" if unsupported else "checkout proof term coq.\n"))
         env = dict(os.environ, FSP_MACHINE="0", FSP_EXPORT_BATCH="1")
         v = d / "closed.v"
         v.unlink(missing_ok=True)
@@ -149,6 +132,8 @@ def check_one(binary: str, fsp: str, cert: Path, work: Path, vampire_time: int) 
             result["rocq"] = (f"Fellowship refuses the closed term: listed divergence {divergence}" if divergence else
                               "Fellowship refuses the closed term")
             result["rocq_error"] = (message.group(2) if message else out.strip()[-200:])[:200]
+        elif unsupported:
+            result["rocq"] = "not checked by Rocq: " + unsupported
         elif not v.exists():
             result["rocq"] = "no file exported (Fellowship accepted the closed term)"
             result["rocq_error"] = f"exit {code}; " + out.strip()[-160:]
@@ -159,15 +144,8 @@ def check_one(binary: str, fsp: str, cert: Path, work: Path, vampire_time: int) 
             else:
                 error = rocq_class(out) if code is not None else "timeout"
                 result["rocq_error"] = error
-                lines_v = v.read_text().splitlines()
-                hinted = d / "closed_hint.v"
-                hinted.write_text("\n".join(lines_v[:1] + [EX_INTRO_HINT] + lines_v[1:]) + "\n")
-                hint_code, _ = run(["rocq", "compile", hinted.name], cwd=d, timeout=300)
-                if hint_code == 0:
-                    result["rocq"] = "confirmed with the ex_intro hint only"
-                else:
-                    known = export_class(text, (d / "closed.cert").read_text(), out)
-                    result["rocq"] = known or "Rocq refuses the export (export or Fellowship suspect)"
+                result["rocq"] = ("Rocq refuses the export (export or Fellowship suspect)"
+                                  if code is not None and code >= 0 else "inconclusive (interrupted)")
     # Vampire
     code, problem = run([binary, "tptp", str(closed)])
     if code != 0:
@@ -183,8 +161,14 @@ def check_one(binary: str, fsp: str, cert: Path, work: Path, vampire_time: int) 
     _, out = run(["vampire", "--mode", "casc", "-t", str(vampire_time), str(d / "axioms.p")],
                  timeout=vampire_time + 30)
     if szs(out) == "Unsatisfiable":
-        result["vampire"] = contradiction_source(d, vampire_time)
-        return result
+        result["restricted"] = True
+        (d / "restricted-axioms.p").write_text(restrict_to_term(axioms, closed.read_text()))
+        _, out = run(["vampire", "--mode", "casc", "-t", str(vampire_time), str(d / "restricted-axioms.p")],
+                     timeout=vampire_time + 30)
+        if szs(out) != "Satisfiable":
+            result["vampire"] = "no information: restricted axioms " + szs(out)
+            return result
+        (d / "closed.p").write_text(restrict_to_term(problem, closed.read_text()))
     _, out = run(["vampire", "--mode", "casc", "-t", str(vampire_time), str(d / "closed.p")],
                  timeout=vampire_time + 30)
     status = szs(out)
@@ -210,7 +194,7 @@ def report(results: list, out: Path, fsp_line: str, kernel_hash: str):
         line = lambda r: "| " + " | ".join(str(c).ljust(w) for c, w in zip(r, widths)) + " |"
         return "\n".join([line(header), "|" + "|".join("-" * (w + 2) for w in widths) + "|"] + [line(r) for r in rows])
 
-    lines = ["#+title: Triple verification of the corpus (M4)", "",
+    lines = ["#+title: Triple verification of the corpus", "",
              "AI-generated by kernel/tools/triple_check.py.", "", f"- {fsp_line}", f"- aida-kernel SHA-256 {kernel_hash}",
              f"- {len(results)} accepted certificates", ""]
     keys = [("closing", "closing"), ("rocq", "Rocq"), ("vampire", "Vampire")]

@@ -18,9 +18,9 @@ build), pinned only after the corpus recorded with the reference replayed
 on it without a difference; its label names that replay.
 
 Until M4 the reference was gate G0's build (fd2f50b4..., Mac Mini 0e4c7aa2...).
-From M4 it is the same sources with the three printing fixes of the Rocq
-exporter (kernel/PLAN.md item 12); the earlier builds are no longer pinned,
-and the logs of G0 to G2 record the hashes they ran with.
+M4 added the three Rocq printing fixes of plan item 12. M8 also includes the
+existential-constructor hint and subtraction repairs of item 32(d).
+The review packets record the earlier pins and their replay evidence.
 """
 import argparse
 import hashlib

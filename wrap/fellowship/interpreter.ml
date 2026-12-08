@@ -156,9 +156,9 @@ type prover_commands =
 let gen_command =
   { startfile = (fun theoryname prover -> match prover with
       | Coq -> 
-	 if !lj then sprintf ""
+	 if !lj then sprintf "Arguments ex_intro _ _ & _ _. @."
 	 (* Rocq 9 syntax (kernel/PLAN.md, item 12): "Implicit Arguments" is gone *)
-	 else sprintf "Require Import Classical. @.Arguments classic {P}. @."
+	 else sprintf "Require Import Classical. @.Arguments classic {P}. @.Arguments ex_intro _ _ & _ _. @."
       | Pvs -> sprintf "tmp: THEORY @.BEGIN @."
       | Isabelle -> sprintf "theory %s = Main :@." theoryname);
     endfile = (function 

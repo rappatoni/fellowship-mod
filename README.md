@@ -157,8 +157,7 @@ not retried with adf-bdd, which is slower on exactly those graphs.
 ## The background audit
 
 Results of untrusted components are re-checked now and then by an
-independent checker, in the background (`wrap/audit/`). Today that is the
-two ADF solvers: a sample of labellings is recomputed by the other solver
+independent checker, in the background (`wrap/audit/`). For the two ADF solvers, a sample of labellings is recomputed by the other solver
 (stable from BAss by adf-bdd and vice versa; grounded, complete and
 preferred from adf-bdd by BAss) and the model sets are compared exactly.
 
@@ -188,6 +187,29 @@ repository) through the `gh` command line, labelled `audit-divergence`. The
 issue carries only the anonymised ADF, both model sets and the versions,
 never statement text. One-time steps: enable issues on the repository,
 create the label, authenticate `gh`, set the variable.
+
+### Kernel certificates
+
+The kernel submits certificates from the direct type check, theorem registration and completed proofs checked by
+`qed.` to the same worker. By default it selects one in 50 acceptances
+(`ACDC_AUDIT_RATE_KERNEL`) and one in 200 refusals (`ACDC_AUDIT_RATE_KERNEL_REFUSED`).
+The worker starts a fresh, pinned Fellowship, replays the original term, and compares
+the reconstructed shape and open sites. A difference in acceptance raises an alarm.
+
+For an acceptance, the worker also closes the proof by turning open sites into axioms.
+It checks the closed term with the kernel and Fellowship, compiles Fellowship’s export
+with Rocq, and asks Vampire for a countermodel. The Rocq rule excludes a declared
+affine name `_` (D-06), a constant used as a sort (D-05), and an axiom or denial
+whose name collides with a symbol or binder (D-17). It decides from the certificate
+before export. Every other Rocq refusal raises an alarm. The log identifies minimal
+certificates whose closing required full logic. Vampire uses classical logic and
+nonempty sorts, so confirmation is only a necessary condition. When the axioms
+contradict, the worker retries with the axioms named in the closed term and records
+whether they still contradict. Missing tools and incomplete checks are logged.
+
+A divergence keeps the certificate, proof and tool transcripts in the local report.
+The optional GitHub issue contains the audit identifier, logic, check verdicts, tool
+versions and hashes. The issue hook defaults to off.
 
 ## Locating the Fellowship binary
 

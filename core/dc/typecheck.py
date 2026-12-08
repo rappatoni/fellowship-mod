@@ -256,6 +256,10 @@ def _typecheck_direct(prover, term, name, conclusion, is_anti, referents=None) -
         verdict, sites = aida_kernel.check_direct(certificate)
     except ValueError as e:
         raise TypeCheckFailed(f"the kernel did not read the unfolded term for '{name}': {e}") from e
+    # the background audit (wrap/audit/kernel.py, kernel/PLAN.md §7): the certificate with its verdict
+    from wrap.audit.kernel import submit_certificate
+    submit_certificate(certificate + f"verdict {verdict}\n" + "".join(f"site {s}\n" for s in sites),
+                       "direct type check")
     if logger.isEnabledFor(logging.DEBUG):
         from pres.gen import pres_tree
         artifact(logger, "typecheck: the term sent", pres_tree(term))

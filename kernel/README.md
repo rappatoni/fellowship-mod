@@ -11,11 +11,10 @@ What is here so far (M0 through M4, and M5 in progress):
 - `DIVERGENCES.org` — Fellowship's behaviour that looks accidental, copied by version 1 and
   listed for the author (M1).
 - `reviews/` — the packets the implementing model writes at each gate, and the reviews.
-- `reference-fsp.sha256` — the pinned Fellowship builds. From M4: G0's reference sources with
-  the three printing fixes of the Rocq exporter (plan item 12), built on the MacBook
-  (macOS 27, `4779fd96…`) and on the Mac Mini (macOS 26.1, `d34ee5bd…`), each pinned after
-  the corpus replayed on it as recorded (`reviews/G3-evidence/fsp-m4/`). Until M4 the pins
-  were G0's build and its Mac Mini twin (`reviews/G1-mini-equivalence/`).
+- `reference-fsp.sha256` records the M8 reference builds with the Rocq exporter repairs
+  from plan items 12 and 32(d). The MacBook build (macOS 27) is `dcd3b491…` and the
+  Mini build (macOS 26.1) is `24d0a5ae…`. Replay evidence is in
+  `reviews/G6-evidence/reference/`. Earlier pins and runs are recorded at G0 and G3.
   Every tool runs this checkout's `wrap/fellowship/fsp`, whatever `ACDC_FSP` says, refuses
   to run if its SHA-256 is not pinned (`tools/reference.py`), and prints the hash and build.
 - `corpus-src/` — corpus scripts written for the kernel: `census/` provokes every refusal
@@ -124,7 +123,7 @@ The audit's provers, the same Homebrew bottles on both machines (plan item 27):
 On the Mac Mini they were installed with `HOMEBREW_NO_AUTO_UPDATE=1
 HOMEBREW_NO_INSTALL_UPGRADE=1 brew install rocq vampire` (prebuilt `arm64_tahoe` bottles;
 nothing compiled; Homebrew's Python, broken there, is not involved), leaving OCaml 5.5.2 and
-gmp 6.3.0 as they were; a rebuild of `wrap/fellowship` there still gives the pinned
+gmp 6.3.0 as they were; the M4 rebuild of Fellowship there reproduced
 `d34ee5bd…`. Verified: `tools/prover_check.py` on nine kept certificates of the G3 triple
 check (`reviews/G3-evidence/triple/unconfirmed/`: Rocq as exported and with the `ex_intro`
 hint, Vampire on the problem and on the axioms alone) gives the same 32 results on both

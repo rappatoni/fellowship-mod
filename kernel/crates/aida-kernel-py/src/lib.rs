@@ -161,6 +161,44 @@ fn instances(py: Python<'_>, prop: String, witness: String) -> PyResult<Option<(
     on_deep_stack(py, move || aida_elab::instances::instances(&prop, &witness))?.map_err(PyValueError::new_err)
 }
 
+/// Print a certificate term in the wrapper's syntax for independent Fellowship replay.
+#[pyfunction]
+fn fellowship_term(py: Python<'_>, text: String, refutation: bool) -> PyResult<String> {
+    on_deep_stack(py, move || {
+        let mut st = Store::new();
+        let term = aida_elab::parse_proof_term(&mut st, &text, Some(refutation))
+            .map_err(|e| format!("proof term: {e:?}"))?;
+        aida_elab::print::proof_term(&st, &term, aida_elab::print::Commands::Fellowship)
+            .map_err(|e| format!("printing: {e:?}"))
+    })?.map_err(PyValueError::new_err)
+}
+
+/// The audit's tools (kernel/PLAN.md §7; `aida-kernel close|steps|tptp`): the closed
+/// certificate; the Fellowship script that builds a certificate's term, ending with `qed.`;
+/// the TPTP problem of a (closed) certificate, `axioms_only` without the conjecture.
+/// `recorded`: a term without `term-origin` is Fellowship's.  `ValueError` with the reason.
+#[pyfunction]
+#[pyo3(signature = (certificate, recorded = false))]
+fn close_certificate(py: Python<'_>, certificate: String, recorded: bool) -> PyResult<String> {
+    let o = if recorded { Origin::Fellowship } else { Origin::Caller };
+    on_deep_stack(py, move || aida_elab::close::close_certificate(&certificate, o))?.map_err(PyValueError::new_err)
+}
+
+#[pyfunction]
+#[pyo3(signature = (certificate, recorded = false))]
+fn fellowship_script(py: Python<'_>, certificate: String, recorded: bool) -> PyResult<String> {
+    let o = if recorded { Origin::Fellowship } else { Origin::Caller };
+    on_deep_stack(py, move || aida_elab::steps::fellowship_script(&certificate, o))?.map_err(PyValueError::new_err)
+}
+
+#[pyfunction]
+#[pyo3(signature = (certificate, axioms_only = false, recorded = false))]
+fn tptp_problem(py: Python<'_>, certificate: String, axioms_only: bool, recorded: bool) -> PyResult<String> {
+    let o = if recorded { Origin::Fellowship } else { Origin::Caller };
+    on_deep_stack(py, move || aida_elab::tptp::tptp_problem(&certificate, o, axioms_only))?
+        .map_err(PyValueError::new_err)
+}
+
 /// Checks a certificate as `aida-kernel check` does (a term without `term-origin` is the
 /// caller's): the kernel's report when it agrees with the certificate's verdict, sites and sent
 /// term; `ValueError` with the disagreement otherwise.
@@ -248,6 +286,16 @@ impl Session {
         .map_err(PyRuntimeError::new_err)
     }
 
+    /// The preceding command’s certificate if qed submitted a complete proof to the checker.
+    fn certificate(&self, py: Python<'_>) -> PyResult<Option<String>> {
+        let inner = self.inner.clone();
+        let r = with_store(py, &self.store, move |st| {
+            inner.lock().map(|s| s.certificate(st)).map_err(|_| "the session was left by a thread that ended abnormally")
+        })?
+        .map_err(PyRuntimeError::new_err)?;
+        r.map_err(|e| PyRuntimeError::new_err(format!("{e:?}")))
+    }
+
     /// The session's environment now (it never changes afterwards).
     fn env(&self) -> PyResult<Env> {
         let doc = self.inner.lock().map(|s| s.env().clone()).map_err(|_| PyRuntimeError::new_err("session lost"))?;
@@ -277,6 +325,18 @@ impl Env {
     fn next(&self, doc: DocEnv) -> Env {
         Env { store: self.store.clone(), doc: Arc::new(doc) }
     }
+
+    /// Optional wrapper hook. A missing audit, or an audit failure, cannot change a kernel result.
+    fn audit(&self, py: Python<'_>, input: (&str, &str, &str), verdict: &str, sites: &[String], source: &str) -> PyResult<()> {
+        let audit = py.import("wrap.audit")?;
+        if audit.call_method0("enabled")?.is_truthy()? {
+            let env = Env { store: self.store.clone(), doc: self.doc.clone() };
+            py.import("wrap.audit.kernel")?
+                .call_method1("submit_env", (env, input, verdict, sites.to_vec(), source))?;
+        }
+        Ok(())
+    }
+
 }
 
 #[pymethods]
@@ -292,15 +352,29 @@ impl Env {
     #[pyo3(signature = (statement, term, origin = "caller"))]
     fn check(&self, py: Python<'_>, statement: String, term: String, origin: &str) -> PyResult<(String, Vec<String>)> {
         let (doc, o) = (self.doc.clone(), self::origin(origin)?);
-        with_store(py, &self.store, move |st| doc.check(st, &statement, &term, o))?.map_err(refused)
+        let (r, statement, term) = with_store(py, &self.store, move |st| (doc.check(st, &statement, &term, o), statement, term))?;
+        let input = (statement.as_str(), term.as_str(), origin);
+        match &r {
+            Ok((v, sites)) => { let _ = self.audit(py, input, v, sites, "env.check"); }
+            Err(e) => { let _ = self.audit(py, input, &format!("refused {}", e.code), &[], "env.check"); }
+        }
+        r.map_err(refused)
     }
 
     /// The statement entered as a theorem or denial if its term is accepted strict.
     #[pyo3(signature = (statement, term, origin = "caller"))]
     fn add_theorem(&self, py: Python<'_>, statement: String, term: String, origin: &str) -> PyResult<Env> {
         let (doc, o) = (self.doc.clone(), self::origin(origin)?);
-        let r = with_store(py, &self.store, move |st| doc.add_theorem(st, &statement, &term, o))?;
+        let (r, statement, term) = with_store(py, &self.store, move |st| (doc.add_theorem(st, &statement, &term, o), statement, term))?;
+        let verdict = match &r { Ok(_) => "accepted strict".to_owned(), Err(e) => format!("refused {}", e.code) };
+        let _ = self.audit(py, (&statement, &term, origin), &verdict, &[], "env.add_theorem");
         r.map(|d| self.next(d)).map_err(refused)
+    }
+
+    /// The environment as a certificate's commands (SPEC E.1), in the order of declaration.
+    fn commands(&self, py: Python<'_>) -> PyResult<Vec<String>> {
+        let doc = self.doc.clone();
+        with_store(py, &self.store, move |st| doc.commands(st))?.map_err(refused)
     }
 
     /// `[(name, kind, text)]` in the order of declaration, from the `start`-th on; kind `sort`,
@@ -337,6 +411,10 @@ fn aida_kernel(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(parse_wrapper_tree, m)?)?;
     m.add_function(wrap_pyfunction!(check_direct, m)?)?;
     m.add_function(wrap_pyfunction!(instances, m)?)?;
+    m.add_function(wrap_pyfunction!(close_certificate, m)?)?;
+    m.add_function(wrap_pyfunction!(fellowship_script, m)?)?;
+    m.add_function(wrap_pyfunction!(fellowship_term, m)?)?;
+    m.add_function(wrap_pyfunction!(tptp_problem, m)?)?;
     m.add("STACK_BYTES", STACK)?;
     Ok(())
 }

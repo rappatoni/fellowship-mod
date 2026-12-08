@@ -12311,7 +12311,7 @@ blocking M9 (=aida-kernel-recording-proof-state=, =aida-kernel-debate-derived-en
 =aida-kernel-proof-term-tree=, =aida-kernel-session-settings=). =DocEnv::enter_theorem= takes a
 =Checked= value only a successful check makes (finding 4).
 
-*** BACKLOG Kernel M8: the background audit
+*** DOING Kernel M8: the background audit
 :PROPERTIES:
 :ID:             aida-kernel-audit
 :AREA:           phd
@@ -12338,8 +12338,10 @@ queue or worker. The audit's issue hook opens GitHub issues in the
 public repository rappatoni/fellowship-mod, so this kind's public body
 must leave out statement text (certificates contain it).
 
-The general audit landed on main at =076ba68=. M8 integration awaits G5 and the
-author's go-ahead to merge or rebase that work on this branch.
+The general audit landed on main at =076ba68= and was merged at =8a4b09d= after G5.
+M8 resumed 2026-12-08. Verify the certificate hooks and independent checks, correct
+the Rocq exporter and replay both candidate reference binaries before repinning.
+Record the three-backend suites, wrong-checker experiments and gate evidence for G6.
 
 *** BACKLOG Kernel, deferred from M7: a recording completes from the proof state it holds
 :PROPERTIES:

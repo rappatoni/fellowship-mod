@@ -263,6 +263,24 @@ impl DocEnv {
         Ok(next)
     }
 
+    /// The environment as the commands of a certificate (SPEC E.1), in the order the names were
+    /// declared: `declare x : S.`, `declare a : (P).`, `deny d : (P).` (a replaced axiom with its
+    /// last proposition, D-08).
+    pub fn commands(&self, st: &Store) -> R<Vec<String>> {
+        let internal = |e: Error| EnvError::new("Internal_error", format!("{e:?}"));
+        self.entries
+            .iter()
+            .map(|e| {
+                let name = st.text(e.name).map_err(internal)?;
+                Ok(match (e.kind, e.shown) {
+                    (_, Shown::Sort(s)) => format!("declare {name} : {}.", print::sort_command(st, s).map_err(internal)?),
+                    (Kind::Moxia, Shown::Prop(p)) => format!("deny {name} : ({}).", print::prop_command(st, p).map_err(internal)?),
+                    (_, Shown::Prop(p)) => format!("declare {name} : ({}).", print::prop_command(st, p).map_err(internal)?),
+                })
+            })
+            .collect()
+    }
+
     /// The declared names in the order they were first declared: name, kind, the sort or
     /// proposition as Fellowship prints it.
     pub fn declarations(&self, st: &Store) -> R<Vec<(String, &'static str, String)>> {

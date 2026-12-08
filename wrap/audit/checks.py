@@ -14,7 +14,7 @@ from importlib import import_module
 from typing import Callable, Dict
 
 #: Modules whose import registers the checks the worker knows.
-CHECK_MODULES = ("wrap.audit.labeller",)
+CHECK_MODULES = ("wrap.audit.labeller", "wrap.audit.kernel")
 
 VERDICTS = ("agree", "diverge", "inconclusive")
 

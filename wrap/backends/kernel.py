@@ -69,7 +69,12 @@ class KernelBackend:
         if allow_incomplete and not stripped.endswith("."):
             raise IncompleteReply("")         # Fellowship would wait for the rest
         logger.log(5, ">> %s", stripped)
-        return BEGIN + self.session.request(stripped) + END
+        payload = self.session.request(stripped)
+        if stripped.rstrip(".").strip() == "qed":
+            # the background audit (wrap/audit/kernel.py, kernel/PLAN.md §7)
+            from wrap.audit.kernel import submit_from_engine
+            submit_from_engine(self.session)
+        return BEGIN + payload + END
 
     def request_batch(self, commands: List[str]) -> List[str]:
         return [self.request(c) for c in commands]

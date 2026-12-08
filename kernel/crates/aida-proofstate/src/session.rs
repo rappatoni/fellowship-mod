@@ -57,6 +57,9 @@ pub struct Session {
     mode: Mode,
     /// the proof the payload shows while no theorem is open (`discard theorem` keeps it)
     shown: Option<ProofState>,
+    /// the last proof `qed` entered, with the environment it was checked in, for its
+    /// certificate (the audit, kernel/PLAN.md §7); printed only when asked
+    proved: Option<(ProofState, DocEnv, String)>,
     quiet: bool,
     /// whether the payload lists the declarations (`decls`); the wrapper derives them from the
     /// environment under ACDC_BACKEND=kernel and does not need them
@@ -170,6 +173,7 @@ impl Session {
             proof: None,
             mode: Mode::Idle,
             shown: None,
+            proved: None,
             quiet: false,
             with_decls: true,
             parse_error: None,
@@ -220,6 +224,7 @@ impl Session {
 
     /// One command, as Fellowship receives it: the payload of its reply.
     pub fn request(&mut self, st: &mut Store, text: &str) -> String {
+        self.proved = None;
         match parse_command(st, text) {
             Ok(c) => {
                 self.parse_error = None;
@@ -402,16 +407,18 @@ impl Session {
             Ok(c) => c,
             Err(e) if e.code == "Instr_misuse" => return self.refuse(MISUSE.to_owned()),
             Err(e) => {
+                self.proved = Some((proof.clone(), self.env.clone(), format!("refused {}", e.code)));
                 let prefix = "The kernel refuses the proof: ";
                 let quiet = e.quiet.clone().unwrap_or_else(|| e.message.clone());
                 return self.refuse(Msg { plain: format!("{prefix}{}", e.message), quiet: format!("{prefix}{quiet}") });
             }
         };
+        let before = self.env.clone();
         match self.env.enter_theorem(st, checked) {
             Ok(env) => {
                 self.set_env(env);
+                self.proved = self.proof.take().map(|p| (p, before, "accepted strict".to_owned()));
                 let name = st.text(read.name).unwrap_or("?").to_owned();
-                self.proof = None;
                 self.shown = None;
                 self.mode = Mode::Idle;
                 self.notes.push(Msg::from(format!("{name} defined.")));
@@ -444,6 +451,37 @@ impl Session {
     }
 
     // -- the payload ---------------------------------------------------------------------
+
+    /// The certificate of the most recent command if it submitted a complete body to the checker.
+    pub fn certificate(&self, st: &Store) -> Result<Option<String>, Error> {
+        let Some((proof, env, verdict)) = &self.proved else { return Ok(None) };
+        let read = &proof.statement;
+        let logic = env.logic();
+        let name = st.text(read.name)?;
+        let mut out = String::from("aida-certificate 1\n");
+        out.push_str(&format!("id engine-{name}\n"));
+        out.push_str(&format!(
+            "logic {} {}\n",
+            if logic.classical { "lk" } else { "lj" },
+            if logic.minimal { "minimal" } else { "full" }
+        ));
+        for line in env.commands(st).map_err(|_| Error::Corrupt("declarations"))? {
+            out.push_str(&line);
+            out.push('\n');
+        }
+        let (verb, side) = match read.side {
+            Side::Right => ("theorem", "proof"),
+            Side::Left => ("antitheorem", "refutation"),
+        };
+        out.push_str(&format!("statement {verb} {name} : ({}).\n", print::prop_command(st, read.written)?));
+        out.push_str(&format!("side {side}\nterm-origin caller\n"));
+        let term = match proof.body()? {
+            Body::Proof(t) => explicit_term(st, &t, Commands::Kernel)?,
+            Body::Refutation(e) => explicit_ctx(st, &e, Commands::Kernel)?,
+        };
+        out.push_str(&format!("term {term}\nverdict {verdict}\n"));
+        Ok(Some(out))
+    }
 
     /// The term of a proof as Fellowship prints it, in its root wrapper (SPEC F.5).
     pub fn term_text(&self, st: &Store, proof: &ProofState) -> Result<String, Error> {
@@ -611,9 +649,35 @@ mod tests {
         assert!(reply.contains("The kernel refuses the proof: This is not trivial. Work some more."), "{reply}");
         let names: Vec<String> = s.env().declarations(&st).map_err(|_| Error::Corrupt("decls"))?.into_iter().map(|d| d.0).collect();
         assert!(!names.contains(&"t".to_owned()), "{names:?}");
+        let cert = s.certificate(&st)?.ok_or(Error::Corrupt("no refused certificate"))?;
+        assert!(cert.contains("verdict refused Not_trivial"), "{cert}");
         // the right step is accepted
         let reply = run(&mut s, &mut st, &["discard theorem.", "theorem u : (A -> A).", "elim x.", "axiom x.", "qed."]);
         assert!(reply.contains("(notes \"u defined.\")"), "{reply}");
+        Ok(())
+    }
+
+    #[test]
+    fn the_certificate_of_a_qed_is_accepted_again() -> Result<(), Error> {
+        let mut st = Store::new();
+        let mut s = Session::new(&mut st)?;
+        assert_eq!(s.certificate(&st)?, None);
+        run(
+            &mut s,
+            &mut st,
+            &["lk.", "declare N : type.", "declare P : N -> bool.", "declare A, B : bool.", "declare ax : (A -> B).",
+              "deny d : (B).", "theorem t : (A -> (forall x:N, P[x] -> P[x])).", "elim a.", "elim x.", "elim h.",
+              "axiom h.", "qed."],
+        );
+        let theorem = s.certificate(&st)?.ok_or(Error::Corrupt("no certificate"))?;
+        let report = aida_elab::cert::check_certificate(&theorem, aida_elab::root::Origin::Caller);
+        assert!(report.is_ok(), "{report:?}\n{theorem}");
+        run(&mut s, &mut st, &["antitheorem u : (B).", "moxia d.", "qed."]);
+        let cert = s.certificate(&st)?.ok_or(Error::Corrupt("no certificate"))?;
+        assert!(cert.contains("statement antitheorem u : (B).") && cert.contains("deny d : (B)."), "{cert}");
+        assert!(cert.contains("declare t : (A->(forall x:N,P[x]->P[x]))."), "{cert}");
+        let report = aida_elab::cert::check_certificate(&cert, aida_elab::root::Origin::Caller);
+        assert!(report.is_ok(), "{report:?}\n{cert}");
         Ok(())
     }
 
