@@ -12203,10 +12203,20 @@ must refuse a statement with referents itself.
 :ICK:            2
 :EFFORT:         8:00
 :DEFERRALS:      0
-:BLOCKED_BY:     id:aida-kernel-proof-steps
-:OUTCOME:        =wrap/audit/= selects certificates by hash, queues them, and a detached worker checks them with Fellowship, Rocq and Vampire, logging outcomes and raising alarms on contradictions; README.md documents it.
-:VERIFY:         Unit tests per part; an end-to-end test at rate 1; three deliberately wrong kernels are each caught; a stalled worker never blocks a session; gate G6 recorded as PASS.
+:BLOCKED_BY:     id:aida-kernel-proof-steps id:aida-audit-architecture
+:OUTCOME:        The kernel's certificates are a kind of result of the general audit =wrap/audit/= (main, [[id:aida-audit-architecture]]): selected by hash, queued, and checked by a detached worker with Fellowship, Rocq and Vampire, registered as that kind's checks; outcomes are logged and contradictions raise the audit's alarms; README.md documents it.
+:VERIFY:         Unit tests per part; an end-to-end test at rate 1; three deliberately wrong kernels are each caught; a stalled worker never blocks a session; a report that goes to a GitHub issue carries no statement text; gate G6 recorded as PASS.
 :END:
+
+Amended 2026-12-08 at the author's request (plan item 33): the audit
+machinery - selection, queue, worker, log, reports, alarms, issues - is
+built once on main as [[id:aida-audit-architecture]] (that ID exists on
+main and resolves here once main is merged), with the two ADF solvers as
+its first client ([[id:aida-labeller-cross-audit]]). M8 merges main and
+adds the kernel's kind and its three checks; it does not build a second
+queue or worker. The audit's issue hook opens GitHub issues in the
+public repository rappatoni/fellowship-mod, so this kind's public body
+must leave out statement text (certificates contain it).
 
 *** BACKLOG Kernel M9: cut-over to the kernel
 :PROPERTIES:

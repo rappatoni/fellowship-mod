@@ -919,3 +919,19 @@ above. Each is explained in the review named.
     run again on the Mac Mini. The printer mode of (f) is done with M7 and reported in the
     G5 packet. The implementer does not wait for a review of the note before M6; the
     reviewer reads it when it is committed and writes if something has to be redone.
+33. **The audit is built once, on main** (the author, 2026-12-08; amends §7 and M8). The
+    machinery of §7 - selection by hash, the queue directory, the detached worker under a
+    lock file at `nice 19`, `audit.jsonl`, report directories, alarm files and how a
+    session surfaces them - is built on main as a general audit, `wrap/audit/` (tasks.org
+    `aida-audit-architecture`). Its first client is the cross-check of the two ADF solvers
+    (adf-bdd and BAss, both untrusted; `aida-labeller-cross-audit`). M8 merges main and
+    registers the kernel's certificates as one more kind of result, with the Fellowship,
+    Rocq and Vampire checks of §7 as that kind's checks; it builds no queue or worker of
+    its own. The settings take the general names (`ACDC_AUDIT`, `ACDC_AUDIT_RATE_<KIND>`,
+    `ACDC_AUDIT_DIR`), and the service diagnostic is `audit_alarm`, the kind named in it,
+    in place of `kernel_audit_alarm`. The optional report command of §7 becomes the
+    general issue hook (`ACDC_AUDIT_ISSUES=github`), which opens one issue per report in
+    the *public* repository rappatoni/fellowship-mod. The kernel's check must therefore
+    supply a public body without statement text (the kind, the verdicts, the tool
+    versions, hashes; the certificate stays in the local report). Gate G6 checks this as
+    well.
