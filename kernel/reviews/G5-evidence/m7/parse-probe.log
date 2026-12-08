@@ -1,0 +1,37 @@
+>> lk.
+;;BEGIN_ML_DATA;; (state (mode idle)(current-goal-index 0)(goals )(proof-term "?1")(proof-term-hash "20ebaa4dbe2f8092be73c6c71d6148f9")(decls )(messages (errors) (warnings) (notes "Current logic: classic sequent calculus."))) ;;END_ML_DATA;;
+>> declare A : bool.
+;;BEGIN_ML_DATA;; (state (mode idle)(current-goal-index 0)(goals )(proof-term "?1")(proof-term-hash "20ebaa4dbe2f8092be73c6c71d6148f9")(decls ((name "A")(kind sort)(sort "bool")))(messages (errors) (warnings) (notes "A defined."))) ;;END_ML_DATA;;
+>> theorem minimal : (A).
+;;BEGIN_ML_DATA;; (state (mode idle)(current-goal-index 0)(goals )(proof-term "?1")(proof-term-hash "20ebaa4dbe2f8092be73c6c71d6148f9")(decls ((name "A")(kind sort)(sort "bool")))(messages (errors) (warnings) (notes "A defined."))) ;;END_ML_DATA;;
+;;BEGIN_ML_DATA;;
+(state (mode idle)(current-goal-index 0)(goals )(proof-term "?1")(proof-term-hash "20ebaa4dbe2f8092be73c6c71d6148f9")(decls ((name "A")(kind sort)(sort "bool")))(messages (errors "Line 1, character 8: Parse error: syntactical analysis.") (warnings) (notes)))
+;;END_ML_DATA;;
+>> theorem all : (A).
+;;BEGIN_ML_DATA;; (state (mode idle)(current-goal-index 0)(goals )(proof-term "?1")(proof-term-hash "20ebaa4dbe2f8092be73c6c71d6148f9")(decls ((name "A")(kind sort)(sort "bool")))(messages (errors) (warnings) (notes "A defined."))) ;;END_ML_DATA;;
+;;BEGIN_ML_DATA;;
+(state (mode idle)(current-goal-index 0)(goals )(proof-term "?1")(proof-term-hash "20ebaa4dbe2f8092be73c6c71d6148f9")(decls ((name "A")(kind sort)(sort "bool")))(messages (errors "Line 1, character 8: Parse error: syntactical analysis.") (warnings) (notes)))
+;;END_ML_DATA;;
+>> machine quiet on.
+;;BEGIN_ML_DATA;; (state (mode idle)(current-goal-index 0)(messages (errors) (warnings) (notes "A defined."))) ;;END_ML_DATA;;
+>> theorem t : (A).
+;;BEGIN_ML_DATA;; (state (mode subgoals)(current-goal-index 1)(messages (errors) (warnings) (notes))) ;;END_ML_DATA;;
+>> axiom.
+;;BEGIN_ML_DATA;; (state (mode exception)(current-goal-index 1)(messages (errors "This is not trivial. Work some more.") (warnings) (notes))) ;;END_ML_DATA;;
+>> theorem all : (A).
+;;BEGIN_ML_DATA;; (state (mode exception)(current-goal-index 1)(messages (errors "This is not trivial. Work some more.") (warnings) (notes))) ;;END_ML_DATA;;
+;;BEGIN_ML_DATA;;
+(state (mode exception)(current-goal-index 1)(messages (errors "Line 1, character 8: Parse error: syntactical analysis." "This is not trivial. Work some more.") (warnings) (notes)))
+;;END_ML_DATA;;
+>> theorem minimal : (A).
+;;BEGIN_ML_DATA;; (state (mode exception)(current-goal-index 1)(messages (errors "This is not trivial. Work some more.") (warnings) (notes))) ;;END_ML_DATA;;
+;;BEGIN_ML_DATA;;
+(state (mode exception)(current-goal-index 1)(messages (errors "Line 1, character 8: Parse error: syntactical analysis." "This is not trivial. Work some more.") (warnings) (notes)))
+;;END_ML_DATA;;
+>> machine quiet off.
+;;BEGIN_ML_DATA;; (state (mode exception)(current-goal-index 1)(goals (goal (meta "1")(kind goal)(side rhs)(active-prop "A")(hyps )(ccls )(env )))(proof-term ";:thesis:A.<?1||thesis>")(proof-term-hash "ec625e8397e53cee6d3b82b88f086bbe")(decls ((name "A")(kind sort)(sort "bool")))(messages (errors "This is not trivial. Work some more.") (warnings) (notes))) ;;END_ML_DATA;;
+>> idtac.
+;;BEGIN_ML_DATA;; (state (mode subgoals)(current-goal-index 1)(goals (goal (meta "1")(kind goal)(side rhs)(active-prop "A")(hyps )(ccls )(env )))(proof-term ";:thesis:A.<?1||thesis>")(proof-term-hash "ec625e8397e53cee6d3b82b88f086bbe")(decls ((name "A")(kind sort)(sort "bool")))(messages (errors) (warnings) (notes))) ;;END_ML_DATA;;
+real 0.04
+user 0.02
+sys 0.00

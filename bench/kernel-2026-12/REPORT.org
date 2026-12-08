@@ -156,3 +156,41 @@ the sorted view in all fifteen runs), and under =shadow= no difference was recor
 kernel's share meets the target (≤ 1 s).  Until M7 Fellowship receives every command on every
 setting, so the wrapper's rows are Fellowship's time; the target through the wrapper is
 measured again with the kernel backend (M7).
+
+* M7 proof steps, declarations and suite time
+
+Apple M4 Mac Mini, macOS 26.1, CPython 3.12.12. Sources =d8bfc95=, pinned Fellowship =d34ee5bd…= and release PyO3 module, five runs per row. Values give median (minimum–maximum). Load samples accompany the [[file:m7/step-load.log][step measurements]].
+
+** One live step in the doubled-chain replay
+
+The [[file:m7_bench.py][fixture]] builds the doubled-chain document and records the primitive commands for its issue term. A fresh process sends the quiet replay to the module and times the middle tenth of its steps. Before discard, the reference and the kernel must agree on mode, focus, messages, ordered goals and term hash. The [[file:m7/step-timings.jsonl][raw repetitions]] include the reference binary hash and the live term hash.
+
+| k | steps | open sites | middle tenth, µs per step |
+|---+-------+------------+---------------------------|
+| 4 | 917 | 61 | 15.83 (15.33–16.42) |
+| 5 | 1893 | 125 | 15.38 (15.21–15.62) |
+| 6 | 3845 | 253 | 14.58 (14.08–15.29) |
+| 7 | 7749 | 509 | 15.04 (14.83–15.75) |
+| 8 | 15557 | 1021 | 16.17 (15.75–16.96) |
+
+** 3,200 declarations
+
+The M6 fixture issues 1,600 proposition declarations and 1,600 axioms one command at a time. Every wrapper run returned the same sorted declaration view. The shadow runs recorded zero mismatches. [[file:m7/declaration-timings.jsonl][Raw repetitions]].
+
+| route | seconds |
+|-------+---------|
+| env | 0.061 (0.061–0.061) |
+| fellowship | 41.918 (41.508–42.007) |
+| shadow | 84.320 (83.547–86.641) |
+| kernel | 0.190 (0.188–0.206) |
+
+** Default test selection
+
+Five alternating runs of =make -o install test= with the existing build, ten pytest workers, Lark and the replay type-check route. The command skips the installation prerequisite. Wall time includes make and pytest. See [[file:m7/suite-times.jsonl][per-run outcomes and timings]].
+
+| backend | seconds |
+|---------+---------|
+| fellowship | 78.9 (78.2–89.0) |
+| kernel | 66.9 (65.4–69.8) |
+
+The 44,969-node type-check and k = 4…9 growth measurements above were taken at M5. This run measures the command backend.

@@ -12281,6 +12281,17 @@ Plan (2026-12-08):
    run, clean builds keyed to the sources).
 Plan item 32 (d), the Rocq exporter, by M8; plan item 33 (=ab42c64=) for M8.
 
+Submitted for G5 review on 2026-12-08, implementation through =d8bfc95=.
+[[file:kernel/reviews/G5-packet.md][G5 packet]], [[file:bench/kernel-2026-12/REPORT.org][benchmarks]].
+The kernel, shadow and Fellowship full suites each passed 5,683 and failed the same ten
+baseline tests. All 335 scripts matched, with zero attempted Fellowship starts under kernel.
+Shadow compared 364,932 command replies and 6,491 environments with no mismatch log.
+Full replay: 18,033 identical, 33 documented divergences, one missing final reference state
+out of 18,067. Random sequences: 171,045 states, zero unexplained differences. The k=8
+median step was 16.17 µs and 3,200 declarations took 0.190 s. Two scripts timed out in the
+extended differential sweeps. Recording replay, debate inheritance, service options and
+human output are detailed in the packet. M7 remains DOING pending the independent G5 verdict.
+
 *** BACKLOG Kernel M8: the background audit
 :PROPERTIES:
 :ID:             aida-kernel-audit
@@ -12307,6 +12318,9 @@ adds the kernel's kind and its three checks; it does not build a second
 queue or worker. The audit's issue hook opens GitHub issues in the
 public repository rappatoni/fellowship-mod, so this kind's public body
 must leave out statement text (certificates contain it).
+
+The general audit landed on main at =076ba68=. M8 integration awaits G5 and the
+author's go-ahead to merge or rebase that work on this branch.
 
 *** BACKLOG Kernel M9: cut-over to the kernel
 :PROPERTIES:

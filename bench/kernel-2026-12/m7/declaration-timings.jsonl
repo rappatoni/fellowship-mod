@@ -1,0 +1,20 @@
+{"measure": "env", "commands": 3200, "seconds": 0.06096212499687681, "declarations_s": 0.00045149999641580507, "declarations": 3200, "in_order": true, "run": 1}
+{"measure": "wrapper", "backend": "fellowship", "commands": 3200, "seconds": 41.50838950000616, "declarations": 3200, "view_hash": 4007702463, "mismatches": 0, "run": 1}
+{"measure": "wrapper", "backend": "shadow", "commands": 3200, "seconds": 83.5466087080058, "declarations": 3200, "view_hash": 4007702463, "mismatches": 0, "run": 1}
+{"measure": "wrapper", "backend": "kernel", "commands": 3200, "seconds": 0.18977595899923472, "declarations": 3200, "view_hash": 4007702463, "mismatches": 0, "run": 1}
+{"measure": "env", "commands": 3200, "seconds": 0.060939082999539096, "declarations_s": 0.00043937499867752194, "declarations": 3200, "in_order": true, "run": 2}
+{"measure": "wrapper", "backend": "fellowship", "commands": 3200, "seconds": 41.79490283299674, "declarations": 3200, "view_hash": 4007702463, "mismatches": 0, "run": 2}
+{"measure": "wrapper", "backend": "shadow", "commands": 3200, "seconds": 84.16425091699784, "declarations": 3200, "view_hash": 4007702463, "mismatches": 0, "run": 2}
+{"measure": "wrapper", "backend": "kernel", "commands": 3200, "seconds": 0.1879957920027664, "declarations": 3200, "view_hash": 4007702463, "mismatches": 0, "run": 2}
+{"measure": "env", "commands": 3200, "seconds": 0.060803125001257285, "declarations_s": 0.00043325000297045335, "declarations": 3200, "in_order": true, "run": 3}
+{"measure": "wrapper", "backend": "fellowship", "commands": 3200, "seconds": 42.00732004200108, "declarations": 3200, "view_hash": 4007702463, "mismatches": 0, "run": 3}
+{"measure": "wrapper", "backend": "shadow", "commands": 3200, "seconds": 84.55350558300415, "declarations": 3200, "view_hash": 4007702463, "mismatches": 0, "run": 3}
+{"measure": "wrapper", "backend": "kernel", "commands": 3200, "seconds": 0.1882281670041266, "declarations": 3200, "view_hash": 4007702463, "mismatches": 0, "run": 3}
+{"measure": "env", "commands": 3200, "seconds": 0.06120512500638142, "declarations_s": 0.00043887499487027526, "declarations": 3200, "in_order": true, "run": 4}
+{"measure": "wrapper", "backend": "fellowship", "commands": 3200, "seconds": 41.93904662499699, "declarations": 3200, "view_hash": 4007702463, "mismatches": 0, "run": 4}
+{"measure": "wrapper", "backend": "shadow", "commands": 3200, "seconds": 84.31994937499985, "declarations": 3200, "view_hash": 4007702463, "mismatches": 0, "run": 4}
+{"measure": "wrapper", "backend": "kernel", "commands": 3200, "seconds": 0.18954654099798063, "declarations": 3200, "view_hash": 4007702463, "mismatches": 0, "run": 4}
+{"measure": "env", "commands": 3200, "seconds": 0.06089395799790509, "declarations_s": 0.00043716700020013377, "declarations": 3200, "in_order": true, "run": 5}
+{"measure": "wrapper", "backend": "fellowship", "commands": 3200, "seconds": 41.918341042000975, "declarations": 3200, "view_hash": 4007702463, "mismatches": 0, "run": 5}
+{"measure": "wrapper", "backend": "shadow", "commands": 3200, "seconds": 86.64052054100466, "declarations": 3200, "view_hash": 4007702463, "mismatches": 0, "run": 5}
+{"measure": "wrapper", "backend": "kernel", "commands": 3200, "seconds": 0.2056631669984199, "declarations": 3200, "view_hash": 4007702463, "mismatches": 0, "run": 5}

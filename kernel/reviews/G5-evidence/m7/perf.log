@@ -1,0 +1,6 @@
+.venv/bin/pytest -q -m perf tests
+..................                                                       [100%]
+18 passed, 5822 deselected in 2.91s
+real 3.19
+user 2.33
+sys 0.14

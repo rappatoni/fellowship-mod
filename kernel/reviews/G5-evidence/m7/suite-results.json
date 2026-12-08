@@ -1,0 +1,223 @@
+[
+  {
+    "label": "kernel-full",
+    "result": "10 failed, 5683 passed, 143 skipped, 4 xfailed, 574 warnings in 91.42s (0:01:31)",
+    "failing_ids": [
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_substitution_renames_every_binder",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_two_decisions_in_the_debate_about_c",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson11Sigma::test_the_labelled_term",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_an_axiom_is_exposed",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_trace_and_term",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson9Input::test_unfolded_term",
+      "FAILED tests/minicourse/test_sharing_course.py::TestLesson17Instances::test_the_debate_names_three",
+      "FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_bound_where_it_stands_the_lemma_is_captured",
+      "FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_the_lemma_is_a_stack_element_of_its_statement",
+      "FAILED tests/test_unfold_exposure.py::TestAnAxiomIsExposed::test_the_debate_about_the_axiom_stands_where_the_axiom_stood"
+    ],
+    "same_failures_as_g4": true
+  },
+  {
+    "label": "shadow-full",
+    "result": "10 failed, 5683 passed, 143 skipped, 4 xfailed, 633 warnings in 106.26s (0:01:46)",
+    "failing_ids": [
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_substitution_renames_every_binder",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_two_decisions_in_the_debate_about_c",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson11Sigma::test_the_labelled_term",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_an_axiom_is_exposed",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_trace_and_term",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson9Input::test_unfolded_term",
+      "FAILED tests/minicourse/test_sharing_course.py::TestLesson17Instances::test_the_debate_names_three",
+      "FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_bound_where_it_stands_the_lemma_is_captured",
+      "FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_the_lemma_is_a_stack_element_of_its_statement",
+      "FAILED tests/test_unfold_exposure.py::TestAnAxiomIsExposed::test_the_debate_about_the_axiom_stands_where_the_axiom_stood"
+    ],
+    "same_failures_as_g4": true
+  },
+  {
+    "label": "fellowship-full",
+    "result": "10 failed, 5683 passed, 143 skipped, 4 xfailed, 574 warnings in 87.45s (0:01:27)",
+    "failing_ids": [
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_substitution_renames_every_binder",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_two_decisions_in_the_debate_about_c",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson11Sigma::test_the_labelled_term",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_an_axiom_is_exposed",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_trace_and_term",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson9Input::test_unfolded_term",
+      "FAILED tests/minicourse/test_sharing_course.py::TestLesson17Instances::test_the_debate_names_three",
+      "FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_bound_where_it_stands_the_lemma_is_captured",
+      "FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_the_lemma_is_a_stack_element_of_its_statement",
+      "FAILED tests/test_unfold_exposure.py::TestAnAxiomIsExposed::test_the_debate_about_the_axiom_stands_where_the_axiom_stood"
+    ],
+    "same_failures_as_g4": true
+  },
+  {
+    "label": "time-fellowship-1",
+    "result": "10 failed, 5449 passed, 62 skipped, 4 xfailed, 503 warnings in 77.95s (0:01:17)",
+    "failing_ids": [
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_substitution_renames_every_binder",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_two_decisions_in_the_debate_about_c",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson11Sigma::test_the_labelled_term",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_an_axiom_is_exposed",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_trace_and_term",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson9Input::test_unfolded_term",
+      "FAILED tests/minicourse/test_sharing_course.py::TestLesson17Instances::test_the_debate_names_three",
+      "FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_bound_where_it_stands_the_lemma_is_captured",
+      "FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_the_lemma_is_a_stack_element_of_its_statement",
+      "FAILED tests/test_unfold_exposure.py::TestAnAxiomIsExposed::test_the_debate_about_the_axiom_stands_where_the_axiom_stood"
+    ],
+    "same_failures_as_g4": true
+  },
+  {
+    "label": "time-kernel-1",
+    "result": "10 failed, 5449 passed, 62 skipped, 4 xfailed, 503 warnings in 66.59s (0:01:06)",
+    "failing_ids": [
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_substitution_renames_every_binder",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_two_decisions_in_the_debate_about_c",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson11Sigma::test_the_labelled_term",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_an_axiom_is_exposed",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_trace_and_term",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson9Input::test_unfolded_term",
+      "FAILED tests/minicourse/test_sharing_course.py::TestLesson17Instances::test_the_debate_names_three",
+      "FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_bound_where_it_stands_the_lemma_is_captured",
+      "FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_the_lemma_is_a_stack_element_of_its_statement",
+      "FAILED tests/test_unfold_exposure.py::TestAnAxiomIsExposed::test_the_debate_about_the_axiom_stands_where_the_axiom_stood"
+    ],
+    "same_failures_as_g4": true
+  },
+  {
+    "label": "time-fellowship-2",
+    "result": "10 failed, 5449 passed, 62 skipped, 4 xfailed, 503 warnings in 88.65s (0:01:28)",
+    "failing_ids": [
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_substitution_renames_every_binder",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_two_decisions_in_the_debate_about_c",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson11Sigma::test_the_labelled_term",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_an_axiom_is_exposed",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_trace_and_term",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson9Input::test_unfolded_term",
+      "FAILED tests/minicourse/test_sharing_course.py::TestLesson17Instances::test_the_debate_names_three",
+      "FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_bound_where_it_stands_the_lemma_is_captured",
+      "FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_the_lemma_is_a_stack_element_of_its_statement",
+      "FAILED tests/test_unfold_exposure.py::TestAnAxiomIsExposed::test_the_debate_about_the_axiom_stands_where_the_axiom_stood"
+    ],
+    "same_failures_as_g4": true
+  },
+  {
+    "label": "time-kernel-2",
+    "result": "10 failed, 5449 passed, 62 skipped, 4 xfailed, 503 warnings in 69.38s (0:01:09)",
+    "failing_ids": [
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_substitution_renames_every_binder",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_two_decisions_in_the_debate_about_c",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson11Sigma::test_the_labelled_term",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_an_axiom_is_exposed",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_trace_and_term",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson9Input::test_unfolded_term",
+      "FAILED tests/minicourse/test_sharing_course.py::TestLesson17Instances::test_the_debate_names_three",
+      "FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_bound_where_it_stands_the_lemma_is_captured",
+      "FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_the_lemma_is_a_stack_element_of_its_statement",
+      "FAILED tests/test_unfold_exposure.py::TestAnAxiomIsExposed::test_the_debate_about_the_axiom_stands_where_the_axiom_stood"
+    ],
+    "same_failures_as_g4": true
+  },
+  {
+    "label": "time-fellowship-3",
+    "result": "10 failed, 5449 passed, 62 skipped, 4 xfailed, 503 warnings in 86.49s (0:01:26)",
+    "failing_ids": [
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_substitution_renames_every_binder",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_two_decisions_in_the_debate_about_c",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson11Sigma::test_the_labelled_term",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_an_axiom_is_exposed",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_trace_and_term",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson9Input::test_unfolded_term",
+      "FAILED tests/minicourse/test_sharing_course.py::TestLesson17Instances::test_the_debate_names_three",
+      "FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_bound_where_it_stands_the_lemma_is_captured",
+      "FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_the_lemma_is_a_stack_element_of_its_statement",
+      "FAILED tests/test_unfold_exposure.py::TestAnAxiomIsExposed::test_the_debate_about_the_axiom_stands_where_the_axiom_stood"
+    ],
+    "same_failures_as_g4": true
+  },
+  {
+    "label": "time-kernel-3",
+    "result": "10 failed, 5449 passed, 62 skipped, 4 xfailed, 503 warnings in 69.62s (0:01:09)",
+    "failing_ids": [
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_substitution_renames_every_binder",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_two_decisions_in_the_debate_about_c",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson11Sigma::test_the_labelled_term",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_an_axiom_is_exposed",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_trace_and_term",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson9Input::test_unfolded_term",
+      "FAILED tests/minicourse/test_sharing_course.py::TestLesson17Instances::test_the_debate_names_three",
+      "FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_bound_where_it_stands_the_lemma_is_captured",
+      "FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_the_lemma_is_a_stack_element_of_its_statement",
+      "FAILED tests/test_unfold_exposure.py::TestAnAxiomIsExposed::test_the_debate_about_the_axiom_stands_where_the_axiom_stood"
+    ],
+    "same_failures_as_g4": true
+  },
+  {
+    "label": "time-fellowship-4",
+    "result": "10 failed, 5449 passed, 62 skipped, 4 xfailed, 503 warnings in 78.67s (0:01:18)",
+    "failing_ids": [
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_substitution_renames_every_binder",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_two_decisions_in_the_debate_about_c",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson11Sigma::test_the_labelled_term",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_an_axiom_is_exposed",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_trace_and_term",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson9Input::test_unfolded_term",
+      "FAILED tests/minicourse/test_sharing_course.py::TestLesson17Instances::test_the_debate_names_three",
+      "FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_bound_where_it_stands_the_lemma_is_captured",
+      "FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_the_lemma_is_a_stack_element_of_its_statement",
+      "FAILED tests/test_unfold_exposure.py::TestAnAxiomIsExposed::test_the_debate_about_the_axiom_stands_where_the_axiom_stood"
+    ],
+    "same_failures_as_g4": true
+  },
+  {
+    "label": "time-kernel-4",
+    "result": "10 failed, 5449 passed, 62 skipped, 4 xfailed, 503 warnings in 65.82s (0:01:05)",
+    "failing_ids": [
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_substitution_renames_every_binder",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_two_decisions_in_the_debate_about_c",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson11Sigma::test_the_labelled_term",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_an_axiom_is_exposed",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_trace_and_term",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson9Input::test_unfolded_term",
+      "FAILED tests/minicourse/test_sharing_course.py::TestLesson17Instances::test_the_debate_names_three",
+      "FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_bound_where_it_stands_the_lemma_is_captured",
+      "FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_the_lemma_is_a_stack_element_of_its_statement",
+      "FAILED tests/test_unfold_exposure.py::TestAnAxiomIsExposed::test_the_debate_about_the_axiom_stands_where_the_axiom_stood"
+    ],
+    "same_failures_as_g4": true
+  },
+  {
+    "label": "time-fellowship-5",
+    "result": "10 failed, 5449 passed, 62 skipped, 4 xfailed, 503 warnings in 78.49s (0:01:18)",
+    "failing_ids": [
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_substitution_renames_every_binder",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_two_decisions_in_the_debate_about_c",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson11Sigma::test_the_labelled_term",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_an_axiom_is_exposed",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_trace_and_term",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson9Input::test_unfolded_term",
+      "FAILED tests/minicourse/test_sharing_course.py::TestLesson17Instances::test_the_debate_names_three",
+      "FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_bound_where_it_stands_the_lemma_is_captured",
+      "FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_the_lemma_is_a_stack_element_of_its_statement",
+      "FAILED tests/test_unfold_exposure.py::TestAnAxiomIsExposed::test_the_debate_about_the_axiom_stands_where_the_axiom_stood"
+    ],
+    "same_failures_as_g4": true
+  },
+  {
+    "label": "time-kernel-5",
+    "result": "10 failed, 5449 passed, 62 skipped, 4 xfailed, 503 warnings in 65.22s (0:01:05)",
+    "failing_ids": [
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_substitution_renames_every_binder",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_two_decisions_in_the_debate_about_c",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson11Sigma::test_the_labelled_term",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_an_axiom_is_exposed",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_trace_and_term",
+      "FAILED tests/minicourse/test_evaluation_course.py::TestLesson9Input::test_unfolded_term",
+      "FAILED tests/minicourse/test_sharing_course.py::TestLesson17Instances::test_the_debate_names_three",
+      "FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_bound_where_it_stands_the_lemma_is_captured",
+      "FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_the_lemma_is_a_stack_element_of_its_statement",
+      "FAILED tests/test_unfold_exposure.py::TestAnAxiomIsExposed::test_the_debate_about_the_axiom_stands_where_the_axiom_stood"
+    ],
+    "same_failures_as_g4": true
+  }
+]
