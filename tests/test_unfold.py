@@ -221,8 +221,10 @@ class TestShapes:
             trace = []
             strict_resolve(term, strict, trace=trace)
             assert trace == []
+            # preferred: the coinductive reading of an unfounded loop, kept under preferred; the default, stable, takes the founded one
             for mode, verdict in (("skeptical", "open"), ("credulous", "value")):
-                assert evaluate_debate(term, "u", strict_names=strict, mode=mode, source=doc)[1] == verdict
+                assert evaluate_debate(term, "u", strict_names=strict, mode=mode, source=doc,
+                                       semantics="preferred")[1] == verdict
 
 
 def bare_contrary_document():

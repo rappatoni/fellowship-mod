@@ -27,7 +27,7 @@ The current codebase supports:
 - debates: named, ordered selections of a document's arguments, open or
   closed, with checked moves (`attack`, `rebut`, `undermine`/`undercut`,
   `support`, `buttress`/`reinforce`, `undergird`)
-- debate graphs, ADF labelling (via adf-bdd) and label-guided evaluation,
+- debate graphs, ADF labelling (via adf-bdd and BAss) and label-guided evaluation,
   skeptical or credulous, call-by-name or call-by-value
 - natural-language rendering styles: `argumentation`, `dialectical`,
   `intuitionistic`, `vanilla`, `pruefschema` (German check list) and
@@ -82,8 +82,8 @@ there), and `glossary.org` explains their terminology. They are drafted by an AI
 - Python 3.11+
 - `make`
 - an OCaml toolchain to build the native Fellowship binary
-- a Rust toolchain (`cargo`) to build the `adf-bdd` solver, which the
-  debate labeller requires
+- a Rust toolchain (`cargo`) to build the two ADF solvers the debate
+  labeller uses, `adf-bdd` and `BAss`
 
 ## Installation
 
@@ -125,23 +125,69 @@ pipx install .
 If you do that, make sure `acdc` can still find the native `fsp` binary
 via one of the mechanisms below.
 
-## Locating the adf-bdd binary
+## Locating the ADF solvers
 
 Debate labelling (`label`, `evaluate`, `graph ... show`) is computed by
-[adf-bdd](https://github.com/ellmau/adf-obdd), a third-party solver for
-abstract dialectical frameworks. `make install` builds it into
-`.venv/bin/adf-bdd` (pinned version, via `cargo install`). The wrapper
-resolves it in this order:
+two third-party solvers for abstract dialectical frameworks:
 
-1. `ADF_BDD_BIN`
-2. the active virtual environment's `bin/adf-bdd`
-3. repo-local `.venv/bin/adf-bdd`
-4. `adf-bdd` found on `PATH`
-5. `~/.cargo/bin/adf-bdd`
+- [adf-bdd](https://github.com/ellmau/adf-obdd) labels grounded, complete
+  and preferred;
+- [BAss](https://github.com/sybila/biodivine-bass) labels stable. It
+  solves symbolically where adf-bdd tries every candidate model; on large
+  graphs that is the difference between milliseconds and a timeout
+  (`bench/stable-2026-12/`).
 
-There is no fallback: if the binary cannot be found, labelling refuses
-with a message naming this search order. The in-tree labellers exist only
-as cross-checks of adf-bdd, not as substitutes.
+Neither is trusted on its own. `make install` builds both into `.venv/bin/`
+via `cargo install`: adf-bdd at a pinned version, BAss at a pinned commit
+(it has no releases), which `.venv/bass.rev` records. Each is resolved in
+this order (`ADF_BDD_BIN` and `adf-bdd`, or `BASS_BIN` and `BAss`):
+
+1. the environment variable
+2. the active virtual environment's `bin/`
+3. repo-local `.venv/bin/`
+4. `PATH`
+5. `~/.cargo/bin/`
+
+Without adf-bdd, labelling refuses with a message naming this search
+order: the in-tree labellers are cross-checks, not substitutes. Without a
+working BAss (missing, failing its self-test, or failing a call), stable
+labellings come from adf-bdd instead, with a warning; a BAss timeout is
+not retried with adf-bdd, which is slower on exactly those graphs.
+
+## The background audit
+
+Results of untrusted components are re-checked now and then by an
+independent checker, in the background (`wrap/audit/`). Today that is the
+two ADF solvers: a sample of labellings is recomputed by the other solver
+(stable from BAss by adf-bdd and vice versa; grounded, complete and
+preferred from adf-bdd by BAss) and the model sets are compared exactly.
+
+- A result is picked by a hash of what was labelled, 1 in 20 by default,
+  so the choice is reproducible and nothing is checked twice. The session
+  only writes it to a queue; a detached worker at the lowest priority does
+  the check and exits when idle. A session never waits for it.
+- Every outcome (agree, diverge, inconclusive) is appended to
+  `audit.jsonl`. A divergence writes a report (`reports/ID/`: the ADF with
+  its statements renamed, both solvers' models, the map back to the
+  statements, `REPORT.md`) and an alarm.
+- An alarm is reported once per process: a warning in the log and the CLI,
+  and in the service a diagnostic from the logger `wrap.audit` whose
+  message begins `audit_alarm:`. It stays until removed.
+- `python -m wrap.audit` shows the queue, the latest outcomes and the open
+  alarms; `python -m wrap.audit clear ID` removes an alarm.
+
+Settings: `ACDC_AUDIT` (`on`, the default, or `off`), `ACDC_AUDIT_RATE_LABELLER`
+(1 in N; `1` all, `0` none), `ACDC_AUDIT_DIR` (default
+`~/.cache/acdc/audit`), `ACDC_AUDIT_TIMEOUT` (seconds per check, default
+300), `ACDC_AUDIT_IDLE` (seconds before an idle worker exits, default 60).
+The test suite runs with the audit off.
+
+With `ACDC_AUDIT_ISSUES=github` the worker also opens one GitHub issue per
+divergence in `ACDC_AUDIT_REPO` (default rappatoni/fellowship-mod, a public
+repository) through the `gh` command line, labelled `audit-divergence`. The
+issue carries only the anonymised ADF, both model sets and the versions,
+never statement text. One-time steps: enable issues on the repository,
+create the label, authenticate `gh`, set the variable.
 
 ## Locating the Fellowship binary
 
@@ -170,6 +216,13 @@ Verify:
 ```bash
 test -x "$ACDC_FSP" && echo "OK: $ACDC_FSP"
 ```
+
+The test targets of the Makefile (`make test`, `test-all`, `test-perf`,
+`test-tm`) do not use this setting: they run against the checkout's own
+`wrap/fellowship/fsp`, so that a second worktree tests the Fellowship it
+builds. To test another binary on purpose:
+`make test TEST_FSP=/absolute/path/to/fsp`. A bare `pytest` still follows
+`ACDC_FSP`.
 
 On macOS, if a copied binary is quarantined:
 
@@ -409,7 +462,8 @@ paths through the document graph.
    has the size of the answer, not of the debate. Phase 2's artifact is then
    the debate as named sub-debates rather than one unfolded term.
 6. **label** — compile one acceptance condition per statement and ask the
-   adf-bdd solver for the labellings of the chosen semantics. In: the issue
+   ADF solvers for the labellings of the chosen semantics (adf-bdd, or
+   BAss for stable). In: the issue
    graph. Out: conditions, and a numbered list of labellings, each mapping
    every statement to IN, OUT or UNDEC.
 7. **witness** — pick the single labelling σ that will guide evaluation.
@@ -471,8 +525,8 @@ changing the global log level, with the verdict last:
   unfold           A[t] +support 'argA' (alt alt1)
   compile        edge 'argA' (supporter, defeasible) A[t] <- Q[t]:pres@u2
   strict         A[t] delayed for the labelling (neither wing is strict)
-  label          preferred gives 1 labelling(s)
-  witness        [1] of 1 chosen, the first preferred labelling accepting A[t]
+  label          stable gives 1 labelling(s)
+  witness        [1] of 1 chosen, the first stable labelling accepting A[t]
   sigma          supporter A[t] is IN -> keep the supporter
   classify       VALUE
 ```
@@ -494,8 +548,9 @@ environment variable for the whole session so a run leaves no files behind.
   before AIDA warns and waits `ACDC_GRACE` (default `300`) seconds more; a
   command still unanswered then stops the prover, and the session refuses
   every later call (no reply is read out of step).
-- `ADF_BDD_TIMEOUT` (default `120`) — seconds adf-bdd may take for one
-  labelling; beyond, the call fails with the error code `adf_bdd_timeout`.
+- `ADF_BDD_TIMEOUT` (default `120`) — seconds a solver (adf-bdd or BAss)
+  may take for one labelling; beyond, the call fails with the error code
+  `adf_bdd_timeout`, whose message names the solver.
 - `ACDC_TRANSPORT` (default `pipe`) — how AIDA talks to Fellowship: pipes,
   where commands of any length work; `pty` restores the old terminal, whose
   lines are limited to 1024 bytes on macOS.
@@ -772,8 +827,10 @@ logic*.
     graph (unfolded from the document) or of the document graph; write
     Graphviz DOT when a filename is given (double-quoted; any other word
     is refused); `all` shows a debate's whole scope
-  - the labels drawn are the grounded labelling unless a semantics is
-    named; the mode picks one labelling of a semantics with several, as
+  - the labels drawn are the grounded labelling unless a semantics or a
+    mode is named; a mode alone means evaluation's default, stable (or
+    grounded, with a warning, where no stable labelling exists); the mode
+    picks one labelling of a semantics with several, as
     `evaluate` picks its witness - skeptical (the default) the
     statement-wise intersection of its labellings, credulous the first
     that accepts the issue (else the grounded labelling; `document` has no
@@ -828,8 +885,15 @@ logic*.
     it, then the verdict; needs no change to the log level
 - `evaluate TARGET [skeptical|credulous] [grounded|complete|preferred|stable] [cbn|cbv] [N|all] [favour]`
   - label-guided evaluation; options in any order, defaults skeptical,
-    preferred, cbn; prints the normal-form class (`VALUE`, `EXCEPTION`,
+    stable, cbn; prints the normal-form class (`VALUE`, `EXCEPTION`,
     `OPEN`) and the normal form, cached for `render TARGET evaluated`
+  - the default semantics is stable, the founded reading: a statement held
+    up only by an unfounded loop is OUT. Where no stable labelling exists
+    (an odd cycle), the default evaluates under grounded and says so with a
+    warning; a `stable` written out is refused there instead. Complete and
+    preferred keep the coinductive reading of such loops; they are found by
+    trying every candidate labelling, so asking for them warns when grounded
+    leaves 10 or more statements undecided
   - in credulous mode `N` evaluates under labelling N of `label`, `all`
     under every labelling that accepts the issue, and `favour` prefers a
     witness in which the argument's own derivation is IN

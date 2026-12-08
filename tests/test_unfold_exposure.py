@@ -82,10 +82,10 @@ def replay(prover, found, name="exposure"):
             typecheck(prover, found.term, name, prover.graph.nodes[key], side == "context")
 
 
-def verdict(svc, text):
+def verdict(svc, text, semantics=None):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        ev = svc.evaluate(svc.target(text))
+        ev = svc.evaluate(svc.target(text), semantics=semantics)
     return ev.nf_class, pres_str(ev.normal_form)
 
 
@@ -244,7 +244,8 @@ class TestNothingNewWhereNobodyEngages:
             assert pres_scaffolds(term_of(svc, "pro").term) == (
                 "SUP[alt1,b1](?1:B, μpro:B.<μth:B.<r1||SUP[alt2,b2](?2:A, μback:A.<μth_2:A.<r3||"
                 "b1*th_2>||back>)*th>||pro>)")
-            assert verdict(svc, "pro") == ("open", "?UNDEC:B")
+            # preferred: the coinductive reading of an unfounded loop, kept under preferred; the default, stable, takes the founded one
+            assert verdict(svc, "pro", "preferred") == ("open", "?UNDEC:B")
         finally:
             prover.close()
 
@@ -351,10 +352,10 @@ def test_the_setting_is_a_session_setting():
 PRESUMED_Q = "μargP:P.<qp:Q->P||!IN:Q*argP:P>"
 
 
-def evaluated(svc, text, mode="skeptical"):
+def evaluated(svc, text, mode="skeptical", semantics=None):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        ev = svc.evaluate(svc.target(text), mode=mode)
+        ev = svc.evaluate(svc.target(text), mode=mode, semantics=semantics)
     return ev.nf_class, pres_str(ev.normal_form)
 
 
@@ -379,18 +380,20 @@ class TestJudgedByWhatItStandsFor:
         through the loop P from Q from P."""
         prover, svc = session("exposure/site_obligation.fspy")
         try:
+            # preferred: the coinductive reading of an unfounded loop, kept under preferred; the default, stable, takes the founded one
             for text in ("argP", "issue :P"):
-                assert evaluated(svc, text, "credulous") == ("value", "!IN:P"), text
-                assert evaluated(svc, text) == ("open", "?UNDEC:P"), text
+                assert evaluated(svc, text, "credulous", "preferred") == ("value", "!IN:P"), text
+                assert evaluated(svc, text, "skeptical", "preferred") == ("open", "?UNDEC:P"), text
         finally:
             prover.close()
 
     def test_the_lesson_8a_loop_is_the_bare_delegation(self):
         prover, svc = session("minicourse/lesson8a_cycle.fspy")
         try:
+            # preferred: the coinductive reading of an unfounded loop, kept under preferred; the default, stable, takes the founded one
             for text in ("pro", "issue :B"):
-                assert evaluated(svc, text, "credulous") == ("value", "!IN:B"), text
-                assert evaluated(svc, text) == ("open", "?UNDEC:B"), text      # skeptical unchanged
+                assert evaluated(svc, text, "credulous", "preferred") == ("value", "!IN:B"), text
+                assert evaluated(svc, text, "skeptical", "preferred") == ("open", "?UNDEC:B"), text
         finally:
             prover.close()
 

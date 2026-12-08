@@ -66,7 +66,7 @@ def test_lesson2_units_and_spans():
 
 def test_lesson2_parse_and_refuse():
     assert parse("evaluate issue :Flies credulous all").args == {
-        "target": "issue :Flies", "mode": "credulous", "semantics": "preferred",
+        "target": "issue :Flies", "mode": "credulous", "semantics": None,
         "base": "cbn", "witness": "all", "favour": False}
     with pytest.raises(SyntaxRefused, match=r"`start argument` is gone: write "
                        r"`argument NAME : \(PROPOSITION\)\.` \.\.\. `dixi\.`"):
@@ -127,7 +127,7 @@ def test_lesson5_json(prover, svc):
     out = to_json(svc.evaluate(svc.target("tweety")), prover)
     jsonschema.validate(out, SCHEMA)
     assert (out["aida"], out["kind"], out["verdict"], out["mode"], out["semantics"]) == (
-        "2.0", "evaluation", "value", "skeptical", "preferred")
+        "2.0", "evaluation", "value", "skeptical", "stable")
     assert out["sigma"][:2] == [
         {"prop": "Bird", "side": "term", "key": "S:Bird", "label": "IN"},
         {"prop": "Flies", "side": "term", "key": "S:Flies", "label": "IN"}]

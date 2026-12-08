@@ -34,9 +34,11 @@ From the repository root (`make install`; the README has details):
 - the Python environment: `make install` (or `uv` into `.venv`);
 - Fellowship: `make -C wrap/fellowship` builds `wrap/fellowship/fsp`
   (OCaml); `ACDC_FSP` points elsewhere;
-- adf-bdd, the labeller: `make adf-bdd` (Rust; `ADF_BDD_BIN` points
-  elsewhere). Without it there are no labels and no evaluations; graphs
-  still work.
+- the labeller's two ADF solvers, both built by `make install` (Rust):
+  adf-bdd (`make adf-bdd`; `ADF_BDD_BIN` points elsewhere) and BAss, for
+  stable (`make bass`; `BASS_BIN`). Without adf-bdd there are no labels and
+  no evaluations; graphs still work. Without BAss, stable labellings come
+  from adf-bdd, with a warning in `diagnostics`.
 
 Under WSL build both natively inside WSL; the server then runs there too.
 
@@ -70,7 +72,7 @@ of sessions and close idle ones.
 work. A command slower than `ACDC_TIMEOUT` seconds (default 5) is waited
 for `ACDC_GRACE` seconds more (default 300) with a warning; if it still
 does not answer, the prover is stopped and the session refuses every later
-call. adf-bdd gets `ADF_BDD_TIMEOUT` seconds (default 120) per labelling.
+call. A solver gets `ADF_BDD_TIMEOUT` seconds (default 120) per labelling.
 
 ## Checking a document
 
@@ -121,7 +123,7 @@ After a check, the session holds the document; queries work on it:
 |---|---|---|
 | `svc.graph(target, whole=False, labels=True)` | `graph` | nodes (statements, with grounded labels), hyperedges, default markers |
 | `svc.label(target, semantics)` | `labellings` | every labelling of the semantics |
-| `svc.evaluate(target, mode=, semantics=, base=, witness=, favour=)` | `evaluation` | `verdict`, `sigma` (the witness labelling), the normal form, the graph |
+| `svc.evaluate(target, mode=, semantics=, base=, witness=, favour=)` | `evaluation` | `verdict`, `sigma` (the witness labelling), the normal form, the graph; `semantics` is the one used: left out (None) it is stable, or grounded with a warning where no stable labelling exists (until 2026-12-08 the default was preferred) |
 | `svc.term(target, which)` | `term` | a term: `unfolded` (the default), `registered`, `evaluated` |
 | `svc.render(target, which, style)` | `rendering` | natural language (`argumentation`, `dialectical`, `vanilla`, `pruefschema`, ...) of the same terms, or `shared` |
 | `svc.inventory()` | `inventory` | declarations, arguments (with their spans), debates, names |
@@ -157,10 +159,15 @@ A refusal raises an `AidaError`; `to_json(error)` is
 `{"kind": "error", "code", "stage", "message", "span", "cause",
 "diagnostics"}`. Codes: `not_found`, `invalid`, `refused`, `logic`,
 `unfold`, `typecheck`, `compile`, `evaluation`, `recursion`,
-`adf_bdd_missing`, `adf_bdd_timeout` (since 1.3: adf-bdd found no
-labellings within `ADF_BDD_TIMEOUT` seconds, default 120), `content`.
+`adf_bdd_missing`, `adf_bdd_timeout` (since 1.3: a solver, adf-bdd or
+BAss, found no labellings within `ADF_BDD_TIMEOUT` seconds, default 120;
+the message names it), `content`.
 `diagnostics` holds the warnings AIDA logged
-during the call (on results too). The reference adapter answers 404 for
+during the call (on results too). One of them is stable to match on: an
+alarm of the background audit (an independent re-check disagreed with a
+labelling AIDA gave; README.md, "The background audit") has the logger
+`wrap.audit` and a message beginning `audit_alarm:`; each alarm appears
+once per process. The reference adapter answers 404 for
 `not_found`, 422 for any other refusal.
 
 ## Hammers

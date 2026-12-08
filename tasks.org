@@ -6001,6 +6001,12 @@ Implementation notes:
   in-tree fixpoint as the production path and adf-bdd as test-only;
   update them when this lands.
 
+Trust order superseded by the author 2026-12-08 ([[id:aida-bass-stable]]):
+adf-bdd and BAss are both untrusted solvers, neither the reference; they
+re-check each other at random in the background
+([[id:aida-labeller-cross-audit]]). Refusing rather than falling back to
+the in-tree labeller stands; for stable, adf-bdd is BAss's fallback.
+
 *** DONE Record strict refutations as context-side edges
 CLOSED: [2026-09-16 Wed]
 :PROPERTIES:
@@ -12841,7 +12847,284 @@ candidate. The nogood-learning routines (=--stmng=, =--twoval=) search
 instead and took 0.02-0.06 s where plain =--stm= took 7.3 s - but only
 with =--lib hybrid=; with =naive= they print nothing.
 
-** BACKLOG Make grounded or stable the default semantics instead of preferred
+Stable is covered by [[id:aida-bass-stable]] (2026-12-08): BAss computes
+the stable labellings symbolically and answered every measured graph
+(worst 1.5 s). Still open here: complete and preferred through BAss
+(=--complete=, =--preferred=, also symbolic), which needs a memory guard
+first - BAss's own recorded benchmark has 54 complete and 59 preferred
+runs above 4 GB, and a subprocess timeout does not cap memory; and
+counting labellings without listing them (=BAss -n 0= prints only the
+count), so the CLI can refuse before listing 3^u labellings.
+
+** DONE Compute stable labellings with BAss; adf-bdd as fallback
+CLOSED: [2026-12-08 Tue]
+:PROPERTIES:
+:ID:             aida-bass-stable
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         4:00
+:DEFERRALS:      0
+:OUTCOME:        =label ARG stable= and every evaluation under stable obtain their labellings from BAss, built at a pinned commit by =make install=; when BAss is missing or fails, adf-bdd =naive --stm= answers and a warning says so; grounded, complete and preferred still come from adf-bdd.
+:VERIFY:         A fresh =make install= provides =.venv/bin/BAss=; a test asserts that stable invokes BAss and another that a missing BAss falls back to adf-bdd with a warning; BAss agrees with =naive --stm= and the oracle on the fixtures; a run of the suite with an agreement plugin shows no disagreement; =make test-all= and =make test-perf= pass; =bench/stable-2026-12/= reproduces the timings below (3 runs each).
+:END:
+
+AI-written (Claude Opus 5.5), 2026-12-08, from the investigation the
+author asked for: replace adf-bdd by BAss as the default ADF solver?
+
+*BAss.* sybila/biodivine-bass (Pastva, Trinh; arXiv 2604.27576), Rust,
+MIT. A fully symbolic BDD solver for admissible, complete, preferred,
+two-valued and stable interpretations; *no grounded*. Unreleased:
+version 0.1.0, no tags, not on crates.io, a git-pinned BDD library
+(=ruddy=), last commit 2026-02-16. Reads AIDA's DIAMOND export as it
+is; prints =t(s1) f(s2) u(s3)=; rejects an unknown mode flag (so empty
+output always means "no model", unlike adf-bdd's naive branch, which
+ignores =--stmng= silently); panics (exit 101) on an empty file.
+
+*Evidence* (session scratchpad, to be committed as
+=bench/stable-2026-12/=). About 3,800 ADFs compiled from the test suite
+(917), 197 eval documents (2,071), the 37 tangled IRIS scripts (748) and
+the DIREGA demonstrator's tests (29). Stable has work only where
+grounded leaves statements undecided: at most 3 in DIREGA, 12 in the
+suite, 16 in IRIS, 41 in eval (ASPIC random documents). On the 68
+hardest (10 or more undecided; median of 3 runs; 30 s timeout):
+
+| Route                              | Timeouts | Median  | Max    | Total  |
+|------------------------------------+----------+---------+--------+--------|
+| =naive --stm= (AIDA today)         |       23 | 220 ms  | 26.1 s | 101 s  |
+| =hybrid --stmng=                   |        1 | 13.9 ms | 15.5 s | 37.8 s |
+| grounded reduction + =--stmng=     |        1 | 9.2 ms  | 6.9 s  | 15.1 s |
+| BAss =--stable=                    |        0 | 12.2 ms | 1.5 s  | 5.3 s  |
+| grounded reduction + BAss          |        0 | 10.8 ms | 0.37 s | 1.6 s  |
+
+Identical model sets wherever two routes finished (67 of 68 confirmed by
+an adf-bdd route; on the largest, 124 statements and 41 undecided, only
+the two BAss routes finished, with the same 328 models). BAss was more
+than twice as fast as =hybrid --stmng= on 21 graphs, more than twice as
+slow on 1 (8 ms against 3 ms). Support chains (stable; every statement
+decided by grounded):
+
+| Statements | adf-bdd =--grd= | =naive --stm= | =hybrid --stmng= | BAss    |
+|------------+-----------------+---------------+------------------+---------|
+|        100 | 0.007 s         | 0.009 s       | 0.13 s           | 0.016 s |
+|        400 | 0.29 s          | 0.58 s        | 28.4 s           | 0.36 s  |
+|        800 | 2.4 s           | 5.5 s         | timeout (60 s)   | 2.0 s   |
+|       1600 | 20.0 s          | 43.5 s        | timeout          | 14.0 s  |
+
+Caveats: BAss's paper counts models without printing them and ran
+adf-bdd with plain =--stm=; on the 300 near-acyclic =adfgen_acyc=
+instances of its own benchmark adf-bdd was never slower (up to 280x
+faster, 0.07 s against 19.7 s), because adf-bdd solves grounded first.
+Grounded reduction before BAss would cover that case; it is not needed
+for adoption.
+
+*Decisions of the author (2026-12-08).*
+- Both solvers are *untrusted*; neither is the reference. Now and then,
+  at random and with low priority, one re-checks the other in the
+  background, logs, and tells the author on divergence
+  ([[id:aida-labeller-cross-audit]], on [[id:aida-audit-architecture]]).
+  This supersedes the trust order of [[id:aida-adf-bdd-primary]].
+- When BAss cannot run (missing, failing self-test, non-zero exit), adf-bdd
+  =naive --stm= gives the stable labellings, with a warning. A BAss
+  timeout is not retried with adf-bdd: adf-bdd is slower on exactly those
+  graphs.
+- BAss is pinned to commit =1366658cb1c7be653035ae2510851c11bf66c888=.
+- The error codes (=adf_bdd_missing=, =adf_bdd_timeout=) and
+  =ADF_BDD_TIMEOUT= are kept for both solvers; the message names the
+  solver.
+
+Evidence (2026-12-08, AI-recorded):
+- =make bass= installed =.venv/bin/BAss= at the pinned commit and wrote
+  =.venv/bass.rev=; a second run skips the build. =find_bass()= finds it
+  with =BASS_BIN= unset.
+- =core/comp/oracle.py=: =run_bass= (a self-test per process and
+  binary: the even loop must give exactly its two stable models; refuses
+  truncated, partial or unknown-statement output and a non-zero exit),
+  shared exception bases =SolverNotFound=, =SolverTimeout=,
+  =SolverFailed=. =core/comp/adf_label.py=: stable from BAss, from adf-bdd
+  with a warning when BAss is missing or fails, a BAss timeout not
+  retried. =wrap/service.py= and =wrap/cli.py= catch the shared bases.
+- Tests (34 new): =tests/test_oracles.py= =TestBassCrossCheck= (stable
+  against hand-worked models and adf-bdd, complete against the oracle,
+  preferred against the maximal complete ones), =TestBassOutputGuards=
+  (stub binaries); =tests/test_adf_label.py= =TestStableFromBass= (stable
+  invokes BAss and nothing else does; agreement with adf-bdd on every
+  fixture graph and the non-unipolar shape; both fallbacks; no retry
+  after a timeout); =tests/conftest.py= =require_bass=. Focused: 121
+  passed with the installed binary.
+- The whole suite with the slow tests and
+  =bench/stable-2026-12/scripts/agreement_plugin.py=: 5,345 passed, the
+  10 failures already on main (unfold exposure, minicourse evaluation
+  and sharing) and no others. BAss and adf-bdd agreed on all 230 distinct
+  stable ADFs the suite labels (at most 12 statements). That run used a
+  build of the same commit from a scratch directory (=BASS_BIN=);
+  =-m perf= (18 passed) and the focused tests were rerun with the
+  installed binary.
+- =bench/stable-2026-12/=: the 68 hard ADFs and the chains, the scripts,
+  the raw results and README.org (the tables above).
+- Not run: =make lint= (no ruff in the venv); the changed files compile.
+
+Review (2026-12-08): a cloud review of 56e5d96 and 8e4ef88, passed on by
+the kernel session. Fixed:
+1. The self-test sorted models by a value that may be undecided; a
+   wrong binary with mixed output raised TypeError instead of failing
+   over. Now compared as sets.
+2. A binary that cannot start (OSError: wrong architecture, no #! line)
+   escaped the fallback; now BassFailed.
+3. =make install= stopped when the BAss build failed; BAss is now a soft
+   prerequisite that warns.
+4. A timeout or crash in the self-test was cached for the life of the
+   process; now only a pass or a definite wrong answer is cached.
+5. Comments described the cross-audit in the present tense; it is
+   planned ([[id:aida-labeller-cross-audit]]).
+7. BAss and the adf-bdd fallback could take up to about 3 x
+   ADF_BDD_TIMEOUT; they now share one budget, and when nothing is left
+   the call fails as a timeout.
+
+Finding 6 (=bench/stable-2026-12/= missing) was mistaken: it is part of
+8e4ef88. Tests for 1, 2, 4 and 7.
+
+
+** DONE A background audit: random re-checks by an independent checker, with log, alarm and issue
+CLOSED: [2026-12-08 Tue]
+:PROPERTIES:
+:ID:             aida-audit-architecture
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         6:00
+:DEFERRALS:      0
+:OUTCOME:        =wrap/audit/= picks results by hash at a configured rate, queues them and returns at once; a detached, low-priority worker runs the check registered for each kind of result, appends every outcome to =audit.jsonl=, and on divergence writes a report and an alarm file; the alarm appears as a WARNING, a CLI line and a service diagnostic with code =audit_alarm=; with =ACDC_AUDIT_ISSUES=github= it also opens one GitHub issue per report.
+:VERIFY:         Unit tests per part; an end-to-end test at rate 1 with a fake check; a stalled worker never blocks a session; a missing tool is logged as inconclusive, not fatal; the issue hook is tested against a stub =gh= and never runs in the suite; README.md documents the settings and the one-time steps.
+:END:
+
+AI-written (Claude Opus 5.5), 2026-12-08. Asked for by the author: the
+solvers' cross-check ([[id:aida-labeller-cross-audit]]) and the kernel's
+audit ([[id:aida-kernel-audit]] on branch kernel-rewrite, kernel/PLAN.md
+section 7) are the same mechanism, so build it once, on main, with the
+solvers as its first client.
+
+Design (kernel/PLAN.md section 7, made general):
+- =submit(kind, payload, key)=: selected when =sha256(kind + key)= falls
+  under the rate (reproducible; a key is audited at most once).
+  =ACDC_AUDIT=on|off= (off in the suite except the audit's own tests),
+  =ACDC_AUDIT_RATE_<KIND>=, =ACDC_AUDIT_DIR= (default
+  =~/.cache/acdc/audit/=). The selected payload is written atomically to
+  =queue/= and the call returns.
+- Checks are registered per kind and return agree, diverge or
+  inconclusive, with details, files, and a /public body/: what may go to
+  a public issue.
+- One worker at a time (=python -m wrap.audit.worker=, lock file, =nice
+  19=, detached, exits when idle), a timeout per item, every outcome in
+  =audit.jsonl= with tool versions and times; a divergence writes
+  =reports/<kind>-<hash>/= (payload, each tool's input and output,
+  =REPORT.md=) and an alarm file.
+- Alarms are looked for when a session starts and at most every few
+  seconds: a WARNING once per process, one CLI line, a service diagnostic
+  with the stable code =audit_alarm= (DIREGA sees it too). A CLI command
+  =audit= lists the queue, recent outcomes and open alarms.
+- Issues (decided by the author 2026-12-08): GitHub,
+  rappatoni/fellowship-mod, once the author has enabled issues there and
+  set =ACDC_AUDIT_ISSUES=github=; one issue per report, deduplicated by
+  the report's hash, label =audit-divergence=; a failure to create one is
+  logged, never fatal. The repository is public: the issue carries only
+  the check's public body. The solvers' body is the anonymised ADF; the
+  kernel's certificates contain statement text and need redaction before
+  its check may use the hook.
+
+Evidence (2026-12-08, AI-recorded):
+- =wrap/audit/=: =__init__.py= (=submit=, selection by
+  =sha256(kind, key)= under =ACDC_AUDIT_RATE_<KIND>=, the atomic queue, the
+  =seen/= markers, the worker started detached when its lock is free),
+  =checks.py= (=Outcome=, =register=, the check modules), =worker.py= (one
+  instance by =flock=, =nice 19=, =audit.jsonl=, reports and alarm files,
+  a check that raises is inconclusive, exits when idle), =alarms.py=,
+  =issues.py= (=gh issue list= then =gh issue create=, one issue per
+  report, never fatal), =__main__.py= (=python -m wrap.audit= status and
+  =clear ID=). =wrap/service.py= installs the solvers' check and looks
+  for alarms when a session starts and, at most every 5 s, inside each
+  operation, so an alarm lands in that call's diagnostics.
+- Deviations from the plan, for the author: the alarm's stable marker is
+  the logger =wrap.audit= and the message prefix =audit_alarm:=, not a new
+  =code= field, which would have changed the JSON format (2.0 -> 2.1) for
+  one flag; the status command is =python -m wrap.audit=, not a document
+  command.
+- =tests/conftest.py= forces =ACDC_AUDIT=off=, =ACDC_AUDIT_ISSUES=off= and
+  an empty audit directory for the whole suite.
+- =tests/test_audit.py= (22 tests): selection reproducible and following
+  the rate, off means nothing queued, a key audited once, agree / diverge
+  (report and alarm) / a raising check (inconclusive) through the worker,
+  a real detached worker checking the queue and exiting when idle, a
+  stalled worker (a check sleeping 20 s) not slowing six submits, an alarm
+  told once per process and reaching a service operation's diagnostics,
+  the status command, the issue hook against a stub =gh= (one issue, the
+  public body, none without a public body or without the setting).
+- End to end on the production path (=tests/debates.fspy=, rate 1, a real
+  worker): four labellings with the audit on took 0.13 s; the worker
+  re-checked all four (agree) and exited.
+- The whole suite with the slow tests: 5,762 passed, the 10 failures
+  already on main; no worker left running, nothing written to
+  =~/.cache/acdc/audit=. =-m perf=: 18 passed.
+
+
+** DONE The two ADF solvers audit each other
+CLOSED: [2026-12-08 Tue]
+:PROPERTIES:
+:ID:             aida-labeller-cross-audit
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            1
+:EFFORT:         3:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-bass-stable id:aida-audit-architecture
+:OUTCOME:        A sample of labelling calls is recomputed by the other solver in the background - stable from BAss by adf-bdd =naive --stm=, stable from the fallback by BAss, grounded (adf-bdd) by the statement-wise meet of BAss's complete labellings, complete by BAss =--complete=, preferred by BAss =--preferred= - and any difference raises the audit alarm and opens an issue carrying only the anonymised ADF.
+:VERIFY:         A rate-1 test on a small script; an injected wrong solver (a stub script printing a wrong model) raises an alarm and writes a report with both outputs; a timeout is recorded as inconclusive; the default rate is documented.
+:END:
+
+AI-written (Claude Opus 5.5), 2026-12-08. The first client of
+[[id:aida-audit-architecture]], realising the author's decision that both
+solvers are untrusted ([[id:aida-bass-stable]]).
+- Core does not import =wrap=: =core/comp/adf_label.py= calls a hook after
+  each solver call (the exported ADF, the semantics, the solver, the
+  sorted models); =wrap/audit/labeller.py= installs it when a session
+  starts.
+- The grounded labelling is the statement-wise meet of all complete
+  labellings, so BAss can check it without a grounded mode; on many
+  complete labellings that is slow, and a timeout is inconclusive.
+- Default rate 1 in 20 distinct (ADF, semantics) pairs.
+- Public body: the ADF with statements renamed =s1..sn=, both command
+  lines and outputs, the models only one side found, the versions
+  (=adf-bdd --version=, the BAss commit). The local report also keeps
+  the map back to the statements.
+
+Evidence (2026-12-08, AI-recorded): =core/comp/adf_label.py=
+=LABELLED_HOOKS= (each labelling with the solver that gave it; a stable
+answer says whether BAss or the fallback gave it), =wrap/audit/labeller.py=
+(the hook, which submits only when the audit is on and the key is
+selected, and the check). =tests/test_audit.py=: the other solver agrees
+at rate 1 on =tests/debates.fspy= for stable, grounded, complete and
+preferred; a stub BAss that passes the self-test but answers complete
+wrongly raises an alarm and a report with both outputs, and the public body
+carries no statement text while =names.json= keeps the map locally; a BAss
+that sleeps is inconclusive after the timeout; a missing BAss is
+inconclusive; with the audit off the hook does no work. The end-to-end run
+and the suite are those of [[id:aida-audit-architecture]].
+
+
+** DONE Make grounded or stable the default semantics instead of preferred
+CLOSED: [2026-12-08 Tue]
 :PROPERTIES:
 :ID:             aida-default-semantics-not-preferred
 :AREA:           phd
@@ -12853,8 +13136,8 @@ with =--lib hybrid=; with =naive= they print nothing.
 :ICK:            2
 :EFFORT:         3:00
 :DEFERRALS:      0
-:BLOCKED_BY:     id:aida-multi-extension-labelling-cost
-:OUTCOME:        =evaluate=, =explain= and =graph ... skeptical|credulous= (and the service's =evaluate=) default to a semantics chosen by the author - grounded or stable - instead of preferred; stable is computed by an adf-bdd routine that searches (nogood learning) rather than by generate-and-test; preferred stays available on request, with a warning about its cost.
+:BLOCKED_BY:     id:aida-bass-stable
+:OUTCOME:        =evaluate=, =explain= and =graph ... skeptical|credulous= (and the service's =evaluate=) default to a semantics chosen by the author - grounded or stable - instead of preferred; stable is computed by BAss, with adf-bdd as fallback ([[id:aida-bass-stable]]), rather than by generate-and-test; preferred stays available on request, with a warning about its cost.
 :VERIFY:         The defaults are stated in README.md (=evaluate=, =label=, the phases) and wrap/service.py; the IRIS combined RQ 3 document (lib/iris_experiment/rq3-combined.org, 101 ADF statements) evaluates under the default in a few seconds; every fixture whose documented verdict was computed under preferred is re-run and its verdict restated or pinned to =preferred= explicitly; the suite passes.
 :END:
 
@@ -12932,6 +13215,76 @@ Proposal: stable = grounded (=naive --grd=) + =hybrid --stmng= on the
 reduced ADF, with the self-test guard; skeptical intersects the
 enumerated models (cautious reasoning without enumeration is not
 offered by adf-bdd); grounded as the no-model fallback with a warning.
+
+Superseded by the author 2026-12-08 ([[id:aida-bass-stable]]): stable is
+computed by BAss on the whole ADF, with adf-bdd =naive --stm= as fallback;
+=hybrid --stmng= is dropped (support chains: 28 s at 400 statements,
+timeout at 800; 10-40x slower than BAss on the large ASPIC random graphs;
+and it needs the self-test against adf-bdd's silent empty answer, which
+BAss does not). Grounded reduction stays an optional speed-up for later
+(4-6x for BAss on the large graphs), not needed for this task, so the
+reduction lemma above is not a precondition. Decided at the same time:
+- Default stable, for both modes, as decided 2026-11-13.
+- No stable labelling (an odd cycle): the /default/ falls back to
+  grounded with a warning, and the result says grounded was used; an
+  /explicit/ =stable= keeps the refusal ("no labelling exists under
+  stable semantics; choose another semantics").
+- Preferred on request, with a warning on its cost when grounded leaves
+  10 or more statements undecided.
+- =graph ... skeptical|credulous= without a semantics word defaults to
+  stable; =graph= and =label= without a mode stay grounded.
+
+Evidence (2026-12-08, AI-recorded):
+- =core/comp/evaluate.py=: =DEFAULT_SEMANTICS = "stable"=; =semantics=None=
+  is the default; =_candidates= falls back to grounded with a warning only
+  for the default; an optional =resolved= dict reports the semantics used,
+  so =Evaluation.semantics= (and the JSON) names it. =wrap/service.py=
+  (=evaluate=, the registered-debate path, the graph overlay), =wrap/cli.py=
+  (the printed line names the semantics used) and =wrap/syntax.py= pass
+  None through. =core/comp/adf_label.py=: complete and preferred warn when
+  grounded leaves 10 or more statements undecided.
+- Tests: =tests/test_service.py= (the default is stable and is reported;
+  =tests/naf_olon.fspy= Pfirst, with no stable labelling, falls back to
+  grounded with the warning in both modes, refused under an explicit
+  stable; the graph overlay likewise), =tests/test_syntax.py=.
+- Verdicts the switch changed, ten tests:
+  - restated, they check the default itself: =test_api_course.py=
+    lesson 2 (the parse gives =semantics: None=) and lesson 5 (the JSON
+    says =stable=), with =docs/minicourses/minicourse-api.org=;
+    =test_unfold_entrypoints.py::test_the_cli= (the printed line).
+  - pinned to preferred, they test the coinductive reading of unfounded
+    loops, which the default no longer takes (the author, 2026-11-13):
+    =test_scaffold_capture.py::test_a_circular_supporter_rests_on_b=,
+    =test_unfold.py::TestShapes::test_the_bare_contrary_is_captured_like_any_site=,
+    =test_unfold_exposure.py= =test_the_cycle_fixture_is_unchanged=,
+    =test_an_unfounded_loop_is_the_bare_delegation=,
+    =test_the_lesson_8a_loop_is_the_bare_delegation=. Under stable the
+    loops are OUT: e.g. lesson 8a's =pro= is OPEN with =?OUT:B= instead of
+    =?UNDEC:B=, and the bare contrary's Q and R are OPEN credulously
+    instead of VALUE.
+  - =test_adequacy.py=: the census of known findings is now taken under
+    preferred, where it was recorded; under stable the nine "bare root"
+    findings of =site_obligation.fspy= and =lesson8a_cycle.fspy= do not
+    arise (no stable witness accepts an unfounded loop). A census under
+    stable is not taken yet.
+- The IRIS combined RQ 3 document (=build/rq3-combined.fspy= in the IRIS
+  worktree, 101 statements, 5 stable labellings), issue
+  =Registrable[usufruct]=: default evaluation 0.07 s skeptical (OPEN) and
+  0.08 s credulous (VALUE), 3 runs each, no fallback; preferred timed out
+  before (3^16 candidates).
+- The whole suite with the slow tests: 5,355 passed, the 10 failures
+  already on main and no others; =-m perf= 18 passed.
+- Docs: README.md (=evaluate=, =graph=, the =explain= example),
+  =docs/dui-integration.md=, =docs/minicourses/minicourse.org= and
+  =minicourse-api.org=.
+- The census of known findings under stable (asked for by the author
+  2026-12-08): =tests/test_adequacy.py= runs every check under preferred
+  and under stable, each against its own census (=KNOWN_BY=). Under stable
+  the nine "bare root" findings of =site_obligation.fspy= and
+  =lesson8a_cycle.fspy= do not arise (no stable witness credits an
+  unfounded loop), and one refusal is added by design:
+  =self_attack_lk.fspy=, =issue :P->false= has no stable labelling, so the
+  explicitly named stable is refused. Nothing else differs.
 
 ** BACKLOG Design: registering tactics in the wrapper
 :PROPERTIES:
@@ -13258,6 +13611,97 @@ at k = 8, 32 s at k = 9 (superlinear). Options to weigh: memoise the
 proposition parser; try LALR; compare structurally without a text round
 trip, or skip the comparison when the replay itself succeeded and the
 debugging diff is not wanted.
+
+
+** DONE Keep a debate's type-checked term across queries, as a registered debate does
+CLOSED: [2026-12-06 Sun]
+:PROPERTIES:
+:ID:             aida-debate-typecheck-cache
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         yes
+:EISENHOWER:     Q1
+:ICK:            2
+:EFFORT:         4:00
+:DEFERRALS:      0
+:OUTCOME:        A debate (an extension in particular) is compiled and type-checked once per state; evaluate, graph, term and render on the same state reuse it, so a second query costs what a registered debate's does.
+:VERIFY:         In the measurement below, the second round of evaluate, graph, term and render on =pruefung= takes well under a second each; the suite passes.
+:END:
+
+Requested by the author on 2026-12-06, from the DIREGA demonstrator
+(explanations-ui, =src/explanations_ui/pruefung.py=; the request is
+explanations-ui's docs/aida-request-extension-typecheck-cache.org, with
+the profile and the reproduction =scripts/profile_debate_queries.py=).
+The page shows one debate per case: an s(CASP) import =s= and an
+extension =debate pruefung extends s.= that moves a Prüfschema's
+arguments into it, and asks for the extension's evaluation, graph and
+Prüfschema rendering. Every query on the extension, even the same one
+repeated, cost a whole-term type check (1,761 commands to Fellowship,
+1,654 Earley parses), while the registered debate it extends answered
+at once: =_debate_issue= returned a registered debate's record but
+type-checked a plain debate - which an extension is, in its own
+session - anew on every call. The term itself was already cached
+(=ProverWrapper.debate_term=, by revision and moves).
+
+Done 2026-12-06 (branch debate-typecheck-cache). =Debate._checked=
+holds the cached term that passed the check; =_debate_issue= replays
+only when =debate_term= returns another term, i.e. when the document's
+revision or the debate's moves changed. A failed check is not kept (it
+is refused again). Evidence:
+- tests/test_service.py::test_a_debate_is_type_checked_once_per_state:
+  four queries on one state, one replay; a further move and a new
+  declaration each one more.
+- The request's script on the Vertretung case "einzel" (MacBook, the
+  worktree's code by =PYTHONPATH=), seconds per call:
+
+  | query on =pruefung=          | before, 1st | before, 2nd | after, 1st | after, 2nd |
+  |------------------------------+-------------+-------------+------------+------------|
+  | =evaluate= stable/credulous  |         5.7 |         9.9 |        7.9 |        0.2 |
+  | =graph= with labels          |         5.6 |         9.2 |        0.1 |        0.1 |
+  | =graph= without labels       |         6.7 |         9.6 |        0.1 |        0.1 |
+  | =term=                       |         6.2 |         8.9 |        0.0 |        0.0 |
+  | =render= pruefschema         |         9.5 |        10.2 |        0.8 |        0.8 |
+  | =evaluate= preferred/skept.  |        10.6 |             |        0.2 |            |
+
+  The script took 1 min 55 s before and 23 s after; a new state still
+  pays one check (the 7.9 s; 5.7 s in the run before, which is noise of
+  the machine: the first check takes the same path).
+
+Left: the cost of that one check per state. Items 2 and 3 of the
+request already have tasks: [[id:aida-pexpect-read-window]] (pexpect's
+polling sleeps, 3.7 s of the profiled 12.7 s) and
+[[id:aida-typecheck-parse-back-cost]] (the Earley parses, ~7 s). The
+check also grows slower when repeated in one session:
+[[id:aida-replay-slows-down]].
+
+** BACKLOG Find why the same replay grows slower in one session
+:PROPERTIES:
+:ID:             aida-replay-slows-down
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         2:00
+:DEFERRALS:      0
+:OUTCOME:        It is known why replaying the same unfolded term again in one Fellowship session takes longer each time, and the cause is removed or recorded, so that the n-th new state of a debate costs what the first does.
+:VERIFY:         Eleven identical whole-term type checks of =pruefung= (the reproduction of [[id:aida-debate-typecheck-cache]] on the code before that fix, or =typecheck= called in a loop) take about the same time each; the suite passes.
+:END:
+
+Found 2026-12-06 while reproducing [[id:aida-debate-typecheck-cache]]: on
+the code before that fix, eleven identical queries on =pruefung=, each a
+whole-term check of the same term in the same session, took 5.7, 5.6,
+6.7, 6.2, 9.5, 9.9, 9.2, 9.6, 8.9, 10.2 and 10.6 s. The cache removes
+the repeats, but the demonstrator builds every new state - a case, an
+objection - in the same session, so each new check pays whatever has
+accumulated. Not located: the replayed theorems
+(=typecheck_NAME=) may accumulate in Fellowship, or something on the
+Python side may grow; a profile of the first and the tenth check would
+tell which.
 
 
 * Correctness and maintenance
@@ -14111,6 +14555,284 @@ restricted to symbols and substituted as =PSym=, or the term language grows.
 Compound witnesses such as =[A -> B]= are not terms at all and cannot be
 written. Separately, the =Quant= case substitutes under a binder that
 rebinds the substituted name.
+
+** BACKLOG A batch of two or more commands is never answered over pipes
+:PROPERTIES:
+:ID:             aida-batch-send-hangs
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      no
+:URGENT:         no
+:EISENHOWER:     Q4
+:ICK:            2
+:EFFORT:         1:00
+:DEFERRALS:      0
+:OUTCOME:        Either =ProverWrapper.send_commands= answers a batch of two commands, or the unquiet batch path is removed and =FSP_QUIET_REPLAY=0= sends commands one at a time; README.md says which.
+:VERIFY:         The snippet below returns the second command's state instead of losing the session; =tests/test_argument_batch_replay.py= passes with =FSP_QUIET_REPLAY=0=.
+:END:
+
+AI note (Claude Fable 5.2), 2026-12-06. Found by the implementing model in M0
+of the kernel rewrite (kernel/reviews/G0-packet.md, section 9.2, on branch
+kernel-rewrite) and reproduced by me on main (3437431) the same day:
+
+#+begin_src python
+# ACDC_TIMEOUT=6 ACDC_GRACE=2 ACDC_FSP=$PWD/wrap/fellowship/fsp .venv/bin/python
+from tests.conftest import setup_prover
+p = setup_prover()
+p.send_command("lk.")
+p.send_commands(["declare A : bool.", "declare B : bool."])
+# ProverError after 8.0 s: Fellowship did not answer command 'declare B : bool.'
+# of a batch within ACDC_TIMEOUT + ACDC_GRACE seconds and was stopped
+#+end_src
+
+=send_commands= (wrap/prover.py:453) writes the commands in one block;
+Fellowship answers the first and not the second, and the wrapper stops the
+prover after the timeout. The default replay does not come here: with
+=FSP_BATCH_REPLAY= and =FSP_QUIET_REPLAY= both on (the defaults) it uses
+=send_commands_quiet_final= (core/dc/argument.py:410-415). The path is reached
+with =FSP_QUIET_REPLAY=0= and batching on. The cause was not looked for.
+
+Decided by the author 2026-12-06: recorded, not fixed now. The path belongs
+to the Fellowship route; once the kernel is the default (kernel/PLAN.md, M9)
+it matters only for =acdc --backend fellowship=, and this task is reviewed
+then (fix, remove the path, or close).
+
+** BACKLOG Fellowship: close the two fresh-variable holes at quantifier steps
+:PROPERTIES:
+:ID:             aida-fellowship-eigenvariable-unsound
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         3:00
+:DEFERRALS:      0
+:OUTCOME:        Fellowship refuses a quantifier step that names its new variable =_=, and a quantifier step on a node binding several names can no longer have its new variable captured by the remaining names; =PQuant.instantiate= (core/ac/prop.py) agrees with Fellowship on both.
+:VERIFY:         The four scripts below are tests: each must end in a refusal instead of =... defined.=; =forall a,x:N, R [a] [x]= with =elim x.= gives the goal =forall x2:N, R x x2= (or a refusal), in Fellowship and in =PQuant.instantiate= alike; fsp is rebuilt; =make test-all= passes.
+:END:
+
+AI note (Claude Fable 5.2), found 2026-12-06 while reading tactics.ml for
+gate G1 of the kernel rewrite (branch kernel-rewrite, kernel/PLAN.md).
+Reproduced on main's binary (SHA-256 d330a75e9d58...) and on the kernel
+worktree's reference build: every script below ends with =qed.= accepted.
+Decided by the author the same day: the new kernel refuses both cases
+(kernel/PLAN.md, section 15), and this task is for the Fellowship in use.
+
+1. *The name =_= at a first-order binder.* =check_variable=
+   (tactics.ml:171-183) leaves =_= out of the fresh-name test, because a
+   hypothesis or conclusion named =_= is never added to the goal. The
+   quantifier steps (tactics.ml:530-541, right =forall=; 604-618, left
+   =exists=) still add =(_, sort)= to the goal's variables. Two variables
+   that must be different then share one name, and =_= is an ordinary
+   identifier for =declare= (lexer.mll:78), so it can also be a declared
+   constant.
+
+   #+begin_example
+   lk.
+   declare N : type.
+   declare R : N -> N -> bool.
+   declare ax : (forall z:N, R [z] [z]).
+   theorem bad : (forall x:N, forall y:N, R [x] [y]).
+   elim _.
+   elim _.
+   cut (forall z:N, R [z] [z]) k.
+   axiom ax.
+   elim [_].
+   axiom k.
+   qed.
+   #+end_example
+
+   #+begin_example
+   lk.
+   declare N : type.
+   declare _ : N.
+   declare P : N -> bool.
+   declare ax : (P [_]).
+   theorem bad3 : (forall x:N, P [x]).
+   elim _.
+   axiom ax.
+   qed.
+   #+end_example
+
+   #+begin_example
+   lk.
+   declare N : type.
+   declare P,Q : N -> bool.
+   declare h1 : (exists x:N, P [x]).
+   declare h2 : (exists y:N, Q [y]).
+   theorem bad5 : (exists w:N, (P [w] - (Q [w] -> false))).
+   cut (exists x:N, P [x]) a.
+   axiom h1.
+   elim _.
+   cut (P [_]) hp.
+   axiom.
+   cut (exists y:N, Q [y]) b.
+   axiom h2.
+   elim _.
+   cut (Q [_]) hq.
+   axiom.
+   cut (exists w:N, (P [w] - (Q [w] -> false))) fin.
+   elim [_].
+   elim.
+   elim.
+   axiom hq.
+   elim.
+   axiom hp.
+   axiom a.
+   qed.
+   #+end_example
+
+2. *A quantifier that binds several names.* On =forall a,x:N, B=, the step
+   =elim x.= substitutes =x= for =a= in the body =B= and then binds the
+   remaining names again (tactics.ml:533-536; 607-614 for left =exists=):
+   the goal becomes =forall x:N, R x x=, the new variable is captured.
+   =check_variable [x]= looks at the goal's hypotheses, conclusions and
+   variables, not at the quantifier's own names. =prop_subst= renames
+   captured binders only at quantifier nodes inside the body
+   (core.ml:331-353). =PQuant.instantiate= (core/ac/prop.py:510) does the
+   same on purpose, so that AIDA's replayed statements match.
+
+   #+begin_example
+   lk.
+   declare N : type.
+   declare R : N -> N -> bool.
+   declare ax : (forall z:N, R [z] [z]).
+   theorem bad2 : (forall a,x:N, R [a] [x]).
+   elim x.
+   elim y.
+   cut (forall z:N, R [z] [z]) k.
+   axiom ax.
+   elim [y].
+   axiom k.
+   qed.
+   #+end_example
+
+   The same code at left =forall= and right =exists= (=elim [t]= with =t=
+   mentioning a remaining name, tactics.ml:553-557, 573-577) also captures.
+   There the result is a weaker goal, not a wrong proof, but it is not the
+   instance that was asked for; fix it with the same change.
+
+How far AIDA is exposed: the recorded corpus of the kernel rewrite (4,415
+proof attempts from the suite and all scripts) has no quantifier binding
+several names and no first-order binder named =_=, so no existing
+argument depends on either. Both are reachable from a hand-written proof
+or term.
+
+A fix that keeps one rule for all four quantifier steps: substitute in the
+quantifier that remains (=Quant (q, (names', sort), a)=) instead of in its
+body, so that =prop_subst='s renaming applies to the remaining names; and
+refuse =_= as the name of a first-order variable. =PQuant.instantiate=
+must change with it, names chosen identically.
+
+** BACKLOG Fellowship: a step at a delegated goal makes obligations, not delegations
+:PROPERTIES:
+:ID:             aida-delegation-children-obligations
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            1
+:EFFORT:         2:00
+:DEFERRALS:      0
+:OUTCOME:        Every goal that a step (=cut=, =elim=, ...) creates at a goal marked by =by default= is an obligation, in the goal list Fellowship reports as in its proof term; only =by default= makes a delegation; the wrapper reads a site's kind from the term, so the goal list and the term cannot disagree again.
+:VERIFY:         Tests for the scripts below: after =by default.= and =cut (B) x.= Fellowship reports goals 1.1 and 1.2 with kind =goal= (now =delegation=), and after =by default.= and =elim.= on =walks w -> false= the goals =walks w= and =false= likewise; the AIDA argument of the second script registers with =1.2?= an obligation instead of being refused at =dixi=; tests/default_test.fspy (a delegated goal closed by =axiom=) is unchanged; fsp is rebuilt; =make test-all= passes.
+:END:
+
+Reported by the author 2026-12-06: "when a delegation is invoked in a
+proof via =by default= but then further steps are taken on the
+delegation, the newly created goals also get delegation status. This is
+unsound (e.g. if you use a cut a completely unrelated proposition
+becomes delegated)." The fix the author asks for: further steps on a
+delegation create new goals as obligations. Investigated the same day
+(AI note, Claude Opus 5.5) on main 84f2e09, binary SHA-256
+d330a75e9d58....
+
+*Cause.* =by default= (tactics.ml:656) keeps the goal open with the same
+meta and =kind = DelegationObligation=, and writes the delegation site
+=!n= into the term. Any later step at that goal builds its new goals as
+copies of it, ={g with ccl=...; active=...}= (=cut=, tactics.ml:338-339
+and 350; every other tactic alike), so the kind is copied too. The term
+fragments the same steps write carry obligation sites (=TermMeta=,
+=ContextMeta=, e.g. tactics.ml:341), so the delegation =!n= is replaced
+by obligations in the term while the goal list keeps calling them
+delegations. The kind is shown (print.ml:50 and 187: =!1.1= instead of
+=?1.1=) and reported in machine mode (machine.ml:57, =(kind
+delegation)=).
+
+*Effect in AIDA.* =Argument= files every goal by the reported kind
+(core/dc/argument.py:932): a delegation's proposition goes to
+=delegations=, an obligation's to =assumptions=. The new goals land in
+=delegations= while the term reads =?1.1= / =1.2?=: the statement the
+step introduced (the cut formula, the premise of an =elim=) is
+presented as presumed. On main the enrichment then finds no
+proposition for the obligation site and =dixi= is refused ("open site
+'1.2' has no proposition; run enrichment first"); a path that took the
+propositions from the goal list would register the statement as a
+delegation.
+
+*Reproduction.* Fellowship's replies through the wrapper
+(=ProverWrapper.send_command=):
+
+#+begin_example
+theorem a : (A).   pt ;:thesis:A.<?1||thesis>               goals 1 goal
+by default.        pt ;:thesis:A.<!1||thesis>               goals 1 delegation
+cut (B) x.         pt ;:thesis:A.<;:x:A.<?1.1||1.2?>||thesis>
+                   goals 1.1 delegation (rhs B), 1.2 delegation (lhs B)
+#+end_example
+
+The author's tests/ttdl.fspy (untracked) shows it on a first-order
+argument: =by default.= on =walks w -> false= (meta 1.1.2.1), then
+=elim.= gives the term =(?1.1.2.1.1*1.1.2.1.2?)= and the goals
+=walks w= (rhs) and =false= (lhs), both reported as delegations. Through
+=check= that argument now stops earlier, because the wrapper refuses
+=elim= on a negation ([[id:aida-derived-negation]]: =tactic neg=); in
+AIDA the bug shows with a propositional cut:
+
+#+begin_example
+lk.
+declare A, B : bool.
+declare b : (B).
+argument a : (A).
+by default.
+cut (B) x.
+axiom b.
+dixi.
+#+end_example
+
+refused at =dixi= today; without =by default.= the same steps register
+=μa:A.<μx:A.<?1.1:B||1.2:B?>||a:A>=.
+
+*Fix.*
+1. Fellowship: in =apply__tac= (tactics.ml:225), every goal a step
+   returns under a new meta is a =GoalObligation=; a goal returned under
+   its own meta keeps its kind (=by default= itself, =idtac=). That is
+   one place for every tactic, and it makes the goal list agree with the
+   term, where the new sites are obligations already. No wrapper
+   tactic relies on the inheritance: none sends a step after =by
+   default=, and the only fixtures with one (tests/default_test.fspy)
+   close the delegated goal with =axiom= or =moxia=, which creates no
+   goal.
+2. Wrapper: take the kind of an open site from the term (=!n= / =n!=
+   a delegation, =?n= / =n?= an obligation) rather than from the goal
+   list, or refuse when the two disagree, so a disagreement cannot
+   reach the graph.
+3. Rebuild fsp (a committed artifact) and run the Fellowship tests and
+   =make test-all=.
+
+*The kernel rewrite* has decided the same for its own proof-state
+engine (branch kernel-rewrite, kernel/PLAN.md decision 14, "Steps at a
+delegated site make obligations"; amendment 10, "a site's kind is the
+term's"), and records Fellowship's behaviour as divergence D-19
+(kernel/DIVERGENCES.org, kernel/tests/adversarial/steps/
+03-delegated-goal-children.fsp). Fixing Fellowship removes that
+divergence, and changes the binary the kernel pins as its reference
+(kernel/reference-fsp.sha256, decision 12): coordinate with that branch
+before the rebuilt fsp is committed on main.
 
 ** DONE Keep a binder named _ apart from the unfolder's unused binders
 CLOSED: [2026-10-16 Fri]

@@ -6,7 +6,14 @@ PIP := $(VENV)/bin/pip
 ADF_BDD_VERSION := 0.3.0
 ADF_BDD := $(VENV)/bin/adf-bdd
 
-.PHONY: kernel venv install reset-venv cli test test-all test-perf test-tm lint format typecheck binlink clean adf-bdd fsp kernel-corpus kernel-reader kernel-check kernel-growth
+# BAss has no releases and no --version flag: pinned to a commit, which the
+# `bass` target records in $(BASS_STAMP) (so a rerun skips the build; the
+# solver audit, wrap/audit/labeller.py, reports it as BAss's version).
+BASS_REPO := https://github.com/sybila/biodivine-bass
+BASS_REV := 1366658cb1c7be653035ae2510851c11bf66c888
+BASS_STAMP := $(VENV)/bass.rev
+
+.PHONY: kernel venv install reset-venv cli test test-all test-perf test-tm lint format typecheck binlink clean adf-bdd bass fsp kernel-corpus kernel-reader kernel-check kernel-growth
 
 # Create the venv only if none exists: re-running `python3 -m venv` over a
 # venv made by a different interpreter (e.g. uv's 3.12 vs Homebrew's 3.14)
@@ -15,7 +22,11 @@ venv:
 	@[ -x $(PY) ] || $(PYTHON) -m venv $(VENV)
 	$(PY) -m pip install -U pip wheel
 
+# BAss is a soft prerequisite: without it stable labellings fall back to
+# adf-bdd, so a failed BAss build (no network, a build error) warns and the
+# install goes on.
 install: venv adf-bdd fsp
+	@$(MAKE) --no-print-directory bass || echo "warning: BAss was not built; stable labellings will come from adf-bdd (retry with: make bass)"
 	$(PIP) install -e .
 	$(PIP) install -r requirements-dev.txt
 	$(MAKE) kernel
@@ -40,13 +51,25 @@ fsp:
 	@if command -v ocamlc >/dev/null 2>&1; then $(MAKE) -C wrap/fellowship; \
 	else echo "ocamlc not found: keeping the tracked wrap/fellowship/fsp"; fi
 
-# The ADF solver used as the primary labeller (see tasks.org,
-# aida-adf-bdd-primary). Installed into the venv next to `acdc`, pinned.
+# The ADF solver for grounded, complete and preferred labellings, and the
+# fallback for stable (see tasks.org, aida-adf-bdd-primary and
+# aida-bass-stable). Installed into the venv next to `acdc`, pinned.
 # Requires a Rust toolchain (https://rustup.rs). No fallback exists: the
 # labeller refuses to run without it.
 adf-bdd:
 	@command -v cargo >/dev/null 2>&1 || { echo "cargo not found: install Rust (https://rustup.rs) to build adf-bdd $(ADF_BDD_VERSION)"; exit 1; }
 	cargo install adf-bdd-bin --version $(ADF_BDD_VERSION) --root $(VENV)
+
+# The ADF solver for stable labellings (tasks.org, aida-bass-stable);
+# without it stable falls back to adf-bdd. Pinned to a commit.
+bass:
+	@command -v cargo >/dev/null 2>&1 || { echo "cargo not found: install Rust (https://rustup.rs) to build BAss $(BASS_REV)"; exit 1; }
+	@if [ -x $(VENV)/bin/BAss ] && [ "$$(cat $(BASS_STAMP) 2>/dev/null)" = "$(BASS_REV)" ]; then \
+		echo "BAss $(BASS_REV) already installed"; \
+	else \
+		cargo install --git $(BASS_REPO) --rev $(BASS_REV) --locked --features build-binary --force --root $(VENV) \
+		&& echo $(BASS_REV) > $(BASS_STAMP); \
+	fi
 
 reset-venv:
 	rm -rf $(VENV)
@@ -55,6 +78,13 @@ reset-venv:
 # Run the console script without activating the venv
 cli: install
 	$(VENV)/bin/acdc $(ARGS)
+
+# The tests run against this checkout's Fellowship, whatever ACDC_FSP is in
+# the shell: a shell profile that points ACDC_FSP at one checkout would
+# otherwise make every other worktree test that checkout's binary.  To test
+# another binary on purpose: make test TEST_FSP=/absolute/path/to/fsp
+TEST_FSP ?= $(CURDIR)/wrap/fellowship/fsp
+test test-all test-perf test-tm: export ACDC_FSP := $(TEST_FSP)
 
 test: install
 	$(VENV)/bin/pytest -q -n auto tests

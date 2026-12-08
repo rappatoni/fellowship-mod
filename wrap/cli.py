@@ -25,7 +25,7 @@ from wrap.service import (
 )
 from core.ac.grammar import Grammar, ProofTermTransformer
 from core.ac.ast import Mutilde
-from core.comp.oracle import AdfBddNotFound
+from core.comp.oracle import SolverNotFound
 from wrap.importers import ImporterNotFound, SourceImportError, load_importer, missing_importer_message
 from wrap.interpreter import QUERIES
 from wrap.prefix import shown
@@ -163,7 +163,7 @@ def _render_outcome(prover: ProverWrapper, o, *, interactive: bool = False) -> N
     elif k == "label":
         _show_label(c["target"], o.value)
     elif k == "evaluate":
-        _show_evaluation(c["target"], o.value, c["mode"], c["base"], c["semantics"],
+        _show_evaluation(c["target"], o.value, c["mode"], c["base"], o.value.semantics,
                          c["witness"], c["favour"])
     elif k == "render":
         value = o.value
@@ -1043,7 +1043,7 @@ def _eval_options(verb: str, command: str):
     if witness is not None and (mode or "skeptical") != "credulous":
         logger.error("%s: a witness number or 'all' requires credulous mode", verb)
         return None
-    return name, mode or "skeptical", semantics or "preferred", base or "cbn", witness, favour
+    return name, mode or "skeptical", semantics, base or "cbn", witness, favour
 
 
 def _dispatch_evaluate(prover: ProverWrapper, command: str) -> None:
@@ -1087,7 +1087,7 @@ class _StageRecorder(logging.Handler):
 
 
 def explain_argument_cmd(prover: ProverWrapper, name: str, mode: str = "skeptical",
-                         base: str = "cbn", semantics: str = "preferred",
+                         base: str = "cbn", semantics: Optional[str] = None,
                          witness=None, favour: bool = False) -> None:
     """CLI: evaluate ARG and print the pipeline's own account of the run.
 
@@ -1349,7 +1349,7 @@ def _show_label(name: str, result) -> None:
 
 
 def evaluate_argument_cmd(prover: ProverWrapper, name: str, mode: str = "skeptical",
-                          base: str = "cbn", semantics: str = "preferred",
+                          base: str = "cbn", semantics: Optional[str] = None,
                           witness=None, favour: bool = False) -> None:
     """CLI: label-guided evaluation of an argument's debate term
     (wrap/service.py, ``evaluate``).
@@ -1372,7 +1372,7 @@ def evaluate_argument_cmd(prover: ProverWrapper, name: str, mode: str = "skeptic
     except AidaError as e:
         _report(e)
         return
-    _show_evaluation(name, result, mode, base, semantics, witness, favour)
+    _show_evaluation(name, result, mode, base, result.semantics, witness, favour)
 
 
 def _show_evaluation(name: str, result, mode: str, base: str, semantics: str, witness, favour: bool) -> None:

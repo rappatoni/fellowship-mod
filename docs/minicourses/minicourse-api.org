@@ -104,13 +104,15 @@ command 'register t : B := "μ\'x:B.<x||?1.2:B?>"' 2:1
 narration 'a note' 3:1
 command 'declare A,\n  B : bool' 4:1
 >>> parse("evaluate issue :Flies credulous all").args
-{'target': 'issue :Flies', 'mode': 'credulous', 'semantics': 'preferred', 'base': 'cbn', 'witness': 'all', 'favour': False}
+{'target': 'issue :Flies', 'mode': 'credulous', 'semantics': None, 'base': 'cbn', 'witness': 'all', 'favour': False}
 >>> parse("start argument a A")
 SyntaxRefused: `start argument` is gone: write `argument NAME : (PROPOSITION).` ... `dixi.`
 #+end_example
 
 The dots inside the quoted term (=x:B.<=, =?1.2=) stay inside; the =.= after
-=minimal= ends a command although =lk.= follows on the same line.
+=minimal= ends a command although =lk.= follows on the same line. A
+semantics left out parses as =None=: evaluation then takes its default,
+stable (or grounded, with a warning, where no stable labelling exists).
 
 ** Exercises
 
@@ -256,7 +258,7 @@ UNDEC); colours are the editor's.
 The evaluation of =tweety=:
 
 #+begin_example
-{"aida": "2.0", "kind": "evaluation", "verdict": "value", "mode": "skeptical", "semantics": "preferred"}
+{"aida": "2.0", "kind": "evaluation", "verdict": "value", "mode": "skeptical", "semantics": "stable"}
 sigma: [{"prop": "Bird", "side": "term", "key": "S:Bird", "label": "IN"},
         {"prop": "Flies", "side": "term", "key": "S:Flies", "label": "IN"}, ...]
 normal form: μtweety:Flies.<!IN:Bird->Flies||bird:Bird*tweety:Flies>

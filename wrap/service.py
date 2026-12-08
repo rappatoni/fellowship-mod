@@ -30,7 +30,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
 from core.ac.ast import FirstOrderNotSupported
-from core.comp.oracle import AdfBddNotFound, AdfBddTimeout
+from core.comp.oracle import SolverNotFound, SolverTimeout
 from core.dc.debate_graph import DebateCompileError, DebateGraph, canonical_prop, declaration_kinds
 from core.logging_util import artifact
 from wrap.prover import ProverError
@@ -194,6 +194,26 @@ def _binder_names(body) -> set:
     return found
 
 
+def _audit_start() -> None:
+    """The background audit (wrap/audit/; tasks.org aida-audit-architecture):
+    the solvers' cross-check is installed, and alarms are looked for when a
+    session starts.  Never fatal."""
+    try:
+        from wrap.audit import labeller, alarms
+        labeller.install()
+        alarms.check(force=True)
+    except Exception as e:                    # pragma: no cover - defensive
+        logger.debug("audit: not started (%s: %s)", type(e).__name__, e)
+
+
+def _audit_alarms() -> None:
+    try:
+        from wrap.audit import alarms
+        alarms.check()
+    except Exception as e:                    # pragma: no cover - defensive
+        logger.debug("audit: alarms not checked (%s: %s)", type(e).__name__, e)
+
+
 def _operation(method):
     """Run a service method under the session lock, collecting its
     diagnostics onto the result (a dataclass with ``diagnostics``) or onto
@@ -221,6 +241,7 @@ def _operation(method):
             for lg in loggers:
                 lg.addHandler(collector)
             _depth.collector = collector
+            _audit_alarms()                   # an alarm lands in this call's diagnostics
             try:
                 result = method(self, *args, **kwargs)
             except AidaError as e:
@@ -562,6 +583,7 @@ def site_marker(marker: str):
 class Service:
     def __init__(self, session):
         self.session = session
+        _audit_start()
 
     @classmethod
     def of(cls, session) -> "Service":
@@ -1143,7 +1165,7 @@ class Service:
             raise CompileRefused(f"register debate: {e}", stage="register debate", cause=e)
         try:
             labels = grounded_labels(graph)
-        except AdfBddNotFound as e:
+        except SolverNotFound as e:
             logger.warning("Debate '%s' registered without labels: %s", name, e)
             labels = None
         debate = RegisteredDebate(name, issue, onus, "closed", finished=True, given_term=given.body,
@@ -1173,7 +1195,7 @@ class Service:
             recompiled = child.debate_term(inner)
             graph = Service.of(child).graph(debate.name).graph
             labels = grounded_labels(graph)
-        except (AidaError, UnfoldError, AdfBddNotFound) as e:
+        except (AidaError, UnfoldError, SolverNotFound) as e:
             logger.warning("Debate '%s': its arguments could not be unfolded again: %s",
                            debate.name, e)
             return
@@ -1620,29 +1642,35 @@ class Service:
         s = self.session
         child = debate.debate_session.session
         key = (mode, semantics, base, witness, s.undecided)
+        resolved = {}
         common = dict(strict_names=child.declarations.keys(),
                       strict_kinds=declaration_kinds(child.declarations),
-                      base=base, semantics=semantics, source=None, undecided=s.undecided)
+                      base=base, semantics=semantics, source=None, undecided=s.undecided,
+                      resolved=resolved)
         if key not in debate.evaluations:
             term = copy.deepcopy(debate.given_term)
             try:
                 if witness == "all":
-                    debate.evaluations[key] = evaluate_witnesses(term, debate.name, **common)
+                    found = evaluate_witnesses(term, debate.name, **common)
                 else:
-                    debate.evaluations[key] = evaluate_debate(term, debate.name, mode=mode,
-                                                              witness=witness, **common)
-            except AdfBddNotFound as e:
+                    found = evaluate_debate(term, debate.name, mode=mode, witness=witness, **common)
+            except SolverNotFound as e:
                 raise LabellerMissing(str(e), stage="evaluate", cause=e)
+            except SolverTimeout as e:
+                raise LabellerTimeout(str(e), stage="evaluate", cause=e)
             except (EvaluationRefused, DebateCompileError, FirstOrderNotSupported) as e:
                 raise EvaluationFailed(str(e), stage="evaluate", cause=e)
+            # the semantics used: the default resolves to stable, or grounded
+            debate.evaluations[key] = (found, resolved.get("semantics", semantics))
+        found, used = debate.evaluations[key]
         if witness == "all":
-            results, _ = debate.evaluations[key]
+            results, _ = found
             if results:
                 debate.labelled_nf = results[-1][1]
-            return WitnessEvaluations(target, semantics, base, list(results))
-        nf, nf_class, sigma, graph = debate.evaluations[key]
+            return WitnessEvaluations(target, used, base, list(results))
+        nf, nf_class, sigma, graph = found
         debate.labelled_nf = nf
-        return Evaluation(target, mode, semantics, base, witness, favour, nf, nf_class, sigma, graph)
+        return Evaluation(target, mode, used, base, witness, favour, nf, nf_class, sigma, graph)
 
     # -- the issue of a target -----------------------------------------------
 
@@ -1788,8 +1816,8 @@ class Service:
     def _debate_issue(self, target: Target, debate) -> IssueTerm:
         """``issue_term`` for a debate (core/dc/debate.py): the term compiled
         from the debate's scope and moves - as recorded so far, while it is
-        being recorded - and type-checked by replaying it whole.  A debate
-        has no shared form."""
+        being recorded - and type-checked by replaying it whole, once per
+        state of the document and the moves.  A debate has no shared form."""
         from core.dc.unfold import UnfoldError
         s = self.session
         if self._registered_debate(debate):
@@ -1811,13 +1839,21 @@ class Service:
         except UnfoldError as e:
             logger.warning("Unfolding refused for debate '%s': %s", debate.name, e)
             raise UnfoldRefused(str(e), stage="graph", cause=e)
-        if s.typecheck_enabled:
+        # debate_term returns the same term until the document or the moves
+        # change, so a term that passed is checked for that state
+        # (aida-debate-typecheck-cache)
+        if s.typecheck_enabled and debate._checked is not term:
             from core.dc.typecheck import typecheck, TypeCheckFailed
             try:
                 typecheck(s, term, debate.name, debate.issue_prop, debate.onus == "con")
             except TypeCheckFailed as e:
                 logger.warning("Type check failed for debate '%s': %s", debate.name, e)
                 raise TypeCheckRefused(str(e), stage="graph", cause=e)
+            debate._checked = term
+        elif s.typecheck_enabled:
+            logging.getLogger("core.dc.typecheck").debug(
+                "typecheck: debate '%s' passed at document revision %d and is unchanged; "
+                "not replayed", debate.name, s.revision)
         return IssueTerm(target, None, debate, debate.issue, term, None)
 
     # -- graphs and labels ---------------------------------------------------
@@ -1843,7 +1879,7 @@ class Service:
 
     @_operation
     def graph(self, target, *, whole: bool = False, labels: bool = False,
-              semantics: str = "grounded", mode: str = "skeptical") -> GraphResult:
+              semantics: Optional[str] = "grounded", mode: str = "skeptical") -> GraphResult:
         """The debate graph of ``target``: the issue's, compiled from the
         shared debate (one instance of a sub-debate at a time) or from the
         unfolded term; ``document``: the document graph itself; with
@@ -1852,9 +1888,12 @@ class Service:
         missing or the semantics has no labelling), chosen as `evaluate`
         chooses its witness: skeptical, the statement-wise intersection of
         the labellings; credulous, the first that accepts the issue (else
-        the grounded one).  ``labelling`` says which it is."""
-        if semantics not in SEMANTICS or mode not in MODES:
-            raise InvalidRequest(f"graph: semantics {SEMANTICS}, mode {MODES}")
+        the grounded one).  ``labelling`` says which it is.  ``semantics``
+        None is evaluation's default: stable, or grounded where no stable
+        labelling exists."""
+        if (semantics is not None and semantics not in SEMANTICS) or mode not in MODES:
+            raise InvalidRequest(f"graph: semantics {SEMANTICS} (None: the default, stable), "
+                                 f"mode {MODES}")
         from core.dc.instances import IssueResolver
         from core.dc.strict import compile_issue, document_issue_graph, issue_strict_edges
         from core.comp.evaluate import _shared_issue_graph
@@ -1939,7 +1978,7 @@ class Service:
                 result.labels, result.labelling = self._overlay(result.graph, semantics, mode, issue)
                 if result.labels is None:
                     result.labels_unavailable = result.labelling
-            except (AdfBddNotFound, AdfBddTimeout) as e:
+            except (SolverNotFound, SolverTimeout) as e:
                 # The graph needs no labeller; labels are an overlay.  But
                 # say loudly why they are missing - there is no fallback.
                 logger.warning("Labels unavailable for the graph view: %s", e)
@@ -1950,9 +1989,17 @@ class Service:
     def _overlay(graph, semantics: str, mode: str, issue):
         """The labelling drawn over a graph, and its description."""
         from core.comp.adf_label import grounded_labels, intersection_labelling, labellings
+        from core.comp.evaluate import DEFAULT_SEMANTICS
         if semantics == "grounded":
             return grounded_labels(graph), "grounded labelling"
+        default = semantics is None
+        semantics = semantics or DEFAULT_SEMANTICS
         found = labellings(graph, semantics)
+        if not found and default:
+            logger.warning("No %s labelling exists for this debate (an odd cycle); the grounded "
+                           "labelling is drawn instead, the default's fallback.", semantics)
+            return grounded_labels(graph), (f"grounded labelling: no {semantics} labelling exists "
+                                            f"(the default's fallback)")
         if not found:
             return None, f"no {semantics} labelling exists"
         if mode == "skeptical":
@@ -1979,10 +2026,10 @@ class Service:
         graph = self.graph(target).graph
         try:
             found = labellings(graph, semantics)
-        except AdfBddNotFound as e:
+        except SolverNotFound as e:
             logger.error("Labelling refused for '%s': %s", target.text, e)
             raise LabellerMissing(str(e), stage="label", cause=e)
-        except AdfBddTimeout as e:
+        except SolverTimeout as e:
             logger.error("Labelling refused for '%s': %s", target.text, e)
             raise LabellerTimeout(str(e), stage="label", cause=e)
         return LabelResult(target, graph, semantics, found)
@@ -1997,13 +2044,15 @@ class Service:
             holder.labelled_nf_revision = self.session.revision
 
     @_operation
-    def evaluate(self, target, *, mode: str = "skeptical", semantics: str = "preferred",
+    def evaluate(self, target, *, mode: str = "skeptical", semantics: Optional[str] = None,
                  base: str = "cbn", witness=None, favour: bool = False, force=None):
         """Label-guided evaluation of ``target``'s debate term (an
         ``Evaluation``; a ``WitnessEvaluations`` for ``witness="all"``).
 
-        The mode ranges over the semantics; the base strategy resolves only
-        the critical pairs the witness labelling leaves open.  In credulous
+        The mode ranges over the semantics: by default (None) stable, or
+        grounded with a warning where no stable labelling exists; the
+        result's ``semantics`` is the one used.  The base strategy resolves
+        only the critical pairs the witness labelling leaves open.  In credulous
         mode ``witness`` N picks labelling N of `label`, ``"all"`` evaluates
         under every labelling that accepts the issue; ``favour`` (credulous,
         an argument) prefers a witness in which the argument's own
@@ -2015,8 +2064,10 @@ class Service:
                                         evaluate_witnesses_shared, EvaluationRefused)
         from core.dc.unfold import argument_edge
         s = self.session
-        if mode not in MODES or semantics not in SEMANTICS or base not in BASES:
-            raise InvalidRequest(f"evaluate: mode {MODES}, semantics {SEMANTICS}, base {BASES}")
+        if mode not in MODES or (semantics is not None and semantics not in SEMANTICS) \
+                or base not in BASES:
+            raise InvalidRequest(f"evaluate: mode {MODES}, semantics {SEMANTICS} (None: the "
+                                 f"default, stable), base {BASES}")
         if witness is not None and mode != "credulous":
             raise InvalidRequest("evaluate: a witness number or 'all' requires credulous mode")
         target = self._as_target(target)
@@ -2053,10 +2104,12 @@ class Service:
                 raise InvalidRequest("'favour' needs credulous mode without a witness number and "
                                      "an argument with its own edge in the document.",
                                      stage="evaluate")
+        resolved = {}
         common = dict(strict_names=s.declarations.keys(),
                       strict_kinds=declaration_kinds(s.declarations),
                       base=base, semantics=semantics, source=self._issue_source(found),
-                      undecided=s.undecided, force=s.force if force is None else bool(force))
+                      undecided=s.undecided, force=s.force if force is None else bool(force),
+                      resolved=resolved)
 
         def run(on_shared, on_term, **options):
             """Evaluate from the shared debate, one instance of a sub-debate
@@ -2068,7 +2121,7 @@ class Service:
                 try:
                     return on_shared(shared, name, **options)
                 except (EvaluationRefused, DebateCompileError, FirstOrderNotSupported,
-                        AdfBddNotFound, AdfBddTimeout, RecursionError):
+                        SolverNotFound, SolverTimeout, RecursionError):
                     raise
                 except Exception as e:
                     logger.warning("Evaluating '%s' from its shared debate failed (%s: %s); "
@@ -2082,17 +2135,18 @@ class Service:
                 results, _ = run(evaluate_witnesses_shared, evaluate_witnesses, **common)
                 for _number, nf, _cls, _sigma in results:
                     remember(nf)
-                return WitnessEvaluations(target, semantics, base, list(results),
+                return WitnessEvaluations(target, resolved.get("semantics", semantics), base,
+                                          list(results),
                                           context=in_debate.name if in_debate is not None else None)
             options = dict(mode=mode, witness=witness, **common)
             if favoured is not None:
                 options["favour"] = favoured
             nf, nf_class, sigma, graph = run(evaluate_shared, evaluate_debate, **options)
             self._remember_strict_edges(graph, name)
-        except AdfBddNotFound as e:
+        except SolverNotFound as e:
             logger.warning("Evaluation refused for '%s': %s", name, e)
             raise LabellerMissing(str(e), stage="evaluate", cause=e)
-        except AdfBddTimeout as e:
+        except SolverTimeout as e:
             logger.warning("Evaluation refused for '%s': %s", name, e)
             raise LabellerTimeout(str(e), stage="evaluate", cause=e)
         except (EvaluationRefused, DebateCompileError, FirstOrderNotSupported) as e:
@@ -2104,7 +2158,8 @@ class Service:
             raise TooDeep(f"the debate about '{name}' is nested too deeply for the evaluator, "
                           f"which follows a chain of sub-debates by recursion.", stage="evaluate", cause=e)
         remember(nf)
-        return Evaluation(target, mode, semantics, base, witness, favour, nf, nf_class, sigma, graph,
+        return Evaluation(target, mode, resolved.get("semantics", semantics), base, witness, favour,
+                          nf, nf_class, sigma, graph,
                           context=in_debate.name if in_debate is not None else None)
 
     # -- terms ---------------------------------------------------------------

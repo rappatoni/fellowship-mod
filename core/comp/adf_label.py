@@ -52,14 +52,20 @@ even when the debate graph is propositionally acyclic, so such nodes can
 ground to UNDEC (mutual rebut).  "Acyclic implies two-valued" holds only
 for uncontested graphs.
 
-Three implementations of grounded labelling (trust order decided by the
-author, 2026-09-16, task aida-adf-bdd-primary):
+The labellings come from two third-party solvers, run on the exported
+acceptance conditions (author, 2026-12-08, task aida-bass-stable; this
+supersedes the trust order of aida-adf-bdd-primary): adf-bdd for
+grounded, complete and preferred, BAss for stable.  Both implement the
+ADF semantics directly, which guards against specification drift in our
+own code; neither is trusted on its own: a background audit has each
+re-check the other at random (``LABELLED_HOOKS``, wrap/audit/labeller.py;
+aida-labeller-cross-audit).  Without
+adf-bdd the labeller refuses - there is no fallback to the in-tree code;
+without a working BAss, stable falls back to adf-bdd with a warning.
 
-- ``grounded_labels``: the PRODUCTION path - the third-party adf-bdd
-  solver, run on the exported acceptance conditions.  It implements the
-  ADF semantics directly and is trusted against specification drift in
-  our own code.  It refuses to run without the binary; there is no
-  fallback.
+Three implementations of grounded labelling:
+
+- ``grounded_labels``: the PRODUCTION path, adf-bdd.
 - ``grounded_labels_kleene``: the in-tree Kleene-fixpoint iteration, kept
   as a cross-check.  Sound only on *unipolar* conditions (each statement
   with one polarity per condition); it asserts unipolarity and raises
@@ -85,11 +91,13 @@ included; strictness affects default status only, never closure.
 """
 
 import logging
+import time
 import warnings
 
 from core.comp.oracle import (
     ADF, const, var, neg, conj, disj,
-    eval_formula, grounded_interpretation, run_adf_bdd,
+    eval_formula, grounded_interpretation, run_adf_bdd, run_bass, solver_budget,
+    BassFailed, BassNotFound, BassTimeout,
 )
 from core.dc.debate_graph import DebateGraph
 from core.logging_util import TRACE, artifact
@@ -326,10 +334,11 @@ def kleene_eval(f, valuation):
 
 
 #: The labelling semantics the labeller can be asked for.  "preferred" is
-#: derived from "complete" (its <=_i-maximal members); the other three are
-#: adf-bdd modes.  Semantics is a parameter because credulous/skeptical
-#: acceptance only exists relative to a multi-extension semantics
-#: (tasks.org, aida-credulous-witness-labelling).
+#: derived from "complete" (its <=_i-maximal members); grounded and
+#: complete are adf-bdd modes, stable is BAss's (adf-bdd as fallback).
+#: Semantics is a parameter because credulous/skeptical acceptance only
+#: exists relative to a multi-extension semantics (tasks.org,
+#: aida-credulous-witness-labelling).
 SEMANTICS = ("grounded", "complete", "preferred", "stable")
 
 
@@ -341,10 +350,75 @@ def _leq_information(v: dict, w: dict) -> bool:
     return all(v[s] == "UNDEC" or v[s] == w[s] for s in v)
 
 
+def _stable_interpretations(adf):
+    """Stable interpretations by BAss; by adf-bdd, with a warning, when
+    BAss is missing or its answer cannot be used (tasks.org,
+    aida-bass-stable).  A BAss timeout is not retried with adf-bdd: adf-bdd
+    is slower on exactly the graphs where BAss runs out of time.  BAss and
+    the fallback share one budget, ADF_BDD_TIMEOUT: the fallback gets what
+    is left of it."""
+    budget = solver_budget()
+    started = time.monotonic()
+    try:
+        return run_bass(adf, "stable", timeout=budget), "BAss"
+    except (BassNotFound, BassFailed) as e:
+        left = budget - (time.monotonic() - started)
+        if left < 1:
+            raise BassTimeout(f"no stable labellings within {budget:g} s (ADF_BDD_TIMEOUT): BAss "
+                              f"failed ({e}) and no time was left for adf-bdd") from e
+        logger.warning("BAss unavailable (%s); stable labellings from adf-bdd", e)
+        return run_adf_bdd(adf, "stable", timeout=left), "adf-bdd"
+
+
+#: Called after every labelling a solver produced, as
+#: ``hook(adf, semantics, solver, interpretations)`` with the
+#: interpretations of the semantics asked for (preferred: the maximal
+#: complete ones) on statement names.  The background audit installs one
+#: (wrap/audit/labeller.py; tasks.org aida-labeller-cross-audit); core does
+#: not import wrap.  A hook that raises is logged and ignored.
+LABELLED_HOOKS: list = []
+
+_VALUE = {"IN": True, "OUT": False, "UNDEC": None}
+
+
+def _tell_hooks(adf, semantics, solver, found):
+    if not LABELLED_HOOKS or not adf.statements:
+        return
+    interpretations = [{_stmt(key, side): _VALUE[label] for (key, side), label in labels.items()}
+                       for labels in found]
+    for hook in list(LABELLED_HOOKS):
+        try:
+            hook(adf, semantics, solver, interpretations)
+        except Exception as e:
+            logger.debug("label: hook %r failed (%s: %s)", hook, type(e).__name__, e)
+
+
+#: From this many statements undecided by grounded on, asking for complete
+#: or preferred labellings is warned about (tasks.org,
+#: aida-default-semantics-not-preferred).
+COSTLY_UNDECIDED = 10
+
+
+def _warn_enumeration_cost(adf, semantics):
+    """adf-bdd finds the complete labellings, and so the preferred ones, by
+    trying every three-valued interpretation above the grounded one: about
+    3^u candidates for u statements grounded leaves undecided."""
+    if not adf.statements:
+        return
+    (grounded,) = run_adf_bdd(adf, "grounded")
+    undecided = sum(v is None for v in grounded.values())
+    if undecided >= COSTLY_UNDECIDED:
+        logger.warning("%s labellings are found by trying about 3^%d candidates (%d statements "
+                       "undecided by grounded); this can take long or time out. Stable, the "
+                       "default, is computed symbolically.", semantics.capitalize(), undecided,
+                       undecided)
+
+
 def labellings(graph: DebateGraph, semantics: str = "grounded"):
     """All labellings of the graph under ``semantics``, as a list of
-    {(key, side): label} dicts, computed by adf-bdd (the production path;
-    raises AdfBddNotFound when the solver is missing, no fallback).
+    {(key, side): label} dicts: grounded, complete and preferred from
+    adf-bdd (raises AdfBddNotFound when it is missing, no fallback), stable
+    from BAss (adf-bdd when BAss cannot run).
 
     grounded -> exactly one; complete/stable -> possibly many; preferred
     -> the <=_i-maximal complete ones.  Always in the canonical order of
@@ -354,8 +428,14 @@ def labellings(graph: DebateGraph, semantics: str = "grounded"):
     if semantics not in SEMANTICS:
         raise ValueError(f"semantics must be one of {SEMANTICS}, got {semantics!r}")
     adf = graph_to_adf(graph, guard=False)
-    mode = "complete" if semantics == "preferred" else semantics
-    found = [_to_labels(v) for v in run_adf_bdd(adf, mode)]
+    if semantics == "stable":
+        interpretations, solver = _stable_interpretations(adf)
+    else:
+        if semantics in ("complete", "preferred"):
+            _warn_enumeration_cost(adf, semantics)
+        interpretations = run_adf_bdd(adf, "complete" if semantics == "preferred" else semantics)
+        solver = "adf-bdd"
+    found = [_to_labels(v) for v in interpretations]
     if semantics == "grounded" and len(found) != 1:
         raise RuntimeError(
             f"adf-bdd returned {len(found)} grounded interpretations; expected exactly one"
@@ -366,6 +446,7 @@ def labellings(graph: DebateGraph, semantics: str = "grounded"):
         logger.debug("label: %d complete labelling(s) -> %d preferred", before, len(found))
     found = sorted(found, key=labelling_key)
     logger.debug("label: %s gives %d labelling(s)", semantics, len(found))
+    _tell_hooks(adf, semantics, solver, found)
     if logger.isEnabledFor(logging.DEBUG) and found:
         artifact(logger, "label: the %s labelling(s), in the canonical numbering" % semantics,
                  "\n".join(
@@ -385,10 +466,11 @@ _LABEL_RANK = {"IN": 0, "OUT": 1, "UNDEC": 2}
 def labelling_key(labels: dict) -> tuple:
     """Canonical sort key: statements in sorted order, IN < OUT < UNDEC.
 
-    adf-bdd's enumeration order is an artifact of its BDDs and differs
-    between modes; sorting makes "labelling number N" mean the same
-    labelling across runs, modes and semantics, so `label` and `evaluate`
-    agree on the numbering."""
+    The solvers' enumeration order is an artifact of their BDDs and
+    differs between modes and between adf-bdd and BAss; sorting makes
+    "labelling number N" mean the same labelling across runs, modes,
+    semantics and solvers, so `label` and `evaluate` agree on the
+    numbering."""
     return tuple((s, _LABEL_RANK[labels[s]]) for s in sorted(labels))
 
 

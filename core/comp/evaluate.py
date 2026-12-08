@@ -41,8 +41,13 @@ Which sigma (the witness-labelling discipline, tasks.org
 aida-credulous-witness-labelling, replacing the earlier per-scaffold
 policy):
 
-    semantics S in {grounded, complete, preferred, stable}; default for
-    evaluation is "preferred", the classical home of credulous/skeptical.
+    semantics S in {grounded, complete, preferred, stable}; the default
+    for evaluation is stable (``DEFAULT_SEMANTICS``; the author, 2026-11-13
+    and 2026-12-08, tasks.org aida-default-semantics-not-preferred).  A
+    caller passes ``semantics=None`` for the default; where no stable
+    labelling exists (an odd cycle) the default falls back to grounded,
+    with a warning, while an explicitly named stable is refused.  Pass a
+    dict as ``resolved`` to learn which semantics was used.
 
     credulous : sigma := a labelling of S in which the ISSUE (the
                 debate's root statement) is IN.  Which one only affects
@@ -418,27 +423,48 @@ def issue_of(body: ProofTerm):
     )
 
 
-def _candidates(graph, semantics):
-    if semantics not in SEMANTICS:
-        raise ValueError(f"semantics must be one of {SEMANTICS}, got {semantics!r}")
-    candidates = labellings(graph, semantics)
-    if not candidates:
-        raise EvaluationRefused(
-            f"No labelling exists under {semantics} semantics for this debate; "
-            f"choose another semantics."
-        )
-    return candidates
+#: The semantics evaluation ranges over when the caller names none.
+DEFAULT_SEMANTICS = "stable"
 
 
-def accepting_witnesses(graph, issue, semantics: str = "preferred"):
-    """[(number, sigma)] for every labelling of ``semantics`` with the
-    issue IN, numbered as `label ARG semantics` numbers them (1-based)."""
-    return [(i, sigma) for i, sigma in enumerate(_candidates(graph, semantics), 1)
-            if sigma.get(issue) == "IN"]
+def _candidates(graph, semantics, resolved=None):
+    """The labellings evaluation ranges over.  ``semantics`` None is the
+    default: stable, or grounded with a warning where no stable labelling
+    exists; a named semantics without labellings is refused.  The
+    semantics used is written to ``resolved["semantics"]`` if given."""
+    if semantics is None:
+        semantics = DEFAULT_SEMANTICS
+        candidates = labellings(graph, semantics)
+        if not candidates:
+            logger.warning("No %s labelling exists for this debate (an odd cycle); evaluating "
+                           "under grounded instead, the default's fallback. Name a semantics "
+                           "to choose another.", semantics)
+            semantics = "grounded"
+            candidates = labellings(graph, semantics)
+    else:
+        if semantics not in SEMANTICS:
+            raise ValueError(f"semantics must be one of {SEMANTICS}, got {semantics!r}")
+        candidates = labellings(graph, semantics)
+        if not candidates:
+            raise EvaluationRefused(
+                f"No labelling exists under {semantics} semantics for this debate; "
+                f"choose another semantics."
+            )
+    if resolved is not None:
+        resolved["semantics"] = semantics
+    return semantics, candidates
 
 
-def witness_labelling(graph, issue, mode: str, semantics: str = "preferred",
-                      witness=None, favour=None):
+def accepting_witnesses(graph, issue, semantics=None, resolved=None):
+    """[(number, sigma)] for every labelling of ``semantics`` (None: the
+    default) with the issue IN, numbered as `label ARG semantics` numbers
+    them (1-based)."""
+    _, candidates = _candidates(graph, semantics, resolved)
+    return [(i, sigma) for i, sigma in enumerate(candidates, 1) if sigma.get(issue) == "IN"]
+
+
+def witness_labelling(graph, issue, mode: str, semantics=None,
+                      witness=None, favour=None, resolved=None):
     """Choose sigma per the module docstring.  Returns (sigma, tiebreak).
 
     ``witness``: None for the default choice, or the 1-based number of a
@@ -452,7 +478,7 @@ def witness_labelling(graph, issue, mode: str, semantics: str = "preferred",
     if mode not in _MODES:
         raise ValueError(f"mode must be one of {_MODES}, got {mode!r}")
     shown = _show(issue, graph.nodes.get(issue[0]))
-    candidates = _candidates(graph, semantics)
+    semantics, candidates = _candidates(graph, semantics, resolved)
     if mode == "skeptical":
         if witness is not None:
             raise EvaluationRefused(
@@ -509,12 +535,13 @@ def evaluate_debate(
     strict_kinds=None,
     mode: str = "skeptical",
     base: str = "cbn",
-    semantics: str = "preferred",
+    semantics=None,
     witness=None,
     favour=None,
     source=None,
     undecided: str = "witness",
     force: bool = True,
+    resolved=None,
 ):
     """Compile, label, choose the witness sigma, resolve, normalize,
     classify.
@@ -530,8 +557,9 @@ def evaluate_debate(
     graph = _compile_for_evaluation(body, name, strict_names, strict_kinds, source)
     issue = issue_of(body)
     logger.debug("evaluate: '%s' on %s (%s, %s, base %s)",
-                 name, _show(issue, graph.nodes.get(issue[0])), mode, semantics, base)
-    sigma, tiebreak = witness_labelling(graph, issue, mode, semantics, witness, favour)
+                 name, _show(issue, graph.nodes.get(issue[0])), mode,
+                 semantics or f"default ({DEFAULT_SEMANTICS})", base)
+    sigma, tiebreak = witness_labelling(graph, issue, mode, semantics, witness, favour, resolved)
     normal_form = _evaluate_under(body, name, sigma, _tiebreak(tiebreak, undecided),
                                   strict_names, base, force=force)
     nf_class = classify_nf(normal_form)
@@ -547,10 +575,11 @@ def evaluate_witnesses(
     strict_names=None,
     strict_kinds=None,
     base: str = "cbn",
-    semantics: str = "preferred",
+    semantics=None,
     source=None,
     undecided: str = "witness",
     force: bool = True,
+    resolved=None,
 ):
     """Credulous evaluation under every accepting witness.
 
@@ -562,7 +591,7 @@ def evaluate_witnesses(
     """
     graph = _compile_for_evaluation(body, name, strict_names, strict_kinds, source)
     results = []
-    for number, sigma in accepting_witnesses(graph, issue_of(body), semantics):
+    for number, sigma in accepting_witnesses(graph, issue_of(body), semantics, resolved):
         nf = _evaluate_under(body, name, sigma, _tiebreak("credulous", undecided),
                              strict_names, base, force=force)
         results.append((number, nf, classify_nf(nf), sigma))
@@ -630,12 +659,13 @@ def evaluate_shared(
     strict_kinds=None,
     mode: str = "skeptical",
     base: str = "cbn",
-    semantics: str = "preferred",
+    semantics=None,
     witness=None,
     favour=None,
     source=None,
     undecided: str = "witness",
     force: bool = True,
+    resolved=None,
 ):
     """``evaluate_debate`` for a ``SharedDebate`` (core/dc/share.py): what
     ``evaluate_debate(shared.expand(), ...)`` returns, up to the names of
@@ -654,8 +684,9 @@ def evaluate_shared(
     graph = _shared_issue_graph(resolver, name, source)
     issue = shared.statement
     logger.debug("evaluate: '%s' on %s (%s, %s, base %s)",
-                 name, _show(issue, graph.nodes.get(issue[0])), mode, semantics, base)
-    sigma, tiebreak = witness_labelling(graph, issue, mode, semantics, witness, favour)
+                 name, _show(issue, graph.nodes.get(issue[0])), mode,
+                 semantics or f"default ({DEFAULT_SEMANTICS})", base)
+    sigma, tiebreak = witness_labelling(graph, issue, mode, semantics, witness, favour, resolved)
     normal_form = _evaluate_shared_under(resolver, name, sigma, _tiebreak(tiebreak, undecided), base,
                                          force=force)
     nf_class = classify_nf(normal_form)
@@ -671,10 +702,11 @@ def evaluate_witnesses_shared(
     strict_names=None,
     strict_kinds=None,
     base: str = "cbn",
-    semantics: str = "preferred",
+    semantics=None,
     source=None,
     undecided: str = "witness",
     force: bool = True,
+    resolved=None,
 ):
     """``evaluate_witnesses`` for a ``SharedDebate``: credulous evaluation
     under every accepting witness.  The instances are resolved by
@@ -682,7 +714,7 @@ def evaluate_witnesses_shared(
     resolver = IssueResolver(shared, strict_names, strict_kinds)
     graph = _shared_issue_graph(resolver, name, source)
     results = []
-    for number, sigma in accepting_witnesses(graph, shared.statement, semantics):
+    for number, sigma in accepting_witnesses(graph, shared.statement, semantics, resolved):
         nf = _evaluate_shared_under(resolver, name, sigma, _tiebreak("credulous", undecided), base,
                                     force=force)
         results.append((number, nf, classify_nf(nf), sigma))

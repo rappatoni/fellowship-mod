@@ -3,7 +3,9 @@ aida-judge-by-what-it-stands-for, aida-adequacy-checks): the witness
 labelling sigma and the evaluated debate term agree.
 
 Checked for every argument and statement of the fixtures, skeptically and
-under every accepting preferred witness:
+under every accepting witness, once under preferred and once under stable,
+the default since 2026-12-08 (tasks.org, aida-default-semantics-not-preferred);
+each semantics has its census of known findings (``KNOWN_BY``):
 
 - IN => value: if sigma labels the issue IN, the evaluated term is a
   value.  Since 2026-10-16 sigma judges every expression by what it
@@ -180,6 +182,22 @@ KNOWN["bare root"] |= {(fixture, text, where)
 #: Mechanism I (fixed 2026-11-27: Sonc counts as a statement occurrence)
 #: left no refusal.
 
+# -- the census under stable ----------------------------------------------------
+
+#: Stable, the default since 2026-12-08, takes the founded reading: no stable
+#: witness accepts an unfounded loop, so the "bare root" entries of
+#: site_obligation and lesson8a_cycle, which come from crediting such a loop,
+#: do not arise.  Everything else is as under preferred unless listed below.
+CENSUS_SEMANTICS = ("preferred", "stable")
+KNOWN_STABLE = {check: set(entries) for check, entries in KNOWN.items()}
+KNOWN_STABLE["bare root"] -= {k for k in KNOWN["bare root"]
+                              if k[0] in ("site_obligation.fspy", "lesson8a_cycle.fspy")}
+#: By design: the refutation of P in the classical self-attack has no stable
+#: labelling, and a stable named explicitly (as the census does) is refused
+#: there; the default would fall back to grounded with a warning.
+KNOWN_STABLE["refused"] |= {("self_attack_lk.fspy", "issue :P->false", "EvaluationFailed")}
+KNOWN_BY = {"preferred": KNOWN, "stable": KNOWN_STABLE}
+
 #: The fixtures with nothing to check: their debates are refused (lj) or no
 #: issue of theirs is IN.  Pinned, so that a fixture cannot drop out unnoticed.
 NOTHING_TO_CHECK = {"exposure/lemma_scope_cases.fspy", "first_order/birds_fly_open.fspy",
@@ -245,10 +263,11 @@ def _presumed(issue, graph, term) -> bool:
 
 
 @lru_cache(maxsize=None)
-def findings(script):
-    """The violations of every check for one fixture: {check: {(fixture,
-    target, where)}}, where is "skeptical", "witness N" or, for a refusal,
-    the refusal's class.  None if no debate of the fixture is evaluated."""
+def findings(script, semantics="preferred"):
+    """The violations of every check for one fixture under ``semantics``:
+    {check: {(fixture, target, where)}}, where is "skeptical", "witness N"
+    or, for a refusal, the refusal's class.  None if no debate of the
+    fixture is evaluated."""
     name = Path(script).name
     found = {check: set() for check in CHECKS}
     evaluated = 0
@@ -260,8 +279,9 @@ def findings(script):
             svc.check(Path(script).read_text())
             for text, target in _shown_targets(prover):
                 try:
-                    skeptical = svc.evaluate(target, mode="skeptical")
-                    witnesses = svc.evaluate(target, mode="credulous", witness="all")
+                    skeptical = svc.evaluate(target, mode="skeptical", semantics=semantics)
+                    witnesses = svc.evaluate(target, mode="credulous", witness="all",
+                                             semantics=semantics)
                     term = svc.issue_term(target, want_term=True).term
                 except LogicRefused:
                     continue                  # lj: debates are classical
@@ -295,15 +315,15 @@ def _ids(path):
     return str(Path(path).relative_to(TESTS))
 
 
-def _compare(script, check):
+def _compare(script, check, semantics):
     try:
-        found = findings(script)
+        found = findings(script, semantics)
     except LabellerMissing:
         pytest.skip("adf-bdd is not installed")
     if found is None:
         pytest.skip("no debate of this fixture is evaluated (refused in lj, or none)")
     name = Path(script).name
-    known = {k for k in KNOWN[check] if k[0] == name}
+    known = {k for k in KNOWN_BY[semantics][check] if k[0] == name}
     new, gone = sorted(found[check] - known), sorted(known - found[check])
     assert not new and not gone, (
         f"{check}: {len(new)} new, {len(gone)} known but no longer found\n"
@@ -311,26 +331,31 @@ def _compare(script, check):
         + "".join(f"  gone: {k}\n" for k in gone))
 
 
+@pytest.mark.parametrize("semantics", CENSUS_SEMANTICS)
 @pytest.mark.parametrize("script", FIXTURES, ids=_ids)
-def test_an_issue_in_under_the_witness_evaluates_to_a_value(script):
-    _compare(script, "IN => value")
+def test_an_issue_in_under_the_witness_evaluates_to_a_value(script, semantics):
+    _compare(script, "IN => value", semantics)
 
 
+@pytest.mark.parametrize("semantics", CENSUS_SEMANTICS)
 @pytest.mark.parametrize("script", FIXTURES, ids=_ids)
-def test_a_value_has_its_issue_in(script):
-    _compare(script, "value => IN")
+def test_a_value_has_its_issue_in(script, semantics):
+    _compare(script, "value => IN", semantics)
 
 
+@pytest.mark.parametrize("semantics", CENSUS_SEMANTICS)
 @pytest.mark.parametrize("script", FIXTURES, ids=_ids)
-def test_an_issue_in_keeps_its_derivation_unless_presumed(script):
-    _compare(script, "bare root")
+def test_an_issue_in_keeps_its_derivation_unless_presumed(script, semantics):
+    _compare(script, "bare root", semantics)
 
 
+@pytest.mark.parametrize("semantics", CENSUS_SEMANTICS)
 @pytest.mark.parametrize("script", FIXTURES, ids=_ids)
-def test_every_site_of_the_term_has_a_label(script):
-    _compare(script, "unlabelled site")
+def test_every_site_of_the_term_has_a_label(script, semantics):
+    _compare(script, "unlabelled site", semantics)
 
 
+@pytest.mark.parametrize("semantics", CENSUS_SEMANTICS)
 @pytest.mark.parametrize("script", FIXTURES, ids=_ids)
-def test_refusals_are_the_known_ones(script):
-    _compare(script, "refused")
+def test_refusals_are_the_known_ones(script, semantics):
+    _compare(script, "refused", semantics)

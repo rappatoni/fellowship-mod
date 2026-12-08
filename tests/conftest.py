@@ -5,6 +5,15 @@ import os
 import logging
 import subprocess
 from types import SimpleNamespace
+import tempfile
+
+# The background audit (wrap/audit/) is off in the suite, whatever the shell
+# says, and looks at an empty directory of its own: a test must never queue
+# work, start a worker, open an issue, or see the author's real alarms.  The
+# audit's own tests switch it on with monkeypatch.
+os.environ["ACDC_AUDIT"] = "off"
+os.environ["ACDC_AUDIT_ISSUES"] = "off"
+os.environ["ACDC_AUDIT_DIR"] = tempfile.mkdtemp(prefix="acdc-audit-tests-")
 
 
 from wrap.cli import (
@@ -80,6 +89,15 @@ def require_adf_bdd():
     rather than letting every labelling test fail with the same message."""
     from core.comp.oracle import resolve_adf_bdd
     resolve_adf_bdd()
+
+
+@pytest.fixture(scope="session", autouse=True)
+def require_bass():
+    """Stable labellings come from BAss (tasks.org, aida-bass-stable).  The
+    product falls back to adf-bdd without it, but the suite must test the
+    route users get from `make install`: fail up front, once and clearly."""
+    from core.comp.oracle import resolve_bass
+    resolve_bass()
 
 
 @pytest.fixture(scope="session", autouse=True)
