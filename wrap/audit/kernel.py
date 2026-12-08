@@ -106,30 +106,33 @@ def rocq_unsupported(certificate: str):
     """Why the Rocq export does not support a certificate, decided from the certificate alone
     (plan item 26 a), or None.  The rule: the affine name ``_`` declared as a symbol (D-06); a
     declared constant used as the sort of another declaration (D-05); a declared axiom's or
-    denial's name also declared as a symbol or bound in the term (D-17: the export prints binder
+    denial's name also declared as a symbol or bound as a first-order variable in the term (D-17: the export prints binder
     and leaf in one namespace)."""
-    lines = certificate.splitlines()
-    if any(re.match(r"declare\s+(_\s*[,:]|.*,\s*_\s*:)", ln) for ln in lines):
+    symbols, sort_names, sorts_used, axioms = set(), {"bool", "type"}, set(), set()
+    for line in certificate.splitlines():
+        decl = re.fullmatch(r"(declare|deny)\s+([^:]+):\s*(.*?)\.\s*", line)
+        if not decl:
+            continue
+        verb, left, right = decl.groups()
+        names = {name.strip() for name in left.split(",")}
+        if verb == "deny" or right.startswith("("):
+            axioms.update(names)
+        else:
+            symbols.update(names)
+            if right == "type":
+                sort_names.update(names)
+            sorts_used.update(re.findall(r"[\w']+", right))
+    if "_" in symbols:
         return "the affine name _ declared as a symbol (D-06)"
-    constants, sorts_used = set(), set()
-    for ln in lines:
-        m = re.match(r"declare\s+([\w\s,]+?)\s*:\s*([^(].*?)\.\s*$", ln)
-        if m:
-            names = [n.strip() for n in m.group(1).split(",")]
-            sort = m.group(2).strip()
-            if re.fullmatch(r"\w+", sort) and sort not in ("type", "bool"):
-                constants.update(names)
-            sorts_used.update(re.findall(r"\w+", sort))
-    if constants & sorts_used:
+    if (symbols - sort_names) & sorts_used:
         return "a declared constant used as a sort (D-05)"
-    axioms = {n.strip() for ln in lines for m in [re.match(r"(declare|deny)\s+([\w\s,]+?)\s*:\s*\(", ln)] if m
-              for n in m.group(2).split(",")}
-    symbols = {n.strip() for ln in lines for m in [re.match(r"declare\s+([\w\s,]+?)\s*:\s*[^(\s]", ln)] if m
-               for n in m.group(1).split(",")}
-    term = next((ln[5:] for ln in lines if ln.startswith("term ")), "")
-    bound = set(re.findall(r"(?:\\|;:'?|\()([A-Za-z_][\w']*):", term))
-    if axioms & (symbols | bound):
-        return "an axiom's name also a symbol or a bound variable (D-17)"
+    term = next((ln[5:] for ln in certificate.splitlines() if ln.startswith("term ")), "")
+    # Universal introduction and existential elimination bind first-order variables.
+    # A mu continuation or a lambda over a proposition has a different category.
+    first_order_binders = {name for name, sort in re.findall(
+        r"(?:\\|\()([\w']+):([\w']+)\)?\.", term) if sort in sort_names}
+    if axioms & (symbols | first_order_binders):
+        return "an axiom's name also a symbol or a first-order binder (D-17)"
     return None
 
 

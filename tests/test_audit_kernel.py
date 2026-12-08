@@ -66,6 +66,8 @@ def test_what_rocq_does_not_check_is_decided_from_the_certificate(lines, reason)
 def test_an_ordinary_certificate_goes_to_rocq():
     assert ak.rocq_unsupported(cert(["declare A, B : bool.", "statement theorem t : (A - B)."])) is None
     assert ak.rocq_unsupported(GOOD) is None
+    assert ak.rocq_unsupported(cert(["declare N : type.", "declare c : N.", "declare P : N -> bool.",
+                                     "declare h : (P[c]).", "term ;:h:P c.<h:P c:h>"])) is None
     assert ak.rocq_unsupported(cert(["declare N : type.", "declare P : N -> bool.",
                                      "statement theorem t : (forall x:N, P[x] -> P[x]).",
                                      "term \\x:N.\\h:P x.h"])) is None
