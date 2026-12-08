@@ -1,0 +1,3 @@
+fsp /Users/maxrapp/Work/Uni/fellowship-mod-kernel/wrap/fellowship/fsp SHA-256 24d0a5aeb61d97c88fe2a558271981bd2a839de12b7dbfda1f7d04bc88d9404f (pinned: M8 Mac Mini build (macOS 26.1), same sources. 18,067/18,067 sessions; compile 13,488 OK, 4,579 session-only, zero failures; 2,084/2,084 script expectations.)
+18051 certificates: closing {'ok': 18051}; rocq {'confirmed': 18044, 'not checked by Rocq: the affine name _ declared as a symbol (D-06)': 1, "not checked by Rocq: an axiom's name also a symbol or a first-order binder (D-17)": 4, 'not checked by Rocq: a declared constant used as a sort (D-05)': 2}; vampire {'confirmed': 14879, 'no information: restricted axioms Unsatisfiable': 3145, 'not first-order': 27}
+exit 0

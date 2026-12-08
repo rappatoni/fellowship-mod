@@ -12503,8 +12503,10 @@ shadow mismatch; 335/335 scripts the same on both routes; an offline installatio
 (=bench/kernel-2026-12/REPORT.org=, M9 final); the wrong engine of G5 and the three wrong
 kernels of G6 are caught again on a fresh archive of =98a3f7c= (=kernel/reviews/G7-evidence/controls/=);
 the ten failing tests have one cause, a pinned negation wrapper (=G7-evidence/after/=); the
-triple verification of the whole corpus and the G7 packet (=kernel/reviews/G7-packet.md=). DONE
-when gate G7 is recorded as PASS and the author has decided the merge.
+triple verification of the whole corpus: 18,051 closed strict, Rocq 18,044 confirmed and 7 not
+checked by rule, Vampire 14,879 confirmed, none contradicting (=G7-evidence/triple/=). The G7
+packet: =kernel/reviews/G7-packet.md=. DONE when gate G7 is recorded as PASS and the author has
+decided the merge.
 
 ** BACKLOG Replace stepwise proof replay with certificate-oriented checking
 :PROPERTIES:
