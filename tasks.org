@@ -12343,6 +12343,13 @@ M8 resumed 2026-12-08. Verify the certificate hooks and independent checks, corr
 the Rocq exporter and replay both candidate reference binaries before repinning.
 Record the three-backend suites, wrong-checker experiments and gate evidence for G6.
 
+G6 submitted 2026-12-08. See [[file:kernel/reviews/G6-packet.md][the packet and evidence]].
+All three backends had 6,156 passes and the same ten baseline failures. All three
+wrong kernels raised alarms. The corpus run checked 18,051 closings and Rocq
+confirmed 18,044 eligible exports. The two-hour route rerun left one script
+without comparisons and one group without a live Fellowship verdict.
+Keep DOING pending the independent G6 review.
+
 *** BACKLOG Kernel, deferred from M7: a recording completes from the proof state it holds
 :PROPERTIES:
 :ID:             aida-kernel-recording-proof-state

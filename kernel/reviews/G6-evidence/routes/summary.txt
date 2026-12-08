@@ -1,0 +1,38 @@
+2 scripts; 164 unchanged terms (48 accepted by both, 116 by one only); 948 changed terms
+
+| logic | source | changed terms | both accept | both refuse | replay refuses, kernel accepts | replay accepts, kernel refuses |
+|---|---|---|---|---|---|---|
+| lj | argument (lk script run in lj) | 859 | 133 | 664 | 0 | 62 |
+| lk | statement | 89 | 27 | 57 | 0 | 5 |
+
+replay refuses, kernel accepts: 0
+
+replay accepts, kernel refuses, by the kernel's code:
+      44  refused AnnotationMismatch
+      17  refused Not_trivial
+       6  refused Undefined
+
+both refuse (721), by the pair of codes (Fellowship's, the kernel's):
+     171  Hyp_ccl_match / Hyp_ccl_match
+     117  Name_clash / Name_clash
+     113  shape / sites
+      63  Not_trivial / Not_trivial
+      62  shape / AnnotationMismatch
+      49  No_elim / ConstructorMismatch
+      34  Not_trivial / AnnotationMismatch
+      21  Not_trivial / ConstructorMismatch
+      17  shape / Not_trivial
+      15  Name_clash / AnnotationMismatch
+      15  shape / Hyp_ccl_match
+      14  Hyp_ccl_match / AnnotationMismatch
+       9  Undefined / ConstructorMismatch
+       6  shape / Undefined
+       5  Elim_coward / ConstructorMismatch
+       4  Hyp_ccl_match / ConstructorMismatch
+       2  shape / ConstructorMismatch
+       1  No_switch / ConstructorMismatch
+       1  No_elim / Not_trivial
+       1  Undefined / Undefined
+       1  Need_args / ConstructorMismatch
+
+notes (1): eval/tweety/af/_dung_ex3_apx.fspy: timeout 7200 s

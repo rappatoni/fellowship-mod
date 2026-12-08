@@ -1,0 +1,26 @@
+module: /Users/maxrapp/Work/Uni/fellowship-mod-kernel/bench-out/g6-m8/pinned-controls/modules/fresh/site/aida_kernel/__init__.py kernel: accepted strict
+Fellowship refusal: Fellowship rejected the unfolded term for 't': A symbol named y is already defined. Be more imaginative !
+shadow mismatches: 1
+{
+  "time": "2026-12-08T12:20:52",
+  "id": "kernel-e69b4de9b62d5223",
+  "kind": "kernel",
+  "verdict": "diverge",
+  "summary": "Fellowship refuses the original term; Fellowship refuses the closed term; Vampire finds a counter-model",
+  "seconds": 0.595,
+  "details": {
+    "parts": {
+      "original": "refused",
+      "closing": "ok",
+      "fellowship": "refuses the closed term",
+      "rocq": "not run",
+      "vampire": "counter-model"
+    },
+    "versions": {
+      "kernel": "d8429649b6e4bcd7e761fbe86f18133b4156362f8cbec6b35a45f07c6917f5a9",
+      "fellowship": "24d0a5aeb61d97c88fe2a558271981bd2a839de12b7dbfda1f7d04bc88d9404f",
+      "rocq": "The Rocq Prover, version 9.3.0",
+      "vampire": "Vampire 5.1.2 (Release build, commit )"
+    }
+  }
+}

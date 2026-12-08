@@ -1,0 +1,3 @@
+703 certificate(s) (session replay): 703 OK; fsp /private/tmp/aida-g6.PLpHKgIw/wrap/fellowship/fsp SHA-256 dcd3b491d03dbe21a76c845798ebd4d9446263c7fd1930af99a16812fa1e5024 (NOT pinned)
+71 run(s) of 39 script(s); 2084 expectation(s), 0 unmet; fsp /private/tmp/aida-g6.PLpHKgIw/wrap/fellowship/fsp SHA-256 dcd3b491d03dbe21a76c845798ebd4d9446263c7fd1930af99a16812fa1e5024 (NOT pinned)
+fsp /Users/maxrapp/Work/Uni/fellowship-mod-kernel/wrap/fellowship/fsp SHA-256 dcd3b491d03dbe21a76c845798ebd4d9446263c7fd1930af99a16812fa1e5024 (pinned: M8 reference, MacBook (macOS 27). M4 sources plus PLAN 32(d) Rocq exporter repairs; 703/703 recorded sessions, 2,084/2,084 script expectations. See reviews/G6-evidence/reference/.)

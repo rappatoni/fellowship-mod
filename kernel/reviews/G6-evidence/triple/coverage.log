@@ -1,0 +1,11 @@
+Extended replays: [('623b03f0a188d0bc', 'confirmed')]
+Whole corpus: 18051 IDs. Rechecked: 1580
+closing Counter({'ok': 18051})
+rocq Counter({'confirmed': 18044, "not checked by Rocq: an axiom's name also a symbol or a first-order binder (D-17)": 4, 'not checked by Rocq: a declared constant used as a sort (D-05)': 2, 'not checked by Rocq: the affine name _ declared as a symbol (D-06)': 1})
+vampire Counter({'confirmed': 14878, 'no information: restricted axioms Unsatisfiable': 3144, 'not first-order': 27, 'no information: restricted axioms no status': 1, 'inconclusive (no status)': 1})
+Restricted: 6219
+Weakened: 4810
+Production closing on 200 trial IDs: Counter({'confirmed': 200})
+Production closing on trial failures: Counter({'confirmed': 15})
+Previous subtraction Counter({'confirmed': 124})
+Previous ex_intro hint Counter({'confirmed': 58})
