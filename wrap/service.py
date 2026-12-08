@@ -1620,29 +1620,35 @@ class Service:
         s = self.session
         child = debate.debate_session.session
         key = (mode, semantics, base, witness, s.undecided)
+        resolved = {}
         common = dict(strict_names=child.declarations.keys(),
                       strict_kinds=declaration_kinds(child.declarations),
-                      base=base, semantics=semantics, source=None, undecided=s.undecided)
+                      base=base, semantics=semantics, source=None, undecided=s.undecided,
+                      resolved=resolved)
         if key not in debate.evaluations:
             term = copy.deepcopy(debate.given_term)
             try:
                 if witness == "all":
-                    debate.evaluations[key] = evaluate_witnesses(term, debate.name, **common)
+                    found = evaluate_witnesses(term, debate.name, **common)
                 else:
-                    debate.evaluations[key] = evaluate_debate(term, debate.name, mode=mode,
-                                                              witness=witness, **common)
+                    found = evaluate_debate(term, debate.name, mode=mode, witness=witness, **common)
             except SolverNotFound as e:
                 raise LabellerMissing(str(e), stage="evaluate", cause=e)
+            except SolverTimeout as e:
+                raise LabellerTimeout(str(e), stage="evaluate", cause=e)
             except (EvaluationRefused, DebateCompileError, FirstOrderNotSupported) as e:
                 raise EvaluationFailed(str(e), stage="evaluate", cause=e)
+            # the semantics used: the default resolves to stable, or grounded
+            debate.evaluations[key] = (found, resolved.get("semantics", semantics))
+        found, used = debate.evaluations[key]
         if witness == "all":
-            results, _ = debate.evaluations[key]
+            results, _ = found
             if results:
                 debate.labelled_nf = results[-1][1]
-            return WitnessEvaluations(target, semantics, base, list(results))
-        nf, nf_class, sigma, graph = debate.evaluations[key]
+            return WitnessEvaluations(target, used, base, list(results))
+        nf, nf_class, sigma, graph = found
         debate.labelled_nf = nf
-        return Evaluation(target, mode, semantics, base, witness, favour, nf, nf_class, sigma, graph)
+        return Evaluation(target, mode, used, base, witness, favour, nf, nf_class, sigma, graph)
 
     # -- the issue of a target -----------------------------------------------
 
@@ -1851,7 +1857,7 @@ class Service:
 
     @_operation
     def graph(self, target, *, whole: bool = False, labels: bool = False,
-              semantics: str = "grounded", mode: str = "skeptical") -> GraphResult:
+              semantics: Optional[str] = "grounded", mode: str = "skeptical") -> GraphResult:
         """The debate graph of ``target``: the issue's, compiled from the
         shared debate (one instance of a sub-debate at a time) or from the
         unfolded term; ``document``: the document graph itself; with
@@ -1860,9 +1866,12 @@ class Service:
         missing or the semantics has no labelling), chosen as `evaluate`
         chooses its witness: skeptical, the statement-wise intersection of
         the labellings; credulous, the first that accepts the issue (else
-        the grounded one).  ``labelling`` says which it is."""
-        if semantics not in SEMANTICS or mode not in MODES:
-            raise InvalidRequest(f"graph: semantics {SEMANTICS}, mode {MODES}")
+        the grounded one).  ``labelling`` says which it is.  ``semantics``
+        None is evaluation's default: stable, or grounded where no stable
+        labelling exists."""
+        if (semantics is not None and semantics not in SEMANTICS) or mode not in MODES:
+            raise InvalidRequest(f"graph: semantics {SEMANTICS} (None: the default, stable), "
+                                 f"mode {MODES}")
         from core.dc.instances import IssueResolver
         from core.dc.strict import compile_issue, document_issue_graph, issue_strict_edges
         from core.comp.evaluate import _shared_issue_graph
@@ -1958,9 +1967,17 @@ class Service:
     def _overlay(graph, semantics: str, mode: str, issue):
         """The labelling drawn over a graph, and its description."""
         from core.comp.adf_label import grounded_labels, intersection_labelling, labellings
+        from core.comp.evaluate import DEFAULT_SEMANTICS
         if semantics == "grounded":
             return grounded_labels(graph), "grounded labelling"
+        default = semantics is None
+        semantics = semantics or DEFAULT_SEMANTICS
         found = labellings(graph, semantics)
+        if not found and default:
+            logger.warning("No %s labelling exists for this debate (an odd cycle); the grounded "
+                           "labelling is drawn instead, the default's fallback.", semantics)
+            return grounded_labels(graph), (f"grounded labelling: no {semantics} labelling exists "
+                                            f"(the default's fallback)")
         if not found:
             return None, f"no {semantics} labelling exists"
         if mode == "skeptical":
@@ -2005,13 +2022,15 @@ class Service:
             holder.labelled_nf_revision = self.session.revision
 
     @_operation
-    def evaluate(self, target, *, mode: str = "skeptical", semantics: str = "preferred",
+    def evaluate(self, target, *, mode: str = "skeptical", semantics: Optional[str] = None,
                  base: str = "cbn", witness=None, favour: bool = False, force=None):
         """Label-guided evaluation of ``target``'s debate term (an
         ``Evaluation``; a ``WitnessEvaluations`` for ``witness="all"``).
 
-        The mode ranges over the semantics; the base strategy resolves only
-        the critical pairs the witness labelling leaves open.  In credulous
+        The mode ranges over the semantics: by default (None) stable, or
+        grounded with a warning where no stable labelling exists; the
+        result's ``semantics`` is the one used.  The base strategy resolves
+        only the critical pairs the witness labelling leaves open.  In credulous
         mode ``witness`` N picks labelling N of `label`, ``"all"`` evaluates
         under every labelling that accepts the issue; ``favour`` (credulous,
         an argument) prefers a witness in which the argument's own
@@ -2023,8 +2042,10 @@ class Service:
                                         evaluate_witnesses_shared, EvaluationRefused)
         from core.dc.unfold import argument_edge
         s = self.session
-        if mode not in MODES or semantics not in SEMANTICS or base not in BASES:
-            raise InvalidRequest(f"evaluate: mode {MODES}, semantics {SEMANTICS}, base {BASES}")
+        if mode not in MODES or (semantics is not None and semantics not in SEMANTICS) \
+                or base not in BASES:
+            raise InvalidRequest(f"evaluate: mode {MODES}, semantics {SEMANTICS} (None: the "
+                                 f"default, stable), base {BASES}")
         if witness is not None and mode != "credulous":
             raise InvalidRequest("evaluate: a witness number or 'all' requires credulous mode")
         target = self._as_target(target)
@@ -2061,10 +2082,12 @@ class Service:
                 raise InvalidRequest("'favour' needs credulous mode without a witness number and "
                                      "an argument with its own edge in the document.",
                                      stage="evaluate")
+        resolved = {}
         common = dict(strict_names=s.declarations.keys(),
                       strict_kinds=declaration_kinds(s.declarations),
                       base=base, semantics=semantics, source=self._issue_source(found),
-                      undecided=s.undecided, force=s.force if force is None else bool(force))
+                      undecided=s.undecided, force=s.force if force is None else bool(force),
+                      resolved=resolved)
 
         def run(on_shared, on_term, **options):
             """Evaluate from the shared debate, one instance of a sub-debate
@@ -2090,7 +2113,8 @@ class Service:
                 results, _ = run(evaluate_witnesses_shared, evaluate_witnesses, **common)
                 for _number, nf, _cls, _sigma in results:
                     remember(nf)
-                return WitnessEvaluations(target, semantics, base, list(results),
+                return WitnessEvaluations(target, resolved.get("semantics", semantics), base,
+                                          list(results),
                                           context=in_debate.name if in_debate is not None else None)
             options = dict(mode=mode, witness=witness, **common)
             if favoured is not None:
@@ -2112,7 +2136,8 @@ class Service:
             raise TooDeep(f"the debate about '{name}' is nested too deeply for the evaluator, "
                           f"which follows a chain of sub-debates by recursion.", stage="evaluate", cause=e)
         remember(nf)
-        return Evaluation(target, mode, semantics, base, witness, favour, nf, nf_class, sigma, graph,
+        return Evaluation(target, mode, resolved.get("semantics", semantics), base, witness, favour,
+                          nf, nf_class, sigma, graph,
                           context=in_debate.name if in_debate is not None else None)
 
     # -- terms ---------------------------------------------------------------

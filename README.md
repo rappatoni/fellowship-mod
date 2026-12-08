@@ -485,8 +485,8 @@ changing the global log level, with the verdict last:
   unfold           A[t] +support 'argA' (alt alt1)
   compile        edge 'argA' (supporter, defeasible) A[t] <- Q[t]:pres@u2
   strict         A[t] delayed for the labelling (neither wing is strict)
-  label          preferred gives 1 labelling(s)
-  witness        [1] of 1 chosen, the first preferred labelling accepting A[t]
+  label          stable gives 1 labelling(s)
+  witness        [1] of 1 chosen, the first stable labelling accepting A[t]
   sigma          supporter A[t] is IN -> keep the supporter
   classify       VALUE
 ```
@@ -787,8 +787,10 @@ logic*.
     graph (unfolded from the document) or of the document graph; write
     Graphviz DOT when a filename is given (double-quoted; any other word
     is refused); `all` shows a debate's whole scope
-  - the labels drawn are the grounded labelling unless a semantics is
-    named; the mode picks one labelling of a semantics with several, as
+  - the labels drawn are the grounded labelling unless a semantics or a
+    mode is named; a mode alone means evaluation's default, stable (or
+    grounded, with a warning, where no stable labelling exists); the mode
+    picks one labelling of a semantics with several, as
     `evaluate` picks its witness - skeptical (the default) the
     statement-wise intersection of its labellings, credulous the first
     that accepts the issue (else the grounded labelling; `document` has no
@@ -843,8 +845,15 @@ logic*.
     it, then the verdict; needs no change to the log level
 - `evaluate TARGET [skeptical|credulous] [grounded|complete|preferred|stable] [cbn|cbv] [N|all] [favour]`
   - label-guided evaluation; options in any order, defaults skeptical,
-    preferred, cbn; prints the normal-form class (`VALUE`, `EXCEPTION`,
+    stable, cbn; prints the normal-form class (`VALUE`, `EXCEPTION`,
     `OPEN`) and the normal form, cached for `render TARGET evaluated`
+  - the default semantics is stable, the founded reading: a statement held
+    up only by an unfounded loop is OUT. Where no stable labelling exists
+    (an odd cycle), the default evaluates under grounded and says so with a
+    warning; a `stable` written out is refused there instead. Complete and
+    preferred keep the coinductive reading of such loops; they are found by
+    trying every candidate labelling, so asking for them warns when grounded
+    leaves 10 or more statements undecided
   - in credulous mode `N` evaluates under labelling N of `label`, `all`
     under every labelling that accepts the issue, and `favour` prefers a
     witness in which the argument's own derivation is IN

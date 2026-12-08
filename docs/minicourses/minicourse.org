@@ -832,8 +832,9 @@ up consistent with no extension at all.
 *labelling semantics*, a parameter of both =label= and =evaluate=:
 grounded, complete, preferred or stable, computed by adf-bdd (preferred
 as the information-maximal complete ones) and, for stable, by BAss (since
-2026-12-08, task =aida-bass-stable=). Evaluation defaults
-to preferred. Then
+2026-12-08, task =aida-bass-stable=). Evaluation defaults to stable
+(until 2026-12-08: preferred); where no stable labelling exists, the
+default evaluates under grounded and warns. Then
 
   - *credulous*: sigma is some labelling of that semantics in which the
     issue - the debate's root statement - is IN. Which one changes only

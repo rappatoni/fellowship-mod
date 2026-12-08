@@ -12633,6 +12633,50 @@ reduction lemma above is not a precondition. Decided at the same time:
 - =graph ... skeptical|credulous= without a semantics word defaults to
   stable; =graph= and =label= without a mode stay grounded.
 
+Evidence (2026-12-08, AI-recorded):
+- =core/comp/evaluate.py=: =DEFAULT_SEMANTICS = "stable"=; =semantics=None=
+  is the default; =_candidates= falls back to grounded with a warning only
+  for the default; an optional =resolved= dict reports the semantics used,
+  so =Evaluation.semantics= (and the JSON) names it. =wrap/service.py=
+  (=evaluate=, the registered-debate path, the graph overlay), =wrap/cli.py=
+  (the printed line names the semantics used) and =wrap/syntax.py= pass
+  None through. =core/comp/adf_label.py=: complete and preferred warn when
+  grounded leaves 10 or more statements undecided.
+- Tests: =tests/test_service.py= (the default is stable and is reported;
+  =tests/naf_olon.fspy= Pfirst, with no stable labelling, falls back to
+  grounded with the warning in both modes, refused under an explicit
+  stable; the graph overlay likewise), =tests/test_syntax.py=.
+- Verdicts the switch changed, ten tests:
+  - restated, they check the default itself: =test_api_course.py=
+    lesson 2 (the parse gives =semantics: None=) and lesson 5 (the JSON
+    says =stable=), with =docs/minicourses/minicourse-api.org=;
+    =test_unfold_entrypoints.py::test_the_cli= (the printed line).
+  - pinned to preferred, they test the coinductive reading of unfounded
+    loops, which the default no longer takes (the author, 2026-11-13):
+    =test_scaffold_capture.py::test_a_circular_supporter_rests_on_b=,
+    =test_unfold.py::TestShapes::test_the_bare_contrary_is_captured_like_any_site=,
+    =test_unfold_exposure.py= =test_the_cycle_fixture_is_unchanged=,
+    =test_an_unfounded_loop_is_the_bare_delegation=,
+    =test_the_lesson_8a_loop_is_the_bare_delegation=. Under stable the
+    loops are OUT: e.g. lesson 8a's =pro= is OPEN with =?OUT:B= instead of
+    =?UNDEC:B=, and the bare contrary's Q and R are OPEN credulously
+    instead of VALUE.
+  - =test_adequacy.py=: the census of known findings is now taken under
+    preferred, where it was recorded; under stable the nine "bare root"
+    findings of =site_obligation.fspy= and =lesson8a_cycle.fspy= do not
+    arise (no stable witness accepts an unfounded loop). A census under
+    stable is not taken yet.
+- The IRIS combined RQ 3 document (=build/rq3-combined.fspy= in the IRIS
+  worktree, 101 statements, 5 stable labellings), issue
+  =Registrable[usufruct]=: default evaluation 0.07 s skeptical (OPEN) and
+  0.08 s credulous (VALUE), 3 runs each, no fallback; preferred timed out
+  before (3^16 candidates).
+- The whole suite with the slow tests: 5,355 passed, the 10 failures
+  already on main and no others; =-m perf= 18 passed.
+- Docs: README.md (=evaluate=, =graph=, the =explain= example),
+  =docs/dui-integration.md=, =docs/minicourses/minicourse.org= and
+  =minicourse-api.org=.
+
 ** BACKLOG Design: registering tactics in the wrapper
 :PROPERTIES:
 :ID:             aida-tactic-registration

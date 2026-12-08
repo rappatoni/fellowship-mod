@@ -230,12 +230,12 @@ def test_the_cli(fresh, tmp_path, caplog):
     assert "Unfolded the debate term unfolded for 'p1'" in text
     assert "Unfolded the canonical debate term of issue :B" in text
     assert "unfold debate: no debate 'whatever'." in text
-    assert "Evaluated 'p1' (credulous, preferred, base cbn): VALUE" in text
+    assert "Evaluated 'p1' (credulous, stable, base cbn): VALUE" in text
     assert "normal form: μp1:B.<r1:A->B||!IN:A*p1:B>" in text
-    assert "Evaluated 'issue :B' (credulous, preferred, base cbn): VALUE" in text
+    assert "Evaluated 'issue :B' (credulous, stable, base cbn): VALUE" in text
     assert "normal form: μp3:B.<r3:D->B||" in text
-    assert "Evaluated 'issue F:' (skeptical, preferred, base cbn): VALUE" in text
-    assert "Evaluated 'p1' (credulous, preferred, base cbn, favoured): VALUE" in text
+    assert "Evaluated 'issue F:' (skeptical, stable, base cbn): VALUE" in text
+    assert "Evaluated 'p1' (credulous, stable, base cbn, favoured): VALUE" in text
     assert "Rendering p1, the normal form of the last evaluation:" in text
     assert "Grounded labelling for 'issue :B':" in text
 

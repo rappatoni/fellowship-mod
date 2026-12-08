@@ -123,7 +123,7 @@ After a check, the session holds the document; queries work on it:
 |---|---|---|
 | `svc.graph(target, whole=False, labels=True)` | `graph` | nodes (statements, with grounded labels), hyperedges, default markers |
 | `svc.label(target, semantics)` | `labellings` | every labelling of the semantics |
-| `svc.evaluate(target, mode=, semantics=, base=, witness=, favour=)` | `evaluation` | `verdict`, `sigma` (the witness labelling), the normal form, the graph |
+| `svc.evaluate(target, mode=, semantics=, base=, witness=, favour=)` | `evaluation` | `verdict`, `sigma` (the witness labelling), the normal form, the graph; `semantics` is the one used: left out (None) it is stable, or grounded with a warning where no stable labelling exists (until 2026-12-08 the default was preferred) |
 | `svc.term(target, which)` | `term` | a term: `unfolded` (the default), `registered`, `evaluated` |
 | `svc.render(target, which, style)` | `rendering` | natural language (`argumentation`, `dialectical`, `vanilla`, `pruefschema`, ...) of the same terms, or `shared` |
 | `svc.inventory()` | `inventory` | declarations, arguments (with their spans), debates, names |

@@ -62,10 +62,11 @@ def options(prover):
                 strict_kinds=declaration_kinds(prover.declarations))
 
 
-def evaluate(prover, term, mode="skeptical"):
+def evaluate(prover, term, mode="skeptical", semantics=None):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        return evaluate_debate(copy.deepcopy(term), "x", mode=mode, **options(prover))
+        return evaluate_debate(copy.deepcopy(term), "x", mode=mode, semantics=semantics,
+                               **options(prover))
 
 
 def terms_of(prover):
@@ -96,9 +97,10 @@ def test_a_circular_supporter_rests_on_b(fresh):
     beta = term.context.di.name
     assert match[0] == "supporter" and "r3:B->A||%s:B*" % beta in pres_str(term)
     assert len(re.findall(r"\?\d+:B", pres_str(term))) == 1
-    nf, cls, *_ = evaluate(fresh, term, "skeptical")
+    # preferred: the coinductive reading of an unfounded loop, kept under preferred; the default, stable, takes the founded one
+    nf, cls, *_ = evaluate(fresh, term, "skeptical", "preferred")
     assert cls == "open" and pres_str(nf) == "?UNDEC:B"
-    nf, cls, *_ = evaluate(fresh, term, "credulous")
+    nf, cls, *_ = evaluate(fresh, term, "credulous", "preferred")
     assert (cls, pres_str(nf)) == ("value", "!IN:B")
 
 

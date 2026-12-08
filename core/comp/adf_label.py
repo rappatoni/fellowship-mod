@@ -369,6 +369,27 @@ def _stable_interpretations(adf):
         return run_adf_bdd(adf, "stable", timeout=left)
 
 
+#: From this many statements undecided by grounded on, asking for complete
+#: or preferred labellings is warned about (tasks.org,
+#: aida-default-semantics-not-preferred).
+COSTLY_UNDECIDED = 10
+
+
+def _warn_enumeration_cost(adf, semantics):
+    """adf-bdd finds the complete labellings, and so the preferred ones, by
+    trying every three-valued interpretation above the grounded one: about
+    3^u candidates for u statements grounded leaves undecided."""
+    if not adf.statements:
+        return
+    (grounded,) = run_adf_bdd(adf, "grounded")
+    undecided = sum(v is None for v in grounded.values())
+    if undecided >= COSTLY_UNDECIDED:
+        logger.warning("%s labellings are found by trying about 3^%d candidates (%d statements "
+                       "undecided by grounded); this can take long or time out. Stable, the "
+                       "default, is computed symbolically.", semantics.capitalize(), undecided,
+                       undecided)
+
+
 def labellings(graph: DebateGraph, semantics: str = "grounded"):
     """All labellings of the graph under ``semantics``, as a list of
     {(key, side): label} dicts: grounded, complete and preferred from
@@ -386,6 +407,8 @@ def labellings(graph: DebateGraph, semantics: str = "grounded"):
     if semantics == "stable":
         interpretations = _stable_interpretations(adf)
     else:
+        if semantics in ("complete", "preferred"):
+            _warn_enumeration_cost(adf, semantics)
         interpretations = run_adf_bdd(adf, "complete" if semantics == "preferred" else semantics)
     found = [_to_labels(v) for v in interpretations]
     if semantics == "grounded" and len(found) != 1:

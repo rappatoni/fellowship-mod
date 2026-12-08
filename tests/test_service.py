@@ -135,6 +135,51 @@ def test_a_refusal_names_its_stage(svc):
 
 # -- diagnostics -------------------------------------------------------------
 
+@pytest.fixture
+def naf_olon():
+    """tests/naf_olon.fspy: Pfirst and Qfirst have no stable labelling (an
+    odd loop), Rfirst has one."""
+    p = setup_prover()
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        execute_script(p, "tests/naf_olon.fspy", strict=False, stop_on_error=False, isolate=False)
+    yield Service.of(p)
+    p.close()
+
+
+# The default semantics is stable (tasks.org, aida-default-semantics-not-preferred).
+
+def test_evaluation_defaults_to_stable(svc):
+    assert svc.evaluate("tweety").semantics == "stable"
+    assert svc.evaluate("tweety", mode="credulous").semantics == "stable"
+    assert svc.evaluate("tweety", mode="credulous", witness="all").semantics == "stable"
+    assert svc.evaluate("tweety", semantics="preferred").semantics == "preferred"
+
+
+def test_without_a_stable_labelling_the_default_falls_back_to_grounded(naf_olon):
+    assert naf_olon.label("Pfirst", "stable").labellings == []
+    for mode in ("skeptical", "credulous"):
+        ev = naf_olon.evaluate("Pfirst", mode=mode)
+        assert ev.semantics == "grounded"
+        assert any("No stable labelling exists" in d.message and "grounded" in d.message
+                   for d in ev.diagnostics)
+    assert naf_olon.evaluate("Rfirst").semantics == "stable"
+
+
+def test_an_explicit_stable_without_labellings_is_refused(naf_olon):
+    with pytest.raises(AidaError, match="No labelling exists under stable"):
+        naf_olon.evaluate("Pfirst", semantics="stable")
+
+
+def test_a_graph_mode_alone_takes_the_default(svc, naf_olon):
+    g = svc.graph("tweety", labels=True, semantics=None, mode="credulous")
+    assert g.labelling.startswith("stable, credulous")
+    g = naf_olon.graph("Pfirst", labels=True, semantics=None, mode="skeptical")
+    assert g.labelling.startswith("grounded labelling: no stable labelling exists")
+    g = naf_olon.graph("Pfirst", labels=True, semantics="stable", mode="skeptical")
+    assert g.labels is None and g.labelling == "no stable labelling exists"
+
+
 def test_warnings_are_collected_on_the_result(svc):
     # penguin presumes Penguin, photo refutes it on a presumption of Photo:
     # nothing opposes; build an onus conflict to get a warning.

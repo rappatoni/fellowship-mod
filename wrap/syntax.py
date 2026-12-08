@@ -423,7 +423,7 @@ def _eval_options(verb, rest_words):
                                 f"a witness number or 'all')")
     if witness is not None and (mode or "skeptical") != "credulous":
         raise SyntaxRefused(f"{verb}: a witness number or 'all' requires credulous mode")
-    out = {"mode": mode or "skeptical", "semantics": semantics or "preferred",
+    out = {"mode": mode or "skeptical", "semantics": semantics,
            "base": base or "cbn", "witness": witness, "favour": favour}
     if force is not None:
         out["force"] = force                  # only when written: None = the session's setting
@@ -448,8 +448,10 @@ def _p_query(verb):
         if retired is not None and verb == "render":
             raise SyntaxRefused(retired)
         if verb == "graph":
-            # The labelling drawn: grounded unless a semantics is named; a
-            # mode picks one labelling of a semantics that has several.  A
+            # The labelling drawn: grounded unless a semantics or a mode is
+            # named; a mode alone means evaluation's default semantics (None:
+            # stable, or grounded where no stable labelling exists), and
+            # picks one labelling of a semantics that has several.  A
             # file name is double-quoted, so any other word is refused
             # rather than taken for a file.
             semantics = [o for o in more if o in ("grounded", "complete", "preferred", "stable")]
@@ -464,7 +466,7 @@ def _p_query(verb):
                 raise SyntaxRefused(f"graph: one semantics, one mode and one file at most. {usage}")
             args.update(whole="all" in more, show="show" in more, decorated="decorated" in more,
                         dot_path=unquote(paths[0]) if paths else None,
-                        semantics=semantics[0] if semantics else "grounded",
+                        semantics=semantics[0] if semantics else None if modes else "grounded",
                         mode=modes[0] if modes else "skeptical")
         elif verb == "label":
             if len(more) > 1 or (more and more[0] not in ("grounded", "complete", "preferred", "stable")):

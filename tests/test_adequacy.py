@@ -260,8 +260,12 @@ def findings(script):
             svc.check(Path(script).read_text())
             for text, target in _shown_targets(prover):
                 try:
-                    skeptical = svc.evaluate(target, mode="skeptical")
-                    witnesses = svc.evaluate(target, mode="credulous", witness="all")
+                    # The census was recorded under preferred, where the
+                    # coinductive reading of unfounded loops gives the known
+                    # "bare root" findings; the default, stable, does not.
+                    skeptical = svc.evaluate(target, mode="skeptical", semantics="preferred")
+                    witnesses = svc.evaluate(target, mode="credulous", witness="all",
+                                             semantics="preferred")
                     term = svc.issue_term(target, want_term=True).term
                 except LogicRefused:
                     continue                  # lj: debates are classical

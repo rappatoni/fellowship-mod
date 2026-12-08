@@ -56,8 +56,13 @@ def test_comments_stop_and_incomplete():
     ("graph d decorated stable", "graph",
      {"target": "d", "whole": False, "show": False, "dot_path": None,
       "semantics": "stable", "mode": "skeptical", "decorated": True}),
+    # a mode without a semantics: evaluation's default (None: stable, or grounded
+    # where no stable labelling exists)
+    ("graph d credulous", "graph",
+     {"target": "d", "whole": False, "show": False, "dot_path": None,
+      "semantics": None, "mode": "credulous", "decorated": False}),
     ("evaluate issue :B credulous all", "evaluate",
-     {"target": "issue :B", "mode": "credulous", "semantics": "preferred", "base": "cbn",
+     {"target": "issue :B", "mode": "credulous", "semantics": None, "base": "cbn",
       "witness": "all", "favour": False}),
     ("render a checklist shared", "render", {"target": "a", "which": "shared", "style": "checklist"}),
     ("render a", "render", {"target": "a", "which": None, "style": None}),
