@@ -1036,6 +1036,71 @@ on top, and the other moves stand with the last uttered outermost.
 Phase 6 of [[id:aida-dui-api]], re-scoped (author, 2026-10-08): the HTTP
 server, its endpoints and the editor are the UI side's.
 
+** BACKLOG Record an evaluation as a trace of stages that can be replayed
+:PROPERTIES:
+:ID:             aida-evaluation-trace
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            3
+:EFFORT:         16:00
+:DEFERRALS:      0
+:SYNC_WITH:      id:evaluation-player
+:OUTCOME:        =Service.evaluate(target, semantics=..., mode=..., trace=True)= returns, besides the evaluation, ordered and immutable stages of that one evaluation - the input, the labelling (for grounded the successive rounds), the labelled term, each scaffold decision (statement key, side kept, decided by strictness or by the labelling), the resolved term before contraction, each normalisation step (rule, redex location), the normal form - keeping the semantics, mode and witness chosen; =Service.render= and =Service.graph= accept a stage handle and keep the statement keys the graph shares with the client; a handle has a defined lifetime and can be released; evaluation without =trace= is unchanged.
+:VERIFY:         Replaying a grounded debate that needs several rounds and a stable debate with several witnesses: every stage can be revisited in either direction without evaluating again or changing the open debate; the final verdict equals ordinary evaluation's; the resolved stage is returned when normalisation takes zero steps; a test that evaluation without =trace= gives the same results as before.
+:END:
+
+Requested 2026-12-08 by the DIREGA Gutachten session for the
+demonstrator's evaluation player (explanations-ui, task
+=evaluation-player=; full text in
+=DIREGA/explanations-ui/docs/aida-request-evaluation-trace.org=), filed at
+the author's request. Measured there on the Vertretung case: 84
+scaffolds decided by strictness, 3 by the labelling, 0 normalisation
+steps, so the normal form is only the verdict, and the resolved term
+before contraction is the informative stage.
+
+AI note (Claude Opus 5.5), 2026-12-08, on what this touches:
+- The stages exist in =core/comp/evaluate.py= (the witness,
+  =_evaluate_under= / =_evaluate_shared_under=), =core/comp/labelled.py=
+  (labels written into the term) and =core/comp/oracle_terms.py=
+  (normalisation); the =explain= command already narrates them as DEBUG
+  text, which is not a structured trace.
+- Grounded "rounds" are not something the solvers report: adf-bdd returns
+  the grounded labelling in one step. Rounds need either the in-tree
+  fixpoint (=grounded_labels_kleene=, which refuses non-unipolar
+  conditions) or the characteristic operator iterated on the solver's
+  answer - a design question for this task.
+- On the shared route (the default) the term is resolved one instance of
+  a sub-debate at a time; a "resolved term" stage means building the
+  resolved term, whose size is that of the answer.
+
+** BACKLOG Render a term with spans locating each statement, binder and site
+:PROPERTIES:
+:ID:             aida-render-spans
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         8:00
+:DEFERRALS:      0
+:SYNC_WITH:      id:evaluation-player
+:OUTCOME:        =Service.render(target, which=..., style=..., spans=True)= returns the rendered text unchanged together with half-open spans into it, with the offset unit stated (so Python and JavaScript clients agree on Unicode text); each span names the node and, where it applies, the statement key, binder or site; nesting and repeated occurrences are defined; it works for registered arguments, evaluated terms and trace stages ([[id:aida-evaluation-trace]]) in the vanilla and pruefschema styles.
+:VERIFY:         An argument with repeated propositions, shadowed binders and a decoration with a character outside the BMP gives distinct, correct slices; an occurrence maps back to its graph key or binder identity; the text with =spans=True= is byte-for-byte that without.
+:END:
+
+Requested 2026-12-08 by the DIREGA Gutachten session for the
+demonstrator's source and controlled-language panes, which highlight
+whole argument blocks today although one statement may occur several
+times in a block (explanations-ui, task =evaluation-player=; full text in
+=DIREGA/explanations-ui/docs/aida-request-render-spans.org=), filed at
+the author's request.
+
 ** BACKLOG Prove step by step through the service, with goal feedback
 :PROPERTIES:
 :ID:             aida-live-proving
