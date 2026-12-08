@@ -21,6 +21,7 @@ not offered (tasks.org, aida-live-proving).
 
 from __future__ import annotations
 
+import contextlib
 import copy
 import functools
 import logging
@@ -214,6 +215,13 @@ def _audit_alarms() -> None:
         logger.debug("audit: alarms not checked (%s: %s)", type(e).__name__, e)
 
 
+def _settings(session):
+    """The session's switches in force (``ProverWrapper.settings``); a stand-in session without
+    them changes nothing."""
+    settings = getattr(session, "settings", None)
+    return settings() if settings is not None else contextlib.nullcontext()
+
+
 def _operation(method):
     """Run a service method under the session lock, collecting its
     diagnostics onto the result (a dataclass with ``diagnostics``) or onto
@@ -224,7 +232,7 @@ def _operation(method):
 
     @functools.wraps(method)
     def wrapper(self, *args, **kwargs):
-        with self.session.lock:
+        with self.session.lock, _settings(self.session):
             outer = getattr(_depth, "collector", None)
             if outer is not None:
                 start = len(outer.items)

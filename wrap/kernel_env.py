@@ -29,15 +29,33 @@ import re
 logger = logging.getLogger(__name__)
 
 BACKENDS = ("fellowship", "kernel", "shadow")
+PARSERS = ("lark", "kernel", "shadow")
+TYPECHECK_ROUTES = ("replay", "direct", "shadow")
+
+#: A session's three switches (kernel/PLAN.md 4.4, plan item 34 d): the session's own value, else
+#: the environment variable, else the default.
+SWITCHES = {"backend": ("ACDC_BACKEND", BACKENDS, "fellowship"),
+            "parser": ("ACDC_PARSER", PARSERS, "lark"),
+            "typecheck_route": ("ACDC_TYPECHECK_ROUTE", TYPECHECK_ROUTES, "replay")}
+
+
+def setting(name: str, value=None) -> str:
+    """The switch ``name`` (``backend``, ``parser``, ``typecheck_route``): ``value`` when given,
+    else its environment variable, else its default; ValueError for a value not allowed."""
+    variable, allowed, default = SWITCHES[name]
+    found = value if value is not None else os.getenv(variable, default)
+    if found not in allowed:
+        raise ValueError(f"{variable} must be one of {', '.join(allowed)}, not {found!r}")
+    return found
 _ENV_COMMAND = re.compile(r"^\s*(declare|deny)\s")
 _OPEN = re.compile(r"^\s*(theorem|antitheorem)\s+([^\s:\[]+)")
 
 
-def backend() -> str:
-    found = os.getenv("ACDC_BACKEND", "fellowship")
-    if found not in BACKENDS:
-        raise ValueError(f"ACDC_BACKEND must be one of {', '.join(BACKENDS)}, not {found!r}")
-    return found
+def backend(prover=None) -> str:
+    """Who executes ``prover``'s commands: the session's setting (``ProverWrapper.backend_mode``),
+    or for no session the process's default."""
+    mode = getattr(prover, "backend_mode", None)
+    return mode if mode is not None else setting("backend")
 
 
 def kernel_of(prover):
@@ -61,7 +79,7 @@ def fresh_env(prover) -> None:
     doc.env, doc.env_open, doc.env_diverged, doc.env_seen = None, None, False, 0
     if engine(prover) is not None:
         doc.env = engine(prover).env()
-    elif backend() != "fellowship":
+    elif backend(prover) != "fellowship":
         doc.env = kernel_of(prover).env(doc.logic, doc.minimal)
 
 
@@ -154,10 +172,10 @@ def fellowship_declarations(prover, state) -> set | None:
 
 def _compare_or_derive(prover, command: str, state) -> None:
     doc = prover.doc
-    if backend() == "kernel":
+    if backend(prover) == "kernel":
         derive(prover)
         return
-    if backend() != "shadow" or doc.env_diverged:
+    if backend(prover) != "shadow" or doc.env_diverged:
         return
     from core.ac import kernel_tree
     theirs = fellowship_declarations(prover, state)

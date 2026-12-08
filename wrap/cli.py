@@ -261,7 +261,7 @@ def execute_script(prover: ProverWrapper, script_path: str, *, strict: bool = Fa
         script_path, strict, stop_on_error, echo_notes
     )
     if isolate:
-        prover = setup_prover()
+        prover = setup_prover(**session_settings(prover))
     elif new_document:
         prover.new_document()
     prev_echo = getattr(prover, "echo_notes", False)
@@ -715,11 +715,22 @@ def resolve_fsp_path() -> Path:
         "Searched: ACDC_FSP/FSP_PATH, package path, repo path, and PATH."
     )
 
-def setup_prover() -> ProverWrapper:
+def session_settings(prover) -> dict:
+    """A session's switches, to start another session like it."""
+    return {"backend": getattr(prover, "backend_mode", None), "parser": getattr(prover, "parser_route", None),
+            "typecheck_route": getattr(prover, "typecheck_route", None)}
+
+
+def setup_prover(*, backend: Optional[str] = None, parser: Optional[str] = None,
+                 typecheck_route: Optional[str] = None) -> ProverWrapper:
+    """A new session.  ``backend``, ``parser``, ``typecheck_route``: its switches (kernel/PLAN.md
+    4.4, plan item 34 d); left out, ACDC_BACKEND, ACDC_PARSER, ACDC_TYPECHECK_ROUTE or the
+    defaults."""
     env = os.environ.copy()
     env.setdefault("FSP_MACHINE", "1")
     fsp_path = resolve_fsp_path()
-    prover = ProverWrapper(str(fsp_path), env=env)
+    prover = ProverWrapper(str(fsp_path), env=env, backend_mode=backend, parser=parser,
+                           typecheck_route=typecheck_route)
     # Fellowship starts a session in LJ; a session starts with a classical
     # document, the default of `new document`.  A script may still choose
     # its logic with `lk.`/`lj.`/`minimal.` at its head.
@@ -1399,7 +1410,8 @@ def _show_evaluation(name: str, result, mode: str, base: str, semantics: str, wi
     logger.info("  normal form: %s", pretty)
 
 
-def _handle_import_command(ap: argparse.ArgumentParser, import_args: list[str]) -> None:
+def _handle_import_command(ap: argparse.ArgumentParser, import_args: list[str], *,
+                           settings: Optional[dict] = None) -> None:
     """Handle `--import SOURCE_LANGUAGE SOURCE_JSON MODE [TARGET_FILE_NAME]`."""
     if len(import_args) not in (3, 4):
         ap.error("--import expects: SOURCE_LANGUAGE SOURCE_JSON MODE [TARGET_FILE_NAME]")
@@ -1431,7 +1443,7 @@ def _handle_import_command(ap: argparse.ArgumentParser, import_args: list[str]) 
         logger.info("Imported %s JSON written to %s", source_language, target_path)
         return
 
-    prover = setup_prover()
+    prover = setup_prover(**(settings or {}))
     with tempfile.TemporaryDirectory(prefix=f"{source_language}_import_cli_") as tmpdir:
         script_path = Path(tmpdir) / f"{script_name}.fspy"
         result.write_fspy(script_path, name=script_name)
@@ -1476,13 +1488,10 @@ def main() -> None:
                     help="who reads the wrapper's syntax: Lark (the default), the kernel, or both "
                          "(kernel/PLAN.md, M5); wins over ACDC_PARSER")
     args = ap.parse_args()
-    # read where they are used (core/dc/typecheck.py, core/ac/syntax.py): set for this process
-    if args.typecheck_route:
-        os.environ['ACDC_TYPECHECK_ROUTE'] = args.typecheck_route
-    if args.parser_route:
-        os.environ['ACDC_PARSER'] = args.parser_route
-    if args.backend:
-        os.environ['ACDC_BACKEND'] = args.backend
+    # the session's switches (kernel/PLAN.md 4.4, plan item 34 d): an option wins over its
+    # environment variable, for the sessions this command makes
+    settings = {"backend": args.backend, "parser": args.parser_route,
+                "typecheck_route": args.typecheck_route}
 
     # Configure CLI logging (explicit --log-level wins; else env FSP_LOGLEVEL; default INFO)
     configure_logging_cli(args.log_level, args.log_file)
@@ -1499,10 +1508,10 @@ def main() -> None:
         ap.error('--prompt-on-error can only be used together with --load')
 
     if args.import_args is not None:
-        _handle_import_command(ap, args.import_args)
+        _handle_import_command(ap, args.import_args, settings=settings)
         return
 
-    prover = setup_prover()             # ⇐ creates the ProverWrapper,
+    prover = setup_prover(**settings)   # ⇐ creates the ProverWrapper,
                                         #    registers pop, declares A,B,C,D …
 
     if args.interactive:                # --- REPL -----------------

@@ -134,6 +134,16 @@ M5 on, runs that need Rocq or Vampire (the triple check, the export trial) go to
 
 ## The wrapper's switches (M5, M6, M7)
 
+The three are settings of a session (plan item 34 d): `setup_prover(backend=…, parser=…,
+typecheck_route=…)` and `acdc --backend/--parser/--typecheck-route` set them for the sessions
+made, the environment variables give the defaults, and a session keeps its settings for its
+life; its debate sessions and the sessions an isolated script starts take them over.  So a
+`fellowship` and a `kernel` session can run side by side in one process
+(`tests/test_session_settings.py`).  The backend and the type-check route are read off the
+session (`ProverWrapper.backend_mode`, `.typecheck_route`); the parser, which code without a
+session at hand calls, through `core.ac.syntax.ROUTE`, which `ProverWrapper.settings()` sets
+around each service call and each command of the interpreter.
+
 - `ACDC_BACKEND=fellowship|kernel|shadow` (also `--backend`) — who executes the commands
   (`wrap/backends/`): Fellowship (the default); the kernel's proof-state engine in process
   (`aida-proofstate`, SPEC Part B and E.5; no Fellowship process is started, which the suite

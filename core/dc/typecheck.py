@@ -130,7 +130,7 @@ def typecheck(prover, term: ProofTerm, name: str, conclusion: str, is_anti: bool
     """Type-check ``term`` for ``conclusion`` on the route ``ACDC_TYPECHECK_ROUTE`` chooses
     (module docstring).  Returns the term Fellowship rebuilt (the term itself on the direct
     route); raises TypeCheckFailed."""
-    route = os.environ.get("ACDC_TYPECHECK_ROUTE", "replay")
+    route = getattr(prover, "typecheck_route", None) or os.environ.get("ACDC_TYPECHECK_ROUTE", "replay")
     if route == "replay":
         return _typecheck_replay(prover, term, name, conclusion, is_anti, referents)
     if route == "direct":

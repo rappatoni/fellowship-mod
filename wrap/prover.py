@@ -1,4 +1,4 @@
-import os, re, logging, threading, warnings
+import contextlib, os, re, logging, threading, warnings
 from typing import Any, List, Tuple, Optional, Dict
 from core.ac.signature import Declaration
 # The process, its transport and its payloads are the backend's
@@ -99,7 +99,8 @@ TODO: Consistent use of type annotations.
 TODO: Mechanism to declare a scenario of default assumptions.
     """
     def __init__(self, prover_cmd, env: Optional[dict] = None, log_level: Optional[int] = None,
-                 backend: Any = None):
+                 backend: Any = None, *, backend_mode: Optional[str] = None,
+                 parser: Optional[str] = None, typecheck_route: Optional[str] = None):
         if log_level is not None:
             logger.setLevel(log_level)
 
@@ -109,10 +110,19 @@ TODO: Mechanism to declare a scenario of default assumptions.
         #: the same way (``spawn_child``).
         self.prover_cmd, self.env = prover_cmd, env_used
 
-        #: What executes the commands (wrap/backends/): the Fellowship process; under
-        #: ACDC_BACKEND=kernel the kernel's proof-state engine, in process; under shadow
+        #: The session's switches (kernel/PLAN.md 4.4, plan item 34 d), fixed for its life: who
+        #: executes its commands (``fellowship``, ``kernel``, ``shadow``), who reads the
+        #: wrapper's syntax (``lark``, ``kernel``, ``shadow``) and how a debate term is
+        #: type-checked (``replay``, ``direct``, ``shadow``).  Given, or the environment
+        #: variables ACDC_BACKEND, ACDC_PARSER, ACDC_TYPECHECK_ROUTE, or the defaults.
+        self.backend_mode = kernel_env.setting("backend", backend_mode)
+        self.parser_route = kernel_env.setting("parser", parser)
+        self.typecheck_route = kernel_env.setting("typecheck_route", typecheck_route)
+        #: What executes the commands (wrap/backends/): the Fellowship process; under the
+        #: kernel backend the kernel's proof-state engine, in process; under shadow
         #: Fellowship, with the kernel's answers compared (wrap/backends/kernel.py).
-        self.backend = backend if backend is not None else self._backend_for(prover_cmd, env_used)
+        self.backend = (backend if backend is not None
+                        else self._backend_for(prover_cmd, env_used, mode=self.backend_mode))
         if hasattr(self.backend, "kernel") and hasattr(self.backend.kernel, "kernel"):
             self._kernel = self.backend.kernel.kernel          # shadow: the kernel backend's
         elif hasattr(self.backend, "session"):
@@ -168,10 +178,23 @@ TODO: Mechanism to declare a scenario of default assumptions.
         #: fresh theory; ``new_document`` sets its logic (setup_prover).
         self.doc = Document()
 
+    @contextlib.contextmanager
+    def settings(self):
+        """The session's switches in force for the work done inside (kernel/PLAN.md 4.4, plan
+        item 34 d): the parser, which code without a session at hand reads through
+        ``core.ac.syntax.ROUTE``.  The backend and the type-check route are read off the session."""
+        from core.ac import syntax
+        token = syntax.ROUTE.set(self.parser_route)
+        try:
+            yield self
+        finally:
+            syntax.ROUTE.reset(token)
+
     @staticmethod
-    def _backend_for(prover_cmd, env_used, *, like: Any = None):
-        """The backend ACDC_BACKEND names; ``like``: the parent's, for a debate session."""
-        mode = kernel_env.backend()
+    def _backend_for(prover_cmd, env_used, *, like: Any = None, mode: Optional[str] = None):
+        """The backend ``mode`` names (by default ACDC_BACKEND's); ``like``: the parent's, for a
+        debate session."""
+        mode = kernel_env.setting("backend", mode)
         if mode == "fellowship":
             return FellowshipBackend(prover_cmd, env_used)
         from wrap.backends.kernel import KernelBackend, ShadowBackend
@@ -275,9 +298,11 @@ TODO: Mechanism to declare a scenario of default assumptions.
         if env is not None and isinstance(like, KernelBackend):
             backend = like.spawn(env=env)
         else:
-            backend = (self._backend_for(self.prover_cmd, self.env, like=like)
+            backend = (self._backend_for(self.prover_cmd, self.env, like=like, mode=self.backend_mode)
                        if like is not None else None)
-        child = ProverWrapper(self.prover_cmd, env=self.env, backend=backend)
+        child = ProverWrapper(self.prover_cmd, env=self.env, backend=backend,
+                              backend_mode=self.backend_mode, parser=self.parser_route,
+                              typecheck_route=self.typecheck_route)
         if getattr(self, "_kernel", None) is not None:
             child._kernel = self._kernel
         try:
@@ -573,7 +598,7 @@ TODO: Mechanism to declare a scenario of default assumptions.
         decls = state.get('decls')
         if not isinstance(decls, list):
             return
-        if kernel_env.backend() == "kernel":
+        if kernel_env.backend(self) == "kernel":
             return                  # derived from the kernel's environment (wrap/kernel_env.py)
 
         def tagged(value: Any, kind: str) -> Any:

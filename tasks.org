@@ -12443,7 +12443,8 @@ whole suite 6,177 passed under each backend with the ten G6 failures, no shadow 
 with the tree against 0.051-0.064 s reading the printed term, the same terms
 (=bench/kernel-2026-12/REPORT.org=, M9).
 
-*** BACKLOG Kernel, deferred from M7: backend, parser and type-check route are settings of a session
+*** DONE Kernel, deferred from M7: backend, parser and type-check route are settings of a session
+CLOSED: [2026-12-08 Tue]
 :PROPERTIES:
 :ID:             aida-kernel-session-settings
 :AREA:           phd
@@ -12460,6 +12461,15 @@ with the tree against 0.051-0.064 s reading the printed term, the same terms
 :VERIFY:         A test runs a =fellowship= and a =kernel= session side by side in one process with the expected answers; the suite under the three backends; the G7 packet reports it.
 :END:
 Plan items 34 (d) and 35 (a). Today the switches are read from the process's environment. Blocks M9.
+Done 2026-12-08: =ProverWrapper= keeps =backend_mode=, =parser_route= and =typecheck_route= for its
+life (given, else ACDC_BACKEND, ACDC_PARSER, ACDC_TYPECHECK_ROUTE, else the defaults;
+=kernel_env.setting=); =setup_prover(backend=, parser=, typecheck_route=)= and =acdc='s options set
+them for the sessions made (the options no longer change the process's environment); debate
+sessions and isolated scripts take them over; the backend and the type-check route are read off
+the session, the parser through =core.ac.syntax.ROUTE=, set by =ProverWrapper.settings()= around
+each service call and each command of the interpreter. =tests/test_session_settings.py=.
+Verified on the Mac Mini (=kernel/reviews/G7-evidence/settings/=): the whole suite 6,181 passed
+under each backend with the ten G6 failures, no shadow mismatch, 335/335 scripts the same.
 
 *** BACKLOG Kernel M9: cut-over to the kernel
 :PROPERTIES:

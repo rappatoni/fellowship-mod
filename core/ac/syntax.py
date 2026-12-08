@@ -166,6 +166,7 @@ NUMBER:     /[0-9]+/
 """
 
 
+import contextvars
 import os
 from functools import lru_cache
 
@@ -206,15 +207,20 @@ def _parser(ambiguity: str = "resolve") -> Lark:
     )
 
 
+#: The parser of the session at work (``ProverWrapper.parser_route``, kernel/PLAN.md 4.4, plan
+#: item 34 d), set by ``ProverWrapper.settings()`` around its work; unset, ACDC_PARSER decides.
+ROUTE: contextvars.ContextVar = contextvars.ContextVar("acdc_parser", default=None)
+
+
 def parse(text: str, start: str):
     """Parse ``text`` at the given start symbol into the AC AST.
 
-    ``ACDC_PARSER`` chooses who reads it (kernel/PLAN.md, M5): ``lark`` (the default and the
-    reference), ``kernel`` (the kernel's reader of this grammar, through ``aida_kernel``), or
-    ``shadow`` (both; Lark's answer is returned and a difference is recorded,
-    ``core/ac/kernel_tree.py``).
+    The session's parser (``ROUTE``), else ``ACDC_PARSER``, chooses who reads it (kernel/PLAN.md,
+    M5): ``lark`` (the default and the reference), ``kernel`` (the kernel's reader of this
+    grammar, through ``aida_kernel``), or ``shadow`` (both; Lark's answer is returned and a
+    difference is recorded, ``core/ac/kernel_tree.py``).
     """
-    route = os.environ.get("ACDC_PARSER", "lark")
+    route = ROUTE.get() or os.environ.get("ACDC_PARSER", "lark")
     if route == "lark":
         return _parse_lark(text, start)
     if route == "kernel":

@@ -33,6 +33,7 @@ all`` every command, each failed one after a ``%`` line saying why.
 
 from __future__ import annotations
 
+import contextlib
 from dataclasses import dataclass, field
 from typing import Any, Callable, List, Optional
 
@@ -114,7 +115,9 @@ class Interpreter:
             yield self.execute(item)
 
     def execute(self, item) -> Outcome:
-        outcome = self._execute(item)
+        settings = getattr(self.session, "settings", None)
+        with settings() if settings is not None else contextlib.nullcontext():
+            outcome = self._execute(item)
         if not (isinstance(item, Command) and item.kind == "save"):
             self._log(item, outcome)
         return outcome
