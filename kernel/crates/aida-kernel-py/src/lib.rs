@@ -286,6 +286,37 @@ impl Session {
         .map_err(PyRuntimeError::new_err)
     }
 
+    /// A private proof session in the current document environment.
+    fn recording(&self, py: Python<'_>) -> PyResult<Session> {
+        let inner = self.inner.clone();
+        let made = with_store(py, &self.store, move |st| {
+            let session = inner.lock().map_err(|_| "session lost".to_owned())?;
+            session.recording(st).map_err(|e| format!("{e:?}"))
+        })?.map_err(PyRuntimeError::new_err)?;
+        Ok(Session { store: self.store.clone(), inner: Arc::new(Mutex::new(made)) })
+    }
+
+    /// An independent copy of this session, including any open proof state.
+    fn snapshot(&self) -> PyResult<Session> {
+        let cloned = self.inner.lock().map_err(|_| PyRuntimeError::new_err("session lost"))?.clone();
+        Ok(Session { store: self.store.clone(), inner: Arc::new(Mutex::new(cloned)) })
+    }
+
+    /// Submit a private recording's completed proof to this session's normal qed checker.
+    fn finish_recording(&self, py: Python<'_>, recording: &Session) -> PyResult<String> {
+        if !Arc::ptr_eq(&self.store, &recording.store) {
+            return Err(PyValueError::new_err("the recording belongs to another kernel"));
+        }
+        let source = recording.inner.clone();
+        let target = self.inner.clone();
+        with_store(py, &self.store, move |st| {
+            let proof = source.lock().map_err(|_| "recording lost".to_owned())?
+                .proof().cloned().ok_or_else(|| "no recorded proof".to_owned())?;
+            target.lock().map_err(|_| "session lost".to_owned())?
+                .finish_recording(st, proof).map_err(|e| format!("{e:?}"))
+        })?.map_err(PyRuntimeError::new_err)
+    }
+
     /// The preceding command’s certificate if qed submitted a complete proof to the checker.
     fn certificate(&self, py: Python<'_>) -> PyResult<Option<String>> {
         let inner = self.inner.clone();

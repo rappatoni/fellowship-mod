@@ -47,6 +47,7 @@ impl Mode {
 }
 
 /// One session: what one Fellowship process holds.
+#[derive(Clone)]
 pub struct Session {
     env: DocEnv,
     /// the signature, copied once per environment, extended and restored by the steps
@@ -183,6 +184,36 @@ impl Session {
             affine,
             thesis,
         })
+    }
+
+    /// A private recording begins in this document's current environment. Its commands
+    /// cannot change the document until the completed body is submitted to the checker.
+    pub fn recording(&self, st: &mut Store) -> Result<Self, Error> {
+        let mut branch = Self::new(st)?;
+        branch.set_env(self.env.clone());
+        branch.window = self.window;
+        branch.with_decls = self.with_decls;
+        Ok(branch)
+    }
+
+    /// Check the recorded body in the receiving document, including declarations made
+    /// since recording started. A refusal leaves its environment and open proof intact.
+    pub fn finish_recording(&mut self, st: &mut Store, proof: ProofState) -> Result<String, Error> {
+        let mut candidate = self.recording(st)?;
+        candidate.proof = Some(proof);
+        candidate.mode = Mode::Success;
+        let reply = if self.proof.is_some() {
+            candidate.refuse(MISUSE);
+            candidate.payload(st)
+        } else {
+            candidate.request(st, "qed.")
+        };
+        if candidate.mode == Mode::Idle {
+            *self = candidate;
+        } else {
+            self.proved = candidate.proved;
+        }
+        Ok(reply)
     }
 
     pub fn env(&self) -> &DocEnv {

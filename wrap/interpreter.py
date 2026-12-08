@@ -359,6 +359,57 @@ class Interpreter:
         an extension is recorded, the extension's (as ``NAME__x``)."""
         return self.service._recording_extension()
 
+    def _start_kernel_recording(self, parent, current):
+        """Keep the proof on the recording; scripted refusals still belong to its closing line."""
+        from core.ac import referents
+        from core.ac.prop_render import prop_to_command
+        from core.ac.syntax import SyntaxErrorInSource
+        from core.dc.argument import Argument
+        branch = parent.recording_session()
+        if branch is None:
+            return False
+        current["_recording"] = branch
+        current["_document"] = parent.doc
+        arg = current["_argument"] = Argument(branch, current["name"], current["conclusion"],
+                                               instructions=current["instructions"],
+                                               is_anti=current["is_anti"], referents=current.get("referents"))
+        verb = "antitheorem" if arg.is_anti else "theorem"
+        try:
+            conclusion = prop_to_command(arg.conclusion)
+        except SyntaxErrorInSource as exc:
+            current["_failure"] = exc
+            if not self.live:
+                return True
+            conclusion = arg.conclusion
+        try:
+            state = branch.send_command(
+                f"{verb} {arg.name} : {arg._referent_env()}({conclusion}).",
+                include_ui=self.live)
+            current["_state"] = state
+            arg.referent_env = arg._ordered_env(referents.env_of(state))
+            if self.live:
+                parent.doc.head = False
+                self.show_ui(state)
+            for i, instr in enumerate(current["instructions"]):
+                if not self.live and "_next_failure" in current:
+                    current["_failure"] = current.pop("_next_failure")
+                    break
+                status, why = self._live_step(current, instr, record=False,
+                                              history=current["instructions"][:i])
+                if status == "refused":
+                    err = current.pop("_step_error", None) or ProverError(why)
+                    if not self.live and instr.strip().lower() == "next":
+                        current["_next_failure"] = err
+                    else:
+                        raise err
+        except MachinePayloadError:
+            raise
+        except ProverError as exc:
+            if self.live:
+                raise
+            current["_failure"] = exc
+        return True
+
     def _open(self, c: Command) -> Outcome:
         from wrap.prefix import local_name
         from wrap.registry import start_recording
@@ -376,7 +427,15 @@ class Interpreter:
                    "_opened_at": c.span, "_transcript_from": len(self.transcript),
                    "_session": s, "_short": c["name"] if extension is not None else None}
         kind = "counterargument" if anti else "argument"
-        if self.live:
+        try:
+            private = self._start_kernel_recording(s, current)
+        except MachinePayloadError:
+            raise
+        except ProverError as e:
+            from wrap.registry import abandon
+            abandon(s, current)
+            return Outcome(None, c.text, c.kind, "refused", str(e), error=e)
+        if self.live and not private:
             opener = "antitheorem" if anti else "theorem"
             try:
                 env = f"[{current['referents']}] " if current["referents"] else ""
@@ -405,7 +464,15 @@ class Interpreter:
             current = reopen(s, c["name"])
         except ProverError as e:
             return Outcome(None, c.text, c.kind, "refused", str(e), error=e)
-        if self.live:
+        try:
+            private = self._start_kernel_recording(s, current)
+        except MachinePayloadError:
+            raise
+        except ProverError as e:
+            from wrap.registry import abandon
+            abandon(s, current)
+            return Outcome(None, c.text, c.kind, "refused", str(e), error=e)
+        if self.live and not private:
             opener = "antitheorem" if current["is_anti"] else "theorem"
             try:
                 current["_state"] = s.send_command(
@@ -439,6 +506,15 @@ class Interpreter:
                            f"`dixi.` (or `qed.`) first.")
         if " ".join(c.text.split()) == "discard theorem":
             return self._discard(c)
+        if not self.live and self.recording.get("_recording") is not None:
+            current = self.recording
+            if "_next_failure" in current:
+                current["_failure"] = current.pop("_next_failure")
+            if "_failure" not in current:
+                status, why = self._live_step(current, c.text, record=False)
+                if status == "refused":
+                    key = "_next_failure" if c.text.strip().lower() == "next" else "_failure"
+                    current[key] = current.pop("_step_error", None) or ProverError(why)
         if not self.live:
             self.recording["instructions"].append(c.text)
             return Outcome(None, c.text, "instruction", "ok")
@@ -489,7 +565,7 @@ class Interpreter:
     def _close(self, c: Command, *, demand_strict: bool) -> Outcome:
         current, self.recording = self.recording, None
         s = current.get("_session", self.session)
-        if self.live:
+        if self.live and current.get("_recording") is None:
             try:
                 self.show_ui(s.send_command("discard theorem.", include_ui=True))
             except MachinePayloadError:
@@ -528,13 +604,13 @@ class Interpreter:
 
     def _drop_recording(self) -> None:
         current, self.recording = self.recording, None
-        if self.live:
+        if self.live and current.get("_recording") is None:
             try:
                 current.get("_session", self.session).send_command("discard theorem.")
             except ProverError:
                 pass
 
-    def _live_step(self, current: dict, command: str, *, record: bool = True) -> tuple[str, str]:
+    def _live_step(self, current: dict, command: str, *, record: bool = True, history=None) -> tuple[str, str]:
         """Run one recorded line live: ("ok", "") or ("refused", why) - why
         is Fellowship's reply when it refused (MachinePayloadError
         propagates).  `cite NAME` uses a registered argument at the focused
@@ -543,10 +619,26 @@ class Interpreter:
         author is concerned, so no later step may land on it: the focus is
         moved off first, and a step with only cited sites left is refused."""
         from core.dc.argument import Argument, _is_elim
-        s = current.get("_session", self.session)
-        probe = Argument(s, name=current["name"], conclusion=current["conclusion"])
+        recording = current.get("_recording")
+        s = recording or current.get("_session", self.session)
+        probe = current.get("_argument") or Argument(s, name=current["name"], conclusion=current["conclusion"])
         state = current.get("_state")
         cited_sites = current.setdefault("_cited_sites", set())
+        saved = None
+        if recording is not None:
+            saved = (
+                recording.backend.session.snapshot(),
+                state,
+                len(probe.citations),
+                set(cited_sites),
+            )
+
+        def rollback():
+            if saved is not None:
+                recording.backend.session, current["_state"], cit_len, prev_sites = saved
+                del probe.citations[cit_len:]
+                cited_sites.clear()
+                cited_sites.update(prev_sites)
 
         def metas(st):
             return Argument._goal_metas(probe, st)
@@ -554,15 +646,18 @@ class Interpreter:
         try:
             cited = citation_target(s, command)
             if cited is not None:
-                site, side, _prop = probe._cite_site(state, cited, command)
-                if is_strict_citation(s, cited.name):
+                site, side, prop = probe._cite_site(state, cited, command)
+                strict = is_strict_citation(s, cited.name)
+                if strict:
                     output = s.send_command(f"{'axiom' if side == 'rhs' else 'moxia'} {cited.name}.",
-                                            include_ui=True)
+                                            include_ui=self.live)
                 else:
                     cited_sites.add(site)
                     output = state
                     if len(metas(state)) > 1:
-                        output = s.send_command("next.", include_ui=True)
+                        output = s.send_command("next.", include_ui=self.live)
+                if current.get("_argument") is not None:
+                    probe.citations.append((site, cited.name, strict, prop))
                 self.show_ui(output)
             else:
                 if cited_sites:
@@ -571,31 +666,48 @@ class Interpreter:
                         if focused is None or focused[0] not in cited_sites:
                             break
                         if set(metas(state)) <= cited_sites:
-                            return "refused", "every open goal is a cited site; no step can land on one"
-                        state = s.send_command("next.", include_ui=True)
+                            if self.live:
+                                rollback()
+                                return "refused", "every open goal is a cited site; no step can land on one"
+                            from wrap.prover import CitationRefused
+                            raise CitationRefused(f"`{command}` would work on the cited goal {focused[0]}, "
+                                                  "and no other goal is open; a cited goal is closed by "
+                                                  "`cite`, so the argument is complete here.")
+                        state = s.send_command("next.", include_ui=self.live)
+                        current["_state"] = state
                 if parse_tactic(command) is not None:
                     output = probe.run_tactic(
-                        state, command, send=lambda c: s.send_command(c, include_ui=True))
+                        state, command, send=lambda c: s.send_command(c, include_ui=self.live))
                     self.show_ui(output)
                     if isinstance(output, dict):
                         current["_state"] = output
                     if record:
                         current["instructions"].append(command)
                     return "ok", ""
-                if _is_elim(command) and probe._uses_derived(current["instructions"]):
-                    probe.refuse_elim_on_derived(state, command, current["instructions"])
-                output = s.send_command(command + ".", include_ui=True, allow_incomplete=True)
+                instr_history = current["instructions"] if history is None else history
+                if _is_elim(command) and probe._uses_derived(instr_history):
+                    probe.refuse_elim_on_derived(state, command, instr_history)
+                output = s.send_command(command + ".", include_ui=self.live, allow_incomplete=True)
                 self.show_ui(output)
                 while isinstance(output, dict) and output.get("_need_more_input") and self.read_more:
-                    output = s.send_command(self.read_more(), include_ui=True, allow_incomplete=True)
+                    output = s.send_command(self.read_more(), include_ui=self.live, allow_incomplete=True)
                     self.show_ui(output)
                 if isinstance(output, dict) and output.get("_need_more_input"):
+                    rollback()
                     return "refused", "the command is incomplete: Fellowship is still waiting for its end"
         except MachinePayloadError:
             raise
         except ProverError as e:
+            rollback()
+            if not self.live:
+                current["_step_error"] = e
             return "refused", e.ui or str(e)
         except (CitationError, TacticRefused) as e:
+            rollback()
+            if not self.live:
+                from wrap.prover import CitationRefused, RuleRefused
+                current["_step_error"] = (CitationRefused(str(e)) if isinstance(e, CitationError)
+                                          else RuleRefused(f"`{command}`: {e}"))
             return "refused", str(e)
         if isinstance(output, dict):
             current["_state"] = output

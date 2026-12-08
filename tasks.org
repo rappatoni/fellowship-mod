@@ -12352,7 +12352,8 @@ without comparisons and one group without a live Fellowship verdict.
 The independent reviewer passed G6 with conditions. Conditions 1–4 were implemented
 and checked on the Mini. See [[file:kernel/reviews/G6-conditions.md][the conditions note]] for the evidence and the author decision in plan item 36.
 
-*** BACKLOG Kernel, deferred from M7: a recording completes from the proof state it holds
+*** DONE Kernel, deferred from M7: a recording completes from the proof state it holds
+CLOSED: [2026-12-08 Tue]
 :PROPERTIES:
 :ID:             aida-kernel-recording-proof-state
 :AREA:           phd
@@ -12368,8 +12369,20 @@ and checked on the Mini. See [[file:kernel/reviews/G6-conditions.md][the conditi
 :OUTCOME:        Under the kernel backend an argument being recorded (=argument … dixi.=) holds the engine's proof state as a value: =dixi= completes from it with no replay of the steps, and abandoning a recording drops the value with no =discard theorem.= path; the Fellowship route keeps its behaviour.
 :VERIFY:         The suite and the scripts under =kernel=, =shadow= and =fellowship= with the same failures; a test counts the commands the engine receives at =dixi= (none replayed); the G7 packet reports it.
 :END:
+Started 2026-12-08 after the author accepted plan item 36 for version 1.
 Plan items 34 (a) and 35 (a); PLAN §4.2 ("a recording holds a proof state value"); deferred by
 the G5 packet (=a5c9a95=), accepted by the author at G5. Blocks M9.
+Done 2026-12-08: =Session::recording=, =Session::finish_recording= and =Session::snapshot= in
+=aida-proofstate= / =aida-kernel-py=; =wrap/prover.py=, =wrap/interpreter.py=, =wrap/registry.py=
+and =core/dc/argument.py= run kernel recordings in a private engine session, roll back failed
+live steps (including derived tactics), submit the assembled proof state directly at =dixi= / =qed=
+without replaying steps, and drop the private session on abandonment. Verified on the Mac Mini
+(=bench-out/m9/engine/final/=): =make kernel-check= exited 0; =tests/test_kernel_recording.py=
+and focused recording/syntax/service/debate tests passed (338 passed, 4 skipped, 1 xfailed);
+full suite passed 6,169 under each of =kernel=, =fellowship= and =shadow= with the exact 10 G6
+baseline failures, 163 skipped, 4 xfailed and zero shadow mismatches; =script_sweep.py= matched
+335/335 tracked scripts (all status (0, 0)), and all 335 passed under =shadow= with zero
+mismatches.
 
 *** BACKLOG Kernel, deferred from M6/M7: a registered debate derives its environment from its parent's
 :PROPERTIES:

@@ -522,10 +522,14 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
             except ProverError:
                 pass
             raise
-        # Capture the assumptions (open goals) using the last successful state
-        if last_output is None:
-            last_output = start_payload
-        output = last_output
+        self.finish_proof(last_output, declare, accept, preserved_input_body=preserved_input_body)
+
+    def finish_proof(self, output, declare, accept, *, preserved_input_body=None, recording=None):
+        """Register the body shown by the last step. A kernel recording owns its open proof."""
+        def discard():
+            if recording is None:
+                self.prover.send_command("discard theorem.")
+
         self._parse_proof_state(output)
         if preserved_input_body is not None:
             self.body = preserved_input_body
@@ -548,12 +552,12 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
                 self.body = resolve(self.body, getattr(self.prover, "declarations", None))
             except Exception:
                 try:
-                    self.prover.send_command('discard theorem.')
+                    discard()
                 except ProverError:
                     pass
                 raise
-            if self._uses_derived(instr_list):
-                self._fold_spelling(instr_list)
+            if self._uses_derived(self.instructions):
+                self._fold_spelling(self.instructions)
             if isinstance(self.body, (Mu, Mutilde)) and getattr(self.body, "prop", None):
                 self.conclusion = self._as_written(self.body.prop)
                 self._rename_outer_binder(self.body, self.name)
@@ -563,7 +567,7 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
             try:
                 self.body = cite_at_site(self.body, site, cited_name, prop)
             except CitationError as e:
-                self.prover.send_command('discard theorem.')
+                discard()
                 raise CitationRefused(str(e)) from e
             logger.info("Argument '%s' cites '%s' at site %s.", self.name, cited_name, site)
         strict_cited = {name for _, name, strict, _ in self.citations if strict}
@@ -597,7 +601,7 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
             try:
                 accept(self)
             except Exception:
-                self.prover.send_command('discard theorem.')
+                discard()
                 raise
         # A referent makes the proof one about a pseudo-constant: Fellowship
         # refuses `qed` on it, so `dixi` discards it.  A referent the
@@ -608,12 +612,12 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
         if unlisted:
             # Fellowship refuses a referent missing from the environment;
             # this would be a payload the wrapper misread
-            self.prover.send_command('discard theorem.')
+            discard()
             raise ReferentRefused(
                 f"'{self.name}' uses the discourse referent {', '.join(sorted(unlisted))}, which "
                 f"its referent environment does not list")
         if declare is True and open_sites:
-            self.prover.send_command('discard theorem.')
+            discard()
             raise StrictnessRefused(
                 f"'{self.name}' is not strict, so it cannot be a theorem: "
                 + "; ".join(open_sites)
@@ -621,17 +625,20 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
             )
         if declare is True or (declare == "auto" and not open_sites and not held):
             try:
-                self.prover.send_command('qed.')
+                if recording is None:
+                    self.prover.send_command("qed.")
+                else:
+                    self.prover.finish_recorded_proof(recording)
             except Exception:
                 try:
-                    self.prover.send_command('discard theorem.')
+                    discard()
                 except Exception:
                     pass
                 raise
             self.citable = True
             logger.info("'%s' is strict; Fellowship now holds it as a theorem.", self.name)
         else:
-            self.prover.send_command('discard theorem.')
+            discard()
         logger.info("Argument '%s' executed.", self.name)
         logger.info("")  # spacer before proof term artifact
         logger.info("Argument term: '%s'.", self.proof_term)

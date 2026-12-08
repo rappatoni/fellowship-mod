@@ -237,6 +237,31 @@ TODO: Mechanism to declare a scenario of default assumptions.
             logger.debug("New document (%s).", self.doc.logic_name)
             return self.doc
 
+    def recording_session(self):
+        """A kernel recording has private engine and reply state and reads the document's names."""
+        from copy import copy
+        from wrap.backends.kernel import KernelBackend
+        if not isinstance(self.backend, KernelBackend):
+            return None
+        branch = copy(self)
+        branch.backend = copy(self.backend)
+        branch.backend.session = self.backend.session.recording()
+        branch.doc = copy(self.doc)
+        branch.doc.declarations = self.declarations.copy()
+        branch.doc.written = self.doc.written.copy()
+        return branch
+
+    def finish_recorded_proof(self, branch):
+        """Check the assembled term against the current document before entering it."""
+        from wrap.backends.kernel import BEGIN, END
+        from wrap.audit.kernel import submit_from_engine
+        with self.lock:
+            payload = self.backend.session.finish_recording(branch.backend.session)
+            submit_from_engine(self.backend.session)
+            self._finalize_state_from_output(BEGIN + payload + END, command_for_error="qed.")
+            self.doc.env = self.backend.session.env()
+            kernel_env.derive(self)
+
     # -- debate sessions (wrap/debate_session.py) ----------------------------
 
     def spawn_child(self) -> "ProverWrapper":

@@ -210,15 +210,47 @@ def finish_recording(prover, current: dict, *, demand_strict: bool):
     on refusal; the caller calls ``abandon``."""
     name = current["name"]
     before = prover.get_argument(name)
-    arg = Argument(
-        prover,
-        name=name,
-        conclusion=current["conclusion"],
-        instructions=current["instructions"],
-        is_anti=current.get("is_anti", False),
-        referents=current.get("referents"),
-    )
-    arg.execute(declare=True if demand_strict else "auto", accept=accept_argument)
+    if current.get("_recording") is not None:
+        if current.get("_failure") is not None:
+            raise current["_failure"]
+        if current["_document"] is not prover.doc:
+            raise ProverError("the recording's document was replaced")
+        if "_next_failure" in current:
+            logging.getLogger("core.dc.argument").warning(
+                "Ignoring ProverError on final 'next': %s", current.pop("_next_failure")
+            )
+        prover.doc.head = False
+        had_written = name in prover.doc.written
+        prev_written = prover.doc.written.get(name)
+        spelling = current["_recording"].doc.written.get(name)
+        if spelling is not None:
+            prover.doc.written[name] = spelling
+        arg = current["_argument"]
+        arg.prover = prover
+        last = current["_state"]
+        try:
+            if last.get("mode") == "idle":
+                raise ProverError(f"'{name}': a step left Fellowship with no theorem open; "
+                                  "an argument's steps cannot include `discard theorem.`, `qed.` "
+                                  "or other commands that end the proof.")
+            arg.finish_proof(last, True if demand_strict else "auto", accept_argument,
+                             recording=current["_recording"])
+        except Exception:
+            if had_written:
+                prover.doc.written[name] = prev_written
+            else:
+                prover.doc.written.pop(name, None)
+            raise
+    else:
+        arg = Argument(
+            prover,
+            name=name,
+            conclusion=current["conclusion"],
+            instructions=current["instructions"],
+            is_anti=current.get("is_anti", False),
+            referents=current.get("referents"),
+        )
+        arg.execute(declare=True if demand_strict else "auto", accept=accept_argument)
     if before is not None and getattr(before, "statement_kind", None):
         arg.statement_kind = before.statement_kind
     prover.register_argument(arg)
