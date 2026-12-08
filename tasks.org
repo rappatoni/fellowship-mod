@@ -12411,6 +12411,9 @@ declarations. =tests/test_debate_session.py= counts the commands the new engine 
 declaration at a scoped debate's start, only =declare d__loc : (B).= for a registered one.
 Verified on the Mac Mini (=kernel/reviews/G7-evidence/derive/=): the whole suite 6,171 passed
 under each backend with the ten G6 failures, no shadow mismatch, 335/335 scripts the same.
+Mended at the cut-over (2026-12-08): the derived session listed its declarations by name, so
+the direct type check's certificate could declare a symbol before its sort; it lists them in the
+parent's order now (=kernel/reviews/G7-evidence/cutover/README.txt=).
 
 *** DONE Kernel, deferred from M7: the kernel backend hands over the term as a tree (proof-term-tree)
 CLOSED: [2026-12-08 Tue]
@@ -12471,7 +12474,7 @@ each service call and each command of the interpreter. =tests/test_session_setti
 Verified on the Mac Mini (=kernel/reviews/G7-evidence/settings/=): the whole suite 6,181 passed
 under each backend with the ten G6 failures, no shadow mismatch, 335/335 scripts the same.
 
-*** BACKLOG Kernel M9: cut-over to the kernel
+*** DOING Kernel M9: cut-over to the kernel
 :PROPERTIES:
 :ID:             aida-kernel-cutover
 :AREA:           phd
@@ -12487,6 +12490,16 @@ under each backend with the ten G6 failures, no shadow mismatch, 335/335 scripts
 :OUTCOME:        The kernel backend, the direct type check, the kernel parser and the audit are the defaults; =fsp=, =pexpect= and =lark= are optional; =acdc --backend fellowship= keeps the old route whole and =make test-fellowship= tests it; the documentation says so.
 :VERIFY:         The suite passes under all three backends; final benchmarks and triple verification of the whole corpus recorded; gate G7 recorded as PASS; the author decides the merge.
 :END:
+Cut-over made 2026-12-08: the defaults are the kernel backend, its parser and the direct type
+check (=wrap/kernel_env.SWITCHES=); on the =fellowship= and =shadow= backends the parser and the
+type check default to Lark and the replay (the old route whole); =pexpect= and =lark= are the
+extra =fellowship=, =fsp= is looked for on the Fellowship route only; =make install-kernel=,
+=make test-fellowship=; README, =wrap/README.md=, =core/README.md=, =docs/dui-integration.md=.
+Verified on the Mac Mini (=kernel/reviews/G7-evidence/cutover/=): the whole suite 6,182 passed
+under the defaults, on the Fellowship route and under shadow, each with the ten G6 failures; no
+shadow mismatch; 335/335 scripts the same on both routes; an offline installation without
+=fsp=, =pexpect= and =lark= runs scripts, a debate and a service check on the kernel. Still to
+do: the final benchmarks, the triple verification of the whole corpus, the G7 packet.
 
 ** BACKLOG Replace stepwise proof replay with certificate-oriented checking
 :PROPERTIES:

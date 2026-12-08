@@ -12,8 +12,22 @@ import os
 import re
 from typing import Any, Dict, List, Optional
 
-import pexpect
-from pexpect.exceptions import EOF as PexpectEOF, TIMEOUT as PexpectTIMEOUT
+try:
+    import pexpect
+    from pexpect.exceptions import EOF as PexpectEOF, TIMEOUT as PexpectTIMEOUT
+except ImportError:          # the Fellowship route is optional (kernel/PLAN.md M9)
+    pexpect = None
+
+    class PexpectEOF(Exception):
+        """Stands in for pexpect's, which is not installed."""
+
+    class PexpectTIMEOUT(Exception):
+        """Stands in for pexpect's, which is not installed."""
+
+#: What the Fellowship route needs beyond the kernel's (kernel/PLAN.md 4.4, M9).
+NEEDS = ("the Fellowship route (--backend fellowship or shadow, ACDC_PARSER=lark or shadow, "
+         "ACDC_TYPECHECK_ROUTE=replay or shadow) needs the optional extra `fellowship` "
+         "(pip install -e '.[fellowship]': pexpect and lark) and a built fsp (make fsp)")
 
 from wrap.backends.base import MachinePayloadError, ProverError
 from wrap.sexp_parser import SexpParser
@@ -52,6 +66,8 @@ def _spawn(prover_cmd: str, env: dict):
     until the timeout (aida-transport-limits).  ACDC_TRANSPORT=pty keeps the
     old pty; ACDC_TIMEOUT (seconds, default 5) is how long one command may
     take before AIDA warns and waits ACDC_GRACE more (FellowshipBackend._await_reply)."""
+    if pexpect is None:
+        raise ModuleNotFoundError(f"pexpect is not installed: {NEEDS}")
     global SPAWNED
     SPAWNED += 1
     timeout = float(os.getenv("ACDC_TIMEOUT", "5"))

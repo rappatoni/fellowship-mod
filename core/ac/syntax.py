@@ -170,8 +170,23 @@ import contextvars
 import os
 from functools import lru_cache
 
-from lark import Lark, Transformer, v_args
-from lark.exceptions import LarkError, VisitError
+try:
+    from lark import Lark, Transformer, v_args
+    from lark.exceptions import LarkError, VisitError
+except ImportError:          # Lark reads only on the routes lark and shadow (kernel/PLAN.md M9)
+    Lark = None
+
+    class Transformer:
+        """Stands in for Lark's, which is not installed."""
+
+    def v_args(**_kwargs):
+        return lambda cls: cls
+
+    class LarkError(Exception):
+        """Stands in for Lark's, which is not installed."""
+
+    class VisitError(Exception):
+        """Stands in for Lark's, which is not installed."""
 
 
 class SyntaxErrorInSource(PropError):
@@ -198,6 +213,10 @@ def _parser(ambiguity: str = "resolve") -> Lark:
     skip whitespace and reports the resulting identical derivations as
     ambiguity, which would drown the real signal in the ambiguity test.
     """
+    if Lark is None:
+        raise ModuleNotFoundError(
+            "lark is not installed: the parser routes lark and shadow need the optional extra "
+            "`fellowship` (pip install -e '.[fellowship]'); ACDC_PARSER=kernel needs only aida_kernel")
     return Lark(
         GRAMMAR,
         start=["prop", "sort", "foterm", "term", "context"],
@@ -216,11 +235,11 @@ def parse(text: str, start: str):
     """Parse ``text`` at the given start symbol into the AC AST.
 
     The session's parser (``ROUTE``), else ``ACDC_PARSER``, chooses who reads it (kernel/PLAN.md,
-    M5): ``lark`` (the default and the reference), ``kernel`` (the kernel's reader of this
-    grammar, through ``aida_kernel``), or ``shadow`` (both; Lark's answer is returned and a
-    difference is recorded, ``core/ac/kernel_tree.py``).
+    M5, M9): ``kernel`` (the default since the cut-over: the kernel's reader of this grammar,
+    through ``aida_kernel``), ``lark`` (the reference, an optional extra), or ``shadow`` (both;
+    Lark's answer is returned and a difference is recorded, ``core/ac/kernel_tree.py``).
     """
-    route = ROUTE.get() or os.environ.get("ACDC_PARSER", "lark")
+    route = ROUTE.get() or os.environ.get("ACDC_PARSER") or _default_route()
     if route == "lark":
         return _parse_lark(text, start)
     if route == "kernel":
@@ -228,6 +247,12 @@ def parse(text: str, start: str):
     if route == "shadow":
         return _parse_shadow(text, start)
     raise ValueError(f"ACDC_PARSER must be lark, kernel or shadow, not {route!r}")
+
+
+def _default_route() -> str:
+    """Outside a session: the kernel's reader, or Lark on the Fellowship route whole (ACDC_BACKEND
+    ``fellowship`` or ``shadow``; ``wrap/kernel_env.FELLOWSHIP_ROUTE``)."""
+    return "lark" if os.environ.get("ACDC_BACKEND") in ("fellowship", "shadow") else "kernel"
 
 
 def _parse_kernel(text: str, start: str):

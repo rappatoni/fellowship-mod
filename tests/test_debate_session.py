@@ -271,6 +271,25 @@ class TestKernelDerivedEnv:
         finally:
             parent.close()
 
+    def test_a_derived_session_keeps_the_parents_order(self, monkeypatch):
+        """The derived session lists its declarations in the parent's order, as replaying them
+        did, so that a sort comes before what is declared over it (the direct type check writes
+        its certificate in this order): not by name."""
+        pytest.importorskip("aida_kernel")
+        monkeypatch.setenv("ACDC_BACKEND", "kernel")
+        parent = setup_prover()
+        try:
+            run(parent, "declare iota : type.", "declare Bird : iota -> bool.", "declare Tweety : iota.",
+                "declare b : (Bird[Tweety]).")
+            outcomes = list(Interpreter(parent).run('register debate d : Bird[Tweety].\n'
+                                                    'term "μa:Bird Tweety.<b||a>".\ncedat tempus.\n'))
+            assert all(o.status in ("ok", "comment") for o in outcomes), [o.message for o in outcomes]
+            child = parent.debates["d"].debate_session.session
+            names = [n for n in child.declarations if n in parent.declarations]
+            assert names == [n for n in parent.declarations if n in names] == ["iota", "Bird", "Tweety", "b"]
+        finally:
+            parent.close()
+
     def test_registered_debate_replays_only_local_declarations(self, monkeypatch):
         pytest.importorskip("aida_kernel")
         from wrap.backends.kernel import KernelBackend

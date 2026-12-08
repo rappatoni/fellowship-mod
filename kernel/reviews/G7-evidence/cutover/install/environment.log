@@ -1,0 +1,5 @@
+which fsp: none
+ModuleNotFoundError: No module named 'pexpect'
+ModuleNotFoundError: No module named 'lark'
+aida_kernel /Users/maxrapp/Work/Uni/fellowship-mod-kernel/bench-out/m9/install/venv/lib/python3.12/site-packages/aida_kernel/__init__.py
+wrap /Users/maxrapp/Work/Uni/fellowship-mod-kernel/bench-out/m9/install/venv/lib/python3.12/site-packages/wrap/__init__.py

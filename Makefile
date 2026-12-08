@@ -13,7 +13,7 @@ BASS_REPO := https://github.com/sybila/biodivine-bass
 BASS_REV := 1366658cb1c7be653035ae2510851c11bf66c888
 BASS_STAMP := $(VENV)/bass.rev
 
-.PHONY: kernel venv install reset-venv cli test test-all test-perf test-tm lint format typecheck binlink clean adf-bdd bass fsp kernel-corpus kernel-reader kernel-check kernel-growth
+.PHONY: kernel venv install install-kernel reset-venv cli test test-all test-fellowship test-perf test-tm lint format typecheck binlink clean adf-bdd bass fsp kernel-corpus kernel-reader kernel-check kernel-growth
 
 # Create the venv only if none exists: re-running `python3 -m venv` over a
 # venv made by a different interpreter (e.g. uv's 3.12 vs Homebrew's 3.14)
@@ -25,15 +25,25 @@ venv:
 # BAss is a soft prerequisite: without it stable labellings fall back to
 # adf-bdd, so a failed BAss build (no network, a build error) warns and the
 # install goes on.
+# The development install: the kernel, and the Fellowship route as well (the extra
+# `fellowship`: pexpect and lark; fsp), which the suite tests too (kernel/PLAN.md M9).
 install: venv adf-bdd fsp
 	@$(MAKE) --no-print-directory bass || echo "warning: BAss was not built; stable labellings will come from adf-bdd (retry with: make bass)"
-	$(PIP) install -e .
+	$(PIP) install -e '.[fellowship]'
 	$(PIP) install -r requirements-dev.txt
 	$(MAKE) kernel
 
+# The kernel alone (kernel/PLAN.md M9): no fsp, no pexpect, no lark.  The kernel's module is
+# built with maturin, which needs Rust (https://rustup.rs) as adf-bdd does.
+install-kernel: venv adf-bdd
+	@$(MAKE) --no-print-directory bass || echo "warning: BAss was not built; stable labellings will come from adf-bdd (retry with: make bass)"
+	$(PIP) install -e .
+	$(PIP) install 'maturin>=1.9,<2'
+	$(MAKE) kernel
+
 # The kernel's Python module `aida_kernel` (kernel/PLAN.md, M5), built into the venv with
-# maturin.  Without cargo it is not built, with a message: the wrapper then runs with
-# ACDC_PARSER=lark (the default) only.
+# maturin.  Without cargo it is not built, with a message: the wrapper then runs on the
+# Fellowship route only (acdc --backend fellowship), which needs the extra `fellowship`.
 # kernel/tools/source_stamp.py keys the build to the sources' contents (a copied tree can keep
 # file times that hide a change from cargo).
 kernel:
@@ -84,7 +94,7 @@ cli: install
 # otherwise make every other worktree test that checkout's binary.  To test
 # another binary on purpose: make test TEST_FSP=/absolute/path/to/fsp
 TEST_FSP ?= $(CURDIR)/wrap/fellowship/fsp
-test test-all test-perf test-tm: export ACDC_FSP := $(TEST_FSP)
+test test-all test-fellowship test-perf test-tm: export ACDC_FSP := $(TEST_FSP)
 
 test: install
 	$(VENV)/bin/pytest -q -n auto tests
@@ -93,6 +103,11 @@ test: install
 # unfolding, evaluation or the solver.
 test-all: install
 	$(VENV)/bin/pytest -q -n auto -m "slow or not slow" tests
+
+# The suite on the Fellowship route whole (kernel/PLAN.md M9: `acdc --backend fellowship`,
+# with Lark and the replayed type check), so that it stays tested after the cut-over.
+test-fellowship: install
+	ACDC_BACKEND=fellowship $(VENV)/bin/pytest -q -n auto tests
 
 # The performance tests (pytest marker `perf`) alone.
 test-perf: install

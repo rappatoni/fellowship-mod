@@ -32,6 +32,15 @@ def parses_back(term, declarations) -> bool:
 
 
 class TestGrammar:
+    """The reference grammar's reading of site names (Lark, ``ACDC_PARSER=lark``; it was the
+    default before the cut-over, kernel/PLAN.md M9): its messages name Lark's tokens.  The
+    kernel's reader is compared with it text by text under ``ACDC_PARSER=shadow``."""
+
+    @pytest.fixture(autouse=True)
+    def lark(self, monkeypatch):
+        pytest.importorskip("lark")
+        monkeypatch.setenv("ACDC_PARSER", "lark")
+
     @pytest.mark.parametrize("text", ["μa:A.<?1:A||a>", "μa:A.<!2.1:A||a>",
                                       "μa:A.<!IN:A||a>", "μa:A.<?UNDEC:A||a>",
                                       "μ'x:A.<x||OUT:A?>", "μ'x:A.<x||IN:A!>"])

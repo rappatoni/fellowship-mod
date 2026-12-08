@@ -1,0 +1,34 @@
+Running script doc.fspy (strict=False, stop_on_error=True, echo_notes=False)
+Started recording counterargument 'notA' with conclusion 'A'.
+Enriching argument 'notA'.
+Argument 'notA' enriched.
+Starting proof term generation for enriched argument 'notA'
+Finished proof term generation for enriched argument 'notA'
+
+Enriched proof term: 'μ'notA:A.<notA:A||mA:A>'.
+
+'notA' is strict; Fellowship now holds it as a theorem.
+Argument 'notA' executed.
+
+Argument term: 'μ'thesis:A.<thesis||mA>'.
+
+'notA' is strict: `axiom notA` and `cite notA` both use it.
+Argument 'notA' executed and registered with conclusion 'A'.
+TODO: Rendering still needs to cover moxia use.
+
+Rendering notA, argument notA as registered:
+We will argue against A (notA)
+by notA
+   done A (mA)
+
+Evaluated 'notA' (skeptical, stable, base cbn): VALUE
+  normal form: μ'notA:A.<notA:A||mA:A>
+
+Rendering notA, the normal form of the last evaluation:
+μ'notA:A.<notA:A||mA:A>
+μ'notA:A.<
+├─ notA:A||
+└─ mA:A
+>
+
+Finished script doc.fspy

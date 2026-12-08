@@ -12,9 +12,10 @@ Every test that unfolds a fixture goes through this; the CLI does too
 unless `typecheck off` is given (FSP_TYPECHECK=0 sets the default), a
 switch for production runs where the replay's cost matters.
 
-``ACDC_TYPECHECK_ROUTE`` (kernel/PLAN.md 4.4, M5) chooses how: ``replay`` (the default,
-the above), ``direct`` (the kernel checks the term itself, ``aida_kernel.check_direct``, and
-the sites it reports are compared with the term's: no instructions, no second term), or
+The session's route (``ProverWrapper.typecheck_route``), else ``ACDC_TYPECHECK_ROUTE``
+(kernel/PLAN.md 4.4, M5, M9), chooses how: ``direct`` (the default since the cut-over: the
+kernel checks the term itself, ``aida_kernel.check_direct``, and the sites it reports are
+compared with the term's: no instructions, no second term), ``replay`` (the above), or
 ``shadow`` (both; the replay's answer is returned, and one route accepting where the other
 refuses is recorded as in ``core/ac/kernel_tree.py``; for two refusals the pair of codes is
 counted, not compared: G4 condition 6).
@@ -130,7 +131,7 @@ def typecheck(prover, term: ProofTerm, name: str, conclusion: str, is_anti: bool
     """Type-check ``term`` for ``conclusion`` on the route ``ACDC_TYPECHECK_ROUTE`` chooses
     (module docstring).  Returns the term Fellowship rebuilt (the term itself on the direct
     route); raises TypeCheckFailed."""
-    route = getattr(prover, "typecheck_route", None) or os.environ.get("ACDC_TYPECHECK_ROUTE", "replay")
+    route = getattr(prover, "typecheck_route", None) or os.environ.get("ACDC_TYPECHECK_ROUTE", "direct")
     if route == "replay":
         return _typecheck_replay(prover, term, name, conclusion, is_anti, referents)
     if route == "direct":

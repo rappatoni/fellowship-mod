@@ -5,20 +5,26 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "acdc"
 version = "0.1.0"
-description = "Fellowship prover wrapper and argument/debate calculus"
+description = "AIDA: the argument and debate calculus, on its own kernel (aida_kernel) or Fellowship"
 readme = "README.md"
 license = { text = "GPL-3.0-only" }
 requires-python = ">=3.11"
-dependencies = [
+# The kernel's module aida_kernel is built from kernel/crates/aida-kernel-py (make kernel).
+dependencies = []
+
+[project.optional-dependencies]
+# The Fellowship route (acdc --backend fellowship; ACDC_PARSER=lark; the replayed type check),
+# with a built fsp (make fsp): kernel/PLAN.md M9.
+fellowship = [
   "lark>=1.1,<2",
   "pexpect>=4.8,<5",
 ]
-
-[project.optional-dependencies]
 test = [
   "pytest>=8,<9",
   "pytest-xdist>=3.5,<4",
   "jsonschema>=4,<5",
+  "lark>=1.1,<2",
+  "pexpect>=4.8,<5",
 ]
 
 [project.scripts]

@@ -176,9 +176,9 @@ def pytest_sessionstart(session):
     """Refuse to run against a Fellowship that does not know discourse
     referents: ACDC_FSP may point at another checkout's binary, and tests
     that never state a referent would pass against it silently."""
-    import os
+    from wrap import kernel_env
     from wrap.cli import resolve_fsp_path
-    if os.environ.get("ACDC_BACKEND") == "kernel":
+    if kernel_env.setting("backend") == "kernel":
         return                                   # no Fellowship is asked (kernel/PLAN.md M7)
     prover = setup_prover()
     try:
@@ -214,8 +214,8 @@ def shadow_mismatches_fail_the_test():
 def no_printed_term_read_under_the_kernel_backend(monkeypatch):
     """Under ACDC_BACKEND=kernel a step's term reaches the wrapper as the engine's tree
     (kernel/PLAN.md 4.4, plan item 34 c): reading the printed term instead fails the test."""
-    import os
-    if os.environ.get("ACDC_BACKEND") == "kernel":
+    from wrap import kernel_env
+    if kernel_env.setting("backend") == "kernel":
         from core.dc import argument
         monkeypatch.setattr(argument, "PRINTED_TERM_GUARD", True)
 
@@ -225,12 +225,12 @@ def no_fellowship_under_the_kernel_backend(request, monkeypatch):
     """Under ACDC_BACKEND=kernel (kernel/PLAN.md M7) no test starts a Fellowship process, except
     one marked ``fellowship``: it tests Fellowship itself (its process, transport, recorder,
     what its payload reports) and runs on the Fellowship backend whatever ACDC_BACKEND says."""
-    import os
+    from wrap import kernel_env
     from wrap.backends import fellowship
     marked = request.node.get_closest_marker("fellowship") is not None
-    if marked and os.environ.get("ACDC_BACKEND") in ("kernel", "shadow"):
+    if marked and kernel_env.setting("backend") in ("kernel", "shadow"):
         monkeypatch.setenv("ACDC_BACKEND", "fellowship")
-    kernel_run = os.environ.get("ACDC_BACKEND") == "kernel"
+    kernel_run = kernel_env.setting("backend") == "kernel"
     before = fellowship.SPAWNED
     yield
     if kernel_run and fellowship.SPAWNED > before and not marked:

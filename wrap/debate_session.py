@@ -104,7 +104,8 @@ class DebateSession:
             except aida_kernel.KernelError as e:
                 raise DebateSessionError(
                     f"debate '{self.name}': derived environment refused: {e}") from e
-            child = self.parent.spawn_child(env=derived, written=self.spec.written)
+            child = self.parent.spawn_child(env=derived, written=self.spec.written,
+                                            order=[name for name, _kind in self.spec.selected])
             shared = set(self.spec.shared)
             commands = [c for c in self.spec.declarations if c not in shared]
         else:

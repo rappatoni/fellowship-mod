@@ -710,8 +710,9 @@ def resolve_fsp_path() -> Path:
     if exe:
         return Path(exe)
     raise FileNotFoundError(
-        "Fellowship binary 'fsp' not found.\n"
-        "Build it (make -C wrap/fellowship) or set ACDC_FSP=/absolute/path/to/fsp.\n"
+        "Fellowship binary 'fsp' not found; the Fellowship route (--backend fellowship or shadow) "
+        "needs it, the kernel (the default) does not.\n"
+        "Build it (make fsp) or set ACDC_FSP=/absolute/path/to/fsp.\n"
         "Searched: ACDC_FSP/FSP_PATH, package path, repo path, and PATH."
     )
 
@@ -726,9 +727,17 @@ def setup_prover(*, backend: Optional[str] = None, parser: Optional[str] = None,
     """A new session.  ``backend``, ``parser``, ``typecheck_route``: its switches (kernel/PLAN.md
     4.4, plan item 34 d); left out, ACDC_BACKEND, ACDC_PARSER, ACDC_TYPECHECK_ROUTE or the
     defaults."""
+    from wrap import kernel_env
     env = os.environ.copy()
     env.setdefault("FSP_MACHINE", "1")
-    fsp_path = resolve_fsp_path()
+    if kernel_env.setting("backend", backend) == "kernel":
+        # no Fellowship is started: fsp is optional (kernel/PLAN.md M9)
+        try:
+            fsp_path = resolve_fsp_path()
+        except FileNotFoundError:
+            fsp_path = "fsp"
+    else:
+        fsp_path = resolve_fsp_path()        # the Fellowship route: refused, naming what to build
     prover = ProverWrapper(str(fsp_path), env=env, backend_mode=backend, parser=parser,
                            typecheck_route=typecheck_route)
     # Fellowship starts a session in LJ; a session starts with a classical
@@ -1479,14 +1488,15 @@ def main() -> None:
     g.add_argument('--import', dest='import_args', nargs='+', metavar='IMPORT_ARG',
                    help='import SOURCE_LANGUAGE SOURCE_JSON MODE [TARGET_FILE_NAME]; MODE is file or interactive')
     ap.add_argument('--typecheck-route', dest='typecheck_route', choices=('replay', 'direct', 'shadow'),
-                    help='how a debate term is type-checked: replayed through Fellowship (the default), '
-                         'checked by the kernel, or both (kernel/PLAN.md 4.4); wins over ACDC_TYPECHECK_ROUTE')
+                    help='how a debate term is type-checked: by the kernel (the default), replayed '
+                         'through Fellowship, or both (kernel/PLAN.md 4.4); wins over ACDC_TYPECHECK_ROUTE')
     ap.add_argument('--backend', dest='backend', choices=('fellowship', 'kernel', 'shadow'),
-                    help="who keeps the document's environment: Fellowship (the default), the "
-                         "kernel, or both compared (kernel/PLAN.md 4.4, M6); wins over ACDC_BACKEND")
+                    help="who executes the commands: the kernel (the default), Fellowship (the old "
+                         "route whole: needs fsp and the extra `fellowship`), or both compared "
+                         "(kernel/PLAN.md 4.4); wins over ACDC_BACKEND")
     ap.add_argument('--parser', dest='parser_route', choices=('lark', 'kernel', 'shadow'),
-                    help="who reads the wrapper's syntax: Lark (the default), the kernel, or both "
-                         "(kernel/PLAN.md, M5); wins over ACDC_PARSER")
+                    help="who reads the wrapper's syntax: the kernel (the default), Lark (the "
+                         "extra `fellowship`), or both (kernel/PLAN.md, M5); wins over ACDC_PARSER")
     args = ap.parse_args()
     # the session's switches (kernel/PLAN.md 4.4, plan item 34 d): an option wins over its
     # environment variable, for the sessions this command makes
@@ -1511,8 +1521,11 @@ def main() -> None:
         _handle_import_command(ap, args.import_args, settings=settings)
         return
 
-    prover = setup_prover(**settings)   # ⇐ creates the ProverWrapper,
-                                        #    registers pop, declares A,B,C,D …
+    try:
+        prover = setup_prover(**settings)   # ⇐ creates the ProverWrapper
+    except (FileNotFoundError, ModuleNotFoundError) as e:
+        # the Fellowship route without fsp or the extra `fellowship` (kernel/PLAN.md M9)
+        sys.exit(f"acdc: {e}")
 
     if args.interactive:                # --- REPL -----------------
         if args.load:

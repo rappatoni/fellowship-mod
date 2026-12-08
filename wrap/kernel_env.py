@@ -33,16 +33,25 @@ PARSERS = ("lark", "kernel", "shadow")
 TYPECHECK_ROUTES = ("replay", "direct", "shadow")
 
 #: A session's three switches (kernel/PLAN.md 4.4, plan item 34 d): the session's own value, else
-#: the environment variable, else the default.
-SWITCHES = {"backend": ("ACDC_BACKEND", BACKENDS, "fellowship"),
-            "parser": ("ACDC_PARSER", PARSERS, "lark"),
-            "typecheck_route": ("ACDC_TYPECHECK_ROUTE", TYPECHECK_ROUTES, "replay")}
+#: the environment variable, else the default, the kernel's since the cut-over (M9).  The old
+#: route whole is ``fellowship``, ``lark``, ``replay`` (``acdc --backend fellowship``).
+SWITCHES = {"backend": ("ACDC_BACKEND", BACKENDS, "kernel"),
+            "parser": ("ACDC_PARSER", PARSERS, "kernel"),
+            "typecheck_route": ("ACDC_TYPECHECK_ROUTE", TYPECHECK_ROUTES, "direct")}
+
+#: The parser's and the type check's defaults on the Fellowship route, whole: under the
+#: ``fellowship`` backend, and under ``shadow``, whose answers are Fellowship's.
+FELLOWSHIP_ROUTE = {"parser": "lark", "typecheck_route": "replay"}
 
 
-def setting(name: str, value=None) -> str:
+def setting(name: str, value=None, *, backend: str = None) -> str:
     """The switch ``name`` (``backend``, ``parser``, ``typecheck_route``): ``value`` when given,
-    else its environment variable, else its default; ValueError for a value not allowed."""
+    else its environment variable, else its default, which for the parser and the type check is
+    the Fellowship route's when ``backend`` is ``fellowship`` or ``shadow``; ValueError for a
+    value not allowed."""
     variable, allowed, default = SWITCHES[name]
+    if backend in ("fellowship", "shadow"):
+        default = FELLOWSHIP_ROUTE.get(name, default)
     found = value if value is not None else os.getenv(variable, default)
     if found not in allowed:
         raise ValueError(f"{variable} must be one of {', '.join(allowed)}, not {found!r}")
@@ -190,18 +199,23 @@ def _compare_or_derive(prover, command: str, state) -> None:
                                     kernel=sorted(map(list, mine - theirs)))
 
 
-def derive(prover) -> None:
+def derive(prover, order=None) -> None:
     """``kernel``: the document's declarations from the environment, in the order the
     payload's merge gives them (``ProverWrapper._update_declarations_from_state``): a name
     declared again keeps its first entry, and the names a command adds - one kind each
     command - come in the order Fellowship's payload lists them, by name (its signature is a
-    map ordered by the names' bytes, which Python's order of strings follows)."""
+    map ordered by the names' bytes, which Python's order of strings follows).  ``order``: the
+    names of a derived environment (a debate's session, plan item 34 b) in the order their
+    commands would have been sent, one name each: the parent's."""
     from core.ac.signature import Declaration
     doc = prover.doc
     seen = getattr(doc, "env_seen", 0)
     added = doc.env.declarations(seen)
     doc.env_seen = seen + len(added)
     new = sorted((name, kind, text) for name, kind, text in added if name not in doc.declarations)
+    if order is not None:
+        rank = {name: i for i, name in enumerate(order)}
+        new.sort(key=lambda entry: rank.get(entry[0], len(rank)))     # stable: the rest by name
     for name, kind, text in new:
         if name in doc.declarations:          # a name with two kinds keeps its first
             continue

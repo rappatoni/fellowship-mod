@@ -116,8 +116,9 @@ TODO: Mechanism to declare a scenario of default assumptions.
         #: type-checked (``replay``, ``direct``, ``shadow``).  Given, or the environment
         #: variables ACDC_BACKEND, ACDC_PARSER, ACDC_TYPECHECK_ROUTE, or the defaults.
         self.backend_mode = kernel_env.setting("backend", backend_mode)
-        self.parser_route = kernel_env.setting("parser", parser)
-        self.typecheck_route = kernel_env.setting("typecheck_route", typecheck_route)
+        self.parser_route = kernel_env.setting("parser", parser, backend=self.backend_mode)
+        self.typecheck_route = kernel_env.setting("typecheck_route", typecheck_route,
+                                                  backend=self.backend_mode)
         #: What executes the commands (wrap/backends/): the Fellowship process; under the
         #: kernel backend the kernel's proof-state engine, in process; under shadow
         #: Fellowship, with the kernel's answers compared (wrap/backends/kernel.py).
@@ -287,7 +288,8 @@ TODO: Mechanism to declare a scenario of default assumptions.
 
     # -- debate sessions (wrap/debate_session.py) ----------------------------
 
-    def spawn_child(self, *, env: Any = None, written: Optional[Dict[str, str]] = None) -> "ProverWrapper":
+    def spawn_child(self, *, env: Any = None, written: Optional[Dict[str, str]] = None,
+                    order: Optional[List[str]] = None) -> "ProverWrapper":
         """A new session with its own Fellowship, started as this one was,
         holding a classical document (debates are classical) and this
         session's settings.  The caller owns it and closes it."""
@@ -311,7 +313,7 @@ TODO: Mechanism to declare a scenario of default assumptions.
                 if written:
                     child.doc.written.update(written)
                 child.doc.env = child.backend.session.env()
-                kernel_env.derive(child)
+                kernel_env.derive(child, order)
                 for name in child.declarations:
                     child.names[name] = "declaration"
                 child.doc.head = not bool(child.declarations)

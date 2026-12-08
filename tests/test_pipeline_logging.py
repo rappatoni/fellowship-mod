@@ -134,10 +134,13 @@ class TestArtifactsAreReported:
         from wrap.cli import evaluate_argument_cmd
         evaluate_argument_cmd(fresh, "d", mode="credulous")
         labels = " | ".join(self.artifacts(caplog))
+        # 3. the check's answer: the term Fellowship rebuilt (replay, shadow), or what the kernel
+        # reports (the direct route, the default since the cut-over: kernel/PLAN.md M9)
+        answer = "what the kernel reports" if fresh.typecheck_route == "direct" else "Fellowship rebuilt"
         for expected in (
             "registered with",                  # 1. the term before unfolding
             "unfolded from the document",       # 2. the debate term (the default, unfolded route)
-            "the term sent", "Fellowship rebuilt",   # 3. both sides of the check
+            "the term sent", answer,            # 3. both sides of the check
             "argumentation framework",          # 4. the compiled graph
             "the term going in", "the term coming out",   # 5. strict, in and out
             "strict edges it contributes",

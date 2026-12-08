@@ -31,9 +31,13 @@ The branch predates three changes that break `server.py` and `prototype.py`:
 
 From the repository root (`make install`; the README has details):
 
-- the Python environment: `make install` (or `uv` into `.venv`);
-- Fellowship: `make -C wrap/fellowship` builds `wrap/fellowship/fsp`
-  (OCaml); `ACDC_FSP` points elsewhere;
+- the Python environment: `make install` (or `uv` into `.venv`), which
+  builds the kernel's module `aida_kernel` (Rust; `make kernel`); `make
+  install-kernel` installs the kernel alone, without Fellowship, `pexpect`
+  and `lark`;
+- Fellowship, optional (the Fellowship route, `backend="fellowship"`, and
+  the background audit): `make fsp` builds `wrap/fellowship/fsp` (OCaml);
+  `ACDC_FSP` points elsewhere;
 - the labeller's two ADF solvers, both built by `make install` (Rust):
   adf-bdd (`make adf-bdd`; `ADF_BDD_BIN` points elsewhere) and BAss, for
   stable (`make bass`; `BASS_BIN`). Without adf-bdd there are no labels and
@@ -44,32 +48,38 @@ Under WSL build both natively inside WSL; the server then runs there too.
 
 ## Sessions
 
-A *session* is one Fellowship process with its settings
+A *session* is one proof-state engine with its settings
 (`wrap/prover.py`, `ProverWrapper`; `wrap.cli.setup_prover()` makes one). It
 holds one *document* at a time (`wrap/document.py`). Sessions in one process
-share nothing.
+share nothing. By default a session runs on AIDA's kernel, in process: it
+owns no operating-system process. `setup_prover(backend="fellowship")`
+makes a session on the Fellowship route instead, with a Fellowship process
+of its own (it needs `fsp` and the extra `fellowship`); the two kinds can
+run side by side. The parser and the type-check route are settings of the
+session too (`parser=`, `typecheck_route=`; README, *The kernel and the
+Fellowship route*).
 
 ```python
 from wrap.cli import setup_prover
 from wrap.service import Service
 
-session = setup_prover()           # one Fellowship process
+session = setup_prover()           # a session on the kernel
 svc = Service.of(session)          # the session's operations
 ...
-session.close()                    # always: it ends the process
+session.close()                    # always: on Fellowship it ends the process
 ```
 
 **Concurrency.** Every service call holds its session's lock, so calls on
 one session are serialised and calls on different sessions run in
-parallel (one Fellowship process each). Python threads are enough for the
-I/O. The debate pipeline itself is pure Python and contends for the GIL, so
-heavy concurrent use wants worker processes; sessions live in memory with
-their process, so route a client to the same worker every time (sticky
-sessions). Each session holds one process and its pipes: bound the number
-of sessions and close idle ones.
+parallel. The kernel's calls release the interpreter while they run; the
+debate pipeline itself is pure Python and contends for the GIL, so heavy
+concurrent use wants worker processes; sessions live in memory, so route a
+client to the same worker every time (sticky sessions). Bound the number of
+sessions and close idle ones; on the Fellowship route each holds a process
+and its pipes.
 
-**Transport.** AIDA talks to Fellowship over pipes: commands of any length
-work. A command slower than `ACDC_TIMEOUT` seconds (default 5) is waited
+**Transport (the Fellowship route).** AIDA talks to Fellowship over pipes:
+commands of any length work. A command slower than `ACDC_TIMEOUT` seconds (default 5) is waited
 for `ACDC_GRACE` seconds more (default 300) with a warning; if it still
 does not answer, the prover is stopped and the session refuses every later
 call. A solver gets `ADF_BDD_TIMEOUT` seconds (default 120) per labelling.
@@ -194,8 +204,8 @@ then be shown against the s(CASP) source.
 
 A debate can also be registered by its term, its own declarations local to
 it: `svc.register_debate(name, issue, term, declarations, legacy=False)`
-(the `register debate` block of the README). It lives in a Fellowship
-session of its own; `graph`, `label`, `evaluate` and `term` on its name
+(the `register debate` block of the README). It lives in a session of its
+own; `graph`, `label`, `evaluate` and `term` on its name
 answer from the term it was given, and `svc.display_names(name)` gives how
 it shows its own `NAME__x` names.
 `svc.import_debate(name, language, source)` (or `data=` for the importer's
