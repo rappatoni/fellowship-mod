@@ -132,3 +132,27 @@ raw rows: [[file:m5/suite-times.jsonl][m5/suite-times.jsonl]].
 
 The replay type check is most of the suite's time today: with the kernel's routes the suite
 takes a quarter of it.  The kernel backend (M7) is measured when it exists.
+
+* M6: the environment in the kernel (PLAN section 8, "3,200 declarations")
+
+Measured on the Mac Mini (Apple M4, macOS 26.1), 2026-12-08 (load average about 2), module
+and wrapper of =kernel-rewrite= after =5f5533d=, Fellowship =d34ee5bd…=.  Five runs of each
+row, each in a fresh process; median (minimum – maximum).  Script:
+[[file:m6_bench.py][m6_bench.py]]; raw rows: [[file:m6/m6-bench.jsonl][m6/m6-bench.jsonl]].
+
+The fixture: 3,200 separate commands, =declare P0 : bool.= … =declare P1599 : bool.= and
+=declare r0 : (P0 -> P1).= … =declare r1599 : (P1599 -> P0).=  The November figure (89.6 s)
+did not record its fixture; this one has the same count, every name its own command.
+
+| row | seconds |
+|---|---|
+| the kernel's environment alone (=Env.command= per command, then =declarations()=) | 0.061 (0.060 – 0.062) |
+| through the wrapper (=send_top_level=), =ACDC_BACKEND=fellowship= | 41.9 (41.7 – 42.0) |
+| the same, =shadow= | 44.3 (44.0 – 44.6) |
+| the same, =kernel= | 42.3 (42.0 – 42.4) |
+
+Equivalence: on every setting the document's 3,200 declarations are the same (one hash of
+the sorted view in all fifteen runs), and under =shadow= no difference was recorded.  The
+kernel's share meets the target (≤ 1 s).  Until M7 Fellowship receives every command on every
+setting, so the wrapper's rows are Fellowship's time; the target through the wrapper is
+measured again with the kernel backend (M7).

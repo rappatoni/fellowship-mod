@@ -126,7 +126,13 @@ hint, Vampire on the problem and on the axioms alone) gives the same 32 results 
 machines, each as the triple check recorded it (`reviews/G4-evidence/mini-provers/`). From
 M5 on, runs that need Rocq or Vampire (the triple check, the export trial) go to the Mac Mini.
 
-## The wrapper's switches (M5)
+## The wrapper's switches (M5, M6)
+
+- `ACDC_BACKEND=fellowship|kernel|shadow` (also `--backend`) — who keeps the document's
+  environment (`wrap/kernel_env.py`; SPEC E.4): Fellowship's `decls` payload (the default), the
+  kernel's environment `Document.env` (the document's declarations derived from it; a theorem
+  enters only if the kernel accepts its term at `qed`), or both, compared after every
+  `declare`, `deny` and `qed`. Until M7 the proof steps are Fellowship's on every setting.
 
 - `ACDC_PARSER=lark|kernel|shadow` — who reads the wrapper's syntax (`core/ac/syntax.parse`,
   and so `Prop.parse` and `parse_proof_term`): Lark (the default and the reference), the

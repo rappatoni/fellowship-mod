@@ -12197,7 +12197,8 @@ error"); the same document with =forallf : termf -> form= registers. =lib/fol.fs
 it (lj and minimal logic refuse debates first). Nothing was changed on =main=: *for the
 author:* take the fix to =main= before =kernel-rewrite= is merged, or wait for the merge.
 
-*** DOING Kernel M6: the environment moves to the kernel
+*** DONE Kernel M6: the environment moves to the kernel
+CLOSED: [2026-12-08 Tue]
 :PROPERTIES:
 :ID:             aida-kernel-environment
 :AREA:           phd
@@ -12217,7 +12218,32 @@ author:* take the fix to =main= before =kernel-rewrite= is merged, or wait for t
 From the G2 review (2.6): =check_statement= trusts the referents it is given; =add_theorem=
 must refuse a statement with referents itself.
 
-*** BACKLOG Kernel M7: the proof-state engine and the kernel backend
+Evidence (2026-12-08, =33b4d74= and =5f5533d=; Mac Mini; =kernel/reviews/G5-evidence/m6/=,
+=bench/kernel-2026-12/REPORT.org= section M6):
+- SPEC E.4: =aida_kernel.Kernel= (one per session, its store) and immutable =Env=: =command=
+  (A.7's declare and deny), =check=, =add_theorem= (accepted strict only; Referent_qed for a
+  statement with referents, as the G2 review asks; Instr_misuse for sites left),
+  =declarations=.  =aida-elab/src/docenv.rs=; =tests/test_kernel_env.py= (15).
+- =wrap/kernel_env.py=: =ACDC_BACKEND=fellowship|kernel|shadow= (=--backend=).  =Document.env=
+  follows the commands the session sends: declare and deny, the logic set at a document's
+  head, and every =qed= (the kernel checks Fellowship's final term and enters the theorem:
+  register, adopt, prove ... qed, raw theorem blocks).  Under =kernel= the document's
+  declarations are derived from it, in the order the payload's merge gives.  Debate sessions
+  share the session's kernel.  =tests/test_kernel_env_session.py= (5).
+- The whole suite with the slow tests: =ACDC_BACKEND=shadow= 5,683 passed, the 10 failures of
+  the default settings, no mismatch log, 6,604 environment comparisons the same (the one
+  "differ" in that run's counts is the planted difference of
+  =test_a_difference_is_recorded_once=, whose log is its own; the test now restores the
+  counts); =ACDC_BACKEND=kernel= 5,683 passed, the same 10 failures.
+- 3,200 declarations: the kernel's environment 0.061 s (target ≤ 1 s); through the wrapper
+  41.9 s / 44.3 s / 42.3 s (fellowship / shadow / kernel), Fellowship's time, since it still
+  receives every command; the same declarations on every setting.
+- *Deviation:* a debate session still starts its own Fellowship under =kernel=: its arguments
+  are registered by replaying their steps, which are Fellowship's until M7.  The plan's "no
+  child process under ACDC_BACKEND=kernel" is verified with M7's backend (G5: no =fsp=
+  started, asserted).
+
+*** DOING Kernel M7: the proof-state engine and the kernel backend
 :PROPERTIES:
 :ID:             aida-kernel-proof-steps
 :AREA:           phd
@@ -12233,6 +12259,27 @@ must refuse a statement with referents itself.
 :OUTCOME:        =aida-proofstate= carries out the primitive steps; =KernelBackend= runs every command in process; goal display and messages come from the wrapper's tables; recordings hold proof states.
 :VERIFY:         Every step trace of the corpus replayed state by state; random step sequences agree with Fellowship; the suite and all scripts pass under =ACDC_BACKEND=kernel= with no =fsp= started and under =shadow= with zero mismatches; gate G5 recorded as PASS.
 :END:
+
+Plan (2026-12-08):
+1. =kernel/crates/aida-proofstate=: the steps of SPEC Part B on propositions as Fellowship
+   holds them (literal, D-01); a state is the term skeleton and a map from site to filling,
+   assembled on demand (PLAN section 8); goals, focus, marks (D-19), numbers, variables;
+   refusals with Part D's codes and wording.
+2. The module: =env.open(statement)= -> =ProofState=, =ps.step(command)=, =ps.state()= (the
+   fields of Fellowship's machine payload), =ps.qed()= -> =Env= (=add_theorem=).
+3. =kernel/tools/replay_engine.py=: every step trace of the corpus state by state (mode,
+   focus, goals with numbers, kinds, sides, propositions, hypotheses, conclusions,
+   variables as a set, the printed term's hash, messages); differences only where
+   DIVERGENCES lists one.
+4. =wrap/backends/kernel.py= (=KernelBackend=), =wrap/goal_display.py=, =wrap/messages.py=;
+   =ACDC_BACKEND=kernel= uses it with no =fsp= started (asserted), =shadow= compares the two
+   backends command by command.
+5. The printer mode that reproduces Fellowship's printing exactly (plan item 32 f).
+6. The suite under =kernel= and =shadow=, =make test-all=, random step sequences; then the
+   G5 packet (G4 review section 7; the G4 conditions review's remarks: =hand32.py= beside
+   every mutation run, =route_mutants.py --lk-in-lj= and "no mismatch log" with every shadow
+   run, clean builds keyed to the sources).
+Plan item 32 (d), the Rocq exporter, by M8; plan item 33 (=ab42c64=) for M8.
 
 *** BACKLOG Kernel M8: the background audit
 :PROPERTIES:
