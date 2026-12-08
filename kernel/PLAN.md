@@ -946,3 +946,13 @@ above. Each is explained in the review named.
     process. The comparison of the two backends files a difference under a listed
     divergence only by an exact prediction, compares goals in quiet mode too, and comes back
     in step after a logic switch inside a proof (G5 review, conditions 2 and 3).
+35. **The author's decisions at G5** (2026-12-08). (a) The four deferrals of item 34 are
+    accepted: due before cut-over (M9), each a task that blocks M9, reported in the G7
+    packet. (b) D-22 (the kernel lists denials by name) and D-23 (the kernel backend's text
+    for people has no "Natural language" paragraph and no `Line 1, character 1:` line) are
+    accepted as they are. (c) `main` is merged into `kernel-rewrite` so that M8 can plug
+    into the general audit (item 33). The implementer merges locally, after the G5
+    conditions and before M8's own work, resolves conflicts in favour of neither side
+    silently (each conflict and its resolution is listed in the G5 conditions note or the
+    G6 packet), and runs the whole suite on the three backends afterwards. Nothing is
+    pushed; `kernel-rewrite` is not merged into `main` before G7.
