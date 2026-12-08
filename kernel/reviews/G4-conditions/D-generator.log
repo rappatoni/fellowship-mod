@@ -1,0 +1,131 @@
+fsp /Users/maxrapp/Work/Uni/fellowship-mod-kernel/wrap/fellowship/fsp SHA-256 d34ee5bdeffa3addbc31092df06ab1d00793689c7428167eb911d26bd29fea67 (pinned: Mac Mini build from M4 (Apple M4, macOS 26.1), the same sources, OCaml 5.5.2; reproducible (the unchanged sources give the G1 Mini build 0e4c7aa2… again); pinned 2026-12-07 after the full corpus (18,067 attempts) replayed on it as on 0e4c7aa2… (session 18,067 OK; compile mode 13,488 OK, 4,579 not replayed, 0 failed) and the scripts met all 2,084 expectations (kernel/reviews/G3-evidence/fsp-m4/))
+kernel /Users/maxrapp/Work/Uni/fellowship-mod-kernel/kernel/target/release/aida-kernel SHA-256 04896cd956c8fb051ee86fa8537fda83c09dc4a6c3b55577b0c6f0e85206ed45
+
+| family | mutation | verdict | seeds |
+|---|---|---|---|
+| first-order | annotation | refused AnnotationMismatch | 43 |
+| first-order | binder-declared | accepted strict | 22 |
+| first-order | binder-declared | refused Name_clash | 28 |
+| first-order | binder-declared | refused Not_trivial | 1 |
+| first-order | binder-left-out | kernel refused AnnotationMismatch; Fellowship refused Need_args | 1 |
+| first-order | binder-left-out | kernel refused AnnotationMismatch; Fellowship refused Not_trivial | 13 |
+| first-order | binder-left-out | kernel refused AnnotationMismatch; Fellowship refused Undefined | 1 |
+| first-order | binder-left-out | kernel refused ConstructorMismatch; Fellowship refused Need_args | 6 |
+| first-order | binder-reuses-conclusion | refused Name_clash | 8 |
+| first-order | binder-reuses-hypothesis | refused Name_clash | 9 |
+| first-order | leaf-affine | refused Hyp_ccl_match | 53 |
+| first-order | leaf-missing | refused Hyp_ccl_match | 46 |
+| first-order | leaf-other | refused Not_trivial | 45 |
+| first-order | lj-dropped-conclusion (co-abstraction) | refused Hyp_ccl_match | 3 |
+| first-order | lj-dropped-conclusion (t*e) | refused Hyp_ccl_match | 2 |
+| first-order | lj-dropped-conclusion (μ') | refused Hyp_ccl_match | 1 |
+| first-order | lj-dropped-conclusion (μ) | refused Hyp_ccl_match | 1 |
+| first-order | none | accepted strict | 502 |
+| first-order | variable-reused | refused Name_clash | 81 |
+| first-order | witness-other-sort | refused Type_mismatch | 89 |
+| first-order, captured witness | binder-left-out | kernel refused AnnotationMismatch; Fellowship refused Not_trivial | 2 |
+| first-order, captured witness | leaf-missing | refused Hyp_ccl_match | 1 |
+| first-order, captured witness | none | accepted strict | 16 |
+| first-order, captured witness | variable-reused | refused Name_clash | 8 |
+| first-order, captured witness | witness-other-sort | refused Type_mismatch | 11 |
+| first-order, captured witness, eigenvariable | annotation | refused AnnotationMismatch | 1 |
+| first-order, captured witness, eigenvariable | none | accepted strict | 10 |
+| first-order, captured witness, eigenvariable | variable-reused | refused Name_clash | 1 |
+| first-order, captured witness, eigenvariable | witness-other-sort | refused Type_mismatch | 2 |
+| first-order, captured witness, eigenvariable, first new name taken | annotation | refused AnnotationMismatch | 1 |
+| first-order, captured witness, eigenvariable, first new name taken | none | accepted strict | 4 |
+| first-order, captured witness, eigenvariable, several names | none | accepted strict | 1 |
+| first-order, captured witness, first new name taken | annotation | refused AnnotationMismatch | 1 |
+| first-order, captured witness, first new name taken | binder-declared | accepted strict | 1 |
+| first-order, captured witness, first new name taken | binder-declared | refused Name_clash | 1 |
+| first-order, captured witness, first new name taken | binder-left-out | kernel refused AnnotationMismatch; Fellowship refused Not_trivial | 1 |
+| first-order, captured witness, first new name taken | none | accepted strict | 24 |
+| first-order, captured witness, first new name taken | variable-reused | refused Name_clash | 1 |
+| first-order, captured witness, several names | binder-declared | accepted strict | 1 |
+| first-order, captured witness, several names | binder-declared | refused Name_clash | 1 |
+| first-order, captured witness, several names | leaf-missing | refused Hyp_ccl_match | 1 |
+| first-order, captured witness, several names | none | accepted strict | 11 |
+| first-order, captured witness, several names | witness-other-sort | refused Type_mismatch | 2 |
+| first-order, eigenvariable | annotation | refused AnnotationMismatch | 3 |
+| first-order, eigenvariable | binder-declared | accepted strict | 1 |
+| first-order, eigenvariable | binder-left-out | kernel refused AnnotationMismatch; Fellowship refused Not_trivial | 3 |
+| first-order, eigenvariable | leaf-affine | refused Hyp_ccl_match | 1 |
+| first-order, eigenvariable | leaf-missing | refused Hyp_ccl_match | 1 |
+| first-order, eigenvariable | leaf-other | refused Not_trivial | 1 |
+| first-order, eigenvariable | none | accepted strict | 35 |
+| first-order, eigenvariable | variable-reused | refused Name_clash | 8 |
+| first-order, eigenvariable | witness-other-sort | refused Type_mismatch | 8 |
+| first-order, eigenvariable, several names | annotation | refused AnnotationMismatch | 3 |
+| first-order, eigenvariable, several names | binder-declared | refused Name_clash | 1 |
+| first-order, eigenvariable, several names | binder-reuses-conclusion | refused Name_clash | 2 |
+| first-order, eigenvariable, several names | leaf-affine | refused Hyp_ccl_match | 1 |
+| first-order, eigenvariable, several names | leaf-other | refused Not_trivial | 1 |
+| first-order, eigenvariable, several names | none | accepted strict | 9 |
+| first-order, eigenvariable, several names | variable-reused | refused Name_clash | 2 |
+| first-order, several names | annotation | refused AnnotationMismatch | 14 |
+| first-order, several names | binder-declared | accepted strict | 7 |
+| first-order, several names | binder-declared | refused Name_clash | 11 |
+| first-order, several names | binder-left-out | kernel refused AnnotationMismatch; Fellowship refused Not_trivial | 3 |
+| first-order, several names | binder-left-out | kernel refused ConstructorMismatch; Fellowship refused Need_args | 3 |
+| first-order, several names | binder-left-out | kernel refused Not_trivial; Fellowship refused Not_trivial | 2 |
+| first-order, several names | binder-reuses-conclusion | refused Name_clash | 5 |
+| first-order, several names | binder-reuses-hypothesis | refused Name_clash | 3 |
+| first-order, several names | leaf-affine | refused Hyp_ccl_match | 23 |
+| first-order, several names | leaf-missing | refused Hyp_ccl_match | 11 |
+| first-order, several names | leaf-other | refused Not_trivial | 15 |
+| first-order, several names | lj-dropped-conclusion (co-abstraction) | refused Hyp_ccl_match | 2 |
+| first-order, several names | lj-dropped-conclusion (t*e) | refused Hyp_ccl_match | 1 |
+| first-order, several names | lj-dropped-conclusion (μ') | refused Hyp_ccl_match | 3 |
+| first-order, several names | lj-dropped-conclusion (μ) | refused Hyp_ccl_match | 5 |
+| first-order, several names | none | accepted strict | 184 |
+| first-order, several names | variable-reused | refused Name_clash | 31 |
+| first-order, several names | witness-other-sort | refused Type_mismatch | 39 |
+| propositional | annotation | refused AnnotationMismatch | 71 |
+| propositional | binder-declared | accepted strict | 56 |
+| propositional | binder-declared | refused Name_clash | 21 |
+| propositional | binder-declared | refused Not_trivial | 7 |
+| propositional | binder-left-out | kernel refused AnnotationMismatch; Fellowship accepted strict | 2 |
+| propositional | binder-left-out | kernel refused AnnotationMismatch; Fellowship refused Not_trivial | 7 |
+| propositional | binder-left-out | kernel refused ConstructorMismatch; Fellowship refused Need_args | 9 |
+| propositional | binder-left-out | kernel refused Hyp_ccl_match; Fellowship refused Hyp_ccl_match | 3 |
+| propositional | binder-left-out | kernel refused Not_trivial; Fellowship refused Not_trivial | 37 |
+| propositional | binder-reuses-conclusion | refused Name_clash | 36 |
+| propositional | binder-reuses-hypothesis | refused Name_clash | 38 |
+| propositional | false-elim-minimal | refused Minimal_undef | 16 |
+| propositional | leaf-affine | refused Hyp_ccl_match | 145 |
+| propositional | leaf-missing | refused Hyp_ccl_match | 135 |
+| propositional | leaf-other | refused Not_trivial | 127 |
+| propositional | lj-dropped-conclusion (co-abstraction) | refused Hyp_ccl_match | 9 |
+| propositional | lj-dropped-conclusion (t*e) | refused Hyp_ccl_match | 11 |
+| propositional | lj-dropped-conclusion (μ') | refused Hyp_ccl_match | 6 |
+| propositional | lj-dropped-conclusion (μ) | refused Hyp_ccl_match | 7 |
+| propositional | none | accepted strict | 757 |
+
+| mutation | verdict | seeds |
+|---|---|---|
+| annotation | refused AnnotationMismatch | 137 |
+| binder-declared | accepted strict | 88 |
+| binder-declared | refused Name_clash | 63 |
+| binder-declared | refused Not_trivial | 8 |
+| binder-left-out | kernel refused AnnotationMismatch; Fellowship accepted strict | 2 |
+| binder-left-out | kernel refused AnnotationMismatch; Fellowship refused Need_args | 1 |
+| binder-left-out | kernel refused AnnotationMismatch; Fellowship refused Not_trivial | 29 |
+| binder-left-out | kernel refused AnnotationMismatch; Fellowship refused Undefined | 1 |
+| binder-left-out | kernel refused ConstructorMismatch; Fellowship refused Need_args | 18 |
+| binder-left-out | kernel refused Hyp_ccl_match; Fellowship refused Hyp_ccl_match | 3 |
+| binder-left-out | kernel refused Not_trivial; Fellowship refused Not_trivial | 39 |
+| binder-reuses-conclusion | refused Name_clash | 51 |
+| binder-reuses-hypothesis | refused Name_clash | 50 |
+| false-elim-minimal | refused Minimal_undef | 16 |
+| leaf-affine | refused Hyp_ccl_match | 223 |
+| leaf-missing | refused Hyp_ccl_match | 195 |
+| leaf-other | refused Not_trivial | 189 |
+| lj-dropped-conclusion (co-abstraction) | refused Hyp_ccl_match | 14 |
+| lj-dropped-conclusion (t*e) | refused Hyp_ccl_match | 14 |
+| lj-dropped-conclusion (μ') | refused Hyp_ccl_match | 10 |
+| lj-dropped-conclusion (μ) | refused Hyp_ccl_match | 13 |
+| none | accepted strict | 1553 |
+| variable-reused | refused Name_clash | 132 |
+| witness-other-sort | refused Type_mismatch | 151 |
+
+3000 seeds; 0 disagreement(s); 0 generator fault(s)

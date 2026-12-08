@@ -1,0 +1,21 @@
+18067 certificates; 5 with another report
+kernel/corpus-full/certs/02e2865058efa234.cert
+   old: FAIL expected refused Predicate_variable at step 1, got accepted
+aida-kernel: 1 certificate(s) failed
+   new: refused Predicate_variable at 1, divergence D-20 fellowship accepted
+kernel/corpus-full/certs/6437488fc7e75b85.cert
+   old: FAIL expected refused Predicate_variable at step 1, got accepted
+aida-kernel: 1 certificate(s) failed
+   new: refused Predicate_variable at 1, divergence D-20 fellowship accepted
+kernel/corpus-full/certs/8fbc73219d3c3823.cert
+   old: FAIL site differs: expected 1.1.1 obligation left : hyps  ; ccls  ; vars  ; forall a2:N,R b a (kernel proposition forall a2:N,R b a), got 1.1.1 obligation left : hyps  ; ccls  ; vars  ; forall a2:N,R a2 a
+aida-kernel: 1 certificate(s) failed
+   new: accepted, divergence D-21 goals differ from step 1
+kernel/corpus-full/certs/9bfa4e7a309db7ab.cert
+   old: FAIL expected refused Predicate_variable at step 1, got accepted
+aida-kernel: 1 certificate(s) failed
+   new: refused Predicate_variable at 1, divergence D-20 fellowship accepted
+kernel/corpus-full/certs/dd8821da80f29251.cert
+   old: FAIL expected refused Predicate_variable at step 1, got accepted
+aida-kernel: 1 certificate(s) failed
+   new: refused Predicate_variable at 1, divergence D-20 fellowship accepted

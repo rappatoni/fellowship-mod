@@ -1,0 +1,2 @@
+{"cert": "kernel/corpus/certs/8fbc73219d3c3823.cert", "old": "accepted, divergence D-16 goals differ from step 2", "new": "FAIL site differs: expected 1.1.1 obligation left : hyps  ; ccls  ; vars  ; forall a2:N,R b a (kernel proposition forall a2:N,R a2 a), got 1.1.1 obligation left : hyps  ; ccls  ; vars  ; forall a2:N,R b a\naida-kernel: 1 certificate(s) failed"}
+{"cert": "kernel/corpus/certs/dd8821da80f29251.cert", "old": "accepted", "new": "FAIL expected accepted, got refused Predicate_variable at 1\naida-kernel: 1 certificate(s) failed"}

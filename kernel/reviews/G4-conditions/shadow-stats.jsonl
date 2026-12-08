@@ -1,0 +1,15 @@
+{"pid": 52032, "parser: both read alike": 43}
+{"pid": 52046, "parser: both read alike": 378, "typecheck: both accept": 2}
+{"pid": 52082, "parser: both read alike": 58, "typecheck: both accept": 1}
+{"pid": 52103, "parser: both read alike": 157, "typecheck: both accept": 3}
+{"pid": 52125, "parser: both read alike": 157, "typecheck: both accept": 3}
+{"pid": 51082, "parser: both read alike": 56819, "typecheck: both accept": 793, "parser: both refuse": 11}
+{"pid": 51092, "parser: both read alike": 48568, "typecheck: both accept": 389}
+{"pid": 51084, "parser: both read alike": 61766, "typecheck: both accept": 1165}
+{"pid": 51109, "parser: both read alike": 62247, "typecheck: both accept": 559, "parser: both refuse": 1, "typecheck: both refuse: Fellowship Not_trivial, kernel Not_trivial": 3}
+{"pid": 51101, "parser: both read alike": 75203, "typecheck: both accept": 930, "parser: both refuse": 9}
+{"pid": 51106, "parser: both read alike": 36624, "typecheck: both accept": 312, "parser: both refuse": 6}
+{"pid": 51094, "parser: both read alike": 47258, "typecheck: both accept": 404, "typecheck: both refuse: Fellowship Not_trivial, kernel Not_trivial": 1, "parser: both refuse": 2}
+{"pid": 51090, "parser: both read alike": 61766, "typecheck: both accept": 1165}
+{"pid": 51088, "parser: both read alike": 50970, "typecheck: both accept": 716, "parser: both refuse": 4}
+{"pid": 51083, "parser: both read alike": 70368, "typecheck: both accept": 1274}

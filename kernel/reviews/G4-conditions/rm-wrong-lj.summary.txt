@@ -1,0 +1,58 @@
+325 scripts; 2009 unchanged terms (1985 accepted by both, 0 by one only); 37932 changed terms
+
+| logic | source | changed terms | both accept | both refuse | replay refuses, kernel accepts | replay accepts, kernel refuses |
+|---|---|---|---|---|---|---|
+| lj | argument | 536 | 67 | 436 | 1 | 32 |
+| lj | argument (lk script run in lj) | 35732 | 6022 | 26834 | 2 | 2874 |
+| lj minimal | argument | 1664 | 165 | 1455 | 0 | 44 |
+
+replay refuses, kernel accepts: 3
+       2  replay refused Hyp_ccl_match; sites: agree
+       1  replay refused shape; sites: agree
+    eval/literature/t_dne.fspy :: nofalse :: leaf-name
+    eval/tweety/aspic_random_04.fspy :: p0 :: swap-subterm
+    tests/rationality/self_attack.fspy :: SelfAttack :: swap-subterm
+
+replay accepts, kernel refuses, by the kernel's code:
+    2025  refused AnnotationMismatch
+     694  refused Not_trivial
+     196  refused Undefined
+      27  refused ConstructorMismatch
+       8  refused Name_clash
+
+both refuse (28725), by the pair of codes (Fellowship's, the kernel's):
+    8127  Hyp_ccl_match / Hyp_ccl_match
+    3935  shape / sites
+    3354  Not_trivial / Not_trivial
+    2655  No_elim / ConstructorMismatch
+    2543  Name_clash / Name_clash
+    1490  Not_trivial / AnnotationMismatch
+    1482  shape / AnnotationMismatch
+    1227  Not_trivial / ConstructorMismatch
+     957  shape / Not_trivial
+     641  shape / Hyp_ccl_match
+     616  Name_clash / AnnotationMismatch
+     301  Undefined / ConstructorMismatch
+     244  shape / Undefined
+     232  Hyp_ccl_match / AnnotationMismatch
+     151  shape / ConstructorMismatch
+     103  Elim_coward / ConstructorMismatch
+      95  No_switch / ConstructorMismatch
+      79  Hyp_ccl_match / ConstructorMismatch
+      67  Undefined / Undefined
+      67  Hyp_ccl_match / Not_trivial
+      66  Need_args / ConstructorMismatch
+      60  Hyp_ccl_match / Name_clash
+      48  Undefined / AnnotationMismatch
+      38  Type_mismatch / Type_mismatch
+      35  Name_clash / ConstructorMismatch
+      33  Goal_exists_false / ConstructorMismatch
+      33  Need_args / Undefined
+      22  No_elim / Not_trivial
+      16  Type_mismatch / ConstructorMismatch
+       3  Not_trivial / Hyp_ccl_match
+       3  Hyp_ccl_match / Undefined
+       1  Undefined / Hyp_ccl_match
+       1  Undefined / Name_clash
+
+notes (0): 

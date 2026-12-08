@@ -1,0 +1,8 @@
+== sort taking a function
+  ok        register debate r : holds (forallf phi)       'Registering debate \'r\': its own declarations, `term "…".`, then `cedat tempus.`'
+  refused   cedat tempus                                  "debate 'r': `declare forallf : (termf->form)->form.` refused in its session: Line 1, character 31: Parse error: syntactical analysis."
+  registered: False
+== control: no sort taking a function
+  ok        register debate r : holds (forallf t0)        'Registering debate \'r\': its own declarations, `term "…".`, then `cedat tempus.`'
+  ok        cedat tempus                                  "Registered debate 'r' (pro) about holds (forallf t0): 1 argument(s)."
+  registered: True

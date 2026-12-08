@@ -1,0 +1,63 @@
+328 scripts; 4567 unchanged terms (4495 accepted by both, 0 by one only); 102597 changed terms
+
+| logic | source | changed terms | both accept | both refuse | replay refuses, kernel accepts | replay accepts, kernel refuses |
+|---|---|---|---|---|---|---|
+| lj | argument | 536 | 70 | 437 | 0 | 29 |
+| lj | argument (lk script run in lj) | 34134 | 5788 | 25595 | 2 | 2749 |
+| lj | statement | 37 | 9 | 27 | 0 | 1 |
+| lj minimal | argument | 1668 | 166 | 1459 | 0 | 43 |
+| lj minimal | statement | 7 | 2 | 4 | 0 | 1 |
+| lk | statement | 66208 | 18782 | 46998 | 5 | 423 |
+| lk minimal | statement | 7 | 2 | 4 | 0 | 1 |
+
+replay refuses, kernel accepts: 7
+       7  replay refused shape; sites: agree
+    eval/literature/t_dne.fspy :: nofalse :: leaf-name
+    eval/literature2/seq_mcs_closed.fspy :: nofalse :: leaf-name
+    eval/literature4/legal_priorities.fspy :: Forbidden :: binder-name
+    eval/tweety/af/DungTheoryPlotterExample_af.fspy :: C :: binder-name
+    eval/tweety/af/RankingSemanticsExample_example4b.fspy :: B :: binder-name
+    eval/tweety/asp/ex4.fspy :: ~Flies_tweety :: binder-name
+    eval/tweety/logic/turkey_action.fspy :: Alive_t1_3 :: binder-name
+
+replay accepts, kernel refuses, by the kernel's code:
+    2331  refused AnnotationMismatch
+     687  refused Not_trivial
+     203  refused Undefined
+      26  refused ConstructorMismatch
+
+both refuse (74524), by the pair of codes (Fellowship's, the kernel's):
+   21049  Hyp_ccl_match / Hyp_ccl_match
+   10058  shape / sites
+    9437  Not_trivial / Not_trivial
+    9314  Name_clash / Name_clash
+    8794  shape / AnnotationMismatch
+    4485  Not_trivial / AnnotationMismatch
+    2998  No_elim / ConstructorMismatch
+    2028  Undefined / Undefined
+    1523  Not_trivial / ConstructorMismatch
+    1163  shape / Not_trivial
+     795  Name_clash / AnnotationMismatch
+     595  shape / Hyp_ccl_match
+     543  Hyp_ccl_match / AnnotationMismatch
+     403  Undefined / ConstructorMismatch
+     347  shape / Undefined
+     156  Hyp_ccl_match / ConstructorMismatch
+     155  shape / ConstructorMismatch
+     130  Elim_coward / ConstructorMismatch
+      92  No_switch / ConstructorMismatch
+      88  Need_args / ConstructorMismatch
+      85  Name_clash / ConstructorMismatch
+      80  Undefined / AnnotationMismatch
+      65  Type_mismatch / Type_mismatch
+      52  Need_args / Undefined
+      34  Goal_exists_false / ConstructorMismatch
+      20  No_elim / Not_trivial
+      17  Type_mismatch / ConstructorMismatch
+       6  Not_trivial / Hyp_ccl_match
+       6  Undefined / Affine_first_order_binder
+       4  Hyp_ccl_match / Undefined
+       1  Need_args / Not_trivial
+       1  Undefined / Hyp_ccl_match
+
+notes (2): eval/tweety/af/_dung_ex3_apx.fspy: timeout 900 s; eval/tweety/aspic_random_02.fspy: timeout 900 s
