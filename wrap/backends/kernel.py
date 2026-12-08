@@ -79,6 +79,12 @@ class KernelBackend:
     def request_batch(self, commands: List[str]) -> List[str]:
         return [self.request(c) for c in commands]
 
+    def term_tree(self):
+        """The term the last reply printed, as the engine holds it (kernel/PLAN.md 4.4,
+        ``proof-term-tree``): an ``aida_kernel.TermTree`` whose ``tuples()`` is the wrapper's
+        tree, or None."""
+        return self.session.term_tree()
+
     def close(self) -> None:
         pass
 

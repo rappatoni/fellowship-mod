@@ -33,6 +33,10 @@ from core.dc.cite import (
 
 logger = logging.getLogger(__name__)
 
+#: Set by tests/conftest.py: under the kernel backend, reading a reply's printed term on the path
+#: of a step fails (kernel/PLAN.md 4.4, plan item 34 c).
+PRINTED_TERM_GUARD = False
+
 
 def _is_elim(instr: str) -> bool:
     """Whether a step is Fellowship's ``elim`` (with or without arguments)."""
@@ -541,15 +545,7 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
             # read, close it, or the next command is refused ("Finish the
             # proof before issuing instructions!").
             try:
-                grammar = Grammar()
-                parsed = grammar.parser.parse(self.proof_term)
-                transformer = ProofTermTransformer()
-                self.body = transformer.transform(parsed)
-                # The parser reads the two ambiguous constructors propositionally;
-                # the declarations decide which are first-order (\x:N. a
-                # LamdaFO, x*K2 a ConsFO; tasks.org, aida-fo-resolve-unwired).
-                from core.ac.resolve import resolve
-                self.body = resolve(self.body, getattr(self.prover, "declarations", None))
+                self.body = self._state_body(output, self.proof_term)
             except Exception:
                 try:
                     discard()
@@ -701,10 +697,9 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
         if "false" not in reported and "true" not in reported:
             return                              # no derived connective, elaborated, at the goal
         try:
-            from core.ac.resolve import resolve
-            body = ProofTermTransformer().transform(
-                Grammar().parser.parse(self._normalize_pt_to_unicode(self._unquote(text))))
-            body = resolve(body, getattr(self.prover, "declarations", None))
+            body = self._state_body(state, self._normalize_pt_to_unicode(self._unquote(text)))
+        except AssertionError:
+            raise
         except Exception:
             return                              # an unreadable term decides nothing here
         spelled = spelled_goals(body, self.conclusion, getattr(self.prover, "declarations", {}),
@@ -716,6 +711,26 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
             raise RuleRefused(
                 f"`{instr}`: the goal is {spelled}, {what}, and `tactic {tactic}` {side} it; "
                 f"`elim` applies to Fellowship's connectives only")
+
+    def _state_body(self, state, text: str):
+        """The term of a reply as the wrapper's objects, resolved against the declarations: the
+        kernel backend's tree when the reply carries one (kernel/PLAN.md 4.4,
+        ``proof-term-tree``), else ``text``, the printed term, read.  The parser reads the two
+        ambiguous constructors propositionally, and so does the tree; the declarations decide
+        which are first-order (\\x:N. a LamdaFO, x*K2 a ConsFO; aida-fo-resolve-unwired)."""
+        from core.ac.resolve import resolve
+        handle = state.get("proof-term-tree") if isinstance(state, dict) else None
+        if handle is not None:
+            from core.ac.kernel_tree import from_tree
+            body = from_tree(handle.tuples())
+        else:
+            if PRINTED_TERM_GUARD:
+                from wrap.backends.kernel import KernelBackend
+                if isinstance(getattr(self.prover, "backend", None), KernelBackend):
+                    raise AssertionError("the printed term of a reply was read on the path of a "
+                                         "step under the kernel backend (plan item 34 c)")
+            body = ProofTermTransformer().transform(Grammar().parser.parse(text))
+        return resolve(body, getattr(self.prover, "declarations", None))
 
     def _as_written(self, reported: str) -> str:
         """The conclusion Fellowship reports, or the conclusion as written

@@ -282,6 +282,36 @@ impl Kernel {
     }
 }
 
+/// The term of a proof state as a reply showed it (`Session.term_tree()`).
+#[pyclass(frozen, module = "aida_kernel")]
+struct TermTree {
+    store: Shared,
+    proof: Arc<aida_proofstate::ProofState>,
+    thesis: kernel::Name,
+}
+
+#[pymethods]
+impl TermTree {
+    /// The term in its root wrapper (`Mu` or `Mutilde`) as the wrapper's tuple tree, the tree its
+    /// grammar reads from the printed term (`aida_elab::tree`); `ValueError` when that grammar
+    /// cannot read the term.
+    fn tuples(&self, py: Python<'_>) -> PyResult<Py<PyAny>> {
+        let (store, held, thesis) = (self.store.clone(), self.proof.clone(), self.thesis);
+        on_deep_stack(py, move || {
+            let built = match store.lock() {
+                Ok(st) => aida_proofstate::Session::tree_of(&st, thesis, &held),
+                Err(_) => Err("the kernel's store was left by a thread that ended abnormally".to_owned()),
+            };
+            Python::attach(|py| -> PyResult<Py<PyAny>> {
+                match &built {
+                    Ok(t) => Ok(proof(py, t)?.unbind()),
+                    Err(why) => Err(PyValueError::new_err(why.clone())),
+                }
+            })
+        })?
+    }
+}
+
 /// The proof-state engine's command layer: what one Fellowship process holds.
 #[pyclass(frozen, module = "aida_kernel")]
 struct Session {
@@ -329,6 +359,14 @@ impl Session {
             target.lock().map_err(|_| "session lost".to_owned())?
                 .finish_recording(st, proof).map_err(|e| format!("{e:?}"))
         })?.map_err(PyRuntimeError::new_err)
+    }
+
+    /// The term the last reply's payload prints, held for the wrapper as a `TermTree` (PLAN 4.4,
+    /// `proof-term-tree`); `None` when the payload prints no proof's term.  Cheap: the tree is
+    /// built only when asked for (`TermTree.tuples()`).
+    fn term_tree(&self) -> PyResult<Option<TermTree>> {
+        let shown = self.inner.lock().map_err(|_| PyRuntimeError::new_err("session lost"))?.shown_proof();
+        Ok(shown.map(|(proof, thesis)| TermTree { store: self.store.clone(), proof: Arc::new(proof), thesis }))
     }
 
     /// The preceding command’s certificate if qed submitted a complete proof to the checker.
@@ -465,6 +503,7 @@ fn aida_kernel(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<Kernel>()?;
     m.add_class::<Env>()?;
     m.add_class::<Session>()?;
+    m.add_class::<TermTree>()?;
     m.add("KernelError", m.py().get_type::<KernelError>())?;
     m.add_function(wrap_pyfunction!(check_certificate, m)?)?;
     m.add_function(wrap_pyfunction!(parse_wrapper_tree, m)?)?;

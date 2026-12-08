@@ -20,6 +20,8 @@
 use aida_elab::docenv::{referent_qed, DocEnv, EnvError};
 use aida_elab::messages::{parse_wording, wording, wording_quiet};
 use aida_elab::print::{self, explicit_ctx, explicit_term, Commands};
+use aida_elab::tree;
+use aida_elab::wrapper::WProof;
 use aida_elab::{parse_command, Arg, FCommand};
 use aida_kernel::{Cmd, Ctx, Error, Logic, Name, Side, Sigma, SiteKind, Store, Term};
 
@@ -534,6 +536,28 @@ impl Session {
         }
     }
 
+    /// The proof whose term the last reply's payload prints, if any, and the root's name: what
+    /// [`Session::tree_of`] needs, kept by the caller as the reply's `proof-term-tree`.
+    pub fn shown_proof(&self) -> Option<(ProofState, Name)> {
+        self.proof.as_ref().or(self.shown.as_ref()).map(|p| (p.clone(), self.thesis))
+    }
+
+    /// The term of `proof` in its root wrapper (as [`Session::term_text`] prints it) as the
+    /// wrapper's tree (PLAN 4.4, `proof-term-tree`; `aida_elab::tree`).
+    pub fn tree_of(st: &Store, thesis: Name, proof: &ProofState) -> Result<WProof, String> {
+        let p = proof.statement.prop;
+        match proof.body().map_err(|e| format!("{e:?}"))? {
+            Body::Proof(t) => {
+                let root = Term::Mu(thesis, p, Box::new(Cmd { term: t, formula: p, ctx: Ctx::Var(thesis) }));
+                tree::proof(st, &root)
+            }
+            Body::Refutation(e) => {
+                let root = Ctx::MuTilde(thesis, p, Box::new(Cmd { term: Term::Var(thesis), formula: p, ctx: e }));
+                tree::refutation(st, &root)
+            }
+        }
+    }
+
     /// The machine payload of the last reply.
     pub fn payload(&self, st: &Store) -> String {
         match self.payload_of(st) {
@@ -645,6 +669,43 @@ mod tests {
             last = s.request(st, c);
         }
         last
+    }
+
+    /// After every step, the tree built from the term equals the wrapper grammar's reading of
+    /// the printed term (PLAN 4.4, `proof-term-tree`).
+    #[test]
+    fn the_tree_is_the_reading_of_the_printed_term() -> Result<(), Error> {
+        use aida_elab::wrapper::{parse_wrapper, Wrapper};
+        let scripts: &[&[&str]] = &[
+            &["declare A, B : bool.", "theorem t : (A -> B -> A).", "elim x.", "elim y.", "axiom x."],
+            &["declare A, B : bool.", "declare ab : (A -> B).", "declare a : (A).", "theorem t : (B).",
+              "cut (A -> B) h.", "axiom ab.", "elim h.", "axiom a.", "axiom h."],
+            &["declare N : type.", "declare P : N -> bool.", "declare c : N.",
+              "theorem t : (forall x:N, P x -> exists y:N, P y).", "elim x.", "elim h.", "elim [x].", "axiom h."],
+            &["declare N : type.", "declare P : N -> bool.", "declare c : N.", "declare f : N -> N.",
+              "declare h : (forall x:N, P x).", "theorem t : (P (f c)).", "cut (forall x:N, P x) k.",
+              "axiom h.", "elim [f c]."],
+            &["declare A, B : bool.", "declare a : (A).", "antitheorem u : (A -> B).", "elim.", "axiom a."],
+            &["declare A, B : bool.", "deny d : (B).", "theorem t : (A - B).", "elim.", "moxia d."],
+            &["lk.", "declare A : bool.", "theorem em : (A -> ~ ~A).", "elim a.", "elim.", "elim."],
+        ];
+        for script in scripts {
+            let mut st = Store::new();
+            let mut s = Session::new(&mut st)?;
+            for c in script.iter() {
+                s.request(&mut st, c);
+                let Some((proof, thesis)) = s.shown_proof() else { continue };
+                let text = s.term_text(&st, &proof)?;
+                let start = if text.starts_with(";:'") { "context" } else { "term" };
+                let read = parse_wrapper(&text, start);
+                let built = Session::tree_of(&st, thesis, &proof);
+                match (read, built) {
+                    (Ok(Wrapper::Proof(r)), Ok(b)) => assert_eq!(r, b, "after `{c}`: {text}"),
+                    (r, b) => assert!(r.is_err() && b.is_err(), "after `{c}`: {text}: {r:?} / {b:?}"),
+                }
+            }
+        }
+        Ok(())
     }
 
     #[test]

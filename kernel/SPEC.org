@@ -670,6 +670,16 @@ Every call runs on the module's thread with the deep stack, the interpreter rele
   printed term), =decls=, =messages=; the term printed exactly as Fellowship prints it).
 - =session.env()= — the session's environment now, an =Env= (E.4) that does not change
   afterwards.
+- =session.term_tree()= — the term the last reply printed, held as a =TermTree= (=None= when the
+  reply shows no proof); =tree.tuples()= is the term in its root wrapper as the wrapper's tuple
+  tree (E.2), the tree the wrapper's grammar reads from the printed term, built from the term
+  itself (=aida-elab/src/tree.rs=; PLAN 4.4, =proof-term-tree=, plan item 34 c): a lone name is
+  =DI= in a proof and =ID= in a refutation, a first-order argument that is one name (not a
+  referent) is read as a proof (=Cons(DI x, e)=) and left to the declarations as for a read term
+  (F.2), a λ over a sort keeps the sort as the proposition it reads as; =ValueError= for what the
+  wrapper's grammar cannot read (=/\=, =\/=, a binder over =type= or =bool=). The kernel backend
+  attaches it to each reply's state as =proof-term-tree=; =Argument= reads it instead of the
+  printed term.
 - =session.with_decls= — whether the payload lists the declarations; the kernel backend leaves
   them out (the wrapper derives the document's declarations from =env()=), the shadow backend
   keeps them to compare.

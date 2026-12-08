@@ -414,8 +414,18 @@ TODO: Mechanism to declare a scenario of default assumptions.
         except ProverError as e:
             kernel_env.after(self, command, None, pending, error=e)
             raise
+        self._attach_term_tree(state)
         kernel_env.after(self, command, state, pending)
         return state
+
+    def _attach_term_tree(self, state) -> None:
+        """``kernel``: the reply's term as the engine holds it, beside its printing (kernel/PLAN.md
+        4.4, ``proof-term-tree``), so that no printed term is read on the path of a step."""
+        tree = getattr(self.backend, "term_tree", None)
+        if tree is not None and isinstance(state, dict) and "proof-term" in state:
+            handle = tree()
+            if handle is not None:
+                state["proof-term-tree"] = handle
 
     def send_commands(self, commands: List[str], silent: int = 1, *, include_ui: bool = False) -> Dict[str, Any]:
         """Send a batch of complete Fellowship commands and return the final state.
@@ -449,6 +459,7 @@ TODO: Mechanism to declare a scenario of default assumptions.
             )
         if state is None:
             raise MachinePayloadError("Machine block missing in prover output.")
+        self._attach_term_tree(state)                  # the batch's last reply
         return state
 
     def send_commands_quiet_final(self, commands: List[str], silent: int = 1) -> Dict[str, Any]:

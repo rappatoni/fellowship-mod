@@ -194,3 +194,22 @@ Five alternating runs of =make -o install test= with the existing build, ten pyt
 | kernel | 66.9 (65.4–69.8) |
 
 The 44,969-node type-check and k = 4…9 growth measurements above were taken at M5. This run measures the command backend.
+
+* M9: the term as a tree (plan item 34 c)
+
+Apple M4 Mac Mini, macOS 26.1, CPython 3.12.12, release PyO3 module; five runs per row, median
+(minimum–maximum); load average 3–5 (the demonstrator). The [[file:m9_tree_bench.py][fixture]]
+checks the doubled-chain document of M7 through the service under the kernel backend with the
+replay type check, once as shipped (=tree=: each step's term reaches =Argument= as the engine's
+tree) and once with the tree withheld (=printed=: the printed term read, as before), in fresh
+processes in alternating order. Every run registered the same arguments with the same terms
+(=kernel_tree.shape=). [[file:../../kernel/reviews/G7-evidence/tree/tree-bench.jsonl][Raw runs]].
+
+| k | arguments | tree, s | printed, s |
+|---+-----------+---------+------------|
+| 5 | 11 | 0.037 (0.037–0.037) | 0.051 (0.049–0.051) |
+| 6 | 13 | 0.041 (0.041–0.042) | 0.057 (0.056–0.058) |
+| 7 | 15 | 0.046 (0.046–0.046) | 0.064 (0.063–0.064) |
+
+The engine's step (M7's table) is unchanged: the tree is built only when =Argument= asks for it.
+

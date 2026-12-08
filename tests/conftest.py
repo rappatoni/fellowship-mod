@@ -211,6 +211,16 @@ def shadow_mismatches_fail_the_test():
 
 
 @pytest.fixture(autouse=True)
+def no_printed_term_read_under_the_kernel_backend(monkeypatch):
+    """Under ACDC_BACKEND=kernel a step's term reaches the wrapper as the engine's tree
+    (kernel/PLAN.md 4.4, plan item 34 c): reading the printed term instead fails the test."""
+    import os
+    if os.environ.get("ACDC_BACKEND") == "kernel":
+        from core.dc import argument
+        monkeypatch.setattr(argument, "PRINTED_TERM_GUARD", True)
+
+
+@pytest.fixture(autouse=True)
 def no_fellowship_under_the_kernel_backend(request, monkeypatch):
     """Under ACDC_BACKEND=kernel (kernel/PLAN.md M7) no test starts a Fellowship process, except
     one marked ``fellowship``: it tests Fellowship itself (its process, transport, recorder,

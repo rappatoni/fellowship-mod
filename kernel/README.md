@@ -46,7 +46,9 @@ What is here so far (M0 through M4, and M5 in progress):
     recorded;
   - `replay_engine.py` (M7) replays every recorded proof attempt through the kernel's
     proof-state engine, state by state (`wrap/backends/compare.py`), each difference counted
-    under the divergence that explains it;
+    under the divergence that explains it; `--trees` also compares, after every command, the
+    engine's tree of its term with the wrapper grammar's reading of the printed term (plan
+    item 34 c);
   - `random_steps.py` (M7) sends random step sequences, many of them wrong, to Fellowship and
     to the engine and compares them after every command;
   - `export_trial.py` runs the Rocq check of PLAN section 7 on accepted certificates

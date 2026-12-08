@@ -12412,7 +12412,8 @@ declaration at a scoped debate's start, only =declare d__loc : (B).= for a regis
 Verified on the Mac Mini (=kernel/reviews/G7-evidence/derive/=): the whole suite 6,171 passed
 under each backend with the ten G6 failures, no shadow mismatch, 335/335 scripts the same.
 
-*** BACKLOG Kernel, deferred from M7: the kernel backend hands over the term as a tree (proof-term-tree)
+*** DONE Kernel, deferred from M7: the kernel backend hands over the term as a tree (proof-term-tree)
+CLOSED: [2026-12-08 Tue]
 :PROPERTIES:
 :ID:             aida-kernel-proof-term-tree
 :AREA:           phd
@@ -12429,6 +12430,18 @@ under each backend with the ten G6 failures, no shadow mismatch, 335/335 scripts
 :VERIFY:         The suite under =kernel= with a guard that fails if the printed term is parsed on the path of a step; equivalence with the printed term on the corpus replay; the benchmarks of PLAN §8 again; the G7 packet reports it.
 :END:
 Plan items 34 (c) and 35 (a). Blocks M9.
+Done 2026-12-08: =aida-elab/src/tree.rs= builds the wrapper's tree (SPEC E.2) from the engine's
+term, with the reading rules of the wrapper's grammar; =Session.term_tree()= holds the term a
+reply printed (=TermTree.tuples()= builds the tree when asked); =ProverWrapper._attach_term_tree=
+puts it on each kernel reply's state as =proof-term-tree=; =Argument._state_body= reads it in
+=finish_proof= and =refuse_elim_on_derived= (SPEC E.5). =tests/conftest.py= fails a test that
+reads a printed term on the path of a step under =kernel=; =tests/test_kernel_term_tree.py=.
+Verified on the Mac Mini (=kernel/reviews/G7-evidence/tree/=): =replay_engine.py --trees= on the
+full corpus, 301,268 trees the same as the reading of the printed term and none different; the
+whole suite 6,177 passed under each backend with the ten G6 failures, no shadow mismatch,
+335/335 scripts the same; =bench/kernel-2026-12/m9_tree_bench.py=: a document check 0.037-0.046 s
+with the tree against 0.051-0.064 s reading the printed term, the same terms
+(=bench/kernel-2026-12/REPORT.org=, M9).
 
 *** BACKLOG Kernel, deferred from M7: backend, parser and type-check route are settings of a session
 :PROPERTIES:

@@ -24,6 +24,7 @@ pub mod root;
 pub mod steps;
 pub mod syntax;
 pub mod tptp;
+pub mod tree;
 pub mod wrapper;
 
 pub use commands::{parse_command, Arg, FCommand};

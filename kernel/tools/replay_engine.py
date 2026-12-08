@@ -23,6 +23,11 @@ A difference is counted under the divergence that explains it, when one does:
   a quantifier over propositions, steps of ``/\\``, ``\\/``, ``~``, steps not ported); the trace
   is not compared further.
 Anything else is a difference to mend; ``--show`` prints the first ones.
+
+``--trees`` (plan item 34 c): after every command the engine's tree of the term it holds
+(``Session.term_tree()``, kernel/PLAN.md 4.4) is compared with the wrapper grammar's reading of
+the term it printed (``parse_wrapper_tree``, as ``Argument`` read it before); the counts are
+printed and a difference fails the run.
 AI-written (Claude Opus 5.5).
 """
 
@@ -42,7 +47,41 @@ sys.path.insert(0, str(ROOT))
 from wrap.backends.compare import OUT_OF_STEP, Comparison, classify  # noqa: E402
 
 
-def replay(path, kernel, state_from_payload):
+TREES = collections.Counter()
+TREE_DIFFS: list = []
+
+
+def compare_tree(session, payload_state, where) -> None:
+    """The engine's tree of its term against the reading of the term it printed."""
+    import aida_kernel
+    from core.dc.argument import Argument
+    text = payload_state.get("proof-term")
+    if not text:
+        return
+    text = Argument._normalize_pt_to_unicode(text.strip('"'))
+    start = "context" if text.startswith(("μ'", ";:'")) else "term"
+    try:
+        read = aida_kernel.parse_wrapper_tree(text, start)
+    except ValueError as e:
+        read = ("unread", str(e))
+    handle = session.term_tree()
+    if handle is None and text == "?1":
+        TREES["no proof shown"] += 1          # idle: the payload prints ?1 and holds no proof
+        return
+    try:
+        built = handle.tuples() if handle is not None else ("no tree",)
+    except ValueError as e:
+        built = ("unread", str(e))
+    if read[0] == built[0] == "unread":
+        TREES["unread by both"] += 1           # the wrapper cannot read the term either way
+    elif read == built:
+        TREES["same"] += 1
+    else:
+        TREES["differ"] += 1
+        TREE_DIFFS.append((where, text, repr(read)[:600], repr(built)[:600]))
+
+
+def replay(path, kernel, state_from_payload, trees=False):
     lines = [json.loads(line) for line in open(path)]
     head, steps = lines[0], lines[1:]
     if steps and "final" in steps[-1]:
@@ -69,6 +108,8 @@ def replay(path, kernel, state_from_payload):
             events.append(("unrecorded", cmd, []))
             break
         ks = state_from_payload(s.request(cmd))
+        if trees:
+            compare_tree(s, ks, (os.path.basename(path), cmd))
         verdict, d = cmp.step(cmd, fs, ks)
         if verdict == "same":
             continue
@@ -83,6 +124,7 @@ def main(argv=None) -> int:
     ap.add_argument("traces", nargs="?", default=str(ROOT / "kernel" / "corpus" / "traces"))
     ap.add_argument("--out", type=Path)
     ap.add_argument("--show", type=int, default=5)
+    ap.add_argument("--trees", action="store_true", help="compare the engine's trees (plan item 34 c)")
     args = ap.parse_args(argv)
     import aida_kernel
     from wrap.backends.fellowship import state_from_payload
@@ -93,7 +135,7 @@ def main(argv=None) -> int:
     files = sorted(glob.glob(os.path.join(args.traces, "*.jsonl")))
     for path in files:
         try:
-            events, _ = replay(path, kernel, state_from_payload)
+            events, _ = replay(path, kernel, state_from_payload, args.trees)
         except Exception as e:                           # a crash of the replay is a difference
             events = [("crash", "", [("exception", repr(e), None)])]
         kinds = {k for k, _, _ in events}
@@ -112,7 +154,14 @@ def main(argv=None) -> int:
                 for f, a, b in d:
                     print(f"     {f}:\n       fellowship {str(a)[:400]}\n       kernel     {str(b)[:400]}")
     print(f"{len(files)} traces:", dict(counts.most_common()))
-    return 0 if counts.get("differ", 0) == 0 else 1
+    if args.trees:
+        print("trees:", dict(TREES.most_common()))
+        for where, text, read, built in TREE_DIFFS[:args.show]:
+            print(f"--- tree {where}\n  printed {text[:400]}\n  read    {read}\n  built   {built}")
+        if out:
+            for where, text, read, built in TREE_DIFFS:
+                out.write(json.dumps({"tree": where, "printed": text, "read": read, "built": built}) + "\n")
+    return 0 if counts.get("differ", 0) == 0 and TREES.get("differ", 0) == 0 else 1
 
 
 if __name__ == "__main__":
