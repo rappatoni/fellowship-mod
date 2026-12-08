@@ -153,7 +153,7 @@ fn outcome(result: &Result<Vec<Site>, Refusal>, refs: &[(Name, SortId)], expecte
     }
 }
 
-fn evaluate(st: &mut Store, s: &Statement<'_>, text: &str, origin: Origin) -> R<Result<Vec<Site>, Refusal>> {
+pub(crate) fn evaluate(st: &mut Store, s: &Statement<'_>, text: &str, origin: Origin) -> R<Result<Vec<Site>, Refusal>> {
     let ast = match parse_proof_term(st, text, Some(s.side == Side::Left)) {
         Ok(ast) => ast,
         Err(crate::ParseError::Store(Error::OutsideFragment)) => {
@@ -166,7 +166,7 @@ fn evaluate(st: &mut Store, s: &Statement<'_>, text: &str, origin: Origin) -> R<
 
 /// Compare site numbers, their kinds, sides and visible entries. Order matters for
 /// hypotheses and conclusions, while the reference can enumerate variables in another order.
-fn site_text(st: &Store, s: &Site) -> R<String> {
+pub(crate) fn site_text(st: &Store, s: &Site) -> R<String> {
     fn entries(st: &Store, v: &[(Name, PropId)]) -> Result<String, Error> {
         v.iter()
             .map(|(n, p)| Ok(format!("{}:{}", st.text(*n)?, print::prop(st, *p)?)))

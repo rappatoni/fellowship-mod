@@ -10,11 +10,22 @@
 //!
 //! Trees cross the boundary as nested tuples tagged with the names of the wrapper's classes
 //! (`core/ac/prop.py`, `core/ac/ast.py`); `core/ac/kernel_tree.py` turns them into objects.
+//!
+//! `Kernel` and `Env` (SPEC E.4, M6): a session's store, and its environments, which never
+//! change; a refusal is `KernelError(code, message)`.
 
+use std::sync::{Arc, Mutex};
+
+use aida_elab::docenv::{DocEnv, EnvError};
+use aida_elab::root::Origin;
 use aida_elab::wrapper::{parse_wrapper, WOp, WProof, WProp, WSort, WTerm, Wrapper};
-use pyo3::exceptions::{PyRuntimeError, PyValueError};
+use kernel::{Logic, Store};
+use pyo3::create_exception;
+use pyo3::exceptions::{PyException, PyRuntimeError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyString, PyTuple};
+
+create_exception!(aida_kernel, KernelError, PyException, "A refusal of the kernel: (code, message), the code of SPEC Part D and Fellowship's wording.");
 
 /// The stack of the kernel's thread (address space; pages are used only as needed).
 const STACK: usize = 1 << 30;
@@ -147,8 +158,123 @@ fn check_certificate(py: Python<'_>, certificate: String) -> PyResult<String> {
         .map_err(PyValueError::new_err)
 }
 
+type Shared = Arc<Mutex<Store>>;
+
+/// Runs `f` with the session's store on the kernel's thread (`on_deep_stack`).
+fn with_store<T: Send + 'static>(
+    py: Python<'_>,
+    store: &Shared,
+    f: impl FnOnce(&mut Store) -> T + Send + 'static,
+) -> PyResult<T> {
+    let store = store.clone();
+    on_deep_stack(py, move || {
+        let mut guard = store.lock().map_err(|_| "the kernel's store was left by a thread that ended abnormally")?;
+        Ok::<T, &'static str>(f(&mut guard))
+    })?
+    .map_err(PyRuntimeError::new_err)
+}
+
+fn refused(e: EnvError) -> PyErr {
+    KernelError::new_err((e.code, e.message))
+}
+
+fn origin(word: &str) -> PyResult<Origin> {
+    match word {
+        "caller" => Ok(Origin::Caller),
+        "fellowship" => Ok(Origin::Fellowship),
+        _ => Err(PyValueError::new_err(format!("origin is caller or fellowship, not {word}"))),
+    }
+}
+
+/// One per session: the store in which its environments intern names and propositions.
+#[pyclass(frozen, module = "aida_kernel")]
+struct Kernel {
+    store: Shared,
+}
+
+#[pymethods]
+impl Kernel {
+    #[new]
+    fn new() -> Self {
+        Kernel { store: Arc::new(Mutex::new(Store::new())) }
+    }
+
+    /// The empty environment in a logic (`lk` or `lj`, minimal or full).
+    #[pyo3(signature = (logic = "lk", minimal = false))]
+    fn env(&self, logic: &str, minimal: bool) -> PyResult<Env> {
+        let classical = match logic {
+            "lk" => true,
+            "lj" => false,
+            _ => return Err(PyValueError::new_err(format!("logic is lk or lj, not {logic}"))),
+        };
+        Ok(Env { store: self.store.clone(), doc: Arc::new(DocEnv::new(Logic { classical, minimal })) })
+    }
+}
+
+/// An environment of a kernel; it never changes (SPEC E.4).
+#[pyclass(frozen, module = "aida_kernel")]
+struct Env {
+    store: Shared,
+    doc: Arc<DocEnv>,
+}
+
+impl Env {
+    fn next(&self, doc: DocEnv) -> Env {
+        Env { store: self.store.clone(), doc: Arc::new(doc) }
+    }
+}
+
+#[pymethods]
+impl Env {
+    /// `declare x1,..,xn : S.`, `declare a : (P).` or `deny d : (P).`: a new environment.
+    fn command(&self, py: Python<'_>, text: String) -> PyResult<Env> {
+        let doc = self.doc.clone();
+        let r = with_store(py, &self.store, move |st| doc.command(st, &text))?;
+        r.map(|d| self.next(d)).map_err(refused)
+    }
+
+    /// A statement line and a term: `(verdict, sites)` as a certificate words them.
+    #[pyo3(signature = (statement, term, origin = "caller"))]
+    fn check(&self, py: Python<'_>, statement: String, term: String, origin: &str) -> PyResult<(String, Vec<String>)> {
+        let (doc, o) = (self.doc.clone(), self::origin(origin)?);
+        with_store(py, &self.store, move |st| doc.check(st, &statement, &term, o))?.map_err(refused)
+    }
+
+    /// The statement entered as a theorem or denial if its term is accepted strict.
+    #[pyo3(signature = (statement, term, origin = "caller"))]
+    fn add_theorem(&self, py: Python<'_>, statement: String, term: String, origin: &str) -> PyResult<Env> {
+        let (doc, o) = (self.doc.clone(), self::origin(origin)?);
+        let r = with_store(py, &self.store, move |st| doc.add_theorem(st, &statement, &term, o))?;
+        r.map(|d| self.next(d)).map_err(refused)
+    }
+
+    /// `[(name, kind, text)]` in the order of declaration; kind `sort`, `prop` or `moxia`.
+    fn declarations(&self, py: Python<'_>) -> PyResult<Vec<(String, String, String)>> {
+        let doc = self.doc.clone();
+        let r = with_store(py, &self.store, move |st| doc.declarations(st))?.map_err(refused)?;
+        Ok(r.into_iter().map(|(n, k, t)| (n, k.to_owned(), t)).collect())
+    }
+
+    #[getter]
+    fn logic(&self) -> &'static str {
+        if self.doc.logic().classical {
+            "lk"
+        } else {
+            "lj"
+        }
+    }
+
+    #[getter]
+    fn minimal(&self) -> bool {
+        self.doc.logic().minimal
+    }
+}
+
 #[pymodule]
 fn aida_kernel(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_class::<Kernel>()?;
+    m.add_class::<Env>()?;
+    m.add("KernelError", m.py().get_type::<KernelError>())?;
     m.add_function(wrap_pyfunction!(check_certificate, m)?)?;
     m.add_function(wrap_pyfunction!(parse_wrapper_tree, m)?)?;
     m.add_function(wrap_pyfunction!(check_direct, m)?)?;

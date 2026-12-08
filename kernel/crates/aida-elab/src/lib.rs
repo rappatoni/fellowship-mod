@@ -11,6 +11,7 @@ pub mod cert;
 pub mod close;
 pub mod commands;
 pub mod derived;
+pub mod docenv;
 pub mod dump;
 pub mod elaborate;
 pub mod lexer;

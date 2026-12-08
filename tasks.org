@@ -12197,7 +12197,7 @@ error"); the same document with =forallf : termf -> form= registers. =lib/fol.fs
 it (lj and minimal logic refuse debates first). Nothing was changed on =main=: *for the
 author:* take the fix to =main= before =kernel-rewrite= is merged, or wait for the merge.
 
-*** BACKLOG Kernel M6: the environment moves to the kernel
+*** DOING Kernel M6: the environment moves to the kernel
 :PROPERTIES:
 :ID:             aida-kernel-environment
 :AREA:           phd

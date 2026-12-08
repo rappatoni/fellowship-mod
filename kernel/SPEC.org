@@ -569,6 +569,45 @@ statement, side, the opening state, the term the wrapper sent), one line per com
 state Fellowship returned (mode, focused index, goals, term or its hash, errors, warnings,
 notes), and the last full state. =kernel/tools/trace_to_cert.py= makes E.1 from them.
 
+** E.4 The module's environments (M6)
+
+The wrapper keeps its document's environment in the kernel (PLAN 4.3, M6). The Python module
+=aida_kernel= offers:
+
+- =Kernel()= — one per session. It owns the store in which propositions, sorts and names are
+  interned; every environment made from it uses that store, and an environment is used with
+  its own kernel only.
+- =kernel.env(logic, minimal)= — the empty environment (no sorts but =bool= and =type=, no
+  theorem, no denial) in one of the four logics (=logic= =lk= or =lj=).
+- An =Env= never changes. Each operation below returns a new =Env= or raises
+  =KernelError(code, message)= with the code of Part D and Fellowship's wording of it
+  (=messages.rs=); the environment it was called on stays as it was.
+- =env.command(text)= — one of the environment commands of A.7 as Fellowship's command language
+  reads it (C.2): =declare x1,..,xn : S.=, =declare a : (P).=, =deny d : (P).=, with the
+  acceptance and effect of A.7 (a negation =~A= read as =A -> false=, as in certificates, E.1).
+  The logic is fixed when the environment is made (A.7: a toggle is accepted only at the head of
+  a document, where the wrapper makes a new environment). Derived connectives are elaborated by
+  the wrapper before (=core/ac/derived.py=).
+- =env.check(statement, term, origin)= — a statement written as a certificate's =statement=
+  line (=theorem NAME : (P).= or =antitheorem NAME : (P).=, with its referents =[r:S, …]= when
+  it has some, A.6) and a term in the kernel's syntax (C.4), checked against this environment
+  in its logic as =check_direct= checks a certificate's term (=origin= =caller= or
+  =fellowship=, F.5). Returns the verdict in a certificate's words (=accepted strict=,
+  =accepted=, =refused CODE at PATH=) and the site lines (E.1); =KernelError= when the
+  statement is refused (A.6) or the term is not read.
+- =env.add_theorem(statement, term, origin)= — the statement checked as by =check=, and entered
+  only if the verdict is =accepted strict=: no site and no referent (A.6, /strict/). Then
+  =thms(NAME) := P= (theorem) or =mox(NAME) := P= (antitheorem), replacing silently as A.7's
+  =declare= and =deny= do (D-08). A statement with referents is refused with Referent_qed, sites
+  left with Instr_misuse (Fellowship's =qed= with goals left), a refusal with its code.
+- =env.declarations()= — the declared names in the order they were first declared, each with
+  its kind (=sort=, =prop= for an axiom or theorem, =moxia= for a denial, as Fellowship's
+  =decls= payload names them) and its sort or proposition printed as Fellowship prints it
+  (C.3).
+- =env.logic=, =env.minimal=.
+
+Every call runs on the module's thread with the deep stack, the interpreter released (M5).
+
 * Part F. What the reader infers
 
 The reader turns text into an explicit term the checker can check; the checker never infers.
