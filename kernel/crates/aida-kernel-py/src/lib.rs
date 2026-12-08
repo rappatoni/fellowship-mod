@@ -13,6 +13,9 @@
 //!
 //! `Kernel` and `Env` (SPEC E.4, M6): a session's store, and its environments, which never
 //! change; a refusal is `KernelError(code, message)`.
+//!
+//! `Session` (M7): the proof-state engine's command layer (`aida-proofstate`), one per
+//! wrapper session; `request(command)` returns the machine payload Fellowship would give.
 
 use std::sync::{Arc, Mutex};
 
@@ -209,6 +212,49 @@ impl Kernel {
         };
         Ok(Env { store: self.store.clone(), doc: Arc::new(DocEnv::new(Logic { classical, minimal })) })
     }
+
+    /// A new session of the proof-state engine in this kernel's store (Fellowship's start: `lj`).
+    fn session(&self, py: Python<'_>) -> PyResult<Session> {
+        let made = with_store(py, &self.store, aida_proofstate::Session::new)?;
+        let inner = made.map_err(|e| PyRuntimeError::new_err(format!("{e:?}")))?;
+        Ok(Session { store: self.store.clone(), inner: Arc::new(Mutex::new(inner)) })
+    }
+}
+
+/// The proof-state engine's command layer: what one Fellowship process holds.
+#[pyclass(frozen, module = "aida_kernel")]
+struct Session {
+    store: Shared,
+    inner: Arc<Mutex<aida_proofstate::Session>>,
+}
+
+#[pymethods]
+impl Session {
+    /// One command as Fellowship receives it: the payload `(state ...)` of its reply.
+    fn request(&self, py: Python<'_>, text: String) -> PyResult<String> {
+        let inner = self.inner.clone();
+        with_store(py, &self.store, move |st| {
+            inner.lock().map(|mut s| s.request(st, &text)).map_err(|_| "the session was left by a thread that ended abnormally")
+        })?
+        .map_err(PyRuntimeError::new_err)
+    }
+
+    /// The session's environment now (it never changes afterwards).
+    fn env(&self) -> PyResult<Env> {
+        let doc = self.inner.lock().map(|s| s.env().clone()).map_err(|_| PyRuntimeError::new_err("session lost"))?;
+        Ok(Env { store: self.store.clone(), doc: Arc::new(doc) })
+    }
+
+    /// Whether the payload lists the declarations.
+    #[getter]
+    fn with_decls(&self) -> PyResult<bool> {
+        self.inner.lock().map(|s| s.with_decls).map_err(|_| PyRuntimeError::new_err("session lost"))
+    }
+
+    #[setter]
+    fn set_with_decls(&self, value: bool) -> PyResult<()> {
+        self.inner.lock().map(|mut s| s.with_decls = value).map_err(|_| PyRuntimeError::new_err("session lost"))
+    }
 }
 
 /// An environment of a kernel; it never changes (SPEC E.4).
@@ -274,6 +320,7 @@ impl Env {
 fn aida_kernel(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<Kernel>()?;
     m.add_class::<Env>()?;
+    m.add_class::<Session>()?;
     m.add("KernelError", m.py().get_type::<KernelError>())?;
     m.add_function(wrap_pyfunction!(check_certificate, m)?)?;
     m.add_function(wrap_pyfunction!(parse_wrapper_tree, m)?)?;

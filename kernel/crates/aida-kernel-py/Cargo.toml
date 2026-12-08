@@ -17,6 +17,7 @@ doctest = false
 # the checker crate under another name: the module itself is called aida_kernel
 kernel = { package = "aida-kernel", path = "../aida-kernel" }
 aida-elab = { path = "../aida-elab" }
+aida-proofstate = { path = "../aida-proofstate" }
 pyo3 = { version = "0.30", features = ["abi3-py311"] }
 
 [features]

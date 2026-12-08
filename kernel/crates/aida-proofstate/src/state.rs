@@ -414,6 +414,9 @@ fn axiom(amb: &Ambient<'_>, g: &Goal, args: &[Arg]) -> R<Made> {
             closed(leaf(g.side, *x))
         }
         [Arg::Ident(x)] => {
+            if *x == amb.affine && amb.env.sign.contains(amb.affine) {
+                return Err(Error::AffineInContextBug.into()); // `_` declared (D-06)
+            }
             let found = match g.side {
                 Side::Right => lookup(&g.hyps, *x).or_else(|| amb.env.thms.get(x).copied()),
                 Side::Left => lookup(&g.ccls, *x),
@@ -497,8 +500,8 @@ fn cut(amb: &mut Ambient<'_>, g: &Goal, args: &[Arg]) -> R<Made> {
 
 /// The one name a step needs (Need_args "an identifier" without one).
 fn one_name(args: &[Arg]) -> R<Name> {
-    match args.first() {
-        Some(Arg::Ident(x)) => Ok(*x),
+    match args {
+        [Arg::Ident(x)] => Ok(*x),
         _ => Err(StepError::NeedArgs("an identifier")),
     }
 }
@@ -545,7 +548,10 @@ fn elim(amb: &mut Ambient<'_>, g: &Goal, args: &[Arg]) -> R<Made> {
                     if names.contains(&amb.affine) {
                         return Err(Error::AffineFirstOrderBinder.into());
                     }
-                    let clashing: Vec<Name> = names.iter().copied().filter(|&n| amb.clashes(g, n)).collect();
+                    // a name clashes with the context, or with another of the names bound at once
+                    let twice = |n: Name| names.iter().filter(|&&m| m == n).count() > 1;
+                    let clashing: Vec<Name> =
+                        names.iter().copied().filter(|&n| amb.clashes(g, n) || twice(n)).collect();
                     if !clashing.is_empty() {
                         return Err(Error::NameClash(clashing).into());
                     }

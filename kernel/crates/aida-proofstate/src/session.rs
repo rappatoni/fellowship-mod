@@ -190,8 +190,13 @@ impl Session {
             }
             Err(e) => {
                 // the state unchanged, the parse error put before the errors of the last
-                // reply, the notes emptied (`main.ml:80-85`)
-                self.errors.insert(0, format!("Line 1, character 0: {}", parse_wording(&e)));
+                // reply, the notes emptied (`main.ml:80-85`); the character is where the token
+                // that could not be read starts
+                let at = match &e {
+                    aida_elab::ParseError::Lexical { at, .. } | aida_elab::ParseError::Syntax { at, .. } => *at,
+                    aida_elab::ParseError::Store(_) => 0,
+                };
+                self.errors.insert(0, format!("Line 1, character {at}: {}", parse_wording(&e)));
                 self.notes.clear();
             }
         }
@@ -332,8 +337,12 @@ impl Session {
         if !proof.goals.is_empty() {
             return self.refuse(MISUSE.to_owned());
         }
-        if !c.args.is_empty() && self.mode == Mode::Success {
-            return self.refuse(step_message(st, &StepError::NoArgs));
+        if !c.args.is_empty() {
+            // an argument: No_args right after a successful step, Instr_misuse after a refusal
+            if self.mode == Mode::Success {
+                return self.refuse(step_message(st, &StepError::NoArgs));
+            }
+            return self.refuse(MISUSE.to_owned());
         }
         let read = proof.statement.clone();
         if !read.refs.is_empty() {
@@ -466,7 +475,7 @@ impl Session {
                         quoted(&mut out, &print::sort(st, *s)?);
                         out.push_str("))");
                     }
-                    out.push_str(")))");
+                    out.push_str("))");
                 }
             }
             out.push(')');
