@@ -1,0 +1,13 @@
+lk.                          accepted
+declare A, B : bool.         accepted
+theorem t : (A -> B).        accepted
+elim x.                      accepted
+axiom x.                     refused: ProverError: This is not trivial. Work some more.
+qed.                         refused: ProverError: Tut tut tut. Finish the proof before issuing instructions!
+t among the declarations: False
+discard theorem.             accepted
+antitheorem r : (A - B).     accepted
+elim k.                      accepted
+moxia k.                     refused: ProverError: This is not trivial. Work some more.
+qed.                         refused: ProverError: Tut tut tut. Finish the proof before issuing instructions!
+r among the declarations: False

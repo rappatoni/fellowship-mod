@@ -935,3 +935,14 @@ above. Each is explained in the review named.
     supply a public body without statement text (the kind, the verdicts, the tool
     versions, hashes; the certificate stays in the local report). Gate G6 checks this as
     well.
+34. **What M6 and M7 leave for M9** (gate G5, amends §9 M6, M7 and M9; the reviewer's
+    proposal, *waiting for the author's word*). Four pieces are deferred by the G5 packet
+    and are due before cut-over, each a task in `tasks.org` that blocks M9 and a row of the
+    G7 packet: (a) a recording completes from the proof state it holds, with no replay at
+    `dixi`; (b) a registered debate's session derives its environment from its parent's,
+    with no replay of declarations; (c) the kernel backend hands the wrapper the term as a
+    tree (`proof-term-tree`, §4.4), so that no printed term is parsed on the path of a step;
+    (d) backend, parser and type-check route are settings of a session, not only of the
+    process. The comparison of the two backends files a difference under a listed
+    divergence only by an exact prediction, compares goals in quiet mode too, and comes back
+    in step after a logic switch inside a proof (G5 review, conditions 2 and 3).

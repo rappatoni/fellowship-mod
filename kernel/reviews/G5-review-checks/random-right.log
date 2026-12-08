@@ -1,0 +1,3 @@
+      fellowship []
+      kernel     ['This is not trivial. Work some more.']
+seeds 9000:9300, 10161 states compared: {'D-19 (continued)': 272, 'same': 205, 'D-18': 89, 'D-16/D-21': 5, 'differ': 1}

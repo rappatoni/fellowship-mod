@@ -1,0 +1,4 @@
+    errors:
+      fellowship ['This is not trivial. Work some more.']
+      kernel     []
+seeds 9000:9300, 9771 states compared: {'D-19 (continued)': 234, 'same': 187, 'D-18': 78, 'differ': 30, 'D-16/D-21': 5}
