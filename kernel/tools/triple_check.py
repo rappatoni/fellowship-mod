@@ -37,7 +37,6 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -46,17 +45,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import reference  # noqa: E402
 sys.path.insert(0, str(ROOT))
 from wrap.audit.kernel import rocq_unsupported, restrict_to_term  # noqa: E402
+from wrap.audit.process import run  # noqa: E402
 
 FSP_ERROR = re.compile(r"(?m)^\s*> (?!.*(defined|EOF|Firing))(.*(not trivial|neither in your|Parse error|"
                        r"Name_clash|already defined|undefined|Cowardly|Nothing to|You need|Where is|Tut tut)).*$")
-
-
-def run(cmd, cwd=None, env=None, timeout=120):
-    try:
-        p = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=timeout)
-        return p.returncode, p.stdout + p.stderr
-    except subprocess.TimeoutExpired:
-        return None, "timeout"
 
 
 def szs(output: str) -> str:

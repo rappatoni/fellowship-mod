@@ -12311,7 +12311,8 @@ blocking M9 (=aida-kernel-recording-proof-state=, =aida-kernel-debate-derived-en
 =aida-kernel-proof-term-tree=, =aida-kernel-session-settings=). =DocEnv::enter_theorem= takes a
 =Checked= value only a successful check makes (finding 4).
 
-*** DOING Kernel M8: the background audit
+*** DONE Kernel M8: the background audit
+CLOSED: [2026-12-08 Tue]
 :PROPERTIES:
 :ID:             aida-kernel-audit
 :AREA:           phd
@@ -12348,7 +12349,8 @@ All three backends had 6,156 passes and the same ten baseline failures. All thre
 wrong kernels raised alarms. The corpus run checked 18,051 closings and Rocq
 confirmed 18,044 eligible exports. The two-hour route rerun left one script
 without comparisons and one group without a live Fellowship verdict.
-Keep DOING pending the independent G6 review.
+The independent reviewer passed G6 with conditions. Conditions 1–4 were implemented
+and checked on the Mini. See [[file:kernel/reviews/G6-conditions.md][the conditions note]] for the evidence and the author decision in plan item 36.
 
 *** BACKLOG Kernel, deferred from M7: a recording completes from the proof state it holds
 :PROPERTIES:

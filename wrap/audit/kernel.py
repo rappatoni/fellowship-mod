@@ -47,10 +47,11 @@ import logging
 import os
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+from wrap.audit.process import run as _run
 
 ACCEPTED, REFUSED = "kernel", "kernel_refused"
 RATES = {ACCEPTED: 50, REFUSED: 200}
@@ -137,16 +138,6 @@ def rocq_unsupported(certificate: str):
 
 
 # -- tools -----------------------------------------------------------------------------------
-
-def _run(cmd, cwd=None, env=None, timeout=120):
-    try:
-        p = subprocess.run(cmd, check=False, cwd=cwd, env=env, capture_output=True, text=True, timeout=timeout)
-        return p.returncode, p.stdout + p.stderr
-    except subprocess.TimeoutExpired:
-        return None, "timeout"
-    except OSError as e:
-        return None, f"{type(e).__name__}: {e}"
-
 
 def reference_fsp():
     """The pinned Fellowship (path, SHA-256), or (None, why)."""

@@ -269,11 +269,29 @@ def mutants(term, rng, limit, declared, rounds=1):
     return out
 
 
+def run_route(prover, check, term, prop, anti, env):
+    from core.dc.typecheck import TypeCheckFailed, _reason
+
+    try:
+        check(prover, term, "mut", prop, anti, referents=env)
+        return "accepted", ""
+    except TypeCheckFailed as e:
+        if check is _replay() and prover.lost:
+            return "unavailable", str(e)[:300]
+        return f"refused {_reason(e)}", str(e)[-300:] if "shapes first differ" in str(e) else str(e)[:300]
+    except Exception as e:
+        try:
+            prover.send_command("discard theorem.")
+        except Exception:
+            pass
+        return f"error {type(e).__name__}", str(e)[:300]
+
+
 def one_script(script: str, statements: int, per: int, arguments: int = 0, per_lj_minimal: int = 0,
                lk_in_lj: bool = False) -> None:
     import logging
     logging.disable(logging.WARNING)
-    from core.dc.typecheck import TypeCheckFailed, _reason, _typecheck_direct, _typecheck_replay, direct_certificate
+    from core.dc.typecheck import _typecheck_direct, _typecheck_replay, direct_certificate
     from core.dc.unfold import unfold
     from core.dc.debate_graph import referent_scope, witness_key
     from core.ac import referents as referents_mod
@@ -282,19 +300,6 @@ def one_script(script: str, statements: int, per: int, arguments: int = 0, per_l
     rng = random.Random(zlib.crc32(script.encode()))
     prover = setup_prover()
     logic = ""
-
-    def run(check, term, prop, anti, env):
-        try:
-            check(prover, term, "mut", prop, anti, referents=env)
-            return "accepted", ""
-        except TypeCheckFailed as e:
-            return f"refused {_reason(e)}", str(e)[-300:] if "shapes first differ" in str(e) else str(e)[:300]
-        except Exception as e:
-            try:
-                prover.send_command("discard theorem.")
-            except Exception:
-                pass
-            return f"error {type(e).__name__}", str(e)[:300]
 
     try:
         with warnings.catch_warnings():
@@ -329,8 +334,8 @@ def one_script(script: str, statements: int, per: int, arguments: int = 0, per_l
                 continue
             head = {"script": script, "logic": logic, "source": "statement", "statement": prop,
                     "side": statement[1], "referents": env}
-            r, rm = run(_typecheck_replay, term, prop, anti, env)
-            d, dm = run(_typecheck_direct, term, prop, anti, env)
+            r, rm = run_route(prover, _typecheck_replay, term, prop, anti, env)
+            d, dm = run_route(prover, _typecheck_direct, term, prop, anti, env)
             base = dict(head, kind="unchanged", replay=r, direct=d, replay_message=rm, direct_message=dm)
             if d == "accepted":
                 base["sites"] = sites_agree(prover, term, prop, anti, env)
@@ -347,8 +352,8 @@ def one_script(script: str, statements: int, per: int, arguments: int = 0, per_l
                     continue
                 with warnings.catch_warnings():
                     warnings.simplefilter("ignore")
-                    r, rm = run(_typecheck_replay, changed, prop, anti, env)
-                    d, dm = run(_typecheck_direct, changed, prop, anti, env)
+                    r, rm = run_route(prover, _typecheck_replay, changed, prop, anti, env)
+                    d, dm = run_route(prover, _typecheck_direct, changed, prop, anti, env)
                 row = dict(head, kind=kind, replay=r, direct=d)
                 if d == "accepted":
                     with warnings.catch_warnings():
@@ -386,7 +391,6 @@ def theorems_as_arguments(script, logic, rng, arguments, per, in_lj=False):
     minimal logic, where unfolded debates seldom type-check)."""
     import tempfile
     from wrap.cli import execute_script, setup_prover
-    from core.dc.typecheck import TypeCheckFailed, _reason
     text = []
     for line in (ROOT / script).read_text().splitlines():
         for pattern, replacement in _AS_ARGUMENT:
@@ -397,19 +401,6 @@ def theorems_as_arguments(script, logic, rng, arguments, per, in_lj=False):
     if in_lj and not any(re.match(r"^\s*lj\.\s*$", ln) for ln in text):
         text.insert(0, "lj.")
     prover = setup_prover()
-
-    def run(check, term, prop, anti, env):
-        try:
-            check(prover, term, "mut", prop, anti, referents=env)
-            return "accepted", ""
-        except TypeCheckFailed as e:
-            return f"refused {_reason(e)}", str(e)[-300:] if "shapes first differ" in str(e) else str(e)[:300]
-        except Exception as e:
-            try:
-                prover.send_command("discard theorem.")
-            except Exception:
-                pass
-            return f"error {type(e).__name__}", str(e)[:300]
 
     with tempfile.TemporaryDirectory() as tmp:
         copy = Path(tmp) / Path(script).name
@@ -426,13 +417,13 @@ def theorems_as_arguments(script, logic, rng, arguments, per, in_lj=False):
             if in_lj and prover.doc.logic != "lj":
                 return
             source = "argument (lk script run in lj)" if in_lj else "argument"
-            mutate_arguments(prover, script, logic, list(prover.declarations), rng, arguments, per, run,
+            mutate_arguments(prover, script, logic, list(prover.declarations), rng, arguments, per,
                              rounds=1 if in_lj else 200, source=source)
         finally:
             prover.close()
 
 
-def mutate_arguments(prover, script, logic, declared, rng, limit, per, run, rounds=1, source="argument"):
+def mutate_arguments(prover, script, logic, declared, rng, limit, per, rounds=1, source="argument"):
     """The arguments' own proof terms, each against its conclusion on its side (G4 condition 6:
     in lj and minimal logic the unfolded debates seldom type-check)."""
     from core.dc.typecheck import direct_certificate
@@ -453,8 +444,8 @@ def mutate_arguments(prover, script, logic, declared, rng, limit, per, run, roun
         prop, anti = argument.conclusion, bool(argument.is_anti)
         head = {"script": script, "logic": logic, "source": source, "argument": name,
                 "statement": prop, "side": "context" if anti else "term", "referents": None}
-        r, rm = run(_replay(), body, prop, anti, None)
-        d, dm = run(_direct(), body, prop, anti, None)
+        r, rm = run_route(prover, _replay(), body, prop, anti, None)
+        d, dm = run_route(prover, _direct(), body, prop, anti, None)
         base = dict(head, kind="unchanged", replay=r, direct=d, replay_message=rm, direct_message=dm)
         if d == "accepted":
             base["sites"] = sites_agree(prover, body, prop, anti, None)
@@ -471,8 +462,8 @@ def mutate_arguments(prover, script, logic, declared, rng, limit, per, run, roun
                 continue
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
-                r, rm = run(_replay(), changed, prop, anti, None)
-                d, dm = run(_direct(), changed, prop, anti, None)
+                r, rm = run_route(prover, _replay(), changed, prop, anti, None)
+                d, dm = run_route(prover, _direct(), changed, prop, anti, None)
             row = dict(head, kind=kind, replay=r, direct=d)
             if d == "accepted":
                 with warnings.catch_warnings():
@@ -502,16 +493,27 @@ def summary(rows) -> str:
     import collections
     out = []
     terms = [r for r in rows if "replay" in r]
+    # The G5 and G6 raw rows predate the separate transport outcome.
+    def has_reference(row):
+        message = row.get("replay_message", "")
+        return row["replay"].split()[0] in ("accepted", "refused") and not (
+            "Prover I/O EOF:" in message or "the prover session is lost:" in message)
+
     base = [r for r in terms if r.get("kind") == "unchanged"]
     mut = [r for r in terms if r.get("kind") != "unchanged"]
+    missing_base = sum(not has_reference(r) for r in base)
+    missing_mut = sum(not has_reference(r) for r in mut)
+    one_only = sum(has_reference(r) and {r["replay"].split()[0], r["direct"].split()[0]} == {"accepted", "refused"}
+                   for r in base)
     notes = [r for r in rows if "note" in r]
 
     def cls(r):
         return f"{r['replay'].split()[0]} / {r['direct'].split()[0]}"
     out.append(f"{len({r['script'] for r in rows})} scripts; {len(base)} unchanged terms "
                f"({sum(r['replay'] == 'accepted' == r['direct'] for r in base)} accepted by both, "
-               f"{sum(r['replay'].split()[0] != r['direct'].split()[0] for r in base)} by one only); "
-               f"{len(mut)} changed terms")
+               f"{one_only} by one only, {missing_base} without a reference verdict); "
+               f"{len(mut)} changed terms ({missing_mut} without a reference verdict)")
+    mut = [r for r in mut if has_reference(r)]
     out.append("")
     out.append("| logic | source | changed terms | both accept | both refuse | replay refuses, kernel accepts | replay accepts, kernel refuses |")
     out.append("|---|---|---|---|---|---|---|")

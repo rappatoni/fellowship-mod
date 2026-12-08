@@ -201,7 +201,11 @@ It checks the closed term with the kernel and Fellowship, compiles Fellowship’
 with Rocq, and asks Vampire for a countermodel. The Rocq rule excludes a declared
 affine name `_` (D-06), a constant used as a sort (D-05), and an axiom or denial
 whose name collides with a symbol or first-order binder (D-17). It decides from the certificate
-before export. Every other Rocq refusal raises an alarm. The log identifies minimal
+before export. Every other Rocq refusal raises an alarm. Fellowship must accept
+the closed term before it can write a file for Rocq. Rocq can therefore catch a
+mistake shared by Fellowship and the kernel. If an invalid intuitionistic or
+minimal proof claims a classically valid statement, only Fellowship can contradict
+the kernel when it refuses that proof. The log identifies minimal
 certificates whose closing required full logic. Vampire uses classical logic and
 nonempty sorts, so confirmation is only a necessary condition. When the axioms
 contradict, the worker retries with the axioms named in the closed term and records

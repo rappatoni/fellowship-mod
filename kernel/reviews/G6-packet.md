@@ -1,5 +1,7 @@
 # Gate G6 packet — M8 kernel audit
 
+AI-written by Codex (GPT-6).
+
 Submitted for independent review on 2026-12-08. The implementation is `113b073..f7e8f6a` on `kernel-rewrite`. M8 remains DOING until the reviewer records a disposition. The cut-over and the four M9 prerequisites stay at G5’s disposition.
 
 ## Implementation and review surface
