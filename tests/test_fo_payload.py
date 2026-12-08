@@ -12,11 +12,20 @@ These tests pin both.  They use synthetic payloads so they neither need nor
 wait on the prover; ``test_fo_fixtures.py`` covers the real end-to-end replay.
 """
 
+import pytest
+
 from core.ac.signature import Declaration
 from core.dc.argument import Argument
 from wrap.document import Document
 from wrap.prover import ProverWrapper
 from wrap.sexp_parser import SexpParser
+
+
+@pytest.fixture(autouse=True)
+def fellowship_backend(monkeypatch):
+    """The payload's merge is the Fellowship backend's: under ACDC_BACKEND=kernel the
+    document's declarations come from the kernel's environment instead (wrap/kernel_env.py)."""
+    monkeypatch.setenv("ACDC_BACKEND", "fellowship")
 
 
 def _decls_state(entries):

@@ -8,6 +8,7 @@ from wrap.backends.fellowship import (  # noqa: F401  (REPLY_END, human_reply: r
     MACHINE_BLOCK_RE, REPLY_END, FellowshipBackend, IncompleteReply, human_reply,
 )
 from wrap.document import Document
+from wrap import kernel_env
 from wrap.prefix import SEPARATOR, prefix
 from core.dc.debate_graph import (
     DebateGraph, DebateCompileError, compile_debate, declaration_kinds, canonical_prop,
@@ -223,6 +224,10 @@ TODO: Mechanism to declare a scenario of default assumptions.
         holding a classical document (debates are classical) and this
         session's settings.  The caller owns it and closes it."""
         child = ProverWrapper(self.prover_cmd, env=self.env)
+        # one kernel for the session and its debate sessions: their environments, derived
+        # from the commands the child receives, share the session's store (kernel/PLAN.md M6)
+        if getattr(self, "_kernel", None) is not None:
+            child._kernel = self._kernel
         try:
             child.new_document("lk")
         except BaseException:
@@ -292,6 +297,7 @@ TODO: Mechanism to declare a scenario of default assumptions.
             raise ProverError(f"'{command.strip()}': Fellowship did not report the logic: {reply!r}")
         self.doc.minimal = bool(match.group(1))
         self.doc.logic = "lj" if match.group(2) == "intuitionistic" else "lk"
+        kernel_env.fresh_env(self)        # the logic is set at the head: an empty environment in it
         if not include_ui:
             state.pop("_ui", None)
         return state
@@ -327,6 +333,7 @@ TODO: Mechanism to declare a scenario of default assumptions.
 
     def _send(self, command: str, silent: int = 1, *, include_ui: bool = False, allow_incomplete: bool = False) -> Dict[str, Any]:
         command = self._elaborated(command)
+        pending = kernel_env.before(self, command)
         try:
             output = self.backend.request(command, allow_incomplete=allow_incomplete)
         except IncompleteReply as e:
@@ -334,13 +341,19 @@ TODO: Mechanism to declare a scenario of default assumptions.
             if include_ui:
                 state["_ui"] = MACHINE_BLOCK_RE.sub("", e.text).strip()
             return state
-        return self._finalize_state_from_output(
-            output,
-            command_for_error=command,
-            silent=silent,
-            include_ui=include_ui,
-            allow_incomplete=allow_incomplete,
-        )
+        try:
+            state = self._finalize_state_from_output(
+                output,
+                command_for_error=command,
+                silent=silent,
+                include_ui=include_ui,
+                allow_incomplete=allow_incomplete,
+            )
+        except ProverError as e:
+            kernel_env.after(self, command, None, pending, error=e)
+            raise
+        kernel_env.after(self, command, state, pending)
+        return state
 
     def send_commands(self, commands: List[str], silent: int = 1, *, include_ui: bool = False) -> Dict[str, Any]:
         """Send a batch of complete Fellowship commands and return the final state.
@@ -487,6 +500,8 @@ TODO: Mechanism to declare a scenario of default assumptions.
         decls = state.get('decls')
         if not isinstance(decls, list):
             return
+        if kernel_env.backend() == "kernel":
+            return                  # derived from the kernel's environment (wrap/kernel_env.py)
 
         def tagged(value: Any, kind: str) -> Any:
             # A payload missing its sort/prop field used to store None; keep

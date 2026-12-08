@@ -1,0 +1,176 @@
+"""The document's environment in the kernel (kernel/PLAN.md M6; kernel/SPEC.org E.4).
+
+``ACDC_BACKEND=fellowship|kernel|shadow`` (also ``--backend``) says who keeps the document's
+environment - its sorts, axioms, denials, theorems and logic:
+
+- ``fellowship`` (the default): Fellowship's ``decls`` payload, as before; no kernel is used.
+- ``kernel``: the kernel's environment, ``Document.env``; the document's declarations are
+  derived from it, and a theorem enters only if the kernel accepts its term.
+- ``shadow``: both. The document's declarations come from Fellowship, and after every command
+  that changes the environment (``declare``, ``deny``, ``qed``) the two are compared, all
+  declarations with their kinds and printed sorts or propositions. A difference is recorded as
+  in ``core/ac/kernel_tree.py`` (and fails the test that caused it); the document is then not
+  compared again, since every later comparison would repeat it.
+
+The environment follows the commands the session sends, after Fellowship has answered them
+(``ProverWrapper._send``): an environment command is applied to it as sent (elaborated); a
+theorem opened with ``theorem``/``antitheorem`` and closed with ``qed`` is checked by the
+kernel on Fellowship's final term (``Env.add_theorem``, origin ``fellowship``). Until M7 the
+proof steps are Fellowship's on every setting, so Fellowship receives every command.
+AI-written (Claude Opus 5.5).
+"""
+
+from __future__ import annotations
+
+import logging
+import os
+import re
+
+logger = logging.getLogger(__name__)
+
+BACKENDS = ("fellowship", "kernel", "shadow")
+_ENV_COMMAND = re.compile(r"^\s*(declare|deny)\s")
+_OPEN = re.compile(r"^\s*(theorem|antitheorem)\s+([^\s:\[]+)")
+
+
+def backend() -> str:
+    found = os.getenv("ACDC_BACKEND", "fellowship")
+    if found not in BACKENDS:
+        raise ValueError(f"ACDC_BACKEND must be one of {', '.join(BACKENDS)}, not {found!r}")
+    return found
+
+
+def kernel_of(prover):
+    """The session's kernel (SPEC E.4: one per session, owning its store)."""
+    k = getattr(prover, "_kernel", None)
+    if k is None:
+        import aida_kernel
+        k = prover._kernel = aida_kernel.Kernel()
+    return k
+
+
+def fresh_env(prover) -> None:
+    """A new document, or its logic set at its head: the empty environment in its logic."""
+    doc = prover.doc
+    doc.env, doc.env_open, doc.env_diverged = None, None, False
+    if backend() != "fellowship":
+        doc.env = kernel_of(prover).env(doc.logic, doc.minimal)
+
+
+def before(prover, command: str):
+    """What the reply to ``command`` will be compared with: before ``qed``, the open theorem's
+    statement and Fellowship's term as it stands."""
+    doc = prover.doc
+    if getattr(doc, "env", None) is None or command.strip().rstrip(".").strip() != "qed":
+        return None
+    state = prover.last_state if isinstance(prover.last_state, dict) else {}
+    return doc.env_open, state.get("proof-term")
+
+
+def after(prover, command: str, state, pending, error=None) -> None:
+    """``command`` (as sent) has been answered: ``state``, or ``error`` when Fellowship refused
+    it with an error (``ProverError``)."""
+    doc = prover.doc
+    if getattr(doc, "env", None) is None:
+        return
+    word = command.strip().rstrip(".").strip()
+    opened = _OPEN.match(command)
+    if opened:
+        mode = (state or {}).get("mode")
+        doc.env_open = command.strip() if error is None and mode not in (None, "idle") else None
+        return
+    if word == "discard theorem":
+        doc.env_open = None
+        return
+    if word == "qed":
+        statement, term_text = pending or (None, None)
+        doc.env_open = None
+        if statement and term_text and error is None:
+            _theorem(prover, statement, term_text)
+        _compare_or_derive(prover, command, state if error is None else prover.last_state)
+        return
+    if _ENV_COMMAND.match(command):
+        if error is not None or (state or {}).get("mode") not in (None, "idle"):
+            return                     # inside a proof: Fellowship refuses it (Instr_misuse)
+        import aida_kernel
+        try:
+            doc.env = doc.env.command(command)
+        except aida_kernel.KernelError as e:
+            logger.debug("kernel environment: %s refused (%s)", command.strip(), e.args)
+        _compare_or_derive(prover, command, state)
+
+
+def _theorem(prover, statement: str, term_text: str) -> None:
+    """Fellowship accepted ``qed``: the kernel checks the term and enters the theorem."""
+    import aida_kernel
+    from core.ac.grammar import Grammar, ProofTermTransformer
+    from core.ac.resolve import resolve
+    from core.dc.argument import Argument
+    from core.dc.typecheck import kernel_term
+
+    doc = prover.doc
+    try:
+        text = Argument._normalize_pt_to_unicode(Argument._unquote(term_text))
+        body = resolve(ProofTermTransformer().transform(Grammar().parser.parse(text)), prover.declarations)
+        kernel_text = kernel_term(prover, body)
+    except Exception as e:                        # the wrapper cannot write the term
+        logger.warning("kernel environment: the term of '%s' could not be written for the kernel: %s",
+                       statement, e)
+        return
+    try:
+        doc.env = doc.env.add_theorem(statement, kernel_text, "fellowship")
+    except aida_kernel.KernelError as e:
+        logger.warning("kernel environment: '%s' refused by the kernel: %s", statement, e.args)
+
+
+def fellowship_declarations(prover, state) -> set | None:
+    """Fellowship's ``decls`` payload as (name, kind, sort or proposition)."""
+    decls = (state or {}).get("decls") if isinstance(state, dict) else None
+    if not isinstance(decls, list):
+        return None
+    out = set()
+    for entry in decls:
+        name, kind = entry.get("name"), entry.get("kind")
+        if not name or kind not in ("sort", "prop", "moxia"):
+            continue
+        text = entry.get("sort") if kind == "sort" else entry.get("prop")
+        out.add((prover._unquote(name), kind, prover._unquote(text) if isinstance(text, str) else text))
+    return out
+
+
+def _compare_or_derive(prover, command: str, state) -> None:
+    doc = prover.doc
+    if backend() == "kernel":
+        derive(prover)
+        return
+    if backend() != "shadow" or doc.env_diverged:
+        return
+    from core.ac import kernel_tree
+    theirs = fellowship_declarations(prover, state)
+    if theirs is None:
+        return
+    mine = set(doc.env.declarations())
+    kernel_tree.count("environment", "same" if mine == theirs else "differ")
+    if mine != theirs:
+        doc.env_diverged = True
+        kernel_tree.record_mismatch("environment", command=command.strip(), logic=doc.logic_name,
+                                    fellowship=sorted(map(list, theirs - mine)),
+                                    kernel=sorted(map(list, mine - theirs)))
+
+
+def derive(prover) -> None:
+    """``kernel``: the document's declarations from the environment, in the order the
+    payload's merge gives them (``ProverWrapper._update_declarations_from_state``): a name
+    declared again keeps its first entry, and the names a command adds - one kind each
+    command - come in the order Fellowship's payload lists them, by name (its signature is a
+    map ordered by the names' bytes, which Python's order of strings follows)."""
+    from core.ac.signature import Declaration
+    doc = prover.doc
+    new = sorted((name, kind, text) for name, kind, text in doc.env.declarations()
+                 if name not in doc.declarations)
+    for name, kind, text in new:
+        if name in doc.declarations:          # a name with two kinds keeps its first
+            continue
+        shown = prover._as_written(name, text) if kind == "prop" else text
+        doc.declarations[name] = Declaration(shown, kind)
+        prover.bump_revision()

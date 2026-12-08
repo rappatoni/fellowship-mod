@@ -140,21 +140,12 @@ def typecheck(prover, term: ProofTerm, name: str, conclusion: str, is_anti: bool
     raise ValueError(f"ACDC_TYPECHECK_ROUTE must be replay, direct or shadow, not {route!r}")
 
 
-def direct_certificate(prover, term: ProofTerm, name: str, conclusion: str, is_anti: bool,
-                       referents: str = None) -> str:
-    """The certificate the direct route checks: the document's logic and declarations as
-    Fellowship's commands (``wrap/debate_session.declaration_command``), the statement as the
-    replay starts it (``Argument``), and the term the replay would encode - enriched as for
-    the replay, printed and written in the kernel's syntax as the recorder's sent terms are
-    (``core/ac/kernel_syntax.py``), its author the caller.  The commands are elaborated as
-    the session elaborates every command it sends (``core/ac/derived.elaborate_command``:
-    ``~A`` and ``-A`` written out), so the kernel reads what Fellowship reads."""
+def kernel_term(prover, term: ProofTerm) -> str:
+    """The term the kernel checks (SPEC C.4): enriched as for the replay, printed, and written
+    in the kernel's syntax as the recorder's sent terms are (``core/ac/kernel_syntax.py``)."""
     import warnings
-    from core.ac.derived import elaborate_command
     from core.ac.kernel_syntax import formulas_of, kernel_text
-    from core.ac.prop_render import prop_to_command
     from pres.gen import ProofTermGenerationVisitor
-    from wrap.debate_session import declaration_command
 
     quiet = logging.getLogger("core.comp.enrich")
     level = quiet.level
@@ -169,16 +160,41 @@ def direct_certificate(prover, term: ProofTerm, name: str, conclusion: str, is_a
     # (reading the printed term back, as the recorder's path does, costs a Lark parse of the
     # whole term)
     verbose = ProofTermGenerationVisitor(verbose=True).visit(deepcopy(body)).pres
-    text = kernel_text(body, formulas_of(verbose))
-    doc = prover.doc
+    return kernel_text(body, formulas_of(verbose))
+
+
+def kernel_statement(prover, term: ProofTerm, name: str, conclusion: str, is_anti: bool,
+                     referents: str = None) -> tuple:
+    """The statement line and the term the kernel checks (SPEC E.1, E.4): the statement as the
+    replay starts it (``Argument``), named ``name``, with its referents, and ``kernel_term``.
+    Elaborated as the session elaborates every command it sends
+    (``core/ac/derived.elaborate_command``: ``~A`` and ``-A`` written out), so the kernel reads
+    what Fellowship reads."""
+    from core.ac.derived import elaborate_command
+    from core.ac.prop_render import prop_to_command
+
     env = f"[{referents}] " if referents else ""
     verb = "antitheorem" if is_anti else "theorem"
+    statement = elaborate_command(f"{verb} {name} : {env}({prop_to_command(conclusion)}).")
+    return statement, kernel_term(prover, term)
+
+
+def direct_certificate(prover, term: ProofTerm, name: str, conclusion: str, is_anti: bool,
+                       referents: str = None) -> str:
+    """The certificate the direct route checks: the document's logic and declarations as
+    Fellowship's commands (``wrap/debate_session.declaration_command``), and the statement
+    and term of ``kernel_statement`` (its author the caller)."""
+    from core.ac.derived import elaborate_command
+    from wrap.debate_session import declaration_command
+
+    statement, text = kernel_statement(prover, term, f"typecheck_{name}", conclusion, is_anti, referents)
+    doc = prover.doc
     lines = ["aida-certificate 1", f"id direct-{name}", f"logic {doc.logic} {'minimal' if doc.minimal else 'full'}"]
     for n, d in prover.declarations.items():
         command = declaration_command(n, d)            # a sort with brackets (G4 review 2.2)
         lines.append(command if getattr(d, "kind", "prop") == "sort" else elaborate_command(command))
-    lines += ["statement " + elaborate_command(f"{verb} typecheck_{name} : {env}({prop_to_command(conclusion)})."),
-              f"side {'refutation' if is_anti else 'proof'}", "term-origin caller", f"term {text}"]
+    lines += ["statement " + statement, f"side {'refutation' if is_anti else 'proof'}", "term-origin caller",
+              f"term {text}"]
     return "\n".join(lines) + "\n"
 
 

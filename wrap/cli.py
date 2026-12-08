@@ -1469,6 +1469,9 @@ def main() -> None:
     ap.add_argument('--typecheck-route', dest='typecheck_route', choices=('replay', 'direct', 'shadow'),
                     help='how a debate term is type-checked: replayed through Fellowship (the default), '
                          'checked by the kernel, or both (kernel/PLAN.md 4.4); wins over ACDC_TYPECHECK_ROUTE')
+    ap.add_argument('--backend', dest='backend', choices=('fellowship', 'kernel', 'shadow'),
+                    help="who keeps the document's environment: Fellowship (the default), the "
+                         "kernel, or both compared (kernel/PLAN.md 4.4, M6); wins over ACDC_BACKEND")
     ap.add_argument('--parser', dest='parser_route', choices=('lark', 'kernel', 'shadow'),
                     help="who reads the wrapper's syntax: Lark (the default), the kernel, or both "
                          "(kernel/PLAN.md, M5); wins over ACDC_PARSER")
@@ -1478,6 +1481,8 @@ def main() -> None:
         os.environ['ACDC_TYPECHECK_ROUTE'] = args.typecheck_route
     if args.parser_route:
         os.environ['ACDC_PARSER'] = args.parser_route
+    if args.backend:
+        os.environ['ACDC_BACKEND'] = args.backend
 
     # Configure CLI logging (explicit --log-level wins; else env FSP_LOGLEVEL; default INFO)
     configure_logging_cli(args.log_level, args.log_file)

@@ -33,6 +33,12 @@ class Document:
         self.head = True
         #: Strict names Fellowship holds: sorts, axioms, theorems, moxias.
         self.declarations: Dict[str, Any] = {}
+        #: The environment in the kernel (``wrap/kernel_env.py``, ACDC_BACKEND kernel or
+        #: shadow; None under fellowship), the statement of the theorem open in it, and
+        #: whether a shadow comparison has found it different from Fellowship's.
+        self.env: Any = None
+        self.env_open: Optional[str] = None
+        self.env_diverged = False
         #: {name: proposition as the user wrote it} for the declarations
         #: and theorems whose propositions held a derived connective, which
         #: Fellowship reports back elaborated (core/ac/derived.py).
