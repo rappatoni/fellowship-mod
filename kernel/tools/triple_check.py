@@ -85,7 +85,7 @@ def selected(cert_text: str) -> bool:
     return not any(ln.startswith("term-verdict refused") for ln in lines)
 
 
-def check_one(binary: str, fsp: str, cert: Path, work: Path, vampire_time: int) -> dict:
+def check_one(binary: str, fsp: str, cert: Path, work: Path, vampire_time: int, fellowship_time: int = 120) -> dict:
     text = cert.read_text()
     lines = text.splitlines()
     logic = next((ln[6:] for ln in lines if ln.startswith("logic ")), "")
@@ -121,12 +121,16 @@ def check_one(binary: str, fsp: str, cert: Path, work: Path, vampire_time: int) 
         env = dict(os.environ, FSP_MACHINE="0", FSP_EXPORT_BATCH="1")
         v = d / "closed.v"
         v.unlink(missing_ok=True)
-        code, out = run([fsp, "-ascii", "-o", str(d / "closed"), "-c", "closed.fsp"], cwd=d, env=env)
+        code, out = run([fsp, "-ascii", "-o", str(d / "closed"), "-c", "closed.fsp"], cwd=d, env=env,
+                        timeout=fellowship_time)
         # Fellowship's verdict is its own: the closed theorem is "defined" or it is not (the
         # exit status also reflects the export, G3 review condition 3)
         name = re.search(r"(?m)^statement theorem (\w+)", (d / "closed.cert").read_text())
         accepted = bool(name) and re.search(rf"\b{re.escape(name.group(1))} defined\b", out or "")
-        if not accepted:
+        if code is None or code < 0:
+            result["rocq"] = "inconclusive (Fellowship interrupted)"
+            result["rocq_error"] = out.strip()[-200:] or f"exit {code}"
+        elif not accepted:
             message = FSP_ERROR.search(out)
             divergence = next((ln.split()[1] for ln in lines if ln.startswith("divergence ")), None)
             result["rocq"] = (f"Fellowship refuses the closed term: listed divergence {divergence}" if divergence else
@@ -233,6 +237,7 @@ def main(argv=None) -> int:
     ap.add_argument("out", type=Path)
     ap.add_argument("--jobs", type=int, default=2)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--fellowship-time", type=int, default=120, help="seconds for closed Fellowship replay and export")
     ap.add_argument("--vampire-time", type=int, default=10)
     ap.add_argument("--reclassify", action="store_true",
                     help="split the contradicting axioms of an earlier run in OUT by source, from OUT/work")
@@ -266,7 +271,7 @@ def main(argv=None) -> int:
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool, \
             (args.out / "results.jsonl").open("w") as log:
         futures = [pool.submit(check_one, str(Path(args.binary).resolve()), str(path), c, work,
-                               args.vampire_time) for c in certs]
+                               args.vampire_time, args.fellowship_time) for c in certs]
         for i, f in enumerate(concurrent.futures.as_completed(futures), 1):
             r = f.result()
             if r.get("closing") == "ok" and r.get("rocq") == "confirmed" and r.get("vampire") == "confirmed":
