@@ -10,8 +10,12 @@ binders that clash, are affine or fresh, witnesses of the right and the wrong so
 `prev`, `qed` with and without arguments, instructions inside the proof, late logic switches,
 `machine quiet` and syntactically invalid commands.  The same commands go to one Fellowship process (FellowshipBackend, as the
 wrapper starts it) and to one engine session; after each command the two states are compared
-(``wrap/backends/compare.classify``).  A seed stops at the first difference; one a divergence
-explains is counted under it, any other is printed and fails the run.  Quantifiers over `bool`
+(``wrap/backends/compare.Comparison``).  While ``machine quiet`` is on, a probe (``machine quiet
+off.`` and ``on.`` again, which change no state) shows both full states after every command.  A
+D-19 difference (a mark) and D-18 (a logic switch inside a proof; the kernel's proof is then
+dropped as Fellowship's was) are counted and the seed goes on; D-16/D-21 is filed only by an exact
+prediction of both instances; at any other difference the seed stops, under the divergence that
+explains it, or printed as unexplained (the run then fails).  Quantifiers over `bool`
 are left out (Fellowship ends its process on some of them, D-07; D-20 is the kernel's decision).
 AI-written (Claude Opus 5.5).
 """
@@ -93,7 +97,7 @@ def main(argv=None) -> int:
     ap.add_argument("--show", type=int, default=5)
     args = ap.parse_args(argv)
     import aida_kernel
-    from wrap.backends.compare import classify
+    from wrap.backends.compare import FIELDS, OUT_OF_STEP, Comparison
     from wrap.backends.fellowship import FellowshipBackend, MACHINE_BLOCK_RE, state_from_payload
     from wrap.cli import resolve_fsp_path
 
@@ -110,8 +114,13 @@ def main(argv=None) -> int:
     def mine(c):
         return state_from_payload(session.request(c))
 
+    def quiet_fields_differ(fs, ks):
+        return [(f, fs.get(f), ks.get(f)) for f in FIELDS
+                if (list(fs.get(f) or []) != list(ks.get(f) or []) if f in ("errors", "warnings", "notes")
+                    else fs.get(f) != ks.get(f))]
+
     lo, hi = (int(x) for x in args.seeds.split(":"))
-    counts, compared, shown = collections.Counter(), 0, 0
+    counts, events, compared, shown, complete = collections.Counter(), collections.Counter(), 0, 0, 0
     out = args.out.open("w") if args.out else None
     for seed in range(lo, hi):
         rng = random.Random(seed)
@@ -123,8 +132,8 @@ def main(argv=None) -> int:
             theirs(c)
             mine(c)
         script = [*decls, f"{side} t : ({prop(rng, 3)})."] + [command(rng) for _ in range(args.steps)]
-        verdict, at, diffs = "same", None, []
-        before = None
+        cmp = Comparison(send_kernel=mine, instances=aida_kernel.instances)
+        verdict, at, diffs, quiet = "same", None, [], False
         for i, c in enumerate(script):
             if fellowship.lost:
                 verdict, at = "process-ended", i
@@ -137,17 +146,30 @@ def main(argv=None) -> int:
                 session = kernel.session()
                 break
             ks = mine(c)
+            if c.strip() in ("machine quiet on.", "machine quiet off."):
+                quiet = c.strip() == "machine quiet on."
             if not fs or "mode" not in fs:
                 continue                                 # a parse error without a payload
             compared += 1
-            v, d = classify(c, fs, ks, before)
-            before = fs
-            if v == "same" or v == "D-19":
-                if v == "D-19":
-                    counts["D-19 (continued)"] += 1
-                continue
-            verdict, at, diffs = v, i, d
-            break
+            quiet_diffs = []
+            if quiet:
+                # a quiet reply shows no goals: its fields are compared as they are, and the full
+                # state is compared through a probe that changes nothing (`machine` keeps the
+                # proof and repeats the messages), then quiet mode is set again
+                quiet_diffs = quiet_fields_differ(fs, ks)
+                fs, ks = theirs("machine quiet off."), mine("machine quiet off.")
+                theirs("machine quiet on.")
+                mine("machine quiet on.")
+            v, d = cmp.step(c, fs, ks)
+            if quiet_diffs and v in ("same", "D-19"):
+                v, d = "differ", quiet_diffs
+            if v in ("D-19", "D-18"):
+                events[f"{v} (continued)"] += 1
+            if v in OUT_OF_STEP:
+                verdict, at, diffs = v, i, d
+                break
+        else:
+            complete += 1
         counts[verdict] += 1
         if out:
             out.write(json.dumps({"seed": seed, "verdict": verdict, "at": at, "prologue": prologue, "script": script,
@@ -159,7 +181,8 @@ def main(argv=None) -> int:
             for f, a, b in diffs:
                 print(f"    {f}:\n      fellowship {str(a)[:400]}\n      kernel     {str(b)[:400]}")
     fellowship.close()
-    print(f"seeds {lo}:{hi}, {compared} states compared:", dict(counts.most_common()))
+    print(f"seeds {lo}:{hi}, {compared} states compared; {complete} of {hi - lo} seeds compared to their end; "
+          f"seeds by how they ended: {dict(counts.most_common())}; continued past: {dict(events.most_common())}")
     return 0 if counts.get("differ", 0) == 0 else 1
 
 

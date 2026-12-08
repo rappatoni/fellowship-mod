@@ -152,6 +152,15 @@ fn check_direct(py: Python<'_>, certificate: String) -> PyResult<(String, Vec<St
     on_deep_stack(py, move || aida_elab::cert::check_direct(&certificate))?.map_err(PyValueError::new_err)
 }
 
+/// The instance of a printed quantifier for a printed witness, as the kernel takes it and as
+/// Fellowship takes it (D-16, D-21): `(kernel, fellowship)` printed as Fellowship prints, or
+/// `None` when the proposition is not a quantifier; `ValueError` when a text is not read.  For
+/// the comparison of the two backends (`wrap/backends/compare.py`).
+#[pyfunction]
+fn instances(py: Python<'_>, prop: String, witness: String) -> PyResult<Option<(String, String)>> {
+    on_deep_stack(py, move || aida_elab::instances::instances(&prop, &witness))?.map_err(PyValueError::new_err)
+}
+
 /// Checks a certificate as `aida-kernel check` does (a term without `term-origin` is the
 /// caller's): the kernel's report when it agrees with the certificate's verdict, sites and sent
 /// term; `ValueError` with the disagreement otherwise.
@@ -327,6 +336,7 @@ fn aida_kernel(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(check_certificate, m)?)?;
     m.add_function(wrap_pyfunction!(parse_wrapper_tree, m)?)?;
     m.add_function(wrap_pyfunction!(check_direct, m)?)?;
+    m.add_function(wrap_pyfunction!(instances, m)?)?;
     m.add("STACK_BYTES", STACK)?;
     Ok(())
 }

@@ -12243,7 +12243,8 @@ Evidence (2026-12-08, =33b4d74= and =5f5533d=; Mac Mini; =kernel/reviews/G5-evid
   child process under ACDC_BACKEND=kernel" is verified with M7's backend (G5: no =fsp=
   started, asserted).
 
-*** DOING Kernel M7: the proof-state engine and the kernel backend
+*** DONE Kernel M7: the proof-state engine and the kernel backend
+CLOSED: [2026-12-08 Tue]
 :PROPERTIES:
 :ID:             aida-kernel-proof-steps
 :AREA:           phd
@@ -12292,6 +12293,18 @@ median step was 16.17 µs and 3,200 declarations took 0.190 s. Two scripts timed
 extended differential sweeps. Recording replay, debate inheritance, service options and
 human output are detailed in the packet. M7 remains DOING pending the independent G5 verdict.
 
+Gate G5: PASS WITH CONDITIONS ([[file:kernel/reviews/G5-review.md][review]]); the conditions are met
+([[file:kernel/reviews/G5-conditions.md][G5 conditions note]], evidence in =kernel/reviews/G5-conditions/=):
+the review and plan items 34 and 35 committed unchanged; seed 9155 is D-16 (first difference at
+step 22, hidden by quiet mode), the random sequences compare full states through a probe while
+quiet; D-16/D-21 is filed only by an exact prediction of both instances
+(=aida_kernel.instances=), and after D-18 the comparison drops the kernel's proof as Fellowship
+did and goes on: seeds 9000-13999, 4,850 of 5,000 compared to their end, no unexplained
+difference; the reviewer's wrong engine differs on 29 of 300 seeds; the four deferrals are tasks
+blocking M9 (=aida-kernel-recording-proof-state=, =aida-kernel-debate-derived-env=,
+=aida-kernel-proof-term-tree=, =aida-kernel-session-settings=). =DocEnv::enter_theorem= takes a
+=Checked= value only a successful check makes (finding 4).
+
 *** BACKLOG Kernel M8: the background audit
 :PROPERTIES:
 :ID:             aida-kernel-audit
@@ -12322,6 +12335,80 @@ must leave out statement text (certificates contain it).
 The general audit landed on main at =076ba68=. M8 integration awaits G5 and the
 author's go-ahead to merge or rebase that work on this branch.
 
+*** BACKLOG Kernel, deferred from M7: a recording completes from the proof state it holds
+:PROPERTIES:
+:ID:             aida-kernel-recording-proof-state
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            3
+:EFFORT:         6:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-kernel-proof-steps
+:OUTCOME:        Under the kernel backend an argument being recorded (=argument … dixi.=) holds the engine's proof state as a value: =dixi= completes from it with no replay of the steps, and abandoning a recording drops the value with no =discard theorem.= path; the Fellowship route keeps its behaviour.
+:VERIFY:         The suite and the scripts under =kernel=, =shadow= and =fellowship= with the same failures; a test counts the commands the engine receives at =dixi= (none replayed); the G7 packet reports it.
+:END:
+Plan items 34 (a) and 35 (a); PLAN §4.2 ("a recording holds a proof state value"); deferred by
+the G5 packet (=a5c9a95=), accepted by the author at G5. Blocks M9.
+
+*** BACKLOG Kernel, deferred from M6/M7: a registered debate derives its environment from its parent's
+:PROPERTIES:
+:ID:             aida-kernel-debate-derived-env
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         4:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-kernel-proof-steps
+:OUTCOME:        Under the kernel backend a registered debate's session (=wrap/debate_session.py=) starts from an environment derived from its parent's (=Env= values, SPEC E.4) instead of replaying its declarations into a new engine session.
+:VERIFY:         =tests/test_debate_session.py= and =tests/test_registered_debate.py= under the three backends; a test shows no declaration replayed when a debate session starts; the G7 packet reports it.
+:END:
+Plan items 34 (b) and 35 (a); PLAN §4.2. Today (M7) a debate session under =kernel= is a second
+engine session in the same kernel (no process) that replays its spec. Blocks M9.
+
+*** BACKLOG Kernel, deferred from M7: the kernel backend hands over the term as a tree (proof-term-tree)
+:PROPERTIES:
+:ID:             aida-kernel-proof-term-tree
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            3
+:EFFORT:         6:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-kernel-proof-steps
+:OUTCOME:        The kernel backend's state carries =proof-term-tree= (PLAN §4.4): the term as the wrapper's tuple tree (SPEC E.2), so that =Argument._parse_proof_state= and the paths of a step parse no printed term under =kernel=.
+:VERIFY:         The suite under =kernel= with a guard that fails if the printed term is parsed on the path of a step; equivalence with the printed term on the corpus replay; the benchmarks of PLAN §8 again; the G7 packet reports it.
+:END:
+Plan items 34 (c) and 35 (a). Blocks M9.
+
+*** BACKLOG Kernel, deferred from M7: backend, parser and type-check route are settings of a session
+:PROPERTIES:
+:ID:             aida-kernel-session-settings
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         4:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-kernel-proof-steps
+:OUTCOME:        =ACDC_BACKEND=, =ACDC_PARSER= and =ACDC_TYPECHECK_ROUTE= are parameters of a session (the service and =acdc= options set them per session; the environment variables give the defaults), so that sessions on different backends can run side by side in one process (PLAN §4.4).
+:VERIFY:         A test runs a =fellowship= and a =kernel= session side by side in one process with the expected answers; the suite under the three backends; the G7 packet reports it.
+:END:
+Plan items 34 (d) and 35 (a). Today the switches are read from the process's environment. Blocks M9.
+
 *** BACKLOG Kernel M9: cut-over to the kernel
 :PROPERTIES:
 :ID:             aida-kernel-cutover
@@ -12334,7 +12421,7 @@ author's go-ahead to merge or rebase that work on this branch.
 :ICK:            2
 :EFFORT:         8:00
 :DEFERRALS:      0
-:BLOCKED_BY:     id:aida-kernel-audit
+:BLOCKED_BY:     id:aida-kernel-audit id:aida-kernel-recording-proof-state id:aida-kernel-debate-derived-env id:aida-kernel-proof-term-tree id:aida-kernel-session-settings
 :OUTCOME:        The kernel backend, the direct type check, the kernel parser and the audit are the defaults; =fsp=, =pexpect= and =lark= are optional; =acdc --backend fellowship= keeps the old route whole and =make test-fellowship= tests it; the documentation says so.
 :VERIFY:         The suite passes under all three backends; final benchmarks and triple verification of the whole corpus recorded; gate G7 recorded as PASS; the author decides the merge.
 :END:

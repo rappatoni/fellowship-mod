@@ -7,11 +7,13 @@ reply is the machine payload Fellowship would give, read by the same code
 from ``wrap/goal_display.py``.
 
 ``ShadowBackend`` (ACDC_BACKEND=shadow) sends every command to Fellowship, whose reply the
-session uses, and to the kernel, and compares the two states (``wrap/backends/compare.py``).
+session uses, and to the kernel, and compares the two states (``wrap/backends/compare.Comparison``).
 A difference no divergence explains is recorded as in ``core/ac/kernel_tree.py``
-(``ACDC_SHADOW_LOG``; it fails the test that caused it).  After any difference but D-19 (a mark
-only) the two are no longer in step; the comparison resumes at the next ``discard all``, where
-the kernel's session starts afresh.
+(``ACDC_SHADOW_LOG``; it fails the test that caused it).  After D-19 (a mark only) the comparison
+goes on, after D-18 (a logic switch inside a proof) it drops the kernel's proof as Fellowship did
+and goes on; after any other difference the two are no longer in step and the comparison resumes
+at the next ``discard all``, where the kernel's session starts afresh.  In quiet mode the shadow
+compares what the replies show (no goals); the full states are compared when quiet mode ends.
 AI-written (Claude Opus 5.5).
 """
 
@@ -100,8 +102,12 @@ class ShadowBackend:
 
     def __init__(self, fellowship: Any, kernel: KernelBackend):
         self.fellowship, self.kernel = fellowship, kernel
-        self.in_step = True
-        self.before = None
+        from wrap.backends.compare import Comparison
+        import aida_kernel
+        self.comparison = Comparison(send_kernel=self._kernel_alone, instances=aida_kernel.instances)
+
+    def _kernel_alone(self, command: str) -> None:
+        self.kernel.request(command)
 
     # what the session reads of its backend is Fellowship's
     @property
@@ -121,13 +127,11 @@ class ShadowBackend:
 
     def _shadow(self, command: str, output: str) -> None:
         from core.ac import kernel_tree
-        from wrap.backends.compare import classify
         from wrap.backends.fellowship import state_from_payload
         word = command.strip().rstrip(".").strip()
-        if word == "discard all" and not self.in_step:
+        if word == "discard all" and not self.comparison.in_step:
             self.kernel.restart()
-            self.in_step = True
-        if not self.in_step:
+        if not self.comparison.in_step and word != "discard all":
             return
         try:
             mine = self.kernel.state(self.kernel.request(command))
@@ -137,17 +141,13 @@ class ShadowBackend:
             theirs = state_from_payload(_payload(output))
         except Exception:
             return                     # no machine block (a parse error): nothing to compare
-        verdict, diffs = classify(command, theirs, mine, self.before)
-        self.before = theirs
+        verdict, diffs = self.comparison.step(command, theirs, mine)
         kernel_tree.count("backend", verdict)
-        if verdict in ("same", "D-19"):
-            return
-        self.in_step = False
         if verdict == "differ":
             kernel_tree.record_mismatch(
                 "backend", command=command.strip(),
                 fields=[(f, repr(a)[:2000], repr(b)[:2000]) for f, a, b in diffs])
-        else:
+        elif verdict not in ("same", "D-19", "D-18"):
             logger.debug("shadow backend: %s at %r; not compared until `discard all`", verdict, command)
 
     def request(self, command: str, *, allow_incomplete: bool = False) -> str:

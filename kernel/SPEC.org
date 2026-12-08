@@ -339,14 +339,15 @@ the proof, answered with its machine payload (=machine.ml=):
 - While no theorem is open the payload shows the term and the focus of the last proof
   (=discard theorem= keeps them), or =?1= and 0 after =qed= and =discard all= and at the start.
 - =machine quiet on= leaves the goals, the term, its hash and the declarations out of the
-  payload; =machine= repeats the messages of the last command it read. Fellowship formats a message when
-  it prints the payload, and in quiet mode it prints sorts with =→= (=Term f of type N→N does
-  not match the type N.=; Type_mismatch, Pred_apply_err, Fun_apply_err, Prop_kind, Not_a_pred,
-  Not_a_fun, the referent messages), so =machine quiet off= repeats such a message with =->=;
-  the kernel keeps both forms (=messages.rs=, =wording_quiet=).
+  payload; =machine= repeats the messages of the last command it read. Fellowship formats a
+  message when it prints the payload, and in quiet mode it prints sorts with =→= (=Term f of
+  type N→N does not match the type N.=; Type_mismatch, Pred_apply_err, Fun_apply_err, Prop_kind,
+  Not_a_pred, Not_a_fun, the referent messages), so =machine quiet off= repeats such a message
+  with =->=; the kernel keeps both forms (=messages.rs=, =wording_quiet=).
 - A command that is not read: the state unchanged, =Line 1, character N: Parse error: …= (N
-  where the token that could not be read starts) put before the errors of the last command read. Only this reply omits
-  its notes and includes the parse error. Repeated parse errors do not accumulate.
+  where the token that could not be read starts) put before the errors of the last command read.
+  Only this reply omits its notes and includes the parse error. Repeated parse errors do not
+  accumulate.
 - =qed= assembles the term from the fillings of the sites and enters the theorem only if the
   checker accepts it with no site left (A.6); a refusal is the error =The kernel refuses the
   proof: …= (no step of the engine can produce one; a unit test injects a wrong step).
@@ -660,6 +661,11 @@ Every call runs on the module's thread with the deep stack, the interpreter rele
 - =session.with_decls= — whether the payload lists the declarations; the kernel backend leaves
   them out (the wrapper derives the document's declarations from =env()=), the shadow backend
   keeps them to compare.
+
+- =instances(prop, witness)= — for the comparison of the two backends only: the instance of a
+  printed quantifier for a printed witness as the kernel takes it (A.3) and as Fellowship takes
+  it (D-16, D-21), both printed as Fellowship prints, or =None= when =prop= is not a quantifier
+  (=aida-elab/src/instances.rs=). The checker does not use it.
 
 The wrapper's =KernelBackend= (=wrap/backends/kernel.py=) wraps the payload in Fellowship's
 machine block and reads it with the code that reads Fellowship's

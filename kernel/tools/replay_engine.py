@@ -14,10 +14,11 @@ last state), errors, warnings and notes.
 A difference is counted under the divergence that explains it, when one does:
 - D-19: a goal made below a delegated goal is an obligation in the kernel, a delegation in
   Fellowship's payload (the mark only);
-- D-18: after a logic switch refused while a theorem is open the kernel keeps the proof;
-  the trace is not compared further;
-- D-16 / D-21: an instance of a quantifier over several names, which Fellowship captures and the
-  kernel renames (to a name that also avoids the quantifier's own); not compared further;
+- D-18: after a logic switch refused while a theorem is open the kernel keeps the proof; the
+  comparison drops it as Fellowship did and goes on (``wrap/backends/compare.Comparison``);
+- D-16 / D-21: an instance of a quantifier which Fellowship captures (several names) or renames
+  to another name of the quantifier, filed only when both new goals are the instances predicted
+  (``aida_kernel.instances``); not compared further;
 - D-15 / D-20 / D-09 / D-10: a step the kernel refuses by decision (``elim _`` on a quantifier,
   a quantifier over propositions, steps of ``/\\``, ``\\/``, ``~``, steps not ported); the trace
   is not compared further.
@@ -38,7 +39,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from wrap.backends.compare import classify  # noqa: E402
+from wrap.backends.compare import OUT_OF_STEP, Comparison, classify  # noqa: E402
 
 
 def replay(path, kernel, state_from_payload):
@@ -58,7 +59,9 @@ def replay(path, kernel, state_from_payload):
     if verdict != "same":
         events.append(("opened", head["statement"], d))
         return events, ks
-    before = head["opened"]
+    import aida_kernel
+    cmp = Comparison(send_kernel=s.request, instances=aida_kernel.instances)
+    cmp.before = head["opened"]
     for step in steps:
         cmd = step["command"]
         fs = step["state"]
@@ -66,12 +69,11 @@ def replay(path, kernel, state_from_payload):
             events.append(("unrecorded", cmd, []))
             break
         ks = state_from_payload(s.request(cmd))
-        verdict, d = classify(cmd, fs, ks, before)
-        before = fs
+        verdict, d = cmp.step(cmd, fs, ks)
         if verdict == "same":
             continue
         events.append((verdict, cmd, d))
-        if verdict != "D-19":
+        if verdict in OUT_OF_STEP:
             break
     return events, ks
 

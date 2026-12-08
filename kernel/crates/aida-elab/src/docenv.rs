@@ -3,7 +3,7 @@
 //! An environment never changes: each operation returns a new one or a refusal, with the code
 //! of SPEC Part D and Fellowship's wording.  AI-written (Claude Opus 5.5); GPL-3.0-only.
 
-use aida_kernel::{Env, Error, Logic, Name, PropId, Side, Site, SortId, Store};
+use aida_kernel::{check_statement, Env, Error, Logic, Name, PropId, Side, Site, SortId, Store};
 
 use crate::cert::{code, evaluate, site_text};
 use crate::derived::eliminate_negation;
@@ -97,6 +97,14 @@ pub fn referent_qed(st: &Store, refs: &[(Name, SortId)]) -> EnvError {
              registered. Discard it (discard theorem)."
         ),
     )
+}
+
+/// A statement whose body the checker has accepted strict (no site, no referent): the only
+/// value [`DocEnv::enter_theorem`] takes.  It is made only by a successful check in this module
+/// ([`DocEnv::check_body`], [`DocEnv::add_theorem`]), so no caller can enter a statement the
+/// checker has not accepted (G5 review, finding 4).
+pub struct Checked {
+    read: Read,
 }
 
 /// The kernel's environment in a logic, with its declarations in order (SPEC E.4).
@@ -223,12 +231,28 @@ impl DocEnv {
             Ok(_) => return Err(EnvError::new("Instr_misuse", "Tut tut tut. Finish the proof before issuing instructions!")),
             Err(r) => return Err(EnvError::kernel(st, &r.error)),
         }
-        self.enter_theorem(st, &read)
+        self.enter_theorem(st, Checked { read })
     }
 
-    /// The statement entered as a theorem (antitheorem: a denial), its term already checked
-    /// strict by the caller (`add_theorem`; the proof-state engine's `qed`).
-    pub fn enter_theorem(&self, st: &mut Store, read: &Read) -> R<DocEnv> {
+    /// A statement's explicit body (the proof-state engine's assembled term) checked against
+    /// this environment in its logic (SPEC A.6): [`Checked`] if it is accepted strict;
+    /// Referent_qed for a statement with referents, Instr_misuse for sites left, the checker's
+    /// refusal otherwise.
+    pub fn check_body(&self, st: &mut Store, read: &Read, body: aida_kernel::Body<'_>) -> R<Checked> {
+        if !read.refs.is_empty() {
+            return Err(referent_qed(st, &read.refs));
+        }
+        let sites = check_statement(st, &self.env, self.logic, read.prop, &read.refs, body, Vec::new())
+            .map_err(|r| EnvError::kernel(st, &r.error))?;
+        if !sites.is_empty() {
+            return Err(EnvError::new("Instr_misuse", "Tut tut tut. Finish the proof before issuing instructions!"));
+        }
+        Ok(Checked { read: read.clone() })
+    }
+
+    /// The checked statement entered as a theorem (antitheorem: a denial).
+    pub fn enter_theorem(&self, st: &mut Store, checked: Checked) -> R<DocEnv> {
+        let read = checked.read;
         let mut next = self.clone();
         let (kind, done) = match read.side {
             Side::Right => (Kind::Prop, next.env.declare_axiom(st, read.name, read.prop)),

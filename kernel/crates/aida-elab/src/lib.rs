@@ -14,6 +14,7 @@ pub mod derived;
 pub mod docenv;
 pub mod dump;
 pub mod elaborate;
+pub mod instances;
 pub mod lexer;
 pub mod messages;
 pub mod parser;

@@ -21,7 +21,7 @@ use aida_elab::docenv::{referent_qed, DocEnv, EnvError};
 use aida_elab::messages::{parse_wording, wording, wording_quiet};
 use aida_elab::print::{self, explicit_ctx, explicit_term, Commands};
 use aida_elab::{parse_command, Arg, FCommand};
-use aida_kernel::{check_statement, Cmd, Ctx, Error, Logic, Name, Side, Sigma, SiteKind, Store, Term};
+use aida_kernel::{Cmd, Ctx, Error, Logic, Name, Side, Sigma, SiteKind, Store, Term};
 
 use crate::list::List;
 use crate::md5;
@@ -391,34 +391,23 @@ impl Session {
             let e = referent_qed(st, &read.refs);
             return self.refuse(e.message);
         }
-        // the checker decides: the assembled term, with no site left (SPEC A.6)
-        let logic = self.env.logic();
+        // the checker decides: the assembled term, with no site left (SPEC A.6); only its
+        // `Checked` enters the environment
         let checked = match proof.body() {
-            Ok(Body::Proof(t)) => {
-                check_statement(st, self.env.env(), logic, read.prop, &read.refs, aida_kernel::Body::Proof(&t), vec![])
-                    .map_err(|r| r.error)
-            }
-            Ok(Body::Refutation(e)) => check_statement(
-                st,
-                self.env.env(),
-                logic,
-                read.prop,
-                &read.refs,
-                aida_kernel::Body::Refutation(&e),
-                vec![],
-            )
-            .map_err(|r| r.error),
-            Err(e) => Err(e),
+            Ok(Body::Proof(t)) => self.env.check_body(st, &read, aida_kernel::Body::Proof(&t)),
+            Ok(Body::Refutation(e)) => self.env.check_body(st, &read, aida_kernel::Body::Refutation(&e)),
+            Err(e) => Err(EnvError::kernel(st, &e)),
         };
-        match checked {
-            Ok(sites) if sites.is_empty() => {}
-            Ok(_) => return self.refuse(MISUSE.to_owned()),
+        let checked = match checked {
+            Ok(c) => c,
+            Err(e) if e.code == "Instr_misuse" => return self.refuse(MISUSE.to_owned()),
             Err(e) => {
-                let message = kernel_msg(st, &e, "The kernel refuses the proof: ");
-                return self.refuse(message);
+                let prefix = "The kernel refuses the proof: ";
+                let quiet = e.quiet.clone().unwrap_or_else(|| e.message.clone());
+                return self.refuse(Msg { plain: format!("{prefix}{}", e.message), quiet: format!("{prefix}{quiet}") });
             }
-        }
-        match self.env.enter_theorem(st, &read) {
+        };
+        match self.env.enter_theorem(st, checked) {
             Ok(env) => {
                 self.set_env(env);
                 let name = st.text(read.name).unwrap_or("?").to_owned();

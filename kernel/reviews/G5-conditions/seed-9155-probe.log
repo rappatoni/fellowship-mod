@@ -1,0 +1,52 @@
+0 declare N : type. | same
+1 declare c, d : N. | same
+2 declare f : N -> N. | same
+3 declare P, Q : N -> bool. | same
+4 declare R : N -> N -> bool. | same
+5 declare A, B, C : bool. | same
+6 declare ax0 : ((forall y:N, (R[y][c] -> R[c][y]))). | same
+7 antitheorem t : (((forall x,x:N, (P[x] -> P[x])) - ((exists x,y:N, R[x][c]) -> (false -> Q[c])))). | same
+8 next x. | same
+9 axiom. | same
+10 elim [y] [c]. | same
+11 axiom h. | same
+12 axiom w. | same
+13 axiom. | same
+14 axiom y. | same
+15 elim [y] [c]. | same
+16 axiom. | same
+17 elim. | same
+18 machine quiet on. | same
+19 cut. | same
+20 elim h. | same
+21 axiom x. | same
+22 elim [c]. | DIFFER
+   F: subgoals [] [('1.1.1', 'lhs', 'forall x:N,P c->P c', [])]
+   K: subgoals [] [('1.1.1', 'lhs', 'forall x:N,P x->P x', [])]
+23 elim [f c]. | DIFFER
+   F: subgoals [] [('1.1.1.1', 'lhs', 'P c->P c', [])]
+   K: subgoals [] [('1.1.1.1', 'lhs', 'P (f c)->P (f c)', [])]
+24 axiom ax0. | DIFFER
+   F: exception ['ax0 is neither in your hypothesis nor in your conclusion.'] [('1.1.1.1', 'lhs', 'P c->P c', [])]
+   K: exception ['ax0 is neither in your hypothesis nor in your conclusion.'] [('1.1.1.1', 'lhs', 'P (f c)->P (f c)', [])]
+25 elim [c]. | DIFFER
+   F: subgoals [] [('1.1.1.1.1', 'rhs', 'P c', []), ('1.1.1.1.2', 'lhs', 'P c', [])]
+   K: subgoals [] [('1.1.1.1.1', 'rhs', 'P (f c)', []), ('1.1.1.1.2', 'lhs', 'P (f c)', [])]
+26 cut (P[c]) y. | DIFFER
+   F: subgoals [] [('1.1.1.1.1.1', 'rhs', 'P c', []), ('1.1.1.1.1.2', 'lhs', 'P c', []), ('1.1.1.1.2', 'lhs', 'P c', [])]
+   K: subgoals [] [('1.1.1.1.1.1', 'rhs', 'P c', []), ('1.1.1.1.1.2', 'lhs', 'P c', []), ('1.1.1.1.2', 'lhs', 'P (f c)', [])]
+27 elim. | DIFFER
+   F: exception ['Nothing to elim.'] [('1.1.1.1.1.1', 'rhs', 'P c', []), ('1.1.1.1.1.2', 'lhs', 'P c', []), ('1.1.1.1.2', 'lhs', 'P c', [])]
+   K: exception ['Nothing to elim.'] [('1.1.1.1.1.1', 'rhs', 'P c', []), ('1.1.1.1.1.2', 'lhs', 'P c', []), ('1.1.1.1.2', 'lhs', 'P (f c)', [])]
+28 prev. | DIFFER
+   F: subgoals [] [('1.1.1.1.1.1', 'rhs', 'P c', []), ('1.1.1.1.1.2', 'lhs', 'P c', []), ('1.1.1.1.2', 'lhs', 'P c', [])]
+   K: subgoals [] [('1.1.1.1.1.1', 'rhs', 'P c', []), ('1.1.1.1.1.2', 'lhs', 'P c', []), ('1.1.1.1.2', 'lhs', 'P (f c)', [])]
+29 elim x y. | DIFFER
+   F: exception ['Nothing to elim.'] [('1.1.1.1.1.1', 'rhs', 'P c', []), ('1.1.1.1.1.2', 'lhs', 'P c', []), ('1.1.1.1.2', 'lhs', 'P c', [])]
+   K: exception ['Nothing to elim.'] [('1.1.1.1.1.1', 'rhs', 'P c', []), ('1.1.1.1.1.2', 'lhs', 'P c', []), ('1.1.1.1.2', 'lhs', 'P (f c)', [])]
+30 cut. | DIFFER
+   F: exception ['You need to specify a proposition. '] [('1.1.1.1.1.1', 'rhs', 'P c', []), ('1.1.1.1.1.2', 'lhs', 'P c', []), ('1.1.1.1.2', 'lhs', 'P c', [])]
+   K: exception ['You need to specify a proposition. '] [('1.1.1.1.1.1', 'rhs', 'P c', []), ('1.1.1.1.1.2', 'lhs', 'P c', []), ('1.1.1.1.2', 'lhs', 'P (f c)', [])]
+31 axiom nonsense nonsense. | DIFFER
+   F: exception ['You need to specify at most one identifier. '] [('1.1.1.1.1.1', 'rhs', 'P c', []), ('1.1.1.1.1.2', 'lhs', 'P c', []), ('1.1.1.1.2', 'lhs', 'P c', [])]
+   K: exception ['You need to specify at most one identifier. '] [('1.1.1.1.1.1', 'rhs', 'P c', []), ('1.1.1.1.1.2', 'lhs', 'P c', []), ('1.1.1.1.2', 'lhs', 'P (f c)', [])]
