@@ -37,8 +37,9 @@ pub fn fresh_variant(st: &mut Store, base: Name, taken: &[Name]) -> Result<Name,
 
 /// `p[n:=u]`, Fellowship's substitution (SPEC A.3): it stops at a
 /// quantifier that binds `n` or under which `n` is not free; a quantifier
-/// binding a name of `u` is renamed first.  Substituting into a
-/// propositional symbol named `n` is refused (D-07).
+/// binding a name of `u` is renamed first, to a name that is also none of the
+/// quantifier's own (D-21).  Substituting into a propositional symbol named
+/// `n` is refused (D-07).
 pub fn subst(st: &mut Store, p: PropId, n: Name, u: TermId) -> Result<PropId, Error> {
     if let Some(r) = st.subst_memo.get(&(p, n, u)) {
         return r.clone();
@@ -80,6 +81,8 @@ fn subst_uncached(st: &mut Store, p: PropId, n: Name, u: TermId) -> Result<PropI
             let mut taken = vec![n];
             taken.extend_from_slice(&captured);
             taken.extend_from_slice(st.free_names(body)?);
+            // the quantifier's own names too, used in the body or not (D-21)
+            taken.extend_from_slice(&names);
             let mut renamed = Vec::with_capacity(names.len());
             let mut b = body;
             for m in names {

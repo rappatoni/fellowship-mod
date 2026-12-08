@@ -9,6 +9,5 @@ side refutation
 term-origin fellowship
 term ;:'thesis:forall c:N,forall a,a2:N,R a c.<thesis:forall c:N,forall a,a2:N,R a c:a*b*1.1.1?>
 verdict accepted
-divergence D-16 goals differ from step 2
-term-site-prop 1.1.1 forall a2:N,R a2 a
+divergence D-21 goals differ from step 1
 site 1.1.1 obligation left : hyps  ; ccls  ; vars  ; forall a2:N,R b a

@@ -38,7 +38,7 @@ pub fn wording(st: &Store, e: &Error) -> Result<String, Error> {
         Error::PropKind(p, s) => format!("Proposition {} of type {} is not a boolean.", prop(st, *p)?, sort(st, *s)?),
         Error::PropNotSort(n) => format!("{} is a proposition, not a sort.", st.text(*n)?),
         Error::PredicateVariable(n) => format!(
-            "The propositional variable {} cannot be instantiated (Fellowship ends the process here, DIVERGENCES D-07).",
+            "The propositional variable {} (over propositions, predicates or sorts) is neither instantiated nor introduced by the kernel (DIVERGENCES D-07, D-20).",
             st.text(*n)?
         ),
         Error::ReferentSort(n) => {

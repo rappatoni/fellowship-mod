@@ -8,8 +8,8 @@ the author's later decision. Each entry says what Fellowship does, where, a reco
 and what kernel version 1 does: *copied*, or *refused* where a decision of the plan (9, 10)
 already takes it out of the kernel's input. The options are written as questions; none is
 decided here, except D-15 and D-16, which the author decided on 2026-12-06 (amendment 7):
-there Fellowship accepts wrong proofs and the kernel is stricter; and D-18 and D-19, decided
-the same day (plan items 13 and 14).
+there Fellowship accepts wrong proofs and the kernel is stricter; D-18 and D-19, decided
+the same day (plan items 13 and 14); and D-20 and D-21, decided on 2026-12-08 (plan item 32).
 
 Examples are cited as in =kernel/SPEC.org= (=SCRIPT:THEOREM= or =SCRIPT:LINE= of
 =kernel/corpus-src/=, or a certificate id of =kernel/corpus/=).
@@ -86,9 +86,10 @@ Examples are cited as in =kernel/SPEC.org= (=SCRIPT:THEOREM= or =SCRIPT:LINE= of
   goal is then =forall q:N, p= with =p= no longer bound and =x:bool= among the variables; a later
   =cut (p) k.= is refused with Undefined (=adversarial/steps/08-bool-quantifier.fsp=). Copied
   (decision 5): the kernel's substitution counts free names as Fellowship's does, and its goal
-  there is not a well-sorted proposition; nothing but a site can close it.
-- Question: none for version 1; for later, whether quantification over =bool= should be
-  admitted at all.
+  there is not a well-sorted proposition; nothing but a site can close it. *Superseded for the
+  kernel by D-20* (2026-12-08): no quantifier rule applies to such a quantifier, so the kernel
+  never makes that goal.
+- Question: none for version 1. Quantification over =bool=: decided by D-20.
 
 * D-08 Declarations replace silently
 - Fellowship: =thms= and =mox= are maps; =declare a : (P).= over an existing axiom =a=, =deny=
@@ -202,9 +203,10 @@ Examples are cited as in =kernel/SPEC.org= (=SCRIPT:THEOREM= or =SCRIPT:LINE= of
   =forall a2,a2:N, R a2 a=; =core.ml:317-353=, =fresh_variant=). The formula is equivalent (the
   outer binder is vacuous), so nothing wrong follows; but at the next instantiation Fellowship
   gives =forall a2:N, R b a= and the kernel's rule =forall a2:N, R a2 a= (both consequences).
-  Example: =divergences/06-renamed-name-repeated.fsp:u= (goals differ from step 2). Question:
+  Example: =divergences/06-renamed-name-repeated.fsp:u= (goals differed from step 2; since D-21
+  they differ at step 1 only). Question:
   should the fresh variant also avoid the node's own names? That would change the goal text of
-  both, not a verdict.
+  both, not a verdict. (G3 review 2.2 found that it can change a verdict; decided as D-21.)
 - The Fellowship in use: task =aida-fellowship-eigenvariable-unsound= on =main=. The wrapper's
   =PQuant.instantiate= (=core/ac/prop.py=) mirrors Fellowship on purpose and is not changed here.
 
@@ -252,6 +254,45 @@ Examples are cited as in =kernel/SPEC.org= (=SCRIPT:THEOREM= or =SCRIPT:LINE= of
   delegations (a cut could prove the delegated statement from an unrelated contradiction, which
   would then be delegated too). The checker and certificates' =site= lines report the term's
   kind (amendment 10); the kernel's goal marks differ from Fellowship's below a delegated goal.
+
+* D-20 A quantifier over propositions, predicates or sorts (decided: the kernel refuses its rules)
+- Decided (see Version 1).
+- Fellowship: propositional symbols and heads of applications do not count as free names
+  (=prop_free=, =core.ml:308-314=; SPEC A.3), so a bound variable of sort =bool= or =N -> bool=
+  that occurs only under an inner quantifier is never replaced, neither when the quantifier is
+  introduced nor when it is used; the name then refers to whatever declared symbol has that
+  name. Fellowship accepts a proof of =forall P:N->bool, forall y:N, P y= from the axiom
+  =forall y:N, P y= about the declared =P=, and of =forall p:bool, forall y:N, p= from =p=: a
+  statement that does not follow (=kernel/reviews/G2-notice-predicate-variables.md=,
+  =G2-review-checks/fellowship/h1.fsp=, =h2.fsp=). Where the variable occurs outside an inner
+  quantifier the process ends (D-07).
+- Examples: =kernel/tests/adversarial/terms/predicate-alias.cert=, =bool-alias.cert= (Fellowship
+  accepts; the kernel refuses with Predicate_variable).
+- Version 1: *decided by the author 2026-12-08 (plan items 21, 32 a): the kernel refuses.* None
+  of the four quantifier rules, and none of the quantifier steps, applies to a quantifier whose
+  sort's result is =bool= or which is =type=: Predicate_variable(its first name), as soon as the
+  quantifier is recognised (SPEC A.3, A.4, A.5, Part B). It is the test the kernel applies to
+  discourse referents (Referent_kind). Such a quantifier can still be written in a statement and
+  closed by a variable, a site or a cut. It supersedes the second half of D-07 for the kernel.
+  The audit's Rocq and Vampire checks no longer meet such a proof as accepted.
+- The Fellowship in use: task =aida-fellowship-eigenvariable-unsound= on =main= could take this
+  as a third case (not edited here).
+
+* D-21 A renamed binder may take another name of its quantifier (decided: the kernel avoids them)
+- Decided (see Version 1).
+- Fellowship: its substitution renames a captured binder to the first variant not free in the
+  body (=core.ml:343-353=, =fresh_variant=), which may be another, unused name of the same
+  quantifier: =forall a,a2:N, R a e= with =e:=a= gives =forall a2,a2:N, R a2 a=. Found at M1 as
+  the question of amendment 8 (D-16). G3 review 2.2 showed that a verdict depends on it: the
+  kernel, copying Fellowship, accepted a proof of =forall a:N, forall a2,a2:N, R a2 a= from
+  =forall e:N, forall a,a2:N, R a e=. The statement is equivalent to the instance (its outer
+  =a2= is vacuous) but is not it, and Rocq refuses the exported proof.
+- Examples: =kernel/tests/adversarial/terms/rename-own-unused-name.cert= (Fellowship accepts;
+  the kernel refuses with Not_trivial); =divergences/06-renamed-name-repeated.fsp:u= (goal text).
+- Version 1: *decided by the author 2026-12-08 (plan items 24, 32 c): the new name also avoids
+  the quantifier's own names* (SPEC A.3): the kernel gives =forall a3,a2:N, R a3 a=. Goals differ
+  from Fellowship's wherever Fellowship would have chosen an unused name of the quantifier;
+  verdicts differ where a proof depends on that choice.
 
 * Defects of the reference outside the calculus
 Recorded here so they are not copied into the kernel's interface by accident.

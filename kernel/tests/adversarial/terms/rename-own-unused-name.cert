@@ -14,4 +14,4 @@ declare ax : (forall e:N, forall a,a2:N, R [a] [e]).
 statement theorem t : (forall a:N, forall a2,a2:N, R [a2] [a]).
 side proof
 term \a:N.;:k:forall a2,a2:N,R a2 a.<ax:forall e:N,forall a,a2:N,R a e:a*k>
-verdict refused ?
+verdict refused Not_trivial

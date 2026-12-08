@@ -95,4 +95,7 @@ follows at all (the log says which wrong proofs are of statements that do not fo
 
 ## `pending/`
 
-Three certificates that wait for the author's decision; see its README.
+Certificates that wait for a decision of the author; see its README. None waits now: the
+three of gates G2 and G3 (`predicate-alias`, `bool-alias`, `rename-own-unused-name`) were
+decided on 2026-12-08 (plan item 32 a and c; D-20, D-21) and are in `terms/` with the verdict
+`refused`.

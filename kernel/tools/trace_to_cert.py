@@ -27,7 +27,8 @@ syntax with a verdict of its own (``sent-term-kernel``, ``sent-verdict``).  An a
 script whose theorem carries a divergence directive (``(* divergence D-NN:
 kernel refuses at step N with CODE *)`` or ``(* divergence D-NN: kernel
 goals differ from step N *)``, DIVERGENCES.org) is marked as a listed
-divergence: the verdict is the kernel's, and Fellowship's follows it.  A term the wrapper sent is listed too,
+divergence: the verdict is the kernel's, and Fellowship's follows it.  A logic variant
+(``logic_variants.py``) takes its base attempt's directive when it is a refusal.  A term the wrapper sent is listed too,
 with its explicit form if it had one.  Exits 1 if any certificate fails.
 """
 import json
@@ -282,9 +283,11 @@ def outside_elimination(header, steps):
     return None
 
 
-def certificate(header, steps, final, sources=()):
+def certificate(header, steps, final, sources=(), refusals_only=False):
     term, fellowship, unknown = explicit_term(header, steps, final)
     divergence = divergence_of(header, sources)
+    if refusals_only and divergence and not divergence[2]:
+        divergence = None
     logic = header["logic"]
     lines = ["aida-certificate 1", f"id {header['id']}",
              f"logic {'lj' if logic['lj'] else 'lk'} {'minimal' if logic['minimal'] else 'full'}",
@@ -332,18 +335,29 @@ def main() -> int:
     corpus = Path(sys.argv[1])
     ids = sys.argv[2:] or sorted(p.stem for p in (corpus / "traces").glob("*.jsonl"))
     (corpus / "certs").mkdir(exist_ok=True)
-    sources = {}
+    sources: dict = {}
+    variants: dict = {}
     if (corpus / "index.jsonl").exists():
         for line in (corpus / "index.jsonl").read_text(encoding="utf-8").splitlines():
             e = json.loads(line)
             sources[e["id"]] = e.get("corpus_src", [])
+            first = e.get("first_source") or ""
+            if not sources[e["id"]] and first.startswith("variant:"):
+                variants[e["id"]] = first[len("variant:"):].split("#")[0]
+        # a logic variant replays its base attempt's steps in another logic
+        # (logic_variants.py) and takes the base's directive when it is a refusal, which
+        # the checker verifies on the variant's own certificate; "goals differ" is a claim
+        # about the proof-state engine (M7) and stays with the logic it was written for
+        for cid, base in variants.items():
+            sources[cid] = sources.get(base, [])
     written, failed, outside, marked = 0, [], 0, 0
     for cid in ids:
         lines = (corpus / "traces" / f"{cid}.jsonl").read_text(encoding="utf-8").splitlines()
         header, steps, final = json.loads(lines[0]), [json.loads(l) for l in lines[1:-1]], json.loads(lines[-1])
         final = final.get("final", final) if isinstance(final, dict) else None
         try:
-            text = certificate(header, steps, final, sources.get(cid, []))
+            text = certificate(header, steps, final, sources.get(cid, []),
+                               refusals_only=cid in variants)
         except NotBuilt as e:
             failed.append((cid, str(e)))
             continue

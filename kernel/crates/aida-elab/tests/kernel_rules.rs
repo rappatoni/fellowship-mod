@@ -1,6 +1,6 @@
 //! Direct trusted-kernel checks (bypassing elaboration, which also rejects wrong constructors).
 use aida_elab::{parse_foterm, parse_prop, Mode};
-use aida_kernel::{alpha_eq, check_statement, term_subst, Body, Cmd, Ctx, Env, Error, Logic, Sort, Store, Term};
+use aida_kernel::{alpha_eq, check_statement, inst, term_subst, Body, Cmd, Ctx, Env, Error, Logic, Sort, Store, Term};
 
 #[test]
 fn alpha_equivalence_respects_levels_free_names_and_each_constructor() -> Result<(), String> {
@@ -111,5 +111,72 @@ fn explicit_rules_check_the_constructor_before_its_children() -> Result<(), Stri
         );
     }
     assert!(check_statement(&mut st, &env, logic, top, &[], Body::Proof(&Term::Var(ax)), vec![]).is_ok());
+    Ok(())
+}
+
+/// Any error as text (kernel errors and parse errors alike).
+fn d<E: std::fmt::Debug>(e: E) -> String {
+    format!("{e:?}")
+}
+
+/// Plan item 32 (a), DIVERGENCES D-20: none of the four quantifier rules applies to a quantifier
+/// whose sort's result is `bool` or that is `type`; the refusal names its first name and comes
+/// before the other tests of the rule.
+#[test]
+fn no_quantifier_rule_for_propositions_predicates_or_sorts() -> Result<(), String> {
+    let mut st = Store::new();
+    let mut env = Env::new();
+    let boolean = st.sort(Sort::Prop).map_err(d)?;
+    let set = st.sort(Sort::Set).map_err(d)?;
+    let n = st.name("N").map_err(d)?;
+    env.declare_sorts(&mut st, &[n], set).map_err(d)?;
+    let s = st.sort(Sort::Sym(n)).map_err(d)?;
+    let predicate = st.sort(Sort::Arr(s, boolean)).map_err(d)?;
+    let c = st.name("c").map_err(d)?;
+    env.declare_sorts(&mut st, &[c], s).map_err(d)?;
+    let witness = st.sym_term("c").map_err(d)?;
+    let u = st.name("u").map_err(d)?;
+    let logic = Logic { classical: true, minimal: false };
+    let site = Ctx::Site(aida_kernel::SiteKind::Obligation, "1".into());
+    for (spelling, sort) in [("bool", boolean), ("N->bool", predicate), ("type", set)] {
+        let forall = parse_prop(&mut st, &format!("forall p,q:{spelling},true"), Mode::Printed).map_err(d)?;
+        let exists = parse_prop(&mut st, &format!("exists p,q:{spelling},true"), Mode::Printed).map_err(d)?;
+        let first = st.find_name("p").ok_or("no name p")?;
+        let lamfo = Term::LamFo(u, sort, Box::new(Term::TrueIntro));
+        let pair = Term::Pair(witness, Box::new(Term::TrueIntro));
+        let consfo = Ctx::ConsFo(witness, Box::new(site.clone()));
+        let destruct = Ctx::Destruct(u, sort, Box::new(site.clone()));
+        for (body, goal) in [
+            (Body::Proof(&lamfo), forall),
+            (Body::Proof(&pair), exists),
+            (Body::Refutation(&consfo), forall),
+            (Body::Refutation(&destruct), exists),
+        ] {
+            let got = check_statement(&mut st, &env, logic, goal, &[], body, vec![]).err().map(|r| r.error);
+            assert_eq!(got, Some(Error::PredicateVariable(first)), "{spelling}");
+        }
+    }
+    // a quantifier over individuals still takes the rules
+    let forall = parse_prop(&mut st, "forall p:N,true", Mode::Printed).map_err(d)?;
+    let lamfo = Term::LamFo(u, s, Box::new(Term::TrueIntro));
+    assert!(check_statement(&mut st, &env, logic, forall, &[], Body::Proof(&lamfo), vec![]).is_ok());
+    Ok(())
+}
+
+/// Plan item 32 (c), DIVERGENCES D-21: a renamed binder's new name avoids the quantifier's own
+/// names, used in the body or not (G3 review 2.2: Fellowship gives `forall a2,a2:N, R a2 a`).
+#[test]
+fn a_renamed_binder_avoids_the_names_of_its_quantifier() -> Result<(), String> {
+    let mut st = Store::new();
+    let ax = parse_prop(&mut st, "forall e:N, forall a,a2:N, R a e", Mode::Printed).map_err(d)?;
+    let a = st.sym_term("a").map_err(d)?;
+    let got = inst(&mut st, ax, a).map_err(d)?.ok_or("not a quantifier")?;
+    let want = parse_prop(&mut st, "forall a3,a2:N, R a3 a", Mode::Printed).map_err(d)?;
+    assert_eq!(got, want);
+    // a name of the quantifier that the body uses was avoided before, as Fellowship does
+    let bx = parse_prop(&mut st, "forall e:N, forall a,a2:N, R a a2 e", Mode::Printed).map_err(d)?;
+    let got = inst(&mut st, bx, a).map_err(d)?.ok_or("not a quantifier")?;
+    let want = parse_prop(&mut st, "forall a3,a2:N, R a3 a2 a", Mode::Printed).map_err(d)?;
+    assert_eq!(got, want);
     Ok(())
 }

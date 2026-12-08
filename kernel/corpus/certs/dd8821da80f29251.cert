@@ -6,6 +6,7 @@ statement theorem b1 : (forall p:bool, forall q:N, p).
 side proof
 term-origin fellowship
 term ;:thesis:forall p:bool,forall q:N,p.<\x:bool.\q:N.?1.1.1:forall p:bool,forall q:N,p:thesis>
-verdict accepted
+verdict refused Predicate_variable at step 1
+divergence D-20 fellowship accepted
 site 1.1.1 obligation right : hyps  ; ccls  ; vars q:N, x:bool ; p
 refused-step 3 Undefined `cut (p) k.` : Symbol p undefined

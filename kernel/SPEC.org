@@ -12,7 +12,11 @@ Version 1 of the kernel accepts and refuses exactly this (decision 5), with two 
 decided by the author on 2026-12-06 (amendment 7; =kernel/reviews/G1-notice-fellowship-unsound.md=):
 a first-order variable is never named =_=, and the quantifier rules instantiate the quantifier
 that remains, not its body. In both cases Fellowship accepts wrong proofs; the kernel refuses
-them (DIVERGENCES D-15, D-16). Other behaviour that looks accidental is copied here and listed
+them (DIVERGENCES D-15, D-16). Two more were decided on 2026-12-08 (plan item 32): no quantifier
+rule applies to a quantifier over propositions, predicates or sorts, and a renamed binder's new
+name avoids the other names of its quantifier (DIVERGENCES D-20, D-21; Fellowship accepts proofs
+of statements that do not follow, or of a statement that is not the instance). Other behaviour
+that looks accidental is copied here and listed
 in =kernel/DIVERGENCES.org= for the author. =divergences/= in the corpus scripts holds the
 examples where the kernel's verdict or goals differ from Fellowship's.
 
@@ -109,11 +113,16 @@ Conventions:
   with anything, because its steps build the annotation from the goal.
 - =A[n:=u]=: Fellowship's substitution (=core.ml:331-353=): it stops at a quantifier that binds
   =n= or under which =n= is not free; a quantifier binding a name of =u= is renamed first, to the
-  first of =m=, =m2=, =m3=, … that is not =n=, not a name of =u=, not free in the body, and not a
-  fresh name already chosen at the same node (=core.ml:343-353=). Propositional symbols do not
+  first of =m=, =m2=, =m3=, … that is not =n=, not a name of =u=, not free in the body, not a
+  fresh name already chosen at the same node (=core.ml:343-353=), and none of the quantifier's
+  own names, used in the body or not. The last condition is the kernel's (decided by the author
+  2026-12-08, plan item 32 c; DIVERGENCES D-21): Fellowship may choose an unused name of the same
+  quantifier, so =forall a,a2:N, R a e= with =e:=a= gives =forall a2,a2:N, R a2 a= there and
+  =forall a3,a2:N, R a3 a= in the kernel. Propositional symbols do not
   count as free names (=prop_free=, =core.ml:308-314=): a =bool= variable that occurs only under
-  an inner quantifier is not substituted at all, and the goal keeps a symbol no longer bound
-  (D-07; =adversarial/steps/08-bool-quantifier.fsp=).
+  an inner quantifier is not substituted at all, and Fellowship's goal keeps a symbol no longer
+  bound (D-07; =adversarial/steps/08-bool-quantifier.fsp=). The kernel applies no quantifier
+  rule to such a quantifier (below; D-20), so this happens in Fellowship only.
   Substituting into a propositional symbol of the same name aborts Fellowship (=core.ml:334=,
   =assert=): the kernel refuses (D-07).
 - =inst(Q n,ns:S, B; u)=, the instance of a quantifier =Q= (=forall= or =exists=) binding the
@@ -124,6 +133,16 @@ Conventions:
   wrong proof, with a witness it states a weaker goal (DIVERGENCES D-16). A quantifier binding
   several names thus behaves as the nested quantifiers do in Fellowship
   (=forall a:N, forall x:N, R a x= with =elim x.= gives =forall x2:N, R x x2=).
+- A quantifier over propositions, predicates or sorts: one whose sort's result (after all
+  arrows) is =bool=, or whose sort is =type=. None of the four quantifier rules (=λx:S'.t=,
+  =(u,t)=, =u*e=, =(x:S').e=; A.4, A.5) and none of the quantifier steps (Part B) applies to it:
+  Predicate_variable(its first name), as soon as the quantifier of the right kind is recognised,
+  before any other test of the rule (decided by the author 2026-12-08, plan item 32 a;
+  DIVERGENCES D-20; the test of Referent_kind, A.6). Fellowship applies the rules and, a
+  propositional symbol not being a free name, does not replace the variable under an inner
+  quantifier: it accepts =forall P:N->bool, forall y:N, P y= from =forall y:N, P y= for a declared
+  =P=. Such a quantifier can still be written in a statement, and closed by a variable, a site or
+  a cut.
 - Sorts (=core.ml:411-462=), under a map Σ from names to sorts (=sign= extended by Ξ;
   =tactics.ml:230=), sorts compared structurally (=eq_sort=). The first error met, in the order
   given, is reported.
@@ -149,8 +168,8 @@ Conventions:
 | =μx:A'.<t‖e>= with formula =P= | =A' ≡ A=; =fresh(x)=; =P= of sort =bool=; =t= proves =P= under Γ with conclusions =(x:A,Δ)↓=; =e= refutes =P= under Γ with =x:A,Δ= | =tactics.ml:330-343= | =rules/02-cut.fsp:c1=, =:c3= (affine); =rules/02-cut.fsp:c5= (taken name, not a proposition), =:cutr= (=lj= drops x) |
 | =λx:A'.t= | =A = A1 -> A2=; =A' ≡ A1=; =fresh(x)=; =t= proves =A2= under =x:A1,Γ=, Δ | =tactics.ml:365-375= | =rules/03-implication.fsp:mp=, =:af= (affine); =census/02-names.fsp:16= (taken name), =rules/03-implication.fsp:af2= (=_= cannot be used) |
 | =e*t= | =A = A1 - A2=; =e= refutes =A2= under Γ, Δ; =t= proves =A1= under Γ, Δ | =tactics.ml:386-394= | =rules/04-subtraction.fsp:s1= |
-| =λx:S'.t= (first order) | =A = forall n,ns:S, B=; =fresh₁(x)=; =S' = S= (=eq_sort=); =t= proves =inst(forall n,ns:S, B; x)= with =x:S= added to Ξ | =tactics.ml:530-541= (one name); =:516-529= (all names at once: nested, each its own name, no substitution) | =rules/06-quantifiers.fsp:q1=, =:q2=, =:q3=, =:q4=; =:q11= (taken name), =census/02-names.fsp:f4= (a name twice) |
-| =(u,t)= | =A = exists n,ns:S, B=; =u= has sort =S= under =sign=, Ξ; =t= proves =inst(exists n,ns:S, B; u)= | =tactics.ml:564-583= | =rules/06-quantifiers.fsp:q5= (=f c=), =:q6=, =:q10= (renaming); =:q12= (wrong sort), =census/07-sorts.fsp= (undefined, not a function) |
+| =λx:S'.t= (first order) | =A = forall n,ns:S, B=, not over propositions (A.3, D-20); =fresh₁(x)=; =S' = S= (=eq_sort=); =t= proves =inst(forall n,ns:S, B; x)= with =x:S= added to Ξ | =tactics.ml:530-541= (one name); =:516-529= (all names at once: nested, each its own name, no substitution) | =rules/06-quantifiers.fsp:q1=, =:q2=, =:q3=, =:q4=; =:q11= (taken name), =census/02-names.fsp:f4= (a name twice) |
+| =(u,t)= | =A = exists n,ns:S, B=, not over propositions (A.3, D-20); =u= has sort =S= under =sign=, Ξ; =t= proves =inst(exists n,ns:S, B; u)= | =tactics.ml:564-583= | =rules/06-quantifiers.fsp:q5= (=f c=), =:q6=, =:q10= (renaming); =:q12= (wrong sort), =census/07-sorts.fsp= (undefined, not a function) |
 | =_T_= | =A = true= | =tactics.ml:622-623= | =rules/05-constants.fsp:k1=, =:k2= |
 | =?k=, =!k= | any =A=; recorded as an open site (obligation, delegation) with Γ, Δ, Ξ | =tactics.ml:656-662= (=!k=); an untouched goal is =?k= | =rules/07-sites.fsp:g1=, =:g3= |
 
@@ -162,8 +181,8 @@ Conventions:
 | =μ'x:A'.<t‖e>= with formula =P= | =A' ≡ A=; =fresh(x)=; =P= of sort =bool=; =t= proves =P= under =x:A,Γ= with conclusions =Δ↓=; =e= refutes =P= under =x:A,Γ=, Δ | =tactics.ml:344-357= | =rules/02-cut.fsp:c2=, =:c4= (affine); =:cutl= (=lj= drops Δ) |
 | =t*e= | =A = A1 -> A2=; =t= proves =A1= under Γ, =Δ↓=; =e= refutes =A2= under Γ, Δ | =tactics.ml:377-384= | =rules/03-implication.fsp:mp=; =:peirce= (=lj= drops x) |
 | =λx:A'.e= (co-abstraction) | =A = A1 - A2=; =A' ≡ A2=; =fresh(x)=; =e= refutes =A1= under Γ with conclusions =x:A2,(Δ↓)= | =tactics.ml:396-409= | =rules/04-subtraction.fsp:s2=, =:s3= (affine); =:s4= (no name, taken name), =:sl= (=lj= drops c) |
-| =u*e= (first order) | =A = forall n,ns:S, B=; =u= has sort =S=; =e= refutes =inst(forall n,ns:S, B; u)= | =tactics.ml:544-562= | =rules/06-quantifiers.fsp:q5=, =:q9= (renaming); =census/07-sorts.fsp= (=elim [m]=) |
-| =(x:S').e= | =A = exists n,ns:S, B=; =fresh₁(x)=; =S' = S=; =e= refutes =inst(exists n,ns:S, B; x)= with =x:S= added to Ξ | =tactics.ml:604-618= (one name); =:588-603= (all names) | =rules/06-quantifiers.fsp:q7=, =:q8=; =census/02-names.fsp:g= |
+| =u*e= (first order) | =A = forall n,ns:S, B=, not over propositions (A.3, D-20); =u= has sort =S=; =e= refutes =inst(forall n,ns:S, B; u)= | =tactics.ml:544-562= | =rules/06-quantifiers.fsp:q5=, =:q9= (renaming); =census/07-sorts.fsp= (=elim [m]=) |
+| =(x:S').e= | =A = exists n,ns:S, B=, not over propositions (A.3, D-20); =fresh₁(x)=; =S' = S=; =e= refutes =inst(exists n,ns:S, B; x)= with =x:S= added to Ξ | =tactics.ml:604-618= (one name); =:588-603= (all names) | =rules/06-quantifiers.fsp:q7=, =:q8=; =census/02-names.fsp:g= |
 | =_F_= | =A = false=; refused in minimal logic | =tactics.ml:625-629= | =rules/05-constants.fsp:k3=, =:k4= (refused in minimal logic) |
 | =k?=, =k!= | as for term sites | | =rules/07-sites.fsp:g2= |
 
@@ -272,10 +291,10 @@ differ from Fellowship's (decided by the author, plan item 13, D-18;
 | =elim= | left, =A -> B= | =?m.1*m.2?= | =m.1=: right =A=, conclusions =Δ↓=; =m.2=: left =B= | none; arguments ignored | =tactics.ml:377-384= |
 | =elim= | right, =A - B= | =m.1?*?m.2= | =m.1=: left =B=; =m.2=: right =A=; in minimal logic a warning is printed on the standard output | none; arguments ignored | =tactics.ml:386-394= |
 | =elim x= | left, =A - B= | =λx:B.m.1?= | =m.1=: left =A=, conclusions =x:B,(Δ↓)= | no name: Need_args; Name_clash | =tactics.ml:396-409= |
-| =elim= / =elim x= | right, =forall x1,..,xn:S, B= | =λx1:S.….λxn:S.?m.1= / =λx:S.?m.1= | =m.1=: right =B= with all names in Ξ / right =inst(forall x1,..,xn:S, B; x)= with =x:S= in Ξ | a name =_=: Affine_first_order_binder (first; D-15); Name_clash; two names: Need_args | =tactics.ml:513-542= |
-| =elim [u]= | left, =forall x1,..:S, B= | =u*m.1?= | =m.1=: left =inst(forall x1,..:S, B; u)= | no term: Need_args; =u= ill-sorted: Type_mismatch or a type_msg | =tactics.ml:544-562= |
+| =elim= / =elim x= | right, =forall x1,..,xn:S, B= | =λx1:S.….λxn:S.?m.1= / =λx:S.?m.1= | =m.1=: right =B= with all names in Ξ / right =inst(forall x1,..,xn:S, B; x)= with =x:S= in Ξ | over propositions: Predicate_variable (first; the kernel's, D-20); a name =_=: Affine_first_order_binder (first; D-15); Name_clash; two names: Need_args | =tactics.ml:513-542= |
+| =elim [u]= | left, =forall x1,..:S, B= | =u*m.1?= | =m.1=: left =inst(forall x1,..:S, B; u)= | over propositions: Predicate_variable (first; the kernel's, D-20); no term: Need_args; =u= ill-sorted: Type_mismatch or a type_msg | =tactics.ml:544-562= |
 | =elim [u]= | right, =exists x1,..:S, B= | =(u,?m.1)= | =m.1=: right =inst(exists x1,..:S, B; u)= | as above | =tactics.ml:564-583= |
-| =elim= / =elim x= | left, =exists x1,..,xn:S, B= | =(x1:S).….(xn:S).m.1?= / =(x:S).m.1?= | =m.1=: left =B= with the names in Ξ / left =inst(exists x1,..:S, B; x)= | a name =_=: Affine_first_order_binder (first; D-15); Name_clash; two names: Need_args | =tactics.ml:585-620= |
+| =elim= / =elim x= | left, =exists x1,..,xn:S, B= | =(x1:S).….(xn:S).m.1?= / =(x:S).m.1?= | =m.1=: left =B= with the names in Ξ / left =inst(exists x1,..:S, B; x)= | over propositions: Predicate_variable (first; the kernel's, D-20); a name =_=: Affine_first_order_binder (first; D-15); Name_clash; two names: Need_args | =tactics.ml:585-620= |
 | =elim= | right, =true= | =_T_= | none | none; arguments ignored | =tactics.ml:622-623= |
 | =elim= | left, =false= | =_F_= | none | minimal: Minimal_undef; arguments ignored | =tactics.ml:625-629= |
 | =elim= | left =true=, right =false= | — | — | Elim_coward, whatever the arguments | =tactics.ml:631-633= |
@@ -440,6 +459,7 @@ stays idle) is part of the behaviour copied.
 | Invalid_statement_wrapper | The recorded wrapper does not match the statement. | error | reader, F.5 |
 | Affine_in_context_bug | =Internal bug: affine binder '_' leaked into the usable context.= | error | =tactics.ml:164= (reachable: D-06) |
 | (crash) | the process ends | — | =core.ml:334= (D-07) |
+| Predicate_variable | none: Fellowship ends the process (D-07) or accepts (D-20); the kernel's =The propositional variable %s (over propositions, predicates or sorts) is neither instantiated nor introduced by the kernel (DIVERGENCES D-07, D-20).= | error | the kernel only: substitution into a propositional symbol (D-07), a quantifier rule or step at a quantifier over propositions (A.3, D-20) |
 
 Messages Fellowship has that no input of the kernel can reach: =Hyp_match= (=%s is not in your list
 of hypothesis.=), =Goal_exists true= (=You cannot issue this command while a goal is being proved.=)

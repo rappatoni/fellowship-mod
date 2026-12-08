@@ -7,4 +7,4 @@ declare ax : (p).
 statement theorem bad : (forall p:bool, forall y:N, p).
 side proof
 term \q:bool.\y:N.ax
-verdict refused ?
+verdict refused Predicate_variable

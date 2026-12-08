@@ -154,9 +154,10 @@ fn every_committed_corpus_certificate_runs_through_the_checker() -> Result<(), S
             count += 1;
         }
     }
-    // the subset of 3a03e1b's corpus regenerated after G2: 703 attempts, 11 listed
-    // divergences, 8 outside the fragment (kernel/tools/check_corpus.py reports the same)
+    // the subset of 3a03e1b's corpus regenerated after G2: 703 attempts, 8 outside the
+    // fragment; 12 listed divergences since D-20 (plan item 32 a: 08-bool-quantifier's b1,
+    // 11 before) (kernel/tools/check_corpus.py reports the same)
     assert!(count >= 700, "{count} certificates");
-    assert_eq!((divergences, outside), (11, 8));
+    assert_eq!((divergences, outside), (12, 8));
     Ok(())
 }

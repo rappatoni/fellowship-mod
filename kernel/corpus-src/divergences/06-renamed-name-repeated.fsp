@@ -4,13 +4,15 @@
    forall a2,a2:N, R a2 a (core.ml:331-353, fresh_variant).  The formula is equivalent (the
    outer binder is vacuous).  Fellowship's next instantiation substitutes in the body
    (forall a2:N, R b a); the kernel's (amendment 7) substitutes in the quantifier that remains,
-   which binds a2 again (forall a2:N, R a2 a).  Both follow; the goal text differs from step 2. *)
+   which bound a2 again (forall a2:N, R a2 a): the goal text differed from step 2.
+   Since 2026-12-08 (plan item 32 c, D-21) the kernel's new name also avoids the quantifier's own
+   names: step 1 gives forall a3,a2:N, R a3 a (Fellowship: forall a2,a2:N, R a2 a), and step 2
+   forall a2:N, R b a, as Fellowship.  The goal text differs at step 1. *)
 lk.
 declare N : type.
 declare R : N -> N -> bool.
 declare a, b : N.
-(* divergence D-16: kernel goals differ from step 2 *)
-(* term-site-prop 1.1.1 forall a2:N,R a2 a *)
+(* divergence D-21: kernel goals differ from step 1 *)
 (* expect: accepted *)
 antitheorem u : (forall c:N, forall a,a2:N, R [a] [c]).
 (* expect: accepted *)

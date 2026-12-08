@@ -13,7 +13,7 @@ use crate::alpha::alpha_eq;
 use crate::env::Env;
 use crate::error::Error;
 use crate::infer::{check_boolean, term_sort, Sigma};
-use crate::store::{BinOp, FoTerm, Name, Prop, PropId, Quantifier, SortId, Store, TermId};
+use crate::store::{BinOp, FoTerm, Name, Prop, PropId, Quantifier, Sort, SortId, Store, TermId};
 use crate::subst::inst;
 use crate::term::{Ctx, SiteKind, Term};
 
@@ -161,11 +161,22 @@ impl Checker<'_> {
         }
     }
 
+    /// The sort of the quantifier `a` must be for one of the four quantifier rules.  A
+    /// quantifier over propositions, predicates or sorts (its sort's result is `bool`, or it is
+    /// `type`) takes none of them (SPEC A.3; DIVERGENCES D-20).
     fn quant(&self, a: PropId, q: Quantifier) -> Result<SortId, Refusal> {
-        match self.lift(self.st.prop_node(a))? {
-            Prop::Quant(k, _, s, _) if *k == q => Ok(*s),
-            _ => self.fail(Error::ConstructorMismatch),
+        let (first, s) = match self.lift(self.st.prop_node(a))? {
+            Prop::Quant(k, names, s, _) if *k == q => (names.first().copied(), *s),
+            _ => return self.fail(Error::ConstructorMismatch),
+        };
+        let result = self.lift(self.st.sort_result(s))?;
+        if matches!(self.lift(self.st.sort_node(result))?, Sort::Prop | Sort::Set) {
+            let Some(n) = first else {
+                return self.fail(Error::Corrupt("a quantifier without names"));
+            };
+            return self.fail(Error::PredicateVariable(n));
         }
+        Ok(s)
     }
 
     fn instance(&mut self, a: PropId, u: TermId) -> Result<PropId, Refusal> {

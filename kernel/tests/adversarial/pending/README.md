@@ -14,3 +14,10 @@ For the first two, when the author has decided: if the kernel is to refuse, move
 the decision names in place of `?`; if the behaviour is kept, change `verdict` to
 `accepted strict` in a commit that cites the decision, and move them likewise.
 For the third likewise: `refused Not_trivial` if the kernel is changed, `accepted strict` if not.
+
+---
+
+2026-12-08 (the implementer, Claude Opus 5.5): the author decided plan items 21 and 24 (plan item
+32 a, c; DIVERGENCES D-20, D-21). As this README says, the three certificates moved to
+`../terms/` with the code in place of `?`: `predicate-alias` and `bool-alias` refused
+`Predicate_variable`, `rename-own-unused-name` refused `Not_trivial`. Nothing waits here now.
