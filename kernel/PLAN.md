@@ -956,8 +956,8 @@ above. Each is explained in the review named.
     silently (each conflict and its resolution is listed in the G5 conditions note or the
     G6 packet), and runs the whole suite on the three backends afterwards. Nothing is
     pushed; `kernel-rewrite` is not merged into `main` before G7.
-36. **What the audit can contradict** (gate G6, amends §7 and §9 G6; the reviewer's
-    proposal, *waiting for the author's word*). A fault of the kernel in `lj` (or in
+36. **What the audit can contradict** (gate G6, amends §7 and §9 G6; accepted by
+    the author for version 1 on 2026-12-08). A fault of the kernel in `lj` (or in
     minimal logic) can be contradicted by the Fellowship check only: Vampire decides
     classical validity, and the Rocq file is written by Fellowship after its own replay,
     so Rocq is asked only where Fellowship accepts. Rocq therefore guards against
