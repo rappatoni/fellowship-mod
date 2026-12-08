@@ -163,7 +163,11 @@ A refusal raises an `AidaError`; `to_json(error)` is
 BAss, found no labellings within `ADF_BDD_TIMEOUT` seconds, default 120;
 the message names it), `content`.
 `diagnostics` holds the warnings AIDA logged
-during the call (on results too). The reference adapter answers 404 for
+during the call (on results too). One of them is stable to match on: an
+alarm of the background audit (an independent re-check disagreed with a
+labelling AIDA gave; README.md, "The background audit") has the logger
+`wrap.audit` and a message beginning `audit_alarm:`; each alarm appears
+once per process. The reference adapter answers 404 for
 `not_found`, 422 for any other refusal.
 
 ## Hammers

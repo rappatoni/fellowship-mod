@@ -57,8 +57,9 @@ acceptance conditions (author, 2026-12-08, task aida-bass-stable; this
 supersedes the trust order of aida-adf-bdd-primary): adf-bdd for
 grounded, complete and preferred, BAss for stable.  Both implement the
 ADF semantics directly, which guards against specification drift in our
-own code; neither is trusted on its own (a background audit in which each
-re-checks the other at random is planned: aida-labeller-cross-audit).  Without
+own code; neither is trusted on its own: a background audit has each
+re-check the other at random (``LABELLED_HOOKS``, wrap/audit/labeller.py;
+aida-labeller-cross-audit).  Without
 adf-bdd the labeller refuses - there is no fallback to the in-tree code;
 without a working BAss, stable falls back to adf-bdd with a warning.
 
@@ -359,14 +360,37 @@ def _stable_interpretations(adf):
     budget = solver_budget()
     started = time.monotonic()
     try:
-        return run_bass(adf, "stable", timeout=budget)
+        return run_bass(adf, "stable", timeout=budget), "BAss"
     except (BassNotFound, BassFailed) as e:
         left = budget - (time.monotonic() - started)
         if left < 1:
             raise BassTimeout(f"no stable labellings within {budget:g} s (ADF_BDD_TIMEOUT): BAss "
                               f"failed ({e}) and no time was left for adf-bdd") from e
         logger.warning("BAss unavailable (%s); stable labellings from adf-bdd", e)
-        return run_adf_bdd(adf, "stable", timeout=left)
+        return run_adf_bdd(adf, "stable", timeout=left), "adf-bdd"
+
+
+#: Called after every labelling a solver produced, as
+#: ``hook(adf, semantics, solver, interpretations)`` with the
+#: interpretations of the semantics asked for (preferred: the maximal
+#: complete ones) on statement names.  The background audit installs one
+#: (wrap/audit/labeller.py; tasks.org aida-labeller-cross-audit); core does
+#: not import wrap.  A hook that raises is logged and ignored.
+LABELLED_HOOKS: list = []
+
+_VALUE = {"IN": True, "OUT": False, "UNDEC": None}
+
+
+def _tell_hooks(adf, semantics, solver, found):
+    if not LABELLED_HOOKS or not adf.statements:
+        return
+    interpretations = [{_stmt(key, side): _VALUE[label] for (key, side), label in labels.items()}
+                       for labels in found]
+    for hook in list(LABELLED_HOOKS):
+        try:
+            hook(adf, semantics, solver, interpretations)
+        except Exception as e:
+            logger.debug("label: hook %r failed (%s: %s)", hook, type(e).__name__, e)
 
 
 #: From this many statements undecided by grounded on, asking for complete
@@ -405,11 +429,12 @@ def labellings(graph: DebateGraph, semantics: str = "grounded"):
         raise ValueError(f"semantics must be one of {SEMANTICS}, got {semantics!r}")
     adf = graph_to_adf(graph, guard=False)
     if semantics == "stable":
-        interpretations = _stable_interpretations(adf)
+        interpretations, solver = _stable_interpretations(adf)
     else:
         if semantics in ("complete", "preferred"):
             _warn_enumeration_cost(adf, semantics)
         interpretations = run_adf_bdd(adf, "complete" if semantics == "preferred" else semantics)
+        solver = "adf-bdd"
     found = [_to_labels(v) for v in interpretations]
     if semantics == "grounded" and len(found) != 1:
         raise RuntimeError(
@@ -421,6 +446,7 @@ def labellings(graph: DebateGraph, semantics: str = "grounded"):
         logger.debug("label: %d complete labelling(s) -> %d preferred", before, len(found))
     found = sorted(found, key=labelling_key)
     logger.debug("label: %s gives %d labelling(s)", semantics, len(found))
+    _tell_hooks(adf, semantics, solver, found)
     if logger.isEnabledFor(logging.DEBUG) and found:
         artifact(logger, "label: the %s labelling(s), in the canonical numbering" % semantics,
                  "\n".join(

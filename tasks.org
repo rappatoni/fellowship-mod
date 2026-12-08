@@ -12306,7 +12306,8 @@ runs above 4 GB, and a subprocess timeout does not cap memory; and
 counting labellings without listing them (=BAss -n 0= prints only the
 count), so the CLI can refuse before listing 3^u labellings.
 
-** DOING Compute stable labellings with BAss; adf-bdd as fallback
+** DONE Compute stable labellings with BAss; adf-bdd as fallback
+CLOSED: [2026-12-08 Tue]
 :PROPERTIES:
 :ID:             aida-bass-stable
 :AREA:           phd
@@ -12438,7 +12439,8 @@ Finding 6 (=bench/stable-2026-12/= missing) was mistaken: it is part of
 8e4ef88. Tests for 1, 2, 4 and 7.
 
 
-** BACKLOG A background audit: random re-checks by an independent checker, with log, alarm and issue
+** DONE A background audit: random re-checks by an independent checker, with log, alarm and issue
+CLOSED: [2026-12-08 Tue]
 :PROPERTIES:
 :ID:             aida-audit-architecture
 :AREA:           phd
@@ -12488,8 +12490,43 @@ Design (kernel/PLAN.md section 7, made general):
   kernel's certificates contain statement text and need redaction before
   its check may use the hook.
 
+Evidence (2026-12-08, AI-recorded):
+- =wrap/audit/=: =__init__.py= (=submit=, selection by
+  =sha256(kind, key)= under =ACDC_AUDIT_RATE_<KIND>=, the atomic queue, the
+  =seen/= markers, the worker started detached when its lock is free),
+  =checks.py= (=Outcome=, =register=, the check modules), =worker.py= (one
+  instance by =flock=, =nice 19=, =audit.jsonl=, reports and alarm files,
+  a check that raises is inconclusive, exits when idle), =alarms.py=,
+  =issues.py= (=gh issue list= then =gh issue create=, one issue per
+  report, never fatal), =__main__.py= (=python -m wrap.audit= status and
+  =clear ID=). =wrap/service.py= installs the solvers' check and looks
+  for alarms when a session starts and, at most every 5 s, inside each
+  operation, so an alarm lands in that call's diagnostics.
+- Deviations from the plan, for the author: the alarm's stable marker is
+  the logger =wrap.audit= and the message prefix =audit_alarm:=, not a new
+  =code= field, which would have changed the JSON format (2.0 -> 2.1) for
+  one flag; the status command is =python -m wrap.audit=, not a document
+  command.
+- =tests/conftest.py= forces =ACDC_AUDIT=off=, =ACDC_AUDIT_ISSUES=off= and
+  an empty audit directory for the whole suite.
+- =tests/test_audit.py= (22 tests): selection reproducible and following
+  the rate, off means nothing queued, a key audited once, agree / diverge
+  (report and alarm) / a raising check (inconclusive) through the worker,
+  a real detached worker checking the queue and exiting when idle, a
+  stalled worker (a check sleeping 20 s) not slowing six submits, an alarm
+  told once per process and reaching a service operation's diagnostics,
+  the status command, the issue hook against a stub =gh= (one issue, the
+  public body, none without a public body or without the setting).
+- End to end on the production path (=tests/debates.fspy=, rate 1, a real
+  worker): four labellings with the audit on took 0.13 s; the worker
+  re-checked all four (agree) and exited.
+- The whole suite with the slow tests: 5,762 passed, the 10 failures
+  already on main; no worker left running, nothing written to
+  =~/.cache/acdc/audit=. =-m perf=: 18 passed.
 
-** BACKLOG The two ADF solvers audit each other
+
+** DONE The two ADF solvers audit each other
+CLOSED: [2026-12-08 Tue]
 :PROPERTIES:
 :ID:             aida-labeller-cross-audit
 :AREA:           phd
@@ -12522,8 +12559,22 @@ solvers are untrusted ([[id:aida-bass-stable]]).
   (=adf-bdd --version=, the BAss commit). The local report also keeps
   the map back to the statements.
 
+Evidence (2026-12-08, AI-recorded): =core/comp/adf_label.py=
+=LABELLED_HOOKS= (each labelling with the solver that gave it; a stable
+answer says whether BAss or the fallback gave it), =wrap/audit/labeller.py=
+(the hook, which submits only when the audit is on and the key is
+selected, and the check). =tests/test_audit.py=: the other solver agrees
+at rate 1 on =tests/debates.fspy= for stable, grounded, complete and
+preferred; a stub BAss that passes the self-test but answers complete
+wrongly raises an alarm and a report with both outputs, and the public body
+carries no statement text while =names.json= keeps the map locally; a BAss
+that sleeps is inconclusive after the timeout; a missing BAss is
+inconclusive; with the audit off the hook does no work. The end-to-end run
+and the suite are those of [[id:aida-audit-architecture]].
 
-** BACKLOG Make grounded or stable the default semantics instead of preferred
+
+** DONE Make grounded or stable the default semantics instead of preferred
+CLOSED: [2026-12-08 Tue]
 :PROPERTIES:
 :ID:             aida-default-semantics-not-preferred
 :AREA:           phd
@@ -12676,6 +12727,14 @@ Evidence (2026-12-08, AI-recorded):
 - Docs: README.md (=evaluate=, =graph=, the =explain= example),
   =docs/dui-integration.md=, =docs/minicourses/minicourse.org= and
   =minicourse-api.org=.
+- The census of known findings under stable (asked for by the author
+  2026-12-08): =tests/test_adequacy.py= runs every check under preferred
+  and under stable, each against its own census (=KNOWN_BY=). Under stable
+  the nine "bare root" findings of =site_obligation.fspy= and
+  =lesson8a_cycle.fspy= do not arise (no stable witness credits an
+  unfounded loop), and one refusal is added by design:
+  =self_attack_lk.fspy=, =issue :P->false= has no stable labelling, so the
+  explicitly named stable is refused. Nothing else differs.
 
 ** BACKLOG Design: registering tactics in the wrapper
 :PROPERTIES:

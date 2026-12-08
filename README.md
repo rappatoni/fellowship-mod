@@ -149,6 +149,41 @@ working BAss (missing, failing its self-test, or failing a call), stable
 labellings come from adf-bdd instead, with a warning; a BAss timeout is
 not retried with adf-bdd, which is slower on exactly those graphs.
 
+## The background audit
+
+Results of untrusted components are re-checked now and then by an
+independent checker, in the background (`wrap/audit/`). Today that is the
+two ADF solvers: a sample of labellings is recomputed by the other solver
+(stable from BAss by adf-bdd and vice versa; grounded, complete and
+preferred from adf-bdd by BAss) and the model sets are compared exactly.
+
+- A result is picked by a hash of what was labelled, 1 in 20 by default,
+  so the choice is reproducible and nothing is checked twice. The session
+  only writes it to a queue; a detached worker at the lowest priority does
+  the check and exits when idle. A session never waits for it.
+- Every outcome (agree, diverge, inconclusive) is appended to
+  `audit.jsonl`. A divergence writes a report (`reports/ID/`: the ADF with
+  its statements renamed, both solvers' models, the map back to the
+  statements, `REPORT.md`) and an alarm.
+- An alarm is reported once per process: a warning in the log and the CLI,
+  and in the service a diagnostic from the logger `wrap.audit` whose
+  message begins `audit_alarm:`. It stays until removed.
+- `python -m wrap.audit` shows the queue, the latest outcomes and the open
+  alarms; `python -m wrap.audit clear ID` removes an alarm.
+
+Settings: `ACDC_AUDIT` (`on`, the default, or `off`), `ACDC_AUDIT_RATE_LABELLER`
+(1 in N; `1` all, `0` none), `ACDC_AUDIT_DIR` (default
+`~/.cache/acdc/audit`), `ACDC_AUDIT_TIMEOUT` (seconds per check, default
+300), `ACDC_AUDIT_IDLE` (seconds before an idle worker exits, default 60).
+The test suite runs with the audit off.
+
+With `ACDC_AUDIT_ISSUES=github` the worker also opens one GitHub issue per
+divergence in `ACDC_AUDIT_REPO` (default rappatoni/fellowship-mod, a public
+repository) through the `gh` command line, labelled `audit-divergence`. The
+issue carries only the anonymised ADF, both model sets and the versions,
+never statement text. One-time steps: enable issues on the repository,
+create the label, authenticate `gh`, set the variable.
+
 ## Locating the Fellowship binary
 
 The wrapper resolves `fsp` in this order:

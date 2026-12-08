@@ -285,8 +285,8 @@ def diamond_export(adf: ADF):
 # Third-party solvers: adf-bdd (ellmau/adf-obdd) and BAss (sybila/biodivine-bass)
 #
 # Both are untrusted (tasks.org, aida-bass-stable): neither is the reference.
-# A background audit in which each re-checks the other at random is planned
-# (aida-labeller-cross-audit).  adf-bdd labels grounded, complete and
+# A background audit has each re-check the other at random
+# (wrap/audit/labeller.py; aida-labeller-cross-audit).  adf-bdd labels grounded, complete and
 # preferred; BAss labels stable, with adf-bdd as its fallback.
 #
 # adf-bdd, CLI and output locked against adf-bdd-bin 0.3.0:

@@ -194,6 +194,26 @@ def _binder_names(body) -> set:
     return found
 
 
+def _audit_start() -> None:
+    """The background audit (wrap/audit/; tasks.org aida-audit-architecture):
+    the solvers' cross-check is installed, and alarms are looked for when a
+    session starts.  Never fatal."""
+    try:
+        from wrap.audit import labeller, alarms
+        labeller.install()
+        alarms.check(force=True)
+    except Exception as e:                    # pragma: no cover - defensive
+        logger.debug("audit: not started (%s: %s)", type(e).__name__, e)
+
+
+def _audit_alarms() -> None:
+    try:
+        from wrap.audit import alarms
+        alarms.check()
+    except Exception as e:                    # pragma: no cover - defensive
+        logger.debug("audit: alarms not checked (%s: %s)", type(e).__name__, e)
+
+
 def _operation(method):
     """Run a service method under the session lock, collecting its
     diagnostics onto the result (a dataclass with ``diagnostics``) or onto
@@ -221,6 +241,7 @@ def _operation(method):
             for lg in loggers:
                 lg.addHandler(collector)
             _depth.collector = collector
+            _audit_alarms()                   # an alarm lands in this call's diagnostics
             try:
                 result = method(self, *args, **kwargs)
             except AidaError as e:
@@ -562,6 +583,7 @@ def site_marker(marker: str):
 class Service:
     def __init__(self, session):
         self.session = session
+        _audit_start()
 
     @classmethod
     def of(cls, session) -> "Service":

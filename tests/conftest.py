@@ -5,6 +5,15 @@ import os
 import logging
 import subprocess
 from types import SimpleNamespace
+import tempfile
+
+# The background audit (wrap/audit/) is off in the suite, whatever the shell
+# says, and looks at an empty directory of its own: a test must never queue
+# work, start a worker, open an issue, or see the author's real alarms.  The
+# audit's own tests switch it on with monkeypatch.
+os.environ["ACDC_AUDIT"] = "off"
+os.environ["ACDC_AUDIT_ISSUES"] = "off"
+os.environ["ACDC_AUDIT_DIR"] = tempfile.mkdtemp(prefix="acdc-audit-tests-")
 
 
 from wrap.cli import (

@@ -8,7 +8,7 @@ ADF_BDD := $(VENV)/bin/adf-bdd
 
 # BAss has no releases and no --version flag: pinned to a commit, which the
 # `bass` target records in $(BASS_STAMP) (so a rerun skips the build; the
-# planned solver audit will report it as BAss's version).
+# solver audit, wrap/audit/labeller.py, reports it as BAss's version).
 BASS_REPO := https://github.com/sybila/biodivine-bass
 BASS_REV := 1366658cb1c7be653035ae2510851c11bf66c888
 BASS_STAMP := $(VENV)/bass.rev
