@@ -109,8 +109,14 @@ TODO: Mechanism to declare a scenario of default assumptions.
         #: the same way (``spawn_child``).
         self.prover_cmd, self.env = prover_cmd, env_used
 
-        #: What executes the commands (wrap/backends/): the Fellowship process.
-        self.backend = backend if backend is not None else FellowshipBackend(prover_cmd, env_used)
+        #: What executes the commands (wrap/backends/): the Fellowship process; under
+        #: ACDC_BACKEND=kernel the kernel's proof-state engine, in process; under shadow
+        #: Fellowship, with the kernel's answers compared (wrap/backends/kernel.py).
+        self.backend = backend if backend is not None else self._backend_for(prover_cmd, env_used)
+        if hasattr(self.backend, "kernel") and hasattr(self.backend.kernel, "kernel"):
+            self._kernel = self.backend.kernel.kernel          # shadow: the kernel backend's
+        elif hasattr(self.backend, "session"):
+            self._kernel = self.backend.kernel
         self.last_state: Any = None
         #: One Fellowship process answers one command at a time.  Every send
         #: holds the lock; a compound operation (a replay, a new document, a
@@ -161,6 +167,20 @@ TODO: Mechanism to declare a scenario of default assumptions.
         #: The current document (wrap/document.py).  Fellowship starts in a
         #: fresh theory; ``new_document`` sets its logic (setup_prover).
         self.doc = Document()
+
+    @staticmethod
+    def _backend_for(prover_cmd, env_used, *, like: Any = None):
+        """The backend ACDC_BACKEND names; ``like``: the parent's, for a debate session."""
+        mode = kernel_env.backend()
+        if mode == "fellowship":
+            return FellowshipBackend(prover_cmd, env_used)
+        from wrap.backends.kernel import KernelBackend, ShadowBackend
+        if mode == "kernel":
+            return like.spawn() if like is not None else KernelBackend()
+        fellowship = FellowshipBackend(prover_cmd, env_used)
+        if like is not None:
+            return like.spawn(fellowship)
+        return ShadowBackend(fellowship, KernelBackend(with_decls=True))
 
     @property
     def prover(self):
@@ -223,9 +243,12 @@ TODO: Mechanism to declare a scenario of default assumptions.
         """A new session with its own Fellowship, started as this one was,
         holding a classical document (debates are classical) and this
         session's settings.  The caller owns it and closes it."""
-        child = ProverWrapper(self.prover_cmd, env=self.env)
-        # one kernel for the session and its debate sessions: their environments, derived
-        # from the commands the child receives, share the session's store (kernel/PLAN.md M6)
+        # one kernel for the session and its debate sessions: their environments share the
+        # session's store (kernel/PLAN.md M6, M7)
+        like = self.backend if hasattr(self.backend, "spawn") else None
+        backend = (self._backend_for(self.prover_cmd, self.env, like=like)
+                   if like is not None else None)
+        child = ProverWrapper(self.prover_cmd, env=self.env, backend=backend)
         if getattr(self, "_kernel", None) is not None:
             child._kernel = self._kernel
         try:

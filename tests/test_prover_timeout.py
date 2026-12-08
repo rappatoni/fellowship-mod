@@ -4,6 +4,8 @@ the pipe, where the next command read it as its own answer."""
 import pytest
 
 from wrap.cli import setup_prover
+
+pytestmark = pytest.mark.fellowship   # Fellowship's process and its transport
 from wrap.prover import ProverError
 
 

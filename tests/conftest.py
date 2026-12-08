@@ -158,7 +158,10 @@ def pytest_sessionstart(session):
     """Refuse to run against a Fellowship that does not know discourse
     referents: ACDC_FSP may point at another checkout's binary, and tests
     that never state a referent would pass against it silently."""
+    import os
     from wrap.cli import resolve_fsp_path
+    if os.environ.get("ACDC_BACKEND") == "kernel":
+        return                                   # no Fellowship is asked (kernel/PLAN.md M7)
     prover = setup_prover()
     try:
         for line in ("lk.", "declare S : type.", "declare Q : S -> bool."):
@@ -187,6 +190,24 @@ def shadow_mismatches_fail_the_test():
         found = list(kernel_tree.MISMATCHES)
         kernel_tree.MISMATCHES.clear()
         pytest.fail(f"{len(found)} shadow mismatch(es); the first: {found[0]}", pytrace=False)
+
+
+@pytest.fixture(autouse=True)
+def no_fellowship_under_the_kernel_backend(request, monkeypatch):
+    """Under ACDC_BACKEND=kernel (kernel/PLAN.md M7) no test starts a Fellowship process, except
+    one marked ``fellowship``: it tests Fellowship itself (its process, transport, recorder,
+    what its payload reports) and runs on the Fellowship backend whatever ACDC_BACKEND says."""
+    import os
+    from wrap.backends import fellowship
+    marked = request.node.get_closest_marker("fellowship") is not None
+    if marked and os.environ.get("ACDC_BACKEND") in ("kernel", "shadow"):
+        monkeypatch.setenv("ACDC_BACKEND", "fellowship")
+    kernel_run = os.environ.get("ACDC_BACKEND") == "kernel"
+    before = fellowship.SPAWNED
+    yield
+    if kernel_run and fellowship.SPAWNED > before and not marked:
+        pytest.fail(f"{fellowship.SPAWNED - before} Fellowship process(es) started under "
+                    f"ACDC_BACKEND=kernel", pytrace=False)
 
 
 @pytest.fixture(autouse=True)

@@ -12,6 +12,9 @@ pytest.importorskip("aida_kernel")
 
 from wrap import kernel_env  # noqa: E402
 
+# the tests compare the backends: they choose theirs and may start Fellowship
+pytestmark = pytest.mark.fellowship
+
 DOCUMENT = [
     "lk.",
     "declare N : type.",

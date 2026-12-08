@@ -41,12 +41,19 @@ def human_reply(output: str) -> str:
     return text
 
 
+#: How many Fellowship processes this interpreter has started (under ACDC_BACKEND=kernel the
+#: suite asserts that a test starts none: tests/conftest.py).
+SPAWNED = 0
+
+
 def _spawn(prover_cmd: str, env: dict):
     """The Fellowship process.  Pipes by default: a pty limits a line to
     1024 bytes in canonical mode (macOS), so a long command used to hang
     until the timeout (aida-transport-limits).  ACDC_TRANSPORT=pty keeps the
     old pty; ACDC_TIMEOUT (seconds, default 5) is how long one command may
     take before AIDA warns and waits ACDC_GRACE more (FellowshipBackend._await_reply)."""
+    global SPAWNED
+    SPAWNED += 1
     timeout = float(os.getenv("ACDC_TIMEOUT", "5"))
     if os.getenv("ACDC_TRANSPORT", "pipe").lower() == "pty":
         return pexpect.spawn(prover_cmd, encoding='utf-8', timeout=timeout, env=env)

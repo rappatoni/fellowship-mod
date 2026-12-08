@@ -49,11 +49,19 @@ def kernel_of(prover):
     return k
 
 
+def engine(prover):
+    """The kernel backend's engine session, when the kernel executes the commands."""
+    return getattr(getattr(prover, "backend", None), "session", None)
+
+
 def fresh_env(prover) -> None:
-    """A new document, or its logic set at its head: the empty environment in its logic."""
+    """A new document, or its logic set at its head: the empty environment in its logic (under
+    the kernel backend: the engine's)."""
     doc = prover.doc
-    doc.env, doc.env_open, doc.env_diverged = None, None, False
-    if backend() != "fellowship":
+    doc.env, doc.env_open, doc.env_diverged, doc.env_seen = None, None, False, 0
+    if engine(prover) is not None:
+        doc.env = engine(prover).env()
+    elif backend() != "fellowship":
         doc.env = kernel_of(prover).env(doc.logic, doc.minimal)
 
 
@@ -74,6 +82,12 @@ def after(prover, command: str, state, pending, error=None) -> None:
     if getattr(doc, "env", None) is None:
         return
     word = command.strip().rstrip(".").strip()
+    if engine(prover) is not None:
+        # the kernel executed the command: its environment is the document's
+        if word == "qed" or _ENV_COMMAND.match(command) or word == "discard all":
+            doc.env = engine(prover).env()
+            derive(prover)
+        return
     opened = _OPEN.match(command)
     if opened:
         mode = (state or {}).get("mode")
@@ -166,8 +180,10 @@ def derive(prover) -> None:
     map ordered by the names' bytes, which Python's order of strings follows)."""
     from core.ac.signature import Declaration
     doc = prover.doc
-    new = sorted((name, kind, text) for name, kind, text in doc.env.declarations()
-                 if name not in doc.declarations)
+    seen = getattr(doc, "env_seen", 0)
+    added = doc.env.declarations(seen)
+    doc.env_seen = seen + len(added)
+    new = sorted((name, kind, text) for name, kind, text in added if name not in doc.declarations)
     for name, kind, text in new:
         if name in doc.declarations:          # a name with two kinds keeps its first
             continue

@@ -38,112 +38,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-FIELDS = ("mode", "current-goal-index", "errors", "warnings", "notes")
-
-
-def goals_of(state):
-    g = state.get("goals") or []
-    if g and g[0] == "goal":
-        g = [g]
-    return [goal_view(x) for x in g]
-
-
-def _entries(node):
-    """[(k v) ...] lists under a goal key: one entry, or a list of entries."""
-    if len(node) == 1:
-        return []
-    rest = node[1:]
-    if len(rest) == 1 and rest[0] and isinstance(rest[0][0], list):
-        rest = rest[0] if isinstance(rest[0][0][0], list) else rest
-    out = []
-    for e in rest:
-        if e and isinstance(e[0], list):
-            out.append(tuple((k, v) for k, v in e))
-    return out
-
-
-def goal_view(g):
-    view = {}
-    for item in g[1:]:
-        if not isinstance(item, list) or not item:
-            continue
-        key = item[0]
-        if key in ("hyps", "ccls"):
-            view[key] = tuple(_entries(item))
-        elif key == "env":
-            view[key] = frozenset(_entries(item))
-        else:
-            view[key] = item[1] if len(item) > 1 else None
-    return view
-
-
-def compare(fs, ks, *, final=False):
-    """Fellowship's state and the kernel's: [(field, fellowship, kernel)]."""
-    out = []
-    for f in FIELDS:
-        a, b = fs.get(f), ks.get(f)
-        if f in ("errors", "warnings", "notes"):
-            a, b = list(a or []), list(b or [])
-        if a != b:
-            out.append((f, a, b))
-    ga, gb = goals_of(fs), goals_of(ks)
-    if ga != gb:
-        out.append(("goals", ga, gb))
-    if fs.get("proof-term-hash") != ks.get("proof-term-hash"):
-        out.append(("proof-term-hash", fs.get("proof-term") if final else fs.get("proof-term-hash"),
-                    ks.get("proof-term")))
-    return out
-
-
-def only_d19(diffs):
-    """Differences in the goals' marks only (D-19)."""
-    if not diffs or any(f != "goals" for f, _, _ in diffs):
-        return False
-    for f, a, b in diffs:
-        if len(a) != len(b):
-            return False
-        for x, y in zip(a, b):
-            x2, y2 = dict(x), dict(y)
-            if x2.pop("kind") != "delegation" or y2.pop("kind") != "goal" or x2 != y2:
-                return False
-    return True
-
-
-def renamed(diffs):
-    """The goals differ only in a proposition with a renamed binder (D-16: Fellowship captures;
-    D-21: the kernel's new name avoids the quantifier's own names)."""
-    import re
-    for f, a, b in diffs:
-        if f != "goals":
-            continue
-        if len(a) != len(b):
-            return False
-        for x, y in zip(a, b):
-            x2, y2 = dict(x), dict(y)
-            pa, pb = x2.pop("active-prop", ""), y2.pop("active-prop", "")
-            if x2 != y2 or (pa != pb and not re.search(r"[A-Za-z_]\d+\b", (pa or "") + (pb or ""))):
-                return False
-    return True
-
-
-def decided(command, kernel_state):
-    """The divergence of a step the kernel refuses by decision, if its error names one."""
-    errs = " ".join(kernel_state.get("errors") or [])
-    if "cannot be named _" in errs:
-        return "D-15"
-    if "propositional variable" in errs and "D-20" in errs:
-        return "D-20"
-    if "outside AIDA's fragment" in errs:
-        return "D-09"
-    if "not part of AIDA's kernel" in errs:
-        return "D-10"
-    return None
+from wrap.backends.compare import classify  # noqa: E402
 
 
 def replay(path, kernel, state_from_payload):
     lines = [json.loads(line) for line in open(path)]
     head, steps = lines[0], lines[1:]
-    final = steps.pop()["final"] if steps and "final" in steps[-1] else None
+    if steps and "final" in steps[-1]:
+        steps.pop()                   # the last full state: its hash is the last step's
     s = kernel.session()
     logic = head.get("logic", {})
     s.request("minimal." if logic.get("minimal") else "full.")
@@ -152,8 +54,8 @@ def replay(path, kernel, state_from_payload):
         s.request(c)
     events = []
     ks = state_from_payload(s.request(head["statement"]))
-    d = compare(head["opened"], ks)
-    if d:
+    verdict, d = classify(head["statement"], head["opened"], ks)
+    if verdict != "same":
         events.append(("opened", head["statement"], d))
         return events, ks
     for step in steps:
@@ -163,26 +65,12 @@ def replay(path, kernel, state_from_payload):
             events.append(("unrecorded", cmd, []))
             break
         ks = state_from_payload(s.request(cmd))
-        d = compare(fs, ks)
-        if not d:
+        verdict, d = classify(cmd, fs, ks)
+        if verdict == "same":
             continue
-        why = decided(cmd, ks)
-        if why is None and cmd.lstrip().startswith("elim") and {f for f, _, _ in d} <= {"goals", "proof-term-hash"} \
-                and renamed(d):
-            why = "D-16/D-21"
-        if why is None and only_d19(d):
-            events.append(("D-19", cmd, d))
-            continue
-        if why is None and cmd.strip().rstrip(".") in ("lk", "lj", "minimal", "full") and fs.get("mode") == "idle":
-            events.append(("D-18", cmd, d))
+        events.append((verdict, cmd, d))
+        if verdict != "D-19":
             break
-        events.append((why or "differ", cmd, d))
-        if why:
-            break
-        break
-    else:
-        if final is not None and not any(k == "differ" for k, _, _ in events):
-            s.request("machine quiet off.")
     return events, ks
 
 

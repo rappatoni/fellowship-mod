@@ -239,8 +239,14 @@ impl DocEnv {
     /// The declared names in the order they were first declared: name, kind, the sort or
     /// proposition as Fellowship prints it.
     pub fn declarations(&self, st: &Store) -> R<Vec<(String, &'static str, String)>> {
+        self.declarations_from(st, 0)
+    }
+
+    /// The declarations from the `start`-th on (a name declared again keeps its place).
+    pub fn declarations_from(&self, st: &Store, start: usize) -> R<Vec<(String, &'static str, String)>> {
         self.entries
             .iter()
+            .skip(start)
             .map(|e| {
                 let name = st.text(e.name).map_err(|err| EnvError::kernel(st, &err))?.to_owned();
                 let shown = match e.shown {

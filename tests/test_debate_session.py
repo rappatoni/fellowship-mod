@@ -189,6 +189,7 @@ class TestIsolation:
         assert "only_here" not in prover.declarations
 
 
+@pytest.mark.fellowship   # tests Fellowship itself: runs on its backend (tests/conftest.py)
 class TestLifecycle:
     def test_close_stops_its_fellowship_and_the_spec_starts_it_again(self, prover):
         debate_session = DebateSession(prover, scope_spec(prover, ["tweety"]), name="d")

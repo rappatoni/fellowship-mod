@@ -7,6 +7,8 @@ import json
 import pytest
 
 from wrap.backends.fellowship import FellowshipBackend
+
+pytestmark = pytest.mark.fellowship   # the recorder watches Fellowship's replies
 from wrap.backends.record import note_sent_term, recorder_from_env
 from wrap.cli import setup_prover
 from wrap.prover import ProverError

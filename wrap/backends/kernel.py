@@ -1,0 +1,164 @@
+"""The kernel backend and the shadow backend (kernel/PLAN.md 4.4, M7).
+
+``KernelBackend`` executes every command in process, through the proof-state engine
+(``aida_kernel.Session``, crate ``aida-proofstate``): no Fellowship process is started.  Its
+reply is the machine payload Fellowship would give, read by the same code
+(``state_from_payload``), so the session treats both backends alike; the text for people comes
+from ``wrap/goal_display.py``.
+
+``ShadowBackend`` (ACDC_BACKEND=shadow) sends every command to Fellowship, whose reply the
+session uses, and to the kernel, and compares the two states (``wrap/backends/compare.py``).
+A difference no divergence explains is recorded as in ``core/ac/kernel_tree.py``
+(``ACDC_SHADOW_LOG``; it fails the test that caused it).  After any difference but D-19 (a mark
+only) the two are no longer in step; the comparison resumes at the next ``discard all``, where
+the kernel's session starts afresh.
+AI-written (Claude Opus 5.5).
+"""
+
+from __future__ import annotations
+
+import logging
+from typing import Any, Dict, List, Optional
+
+from wrap.backends.base import MachinePayloadError
+
+logger = logging.getLogger("fsp.wrapper")
+
+BEGIN, END = ";;BEGIN_ML_DATA;; ", " ;;END_ML_DATA;;"
+
+
+def _payload(output: str) -> str:
+    i, j = output.rfind(BEGIN.strip()), output.rfind(END.strip())
+    if i < 0 or j < i:
+        raise MachinePayloadError("Machine block missing in the kernel's reply.")
+    return output[i + len(BEGIN.strip()):j].strip()
+
+
+class KernelBackend:
+    """The proof-state engine of the kernel, in process."""
+
+    process = None
+    lost: Optional[str] = None
+    recorder = None
+
+    def __init__(self, kernel: Any = None, *, with_decls: bool = False):
+        import aida_kernel
+        self.kernel = kernel if kernel is not None else aida_kernel.Kernel()
+        self.session = self.kernel.session()
+        self.session.with_decls = with_decls
+        self.with_decls = with_decls
+
+    def spawn(self) -> "KernelBackend":
+        """A backend for a debate session: a new engine session in the same kernel."""
+        return KernelBackend(self.kernel, with_decls=self.with_decls)
+
+    def restart(self) -> None:
+        self.session = self.kernel.session()
+        self.session.with_decls = self.with_decls
+
+    def request(self, command: str, *, allow_incomplete: bool = False) -> str:
+        from wrap.backends.fellowship import IncompleteReply
+        stripped = command.strip()
+        if allow_incomplete and not stripped.endswith("."):
+            raise IncompleteReply("")         # Fellowship would wait for the rest
+        logger.log(5, ">> %s", stripped)
+        return BEGIN + self.session.request(stripped) + END
+
+    def request_batch(self, commands: List[str]) -> List[str]:
+        return [self.request(c) for c in commands]
+
+    def close(self) -> None:
+        pass
+
+    def state(self, output: str) -> Dict[str, Any]:
+        from wrap.backends.fellowship import state_from_payload
+        return state_from_payload(_payload(output))
+
+    def human_text(self, output: str) -> str:
+        from wrap.goal_display import human
+        try:
+            return human(self.state(output))
+        except Exception:                          # the text for people never fails a reply
+            return ""
+
+    def state_of(self, output: str, *, command_for_error: str, include_ui: bool = False,
+                 allow_incomplete: bool = False) -> Dict[str, Any]:
+        state = self.state(output)
+        if include_ui:
+            from wrap.goal_display import human
+            state["_ui"] = human(state)
+        return state
+
+
+class ShadowBackend:
+    """Fellowship answers; the kernel's answer is compared with it."""
+
+    def __init__(self, fellowship: Any, kernel: KernelBackend):
+        self.fellowship, self.kernel = fellowship, kernel
+        self.in_step = True
+
+    # what the session reads of its backend is Fellowship's
+    @property
+    def process(self):
+        return self.fellowship.process
+
+    @property
+    def lost(self) -> Optional[str]:
+        return self.fellowship.lost
+
+    @property
+    def recorder(self):
+        return self.fellowship.recorder
+
+    def spawn(self, fellowship: Any) -> "ShadowBackend":
+        return ShadowBackend(fellowship, self.kernel.spawn())
+
+    def _shadow(self, command: str, output: str) -> None:
+        from core.ac import kernel_tree
+        from wrap.backends.compare import classify
+        from wrap.backends.fellowship import state_from_payload
+        word = command.strip().rstrip(".").strip()
+        if word == "discard all" and not self.in_step:
+            self.kernel.restart()
+            self.in_step = True
+        if not self.in_step:
+            return
+        try:
+            mine = self.kernel.state(self.kernel.request(command))
+        except Exception as e:
+            mine = {"errors": [f"the kernel's reply could not be read: {e!r}"]}
+        try:
+            theirs = state_from_payload(_payload(output))
+        except Exception:
+            return                     # no machine block (a parse error): nothing to compare
+        verdict, diffs = classify(command, theirs, mine)
+        kernel_tree.count("backend", verdict)
+        if verdict in ("same", "D-19"):
+            return
+        self.in_step = False
+        if verdict == "differ":
+            kernel_tree.record_mismatch(
+                "backend", command=command.strip(),
+                fields=[(f, repr(a)[:2000], repr(b)[:2000]) for f, a, b in diffs])
+        else:
+            logger.debug("shadow backend: %s at %r; not compared until `discard all`", verdict, command)
+
+    def request(self, command: str, *, allow_incomplete: bool = False) -> str:
+        output = self.fellowship.request(command, allow_incomplete=allow_incomplete)
+        self._shadow(command, output)
+        return output
+
+    def request_batch(self, commands: List[str]) -> List[str]:
+        outputs = self.fellowship.request_batch(commands)
+        for c, o in zip(commands, outputs):
+            self._shadow(c, o)
+        return outputs
+
+    def close(self) -> None:
+        self.fellowship.close()
+
+    def human_text(self, output: str) -> str:
+        return self.fellowship.human_text(output)
+
+    def state_of(self, output: str, **kwargs) -> Dict[str, Any]:
+        return self.fellowship.state_of(output, **kwargs)

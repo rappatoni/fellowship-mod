@@ -39,6 +39,8 @@ class Document:
         self.env: Any = None
         self.env_open: Optional[str] = None
         self.env_diverged = False
+        #: how many of the environment's declarations the document has taken (kernel_env.derive)
+        self.env_seen = 0
         #: {name: proposition as the user wrote it} for the declarations
         #: and theorems whose propositions held a derived connective, which
         #: Fellowship reports back elaborated (core/ac/derived.py).

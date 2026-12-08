@@ -294,10 +294,12 @@ impl Env {
         r.map(|d| self.next(d)).map_err(refused)
     }
 
-    /// `[(name, kind, text)]` in the order of declaration; kind `sort`, `prop` or `moxia`.
-    fn declarations(&self, py: Python<'_>) -> PyResult<Vec<(String, String, String)>> {
+    /// `[(name, kind, text)]` in the order of declaration, from the `start`-th on; kind `sort`,
+    /// `prop` or `moxia`.
+    #[pyo3(signature = (start = 0))]
+    fn declarations(&self, py: Python<'_>, start: usize) -> PyResult<Vec<(String, String, String)>> {
         let doc = self.doc.clone();
-        let r = with_store(py, &self.store, move |st| doc.declarations(st))?.map_err(refused)?;
+        let r = with_store(py, &self.store, move |st| doc.declarations_from(st, start))?.map_err(refused)?;
         Ok(r.into_iter().map(|(n, k, t)| (n, k.to_owned(), t)).collect())
     }
 

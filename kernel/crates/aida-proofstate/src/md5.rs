@@ -28,12 +28,12 @@ pub fn hex(data: &[u8]) -> String {
         message.push(0);
     }
     message.extend_from_slice(&bits.to_le_bytes());
-    for block in message.chunks_exact(64) {
+    let (blocks, _) = message.as_chunks::<64>();
+    for block in blocks {
         let mut m = [0u32; 16];
-        for (word, bytes) in m.iter_mut().zip(block.chunks_exact(4)) {
-            let mut b = [0u8; 4];
-            b.copy_from_slice(bytes);
-            *word = u32::from_le_bytes(b);
+        let (words, _) = block.as_chunks::<4>();
+        for (word, bytes) in m.iter_mut().zip(words) {
+            *word = u32::from_le_bytes(*bytes);
         }
         let [mut a, mut b, mut c, mut d] = state;
         for (i, (&s, &k)) in S.iter().zip(K.iter()).enumerate() {

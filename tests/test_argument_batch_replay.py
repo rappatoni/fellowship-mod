@@ -17,6 +17,7 @@ class _SpawnFakeChild:
         self.expected.append(pattern)
 
 
+@pytest.mark.fellowship   # tests Fellowship itself: runs on its backend (tests/conftest.py)
 def test_prover_wrapper_disables_pexpect_send_delay_after_initial_prompt(monkeypatch):
     child = _SpawnFakeChild()
     monkeypatch.setattr("wrap.backends.fellowship._spawn", lambda *args, **kwargs: child)

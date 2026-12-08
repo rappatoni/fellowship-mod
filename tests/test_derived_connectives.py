@@ -60,7 +60,9 @@ def prover():
     prover.close()
 
 
-def test_fellowship_receives_the_elaborated_proposition(prover):
+@pytest.mark.fellowship   # tests Fellowship itself: runs on its backend (tests/conftest.py)
+def test_fellowship_receives_the_elaborated_proposition():
+    prover = setup_prover()
     prover.send_command("declare A : bool.")
     state = prover.send_command("declare na : (~A).")
     # what Fellowship declared is what it was sent: an arrow into falsum
@@ -68,6 +70,7 @@ def test_fellowship_receives_the_elaborated_proposition(prover):
     assert reported["na"].strip('"') == "A->false"
     # and the wrapper keeps the declaration as the user wrote it
     assert str(prover.declarations["na"]) == "~A"
+    prover.close()
 
 
 def test_a_negation_that_cannot_be_elaborated_is_never_sent(prover):
