@@ -1,0 +1,6 @@
+off default rate qed median 52 us, max 823 us
+on default rate qed median 105 us, max 1744 us
+off default rate qed median 53 us, max 631 us
+on default rate qed median 108 us, max 1671 us
+off default rate qed median 53 us, max 684 us
+on default rate qed median 115 us, max 2068 us

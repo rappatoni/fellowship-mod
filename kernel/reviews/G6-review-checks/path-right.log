@@ -1,0 +1,12 @@
+module: /tmp/g6-fable/site/aida_kernel/__init__.py
+lk.                                  accepted  (0.0 ms)
+declare APriv, BPriv : bool.         accepted  (0.1 ms)
+theorem tPriv : (APriv -> APriv).    accepted  (0.1 ms)
+elim x.                              accepted  (0.1 ms)
+axiom x.                             accepted  (0.1 ms)
+qed.                                 accepted  (2.2 ms)
+tPriv stored: True
+audit.jsonl: {"time": "2026-12-08T12:50:45", "id": "kernel-42544e25c72644c4", "kind": "kernel", "verdict": "inconclusive", "summary": "rocq missing; vampire missing", "seconds": 0.101, "details": {"parts": {"original": "accepted", "closing": "ok", "fellowship": "confirmed", "rocq": "rocq missing", "vampire": "vampire missing"}, "versions": {"kernel": "55f74faaf588835e0f75a34589199373e060c768b1116b2e5bf13ad48fec69cb", "fellowship": "24d0a5aeb61d97c88fe2a558271981bd2a839de12b7dbfda1f7d04bc88d9404f", "rocq": "missing", "vampire": "missing"}}}
+
+alarm files: 0
+a new session's look for alarms: 0

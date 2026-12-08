@@ -1,0 +1,4 @@
+  PID  PPID ELAPSED  %CPU COMMAND
+ 9826     1   38:37   0.0 vampire --mode casc -t 10 /Users/maxrapp/Work/Uni/fellowship-mod-kernel/bench-out/g6-m8/triple-final/work/32b87aa1315d7567/r
+32379     1   25:05   0.0 vampire --mode casc -t 10 /Users/maxrapp/Work/Uni/fellowship-mod-kernel/bench-out/g6-m8/triple-final/work/957e00c52d45bb9d/c
+55563     1   34:26   0.0 vampire --mode casc -t 10 /Users/maxrapp/Work/Uni/fellowship-mod-kernel/bench-out/g6-m8/eligibility-recheck/work/7d6ce204c86
