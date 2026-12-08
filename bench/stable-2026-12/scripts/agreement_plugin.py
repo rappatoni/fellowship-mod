@@ -27,11 +27,11 @@ def pytest_configure(config):
     import core.comp.adf_label as adf_label
     original = oracle.run_bass
 
-    def wrapped(adf, mode="stable", binary=None):
+    def wrapped(adf, mode="stable", binary=None, timeout=None):
         started = time.perf_counter()
         theirs, error = None, None
         try:
-            ours = original(adf, mode, binary)
+            ours = original(adf, mode, binary, timeout)
         except Exception as e:                      # the caller sees it as before
             ours, error = None, e
         t_bass = time.perf_counter() - started

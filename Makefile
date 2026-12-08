@@ -7,7 +7,8 @@ ADF_BDD_VERSION := 0.3.0
 ADF_BDD := $(VENV)/bin/adf-bdd
 
 # BAss has no releases and no --version flag: pinned to a commit, which the
-# `bass` target records in $(BASS_STAMP) for the labeller's audit.
+# `bass` target records in $(BASS_STAMP) (so a rerun skips the build; the
+# planned solver audit will report it as BAss's version).
 BASS_REPO := https://github.com/sybila/biodivine-bass
 BASS_REV := 1366658cb1c7be653035ae2510851c11bf66c888
 BASS_STAMP := $(VENV)/bass.rev
@@ -21,7 +22,11 @@ venv:
 	@[ -x $(PY) ] || $(PYTHON) -m venv $(VENV)
 	$(PY) -m pip install -U pip wheel
 
-install: venv adf-bdd bass
+# BAss is a soft prerequisite: without it stable labellings fall back to
+# adf-bdd, so a failed BAss build (no network, a build error) warns and the
+# install goes on.
+install: venv adf-bdd
+	@$(MAKE) --no-print-directory bass || echo "warning: BAss was not built; stable labellings will come from adf-bdd (retry with: make bass)"
 	$(PIP) install -e .
 	$(PIP) install -r requirements-dev.txt
 

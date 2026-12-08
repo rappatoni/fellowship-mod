@@ -12417,6 +12417,26 @@ Evidence (2026-12-08, AI-recorded):
   the raw results and README.org (the tables above).
 - Not run: =make lint= (no ruff in the venv); the changed files compile.
 
+Review (2026-12-08): a cloud review of 56e5d96 and 8e4ef88, passed on by
+the kernel session. Fixed:
+1. The self-test sorted models by a value that may be undecided; a
+   wrong binary with mixed output raised TypeError instead of failing
+   over. Now compared as sets.
+2. A binary that cannot start (OSError: wrong architecture, no #! line)
+   escaped the fallback; now BassFailed.
+3. =make install= stopped when the BAss build failed; BAss is now a soft
+   prerequisite that warns.
+4. A timeout or crash in the self-test was cached for the life of the
+   process; now only a pass or a definite wrong answer is cached.
+5. Comments described the cross-audit in the present tense; it is
+   planned ([[id:aida-labeller-cross-audit]]).
+7. BAss and the adf-bdd fallback could take up to about 3 x
+   ADF_BDD_TIMEOUT; they now share one budget, and when nothing is left
+   the call fails as a timeout.
+
+Finding 6 (=bench/stable-2026-12/= missing) was mistaken: it is part of
+8e4ef88. Tests for 1, 2, 4 and 7.
+
 
 ** BACKLOG A background audit: random re-checks by an independent checker, with log, alarm and issue
 :PROPERTIES:

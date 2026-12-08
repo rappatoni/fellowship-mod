@@ -433,14 +433,15 @@ class TestStableFromBass:
         from core.comp import adf_label
         calls = []
         real = adf_label.run_bass
-        monkeypatch.setattr(adf_label, "run_bass", lambda adf, mode: calls.append(mode) or real(adf, mode))
+        monkeypatch.setattr(adf_label, "run_bass",
+                            lambda adf, mode, **kw: calls.append(mode) or real(adf, mode, **kw))
         adf_label.labellings(graph_contested_presumptions(), "stable")
         assert calls == ["stable"]
 
     @pytest.mark.parametrize("semantics", ["grounded", "complete", "preferred"])
     def test_other_semantics_do_not(self, monkeypatch, semantics):
         from core.comp import adf_label
-        def refuse(*_):
+        def refuse(*_, **__):
             raise AssertionError("BAss must not be asked for " + semantics)
         monkeypatch.setattr(adf_label, "run_bass", refuse)
         adf_label.labellings(graph_contested_presumptions(), semantics)
@@ -476,14 +477,41 @@ class TestStableFromBass:
         assert found
         assert any("self-test" in r.getMessage() for r in caplog.records)
 
+    def test_the_fallback_gets_what_is_left_of_the_budget(self, monkeypatch):
+        from core.comp import adf_label
+        from core.comp.oracle import BassFailed
+        seen = {}
+        def failing(adf, mode, timeout=None):
+            seen["bass"] = timeout
+            raise BassFailed("killed")
+        real = adf_label.run_adf_bdd
+        def adf_bdd(adf, mode, timeout=None):
+            seen["adf-bdd"] = timeout
+            return real(adf, mode, timeout=timeout)
+        monkeypatch.setattr(adf_label, "solver_budget", lambda: 50.0)
+        monkeypatch.setattr(adf_label, "run_bass", failing)
+        monkeypatch.setattr(adf_label, "run_adf_bdd", adf_bdd)
+        adf_label.labellings(graph_contested_presumptions(), "stable")
+        assert seen["bass"] == 50.0 and 0 < seen["adf-bdd"] <= 50.0
+
+    def test_no_fallback_when_the_budget_is_spent(self, monkeypatch):
+        from core.comp import adf_label
+        from core.comp.oracle import BassFailed, BassTimeout
+        def failing(adf, mode, timeout=None):
+            raise BassFailed("killed")
+        monkeypatch.setattr(adf_label, "solver_budget", lambda: 0.5)
+        monkeypatch.setattr(adf_label, "run_bass", failing)
+        with pytest.raises(BassTimeout, match="no time was left for adf-bdd"):
+            adf_label.labellings(graph_contested_presumptions(), "stable")
+
     def test_a_bass_timeout_is_not_retried(self, monkeypatch):
         from core.comp import adf_label
         from core.comp.oracle import BassTimeout
-        def slow(*_):
+        def slow(*_, **__):
             raise BassTimeout("BAss found no stable labellings within 1 s")
         monkeypatch.setattr(adf_label, "run_bass", slow)
         monkeypatch.setattr(adf_label, "run_adf_bdd",
-                            lambda *a: (_ for _ in ()).throw(AssertionError("no retry with adf-bdd")))
+                            lambda *a, **kw: (_ for _ in ()).throw(AssertionError("no retry with adf-bdd")))
         with pytest.raises(BassTimeout):
             adf_label.labellings(graph_contested_presumptions(), "stable")
 

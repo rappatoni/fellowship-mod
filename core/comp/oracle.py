@@ -284,8 +284,8 @@ def diamond_export(adf: ADF):
 # ---------------------------------------------------------------------------
 # Third-party solvers: adf-bdd (ellmau/adf-obdd) and BAss (sybila/biodivine-bass)
 #
-# Both are untrusted (tasks.org, aida-bass-stable): neither is the reference,
-# and a background audit has each re-check the other at random
+# Both are untrusted (tasks.org, aida-bass-stable): neither is the reference.
+# A background audit in which each re-checks the other at random is planned
 # (aida-labeller-cross-audit).  adf-bdd labels grounded, complete and
 # preferred; BAss labels stable, with adf-bdd as its fallback.
 #
@@ -418,10 +418,19 @@ def resolve_bass() -> str:
     return found
 
 
-def _run_solver(solver: str, argv, adf: ADF, mode: str, timeout_error):
+def solver_budget() -> float:
+    """Seconds one labelling may take: ADF_BDD_TIMEOUT (default 120), for
+    adf-bdd and BAss alike."""
+    return float(os.getenv("ADF_BDD_TIMEOUT", "120"))
+
+
+def _run_solver(solver: str, argv, adf: ADF, mode: str, timeout_error, failed,
+                timeout: Optional[float] = None):
     """Write ``adf`` in DIAMOND format to a temporary file, run ``argv`` with
     the file appended, and return (completed process, atom -> statement).
-    Raises ``timeout_error`` after ADF_BDD_TIMEOUT seconds."""
+    Raises ``timeout_error`` after ``timeout`` seconds (default
+    ``solver_budget()``), and ``failed`` if the binary cannot be started
+    (wrong architecture, no interpreter for a script, ...)."""
     text, name_map = diamond_export(adf)
     reverse = {v: k for k, v in name_map.items()}
     with tempfile.NamedTemporaryFile("w", suffix=".adf", delete=False) as fh:
@@ -434,7 +443,7 @@ def _run_solver(solver: str, argv, adf: ADF, mode: str, timeout_error):
         for line in text.splitlines():
             logger.log(TRACE, "    solver: %s", line)
     started = time.perf_counter()
-    timeout = float(os.getenv("ADF_BDD_TIMEOUT", "120"))
+    timeout = solver_budget() if timeout is None else timeout
     try:
         proc = subprocess.run(list(argv) + [path], capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired as e:
@@ -442,6 +451,8 @@ def _run_solver(solver: str, argv, adf: ADF, mode: str, timeout_error):
             f"{solver} found no {mode} labellings of {len(adf.statements)} statement(s) within "
             f"{timeout:g} s (ADF_BDD_TIMEOUT); grounded is usually still available"
         ) from e
+    except OSError as e:
+        raise failed(f"{solver} could not be started ({argv[0]}): {e}") from e
     finally:
         os.unlink(path)
     elapsed = 1000 * (time.perf_counter() - started)
@@ -475,13 +486,15 @@ def _parse_models(solver: str, stdout: str, token, values, reverse, statements, 
     return interpretations
 
 
-def run_adf_bdd(adf: ADF, mode: str = "grounded", binary: Optional[str] = None):
+def run_adf_bdd(adf: ADF, mode: str = "grounded", binary: Optional[str] = None,
+                timeout: Optional[float] = None):
     """Run adf-bdd on the exported ADF; interpretations on original names.
 
     Returns a list of three-valued interpretations (dicts to True/False/None).
     Raises AdfBddNotFound if the binary is missing, AdfBddTimeout after
-    ADF_BDD_TIMEOUT seconds, and SolverFailed (a RuntimeError) if it fails or
-    its output is not in the locked format - never a silently wrong answer.
+    ``timeout`` seconds (default ADF_BDD_TIMEOUT), and SolverFailed (a
+    RuntimeError) if it cannot start, fails, or its output is not in the
+    locked format - never a silently wrong answer.
     """
     if mode not in _ADF_BDD_MODES:
         raise ValueError(f"mode must be one of {sorted(_ADF_BDD_MODES)}, got {mode!r}")
@@ -500,7 +513,7 @@ def run_adf_bdd(adf: ADF, mode: str = "grounded", binary: Optional[str] = None):
     # ~quartically on plain chains (9.8 s at 301 statements) while naive
     # takes 178 ms with identical output.
     proc, reverse = _run_solver("adf-bdd", [binary, "-q", "--lx", "--lib", "naive", _ADF_BDD_MODES[mode]],
-                                adf, mode, AdfBddTimeout)
+                                adf, mode, AdfBddTimeout, SolverFailed, timeout)
     if proc.returncode != 0:
         raise SolverFailed(f"adf-bdd failed ({proc.returncode}): {proc.stderr.strip()}")
     interpretations = _parse_models("adf-bdd", proc.stdout, _ADF_BDD_TOKEN, _ADF_BDD_VALUE,
@@ -510,44 +523,50 @@ def run_adf_bdd(adf: ADF, mode: str = "grounded", binary: Optional[str] = None):
     return interpretations
 
 
-#: Binaries whose self-test has run in this process: path -> None if it
-#: passed, else the reason it failed.
+#: Binaries whose self-test gave a definite answer in this process: path ->
+#: None if it passed, else the wrong answer it gave.  A timeout, a crash or
+#: a binary that cannot start is not cached: the next call tries again.
 _BASS_CHECKED: dict = {}
 
 
-def _bass_selftest(binary: str) -> None:
-    """Once per process and binary: the two-statement even loop must have
-    exactly its two stable models.  Catches a wrong or broken binary on the
-    search path before its answer is taken for a labelling."""
+def _bass_selftest(binary: str, timeout: Optional[float] = None) -> None:
+    """The two-statement even loop must have exactly its two stable models.
+    Catches a wrong or broken binary on the search path before its answer is
+    taken for a labelling.  Raises BassFailed (or BassTimeout)."""
     if binary not in _BASS_CHECKED:
         loop = ADF(["a", "b"], {"a": neg(var("b")), "b": neg(var("a"))}, guard=False)
-        expected = [{"a": True, "b": False}, {"a": False, "b": True}]
+        expected = {frozenset({"a": True, "b": False}.items()),
+                    frozenset({"a": False, "b": True}.items())}
+        proc, reverse = _run_solver("BAss", [binary, "--stable"], loop, "self-test",
+                                    BassTimeout, BassFailed, timeout)
+        if proc.returncode != 0:
+            raise BassFailed(f"BAss self-test failed for {binary}: exit {proc.returncode}: "
+                             f"{proc.stderr.strip()[:300]}")
         try:
-            proc, reverse = _run_solver("BAss", [binary, "--stable"], loop, "self-test", BassTimeout)
-            if proc.returncode != 0:
-                raise BassFailed(f"exit {proc.returncode}: {proc.stderr.strip()[:300]}")
             found = _parse_models("BAss", proc.stdout, _BASS_TOKEN, _BASS_VALUE,
                                   reverse, loop.statements, BassFailed)
-            if sorted(found, key=lambda v: v["a"]) != sorted(expected, key=lambda v: v["a"]):
+            if {frozenset(v.items()) for v in found} != expected or len(found) != 2:
                 raise BassFailed(f"the even loop gave {found}, expected its two stable models")
             _BASS_CHECKED[binary] = None
             logger.debug("solver: BAss self-test passed (%s)", binary)
-        except (BassFailed, BassTimeout) as e:
+        except BassFailed as e:                     # a definite wrong answer: cached
             _BASS_CHECKED[binary] = str(e)
     reason = _BASS_CHECKED[binary]
     if reason is not None:
         raise BassFailed(f"BAss self-test failed for {binary}: {reason}")
 
 
-def run_bass(adf: ADF, mode: str = "stable", binary: Optional[str] = None):
+def run_bass(adf: ADF, mode: str = "stable", binary: Optional[str] = None,
+             timeout: Optional[float] = None):
     """Run BAss on the exported ADF; interpretations on original names.
 
     ``mode``: stable, complete or preferred (BAss has no grounded mode).
-    Raises BassNotFound if the binary is missing, BassTimeout after
-    ADF_BDD_TIMEOUT seconds, and BassFailed if the self-test fails, BAss
-    exits non-zero, or its output is not in the locked format.  An empty
-    list means no model: BAss refuses unknown flags, so empty output cannot
-    be a flag it ignored.
+    Raises BassNotFound if the binary is missing, BassTimeout when the self-
+    test and the call together exceed ``timeout`` seconds (default
+    ADF_BDD_TIMEOUT), and BassFailed if BAss cannot start, fails the
+    self-test, exits non-zero, or its output is not in the locked format.
+    An empty list means no model: BAss refuses unknown flags, so empty
+    output cannot be a flag it ignored.
     """
     if mode not in _BASS_MODES:
         raise ValueError(f"mode must be one of {sorted(_BASS_MODES)}, got {mode!r}")
@@ -558,8 +577,10 @@ def run_bass(adf: ADF, mode: str = "stable", binary: Optional[str] = None):
     binary = binary or resolve_bass()
     if not (os.path.isfile(binary) and os.access(binary, os.X_OK)):
         raise BassNotFound(f"BAss binary is not executable: {binary}")
-    _bass_selftest(binary)
-    proc, reverse = _run_solver("BAss", [binary, _BASS_MODES[mode]], adf, mode, BassTimeout)
+    deadline = time.monotonic() + (solver_budget() if timeout is None else timeout)
+    _bass_selftest(binary, max(deadline - time.monotonic(), 0.1))
+    proc, reverse = _run_solver("BAss", [binary, _BASS_MODES[mode]], adf, mode, BassTimeout,
+                                BassFailed, max(deadline - time.monotonic(), 0.1))
     if proc.returncode != 0:
         raise BassFailed(f"BAss failed ({proc.returncode}): {proc.stderr.strip()[:500]}")
     return _parse_models("BAss", proc.stdout, _BASS_TOKEN, _BASS_VALUE,

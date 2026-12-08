@@ -57,8 +57,8 @@ acceptance conditions (author, 2026-12-08, task aida-bass-stable; this
 supersedes the trust order of aida-adf-bdd-primary): adf-bdd for
 grounded, complete and preferred, BAss for stable.  Both implement the
 ADF semantics directly, which guards against specification drift in our
-own code; neither is trusted on its own, and a background audit has each
-re-check the other at random (aida-labeller-cross-audit).  Without
+own code; neither is trusted on its own (a background audit in which each
+re-checks the other at random is planned: aida-labeller-cross-audit).  Without
 adf-bdd the labeller refuses - there is no fallback to the in-tree code;
 without a working BAss, stable falls back to adf-bdd with a warning.
 
@@ -90,12 +90,13 @@ included; strictness affects default status only, never closure.
 """
 
 import logging
+import time
 import warnings
 
 from core.comp.oracle import (
     ADF, const, var, neg, conj, disj,
-    eval_formula, grounded_interpretation, run_adf_bdd, run_bass,
-    BassFailed, BassNotFound,
+    eval_formula, grounded_interpretation, run_adf_bdd, run_bass, solver_budget,
+    BassFailed, BassNotFound, BassTimeout,
 )
 from core.dc.debate_graph import DebateGraph
 from core.logging_util import TRACE, artifact
@@ -352,12 +353,20 @@ def _stable_interpretations(adf):
     """Stable interpretations by BAss; by adf-bdd, with a warning, when
     BAss is missing or its answer cannot be used (tasks.org,
     aida-bass-stable).  A BAss timeout is not retried with adf-bdd: adf-bdd
-    is slower on exactly the graphs where BAss runs out of time."""
+    is slower on exactly the graphs where BAss runs out of time.  BAss and
+    the fallback share one budget, ADF_BDD_TIMEOUT: the fallback gets what
+    is left of it."""
+    budget = solver_budget()
+    started = time.monotonic()
     try:
-        return run_bass(adf, "stable")
+        return run_bass(adf, "stable", timeout=budget)
     except (BassNotFound, BassFailed) as e:
+        left = budget - (time.monotonic() - started)
+        if left < 1:
+            raise BassTimeout(f"no stable labellings within {budget:g} s (ADF_BDD_TIMEOUT): BAss "
+                              f"failed ({e}) and no time was left for adf-bdd") from e
         logger.warning("BAss unavailable (%s); stable labellings from adf-bdd", e)
-        return run_adf_bdd(adf, "stable")
+        return run_adf_bdd(adf, "stable", timeout=left)
 
 
 def labellings(graph: DebateGraph, semantics: str = "grounded"):

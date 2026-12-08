@@ -256,6 +256,27 @@ class TestBassOutputGuards:
         with pytest.raises(BassFailed, match="unknown"):
             run_bass(adf_even_loop(), "stable", binary=stub)
 
+    def test_self_test_refuses_a_mix_of_decided_and_undecided_models(self, tmp_path):
+        # complete-style output from a wrong binary: must be a BassFailed,
+        # not a TypeError from comparing None with a bool (review, 2026-12-08)
+        stub = _stub(tmp_path, "complete", "echo 'u(s1) u(s2)'; echo 't(s1) f(s2)'; echo 'f(s1) t(s2)'\n")
+        with pytest.raises(BassFailed, match="even loop"):
+            run_bass(adf_even_loop(), "stable", binary=stub)
+        assert oracle_module._BASS_CHECKED[stub] is not None        # a wrong answer is cached
+
+    def test_a_binary_that_cannot_start(self, tmp_path):
+        path = tmp_path / "noshebang"
+        path.write_text("echo hello\n")                             # no #! line: ENOEXEC
+        path.chmod(0o755)
+        with pytest.raises(BassFailed, match="could not be started"):
+            run_bass(adf_even_loop(), "stable", binary=str(path))
+
+    def test_a_crash_in_the_self_test_is_not_cached(self, tmp_path):
+        stub = _stub(tmp_path, "crashes", "exit 137\n")
+        with pytest.raises(BassFailed, match="137"):
+            run_bass(adf_even_loop(), "stable", binary=stub)
+        assert stub not in oracle_module._BASS_CHECKED               # tried again next time
+
     def test_empty_output_is_no_model(self, tmp_path, monkeypatch):
         stub = _stub(tmp_path, "nomodel", "exit 0\n")
         monkeypatch.setitem(oracle_module._BASS_CHECKED, stub, None)
