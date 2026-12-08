@@ -27,7 +27,16 @@ version = "0.1.0"
 dependencies = [
  "aida-elab",
  "aida-kernel",
+ "aida-proofstate",
  "pyo3",
+]
+
+[[package]]
+name = "aida-proofstate"
+version = "0.1.0"
+dependencies = [
+ "aida-elab",
+ "aida-kernel",
 ]
 
 [[package]]

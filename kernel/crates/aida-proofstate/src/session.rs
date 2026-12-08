@@ -61,6 +61,8 @@ pub struct Session {
     /// whether the payload lists the declarations (`decls`); the wrapper derives them from the
     /// environment under ACDC_BACKEND=kernel and does not need them
     pub with_decls: bool,
+    // A parse error belongs only to its reply. The last read command owns the messages below.
+    parse_error: Option<Msg>,
     errors: Vec<Msg>,
     warnings: Vec<Msg>,
     notes: Vec<Msg>,
@@ -129,7 +131,7 @@ fn quoted(out: &mut String, text: &str) {
     out.push('"');
 }
 
-fn messages(out: &mut String, tag: &str, list: &[Msg], quiet: bool) {
+fn messages<'a>(out: &mut String, tag: &str, list: impl IntoIterator<Item = &'a Msg>, quiet: bool) {
     out.push('(');
     out.push_str(tag);
     for m in list {
@@ -170,6 +172,7 @@ impl Session {
             shown: None,
             quiet: false,
             with_decls: true,
+            parse_error: None,
             errors: Vec::new(),
             warnings: Vec::new(),
             notes: Vec::new(),
@@ -219,7 +222,8 @@ impl Session {
     pub fn request(&mut self, st: &mut Store, text: &str) -> String {
         match parse_command(st, text) {
             Ok(c) => {
-                // `machine` repeats the messages of the last reply
+                self.parse_error = None;
+                // `machine` repeats the messages of the last read command
                 if c.verb != "machine" {
                     self.errors.clear();
                     self.warnings.clear();
@@ -228,15 +232,12 @@ impl Session {
                 self.command(st, text, &c);
             }
             Err(e) => {
-                // the state unchanged, the parse error put before the errors of the last
-                // reply, the notes emptied (`main.ml:80-85`); the character is where the token
-                // that could not be read starts
+                // Point to the token the reader could not consume.
                 let at = match &e {
                     aida_elab::ParseError::Lexical { at, .. } | aida_elab::ParseError::Syntax { at, .. } => *at,
                     aida_elab::ParseError::Store(_) => 0,
                 };
-                self.errors.insert(0, Msg::from(format!("Line 1, character {at}: {}", parse_wording(&e))));
-                self.notes.clear();
+                self.parse_error = Some(Msg::from(format!("Line 1, character {at}: {}", parse_wording(&e))));
             }
         }
         self.payload(st)
@@ -536,11 +537,12 @@ impl Session {
             }
         }
         out.push_str("(messages ");
-        messages(&mut out, "errors", &self.errors, self.quiet);
+        messages(&mut out, "errors", self.parse_error.iter().chain(&self.errors), self.quiet);
         out.push(' ');
         messages(&mut out, "warnings", &self.warnings, self.quiet);
         out.push(' ');
-        messages(&mut out, "notes", &self.notes, self.quiet);
+        let notes = if self.parse_error.is_some() { &[][..] } else { self.notes.as_slice() };
+        messages(&mut out, "notes", notes, self.quiet);
         out.push_str("))");
         Ok(out)
     }
@@ -581,6 +583,27 @@ mod tests {
             last = s.request(st, c);
         }
         last
+    }
+
+    #[test]
+    fn parse_errors_only_affect_their_own_reply() -> Result<(), Error> {
+        let mut st = Store::new();
+        let mut s = Session::new(&mut st)?;
+        let parse = "Line 1, character 8: Parse error: syntactical analysis.";
+        let note = run(&mut s, &mut st, &["machine quiet on.", "declare A : bool."]);
+        assert!(note.contains("(notes \"A defined.\")"));
+        for bad in ["theorem minimal : (A).", "theorem all : (A)."] {
+            let reply = s.request(&mut st, bad);
+            assert!(reply.ends_with(&format!("(messages (errors \"{parse}\") (warnings) (notes)))")), "{reply}");
+        }
+        assert_eq!(s.request(&mut st, "machine quiet on."), note);
+
+        let refusal = run(&mut s, &mut st, &["theorem t : (A).", "axiom."]);
+        for bad in ["theorem all : (A).", "theorem minimal : (A)."] {
+            assert_eq!(s.request(&mut st, bad), refusal.replace("(errors ", &format!("(errors \"{parse}\" ")));
+        }
+        assert_eq!(s.request(&mut st, "machine quiet on."), refusal);
+        Ok(())
     }
 
     #[test]

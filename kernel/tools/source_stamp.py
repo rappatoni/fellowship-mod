@@ -9,8 +9,7 @@ older than the last build, and cargo then keeps the old binary: the Mac Mini's r
     python kernel/tools/source_stamp.py write NAME   # after building it
 
 ``check``: if the hash of the sources (every file under ``kernel/crates`` but build products,
-``kernel/Cargo.toml``, ``kernel/Cargo.lock``) differs from the one stamped for NAME, or none is
-stamped, the workspace's packages are cleaned (``cargo clean -p ...``, debug and release, and
+``kernel/Cargo.toml``, ``kernel/Cargo.lock``) differs from all stamps in the shared target directory, the workspace's packages are cleaned (``cargo clean -p ...``, debug and release, and
 maturin's folder) and every stamp is removed, so the next builds start from the sources.
 ``write``: stamps the current hash for NAME.  NAME is ``cli`` (``make kernel-check``) or
 ``module`` (``make kernel``).  AI-written (Claude Opus 5.5).
@@ -27,7 +26,7 @@ from pathlib import Path
 
 KERNEL = Path(__file__).resolve().parents[1]
 TARGET = KERNEL / "target"
-PACKAGES = ["aida-kernel", "aida-elab", "aida-kernel-cli", "aida-kernel-py"]
+PACKAGES = ["aida-kernel", "aida-elab", "aida-proofstate", "aida-kernel-cli", "aida-kernel-py"]
 
 
 def sources_hash() -> str:
@@ -57,14 +56,16 @@ def main(argv=None) -> int:
         stamp(name).write_text(current + "\n")
         return 0
     found = stamp(name).read_text().strip() if stamp(name).exists() else None
-    if found == current:
+    # Both builds share cargo products. Cleaning for the first build invalidates all old
+    # stamps; a completed build for these sources means the shared target is already clean.
+    if any(p.read_text().strip() == current for p in TARGET.glob(".aida-sources-*.sha256")):
         return 0
     print(f"source_stamp: the kernel's sources differ from those of the last '{name}' build "
           f"({'none stamped' if found is None else 'stamp ' + found[:12]}); cleaning its build products")
     env = dict(os.environ, PATH=os.path.expanduser("~/.cargo/bin") + os.pathsep + os.environ.get("PATH", ""))
     pkgs = [a for p in PACKAGES for a in ("-p", p)]
     for profile in ([], ["--release"]):
-        subprocess.run(["cargo", "clean", "-q", *profile, *pkgs], cwd=KERNEL, env=env, check=False)
+        subprocess.run(["cargo", "clean", "-q", *profile, *pkgs], cwd=KERNEL, env=env, check=True)
     shutil.rmtree(TARGET / "maturin", ignore_errors=True)
     for old in TARGET.glob(".aida-sources-*.sha256"):
         old.unlink()

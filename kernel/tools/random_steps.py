@@ -8,7 +8,7 @@ For each seed: a random logic, environment and statement (a theorem or an antith
 quantifiers over `N`), then random commands - steps with right, wrong or missing arguments,
 binders that clash, are affine or fresh, witnesses of the right and the wrong sort, `next`,
 `prev`, `qed` with and without arguments, instructions inside the proof, late logic switches,
-`machine quiet`.  The same commands go to one Fellowship process (FellowshipBackend, as the
+`machine quiet` and syntactically invalid commands.  The same commands go to one Fellowship process (FellowshipBackend, as the
 wrapper starts it) and to one engine session; after each command the two states are compared
 (``wrap/backends/compare.classify``).  A seed stops at the first difference; one a divergence
 explains is counted under it, any other is printed and fails the run.  Quantifiers over `bool`
@@ -82,7 +82,7 @@ def command(rng):
     if k < 0.93:
         return rng.choice(["qed.", "qed t.", "discard theorem."])
     return rng.choice(["declare Z : bool.", f"deny dz : ({prop(rng, 1)}).", "theorem t2 : (A).", "lk.", "lj.",
-                       "machine quiet on.", "machine quiet off."])
+                       "machine quiet on.", "machine quiet off.", "theorem all : (A).", "theorem minimal : (A)."])
 
 
 def main(argv=None) -> int:

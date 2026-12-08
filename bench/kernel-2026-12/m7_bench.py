@@ -9,8 +9,8 @@ ACDC_BACKEND=kernel, the type check of the issue term replays it (ACDC_TYPECHECK
 and the commands that replay sends to the backend are recorded.  Each run then sends them, in a
 fresh process, to a fresh engine session (``aida_kernel.Session.request``, quiet as the replay
 sends them), timing every command: the median of the first, middle and last tenth of the steps.
-Equivalence: the last state (``machine quiet off``) is the one the recording run's replay
-received (the same term hash), and its mode is ``success``.
+The pinned Fellowship independently replays the commands. Before discard, its term hash,
+ordered goals, focus, messages and mode must match the measured engine session.
 AI-written (Claude Opus 5.5).
 """
 
@@ -48,6 +48,8 @@ def record(k: int) -> dict:
     logging.disable(logging.WARNING)
     os.environ["ACDC_BACKEND"] = "kernel"
     os.environ["ACDC_TYPECHECK_ROUTE"] = "replay"
+    from wrap.backends.fellowship import FellowshipBackend
+    from kernel.tools.reference import resolve
     from wrap.backends.kernel import KernelBackend
     from wrap.cli import setup_prover
     from wrap.service import Service
@@ -73,9 +75,21 @@ def record(k: int) -> dict:
     opened = next(i for i, (c, _) in enumerate(replay) if c.lstrip().startswith(("theorem", "antitheorem")))
     before = [c for c, _ in sent[:start]] + [c for c, _ in replay[:opened]]
     after = [c for c, _ in replay[opened:]]
-    last = next(o for c, o in reversed(replay) if "proof-term-hash" in o)
     p.close()
-    return {"k": k, "before": before, "replay": after, "last": last}
+    if after[-2:] != ["machine quiet off.", "discard theorem."]:
+        raise ValueError("the recording did not expose a live proof before discard")
+    after.pop()
+    fsp, digest, _ = resolve()
+    ref = FellowshipBackend(str(fsp), dict(os.environ, FSP_MACHINE="1"))
+    try:
+        for c in before + after:
+            reply = ref.request(c)
+        expected = ref.state_of(reply, command_for_error=after[-1])
+    finally:
+        ref.close()
+    if not expected.get("proof-term-hash") or expected["mode"] not in ("subgoals", "success"):
+        raise ValueError("Fellowship did not return a live proof")
+    return {"k": k, "before": before, "replay": after, "expected": expected, "fsp_sha256": digest}
 
 
 def one(path: str) -> dict:
@@ -89,17 +103,20 @@ def one(path: str) -> dict:
     times = []
     for c in r["replay"]:
         t = time.perf_counter()
-        s.request(c)
+        reply = s.request(c)
         times.append(time.perf_counter() - t)
     steps = [t for c, t in zip(r["replay"], times) if not c.lstrip().startswith(("machine", "theorem", "antitheorem", "qed", "discard"))]
     n = len(steps)
     tenth = max(n // 10, 1)
     mid = steps[n // 2 - tenth // 2: n // 2 - tenth // 2 + tenth]
-    final = state_from_payload(s.request("machine quiet off."))
-    expected = state_from_payload(r["last"][r["last"].find("(state"):r["last"].rfind(";;END")].strip())
+    from wrap.backends.compare import compare, goals_of
+    final = state_from_payload(reply)
+    if compare(r["expected"], final):
+        raise ValueError("live proof differs from Fellowship at k=" + str(r["k"]))
     return {"k": r["k"], "steps": n, "start_us": 1e6 * statistics.median(steps[:tenth]),
             "middle_us": 1e6 * statistics.median(mid), "end_us": 1e6 * statistics.median(steps[-tenth:]),
-            "total_s": sum(times), "same_term": final.get("proof-term-hash") == expected.get("proof-term-hash"),
+            "total_s": sum(times), "same_term": True, "open_sites": len(goals_of(final)),
+            "term_hash": final["proof-term-hash"], "fsp_sha256": r["fsp_sha256"],
             "mode": final.get("mode")}
 
 
@@ -122,15 +139,13 @@ def main(argv=None) -> int:
     with args.out.open("a") as log:
         for k in args.ks:
             f = fixtures / f"replay-k{k}.json"
-            if not f.exists():
-                done = subprocess.run([sys.executable, __file__, "--record", str(k)], capture_output=True, text=True)
+            if not f.exists() or "expected" not in json.loads(f.read_text()):
+                done = subprocess.run([sys.executable, __file__, "--record", str(k)], stdout=subprocess.PIPE, text=True, check=True)
                 f.write_text(done.stdout.strip().splitlines()[-1])
             for run in range(1, args.runs + 1):
-                done = subprocess.run([sys.executable, __file__, "--one", str(f)], capture_output=True, text=True)
-                try:
-                    row = json.loads(done.stdout.strip().splitlines()[-1])
-                except (json.JSONDecodeError, IndexError):
-                    row = {"k": k, "error": (done.stderr or done.stdout)[-600:]}
+                done = subprocess.run([sys.executable, __file__, "--one", str(f)], stdout=subprocess.PIPE,
+                                      text=True, check=True)
+                row = json.loads(done.stdout.strip().splitlines()[-1])
                 row["run"] = run
                 log.write(json.dumps(row) + "\n")
                 log.flush()
