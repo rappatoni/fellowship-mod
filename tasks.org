@@ -12384,7 +12384,8 @@ baseline failures, 163 skipped, 4 xfailed and zero shadow mismatches; =script_sw
 335/335 tracked scripts (all status (0, 0)), and all 335 passed under =shadow= with zero
 mismatches.
 
-*** BACKLOG Kernel, deferred from M6/M7: a registered debate derives its environment from its parent's
+*** DONE Kernel, deferred from M6/M7: a registered debate derives its environment from its parent's
+CLOSED: [2026-12-08 Tue]
 :PROPERTIES:
 :ID:             aida-kernel-debate-derived-env
 :AREA:           phd
@@ -12402,6 +12403,14 @@ mismatches.
 :END:
 Plan items 34 (b) and 35 (a); PLAN §4.2. Today (M7) a debate session under =kernel= is a second
 engine session in the same kernel (no process) that replays its spec. Blocks M9.
+Done 2026-12-08 (begun by Codex, finished by Claude Opus 5.5): =DocEnv::derive= /
+=Env.derive(selected, logic, minimal)= and =Kernel.session(env)= (SPEC E.4, E.5); a debate spec
+under =kernel= keeps the parent's =Env=, the selected =(name, kind)= and their commands
+(=shared=); the session starts from the derived environment and is sent only the spec's other
+declarations. =tests/test_debate_session.py= counts the commands the new engine receives: no
+declaration at a scoped debate's start, only =declare d__loc : (B).= for a registered one.
+Verified on the Mac Mini (=kernel/reviews/G7-evidence/derive/=): the whole suite 6,171 passed
+under each backend with the ten G6 failures, no shadow mismatch, 335/335 scripts the same.
 
 *** BACKLOG Kernel, deferred from M7: the kernel backend hands over the term as a tree (proof-term-tree)
 :PROPERTIES:

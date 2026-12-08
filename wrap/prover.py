@@ -264,20 +264,34 @@ TODO: Mechanism to declare a scenario of default assumptions.
 
     # -- debate sessions (wrap/debate_session.py) ----------------------------
 
-    def spawn_child(self) -> "ProverWrapper":
+    def spawn_child(self, *, env: Any = None, written: Optional[Dict[str, str]] = None) -> "ProverWrapper":
         """A new session with its own Fellowship, started as this one was,
         holding a classical document (debates are classical) and this
         session's settings.  The caller owns it and closes it."""
         # one kernel for the session and its debate sessions: their environments share the
         # session's store (kernel/PLAN.md M6, M7)
+        from wrap.backends.kernel import KernelBackend
         like = self.backend if hasattr(self.backend, "spawn") else None
-        backend = (self._backend_for(self.prover_cmd, self.env, like=like)
-                   if like is not None else None)
+        if env is not None and isinstance(like, KernelBackend):
+            backend = like.spawn(env=env)
+        else:
+            backend = (self._backend_for(self.prover_cmd, self.env, like=like)
+                       if like is not None else None)
         child = ProverWrapper(self.prover_cmd, env=self.env, backend=backend)
         if getattr(self, "_kernel", None) is not None:
             child._kernel = self._kernel
         try:
-            child.new_document("lk")
+            if env is not None and isinstance(like, KernelBackend):
+                child.doc = Document(env.logic, env.minimal, revision=1)
+                if written:
+                    child.doc.written.update(written)
+                child.doc.env = child.backend.session.env()
+                kernel_env.derive(child)
+                for name in child.declarations:
+                    child.names[name] = "declaration"
+                child.doc.head = not bool(child.declarations)
+            else:
+                child.new_document("lk")
         except BaseException:
             child.close()
             raise

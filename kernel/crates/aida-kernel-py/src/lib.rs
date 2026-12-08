@@ -260,9 +260,23 @@ impl Kernel {
         Ok(Env { store: self.store.clone(), doc: Arc::new(DocEnv::new(Logic { classical, minimal })) })
     }
 
-    /// A new session of the proof-state engine in this kernel's store (Fellowship's start: `lj`).
-    fn session(&self, py: Python<'_>) -> PyResult<Session> {
-        let made = with_store(py, &self.store, aida_proofstate::Session::new)?;
+    /// A new session of the proof-state engine in this kernel's store (Fellowship's start: `lj`,
+    /// or a session derived from an existing `Env` without replaying its declarations).
+    #[pyo3(signature = (env = None))]
+    fn session(&self, py: Python<'_>, env: Option<&Env>) -> PyResult<Session> {
+        let made = match env {
+            None => with_store(py, &self.store, aida_proofstate::Session::new)?,
+            Some(e) => {
+                if !Arc::ptr_eq(&self.store, &e.store) {
+                    return Err(PyValueError::new_err("the environment belongs to another kernel"));
+                }
+                let doc = (*e.doc).clone();
+                with_store(py, &self.store, move |st| {
+                    let window = doc.declarations(st).map(|d| d.is_empty()).unwrap_or(false);
+                    aida_proofstate::Session::from_env(st, doc, window)
+                })?
+            }
+        };
         let inner = made.map_err(|e| PyRuntimeError::new_err(format!("{e:?}")))?;
         Ok(Session { store: self.store.clone(), inner: Arc::new(Mutex::new(inner)) })
     }
@@ -372,6 +386,20 @@ impl Env {
 
 #[pymethods]
 impl Env {
+    /// A derived environment in `logic` (`lk` or `lj`) holding only the selected `(name, kind)`
+    /// declarations from this environment, without replaying commands.
+    #[pyo3(signature = (selected, logic = "lk", minimal = false))]
+    fn derive(&self, py: Python<'_>, selected: Vec<(String, String)>, logic: &str, minimal: bool) -> PyResult<Env> {
+        let classical = match logic {
+            "lk" => true,
+            "lj" => false,
+            _ => return Err(PyValueError::new_err(format!("logic is lk or lj, not {logic}"))),
+        };
+        let doc = self.doc.clone();
+        let r = with_store(py, &self.store, move |st| doc.derive(st, &selected, Logic { classical, minimal }))?;
+        r.map(|d| self.next(d)).map_err(refused)
+    }
+
     /// `declare x1,..,xn : S.`, `declare a : (P).` or `deny d : (P).`: a new environment.
     fn command(&self, py: Python<'_>, text: String) -> PyResult<Env> {
         let doc = self.doc.clone();

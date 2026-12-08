@@ -43,16 +43,16 @@ class KernelBackend:
     lost: Optional[str] = None
     recorder = None
 
-    def __init__(self, kernel: Any = None, *, with_decls: bool = False):
+    def __init__(self, kernel: Any = None, *, with_decls: bool = False, env: Any = None):
         import aida_kernel
         self.kernel = kernel if kernel is not None else aida_kernel.Kernel()
-        self.session = self.kernel.session()
+        self.session = self.kernel.session(env)
         self.session.with_decls = with_decls
         self.with_decls = with_decls
 
-    def spawn(self) -> "KernelBackend":
+    def spawn(self, *, env: Any = None) -> "KernelBackend":
         """A backend for a debate session: a new engine session in the same kernel."""
-        return KernelBackend(self.kernel, with_decls=self.with_decls)
+        return KernelBackend(self.kernel, with_decls=self.with_decls, env=env)
 
     def restart(self) -> None:
         """A new engine session in the logic of the old one: Fellowship keeps its logic across

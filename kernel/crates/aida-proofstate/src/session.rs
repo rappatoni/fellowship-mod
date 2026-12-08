@@ -164,13 +164,17 @@ fn entries(out: &mut String, list: &List<(Name, aida_kernel::PropId)>, st: &Stor
 impl Session {
     /// A new session: Fellowship starts in `lj`, not minimal (SPEC A.2).
     pub fn new(st: &mut Store) -> Result<Session, Error> {
+        Self::from_env(st, DocEnv::new(Logic { classical: false, minimal: false }), true)
+    }
+
+    /// A session starting in a derived environment (e.g. a debate session, SPEC E.4).
+    pub fn from_env(st: &mut Store, env: DocEnv, window: bool) -> Result<Session, Error> {
         let affine = st.name("_")?;
         let thesis = st.name("thesis")?;
-        let env = DocEnv::new(Logic { classical: false, minimal: false });
         Ok(Session {
             sigma: env.env().sign.clone(),
             env,
-            window: true,
+            window,
             proof: None,
             mode: Mode::Idle,
             shown: None,

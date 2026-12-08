@@ -59,6 +59,15 @@ class DebateSpec:
     #: The debate held in the session, if any: {"name", "issue", "onus",
     #: "moves": [(argument, verb, target)], "finished"}.
     debate: Optional[dict] = None
+    #: Under the kernel backend (kernel/PLAN.md 4.2, plan item 34 b): the parent's
+    #: environment (an ``Env``, which never changes), the ``(name, kind)`` of the
+    #: declarations taken from it, the commands that declare them (``shared``, a part of
+    #: ``declarations``) and their spellings as written.  The session starts from the
+    #: environment derived from those; only the other commands of ``declarations`` are sent.
+    parent_env: Any = None
+    selected: List[tuple] = field(default_factory=list)
+    shared: List[str] = field(default_factory=list)
+    written: Dict[str, str] = field(default_factory=dict)
 
 
 class DebateSession:
@@ -84,14 +93,27 @@ class DebateSession:
         return self._session
 
     def _materialise(self) -> None:
+        from wrap.backends.kernel import KernelBackend
         from wrap.service import AidaError, Service
         if self.parent.doc is not self.doc:
             raise DebateSessionError(f"debate '{self.name}': its document is gone.")
-        child = self.parent.spawn_child()
+        if self.spec.parent_env is not None and isinstance(self.parent.backend, KernelBackend):
+            import aida_kernel
+            try:
+                derived = self.spec.parent_env.derive(self.spec.selected, logic="lk", minimal=False)
+            except aida_kernel.KernelError as e:
+                raise DebateSessionError(
+                    f"debate '{self.name}': derived environment refused: {e}") from e
+            child = self.parent.spawn_child(env=derived, written=self.spec.written)
+            shared = set(self.spec.shared)
+            commands = [c for c in self.spec.declarations if c not in shared]
+        else:
+            child = self.parent.spawn_child()
+            commands = self.spec.declarations
         self._session = child
         self.doc.debate_sessions.append(self)
         try:
-            for command in self.spec.declarations:
+            for command in commands:
                 try:
                     child.send_top_level(command)
                 except ProverError as e:
@@ -224,9 +246,8 @@ def scope_spec(parent, names: Iterable[str]) -> DebateSpec:
     for argument in arguments:
         mentioned |= _identifiers(argument.conclusion)
         mentioned |= mentions(argument.body)
-    return DebateSpec(declarations_needed(parent.declarations, mentioned,
-                                          exclude={a.name for a in arguments}),
-                      arguments, dict(parent.decorations))
+    commands, extra = _parent_selection(parent, mentioned, exclude={a.name for a in arguments})
+    return DebateSpec(commands, arguments, dict(parent.decorations), **extra)
 
 
 def local_spec(parent, debate: str, local_declarations: Iterable[str], bodies: Iterable[Any]):
@@ -247,15 +268,12 @@ def local_spec(parent, debate: str, local_declarations: Iterable[str], bodies: I
         mentioned |= _identifiers(parse_declaration(command)[2])
     for body in renamed_bodies:
         mentioned |= mentions(body)
-    shared = declarations_needed(parent.declarations, mentioned, exclude=set(mapping.values()))
-    return DebateSpec(shared + commands, [], dict(parent.decorations)), renamed_bodies, mapping
+    shared, extra = _parent_selection(parent, mentioned, exclude=set(mapping.values()))
+    return DebateSpec(shared + commands, [], dict(parent.decorations), **extra), renamed_bodies, mapping
 
 
-def declarations_needed(declarations: Dict[str, Any], mentioned: Iterable[str], *,
-                        exclude: Iterable[str] = ()) -> List[str]:
-    """The commands declaring the names ``mentioned`` and, transitively,
-    what their own types or propositions mention, in the order of
-    ``declarations`` (the document's)."""
+def _needed_names(declarations: Dict[str, Any], mentioned: Iterable[str], *,
+                  exclude: Iterable[str] = ()) -> List[str]:
     exclude = set(exclude)
     needed, todo = set(), [n for n in mentioned if n in declarations and n not in exclude]
     while todo:
@@ -265,7 +283,32 @@ def declarations_needed(declarations: Dict[str, Any], mentioned: Iterable[str], 
         needed.add(name)
         todo.extend(n for n in _identifiers(str(declarations[name]))
                     if n in declarations and n not in exclude and n not in needed)
-    return [declaration_command(name, declarations[name]) for name in declarations if name in needed]
+    return [name for name in declarations if name in needed]
+
+
+def _parent_selection(parent, mentioned: Iterable[str], *, exclude: Iterable[str] = ()):
+    from wrap.backends.kernel import KernelBackend
+    names = _needed_names(parent.declarations, mentioned, exclude=exclude)
+    commands = [declaration_command(name, parent.declarations[name]) for name in names]
+    if getattr(parent.doc, "env", None) is None or not isinstance(parent.backend, KernelBackend):
+        return commands, {}
+    selected = [(name, getattr(parent.declarations[name], "kind", "prop")) for name in names]
+    written = {name: parent.doc.written[name] for name in names if name in parent.doc.written}
+    return commands, {
+        "parent_env": parent.doc.env,
+        "selected": selected,
+        "shared": list(commands),
+        "written": written,
+    }
+
+
+def declarations_needed(declarations: Dict[str, Any], mentioned: Iterable[str], *,
+                        exclude: Iterable[str] = ()) -> List[str]:
+    """The commands declaring the names ``mentioned`` and, transitively,
+    what their own types or propositions mention, in the order of
+    ``declarations`` (the document's)."""
+    return [declaration_command(name, declarations[name])
+            for name in _needed_names(declarations, mentioned, exclude=exclude)]
 
 
 def declaration_command(name: str, declaration) -> str:

@@ -130,6 +130,56 @@ impl DocEnv {
         DocEnv { env: self.env.clone(), logic, entries: self.entries.clone() }
     }
 
+    /// A derived environment in `logic` holding only the selected `(name, kind)` declarations
+    /// from this environment, in their declaration order, without replaying commands (SPEC E.4).
+    pub fn derive(&self, st: &mut Store, selected: &[(String, String)], logic: Logic) -> R<DocEnv> {
+        let mut wanted: Vec<(Name, Kind)> = Vec::with_capacity(selected.len());
+        for (name, kind_str) in selected {
+            let n = st.name(name).map_err(|e| EnvError::kernel(st, &e))?;
+            let kind = match kind_str.as_str() {
+                "sort" => Kind::Sort,
+                "prop" => Kind::Prop,
+                "moxia" => Kind::Moxia,
+                other => return Err(EnvError::new("Parse_error", format!("unknown declaration kind: {other}"))),
+            };
+            wanted.push((n, kind));
+        }
+        let mut next = DocEnv::new(logic);
+        for entry in &self.entries {
+            if !wanted.iter().any(|&(n, k)| n == entry.name && k == entry.kind) {
+                continue;
+            }
+            match (entry.kind, entry.shown) {
+                (Kind::Sort, Shown::Sort(s)) => {
+                    next.env.declare_sorts(st, &[entry.name], s).map_err(|e| EnvError::kernel(st, &e))?;
+                }
+                (Kind::Prop, Shown::Prop(_)) => {
+                    let Some(&p) = self.env.thms.get(&entry.name) else {
+                        return Err(EnvError::new("Internal_error", "missing theorem in environment"));
+                    };
+                    next.env.declare_axiom(st, entry.name, p).map_err(|e| EnvError::kernel(st, &e))?;
+                }
+                (Kind::Moxia, Shown::Prop(_)) => {
+                    let Some(&p) = self.env.mox.get(&entry.name) else {
+                        return Err(EnvError::new("Internal_error", "missing denial in environment"));
+                    };
+                    next.env.deny(st, entry.name, p).map_err(|e| EnvError::kernel(st, &e))?;
+                }
+                _ => return Err(EnvError::new("Internal_error", "corrupt declaration entry")),
+            }
+            next.entries.push(entry.clone());
+        }
+        if next.entries.len() != wanted.len() {
+            for (n, k) in &wanted {
+                if !next.entries.iter().any(|e| e.name == *n && e.kind == *k) {
+                    let text = st.text(*n).unwrap_or("?");
+                    return Err(EnvError::new("Undefined", format!("Symbol {text} undefined.")));
+                }
+            }
+        }
+        Ok(next)
+    }
+
     /// The kernel's environment, for the checker.
     pub fn env(&self) -> &Env {
         &self.env

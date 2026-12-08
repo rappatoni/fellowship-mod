@@ -1428,8 +1428,19 @@ class Service:
         except ProverError as e:
             raise ContentRefused(str(e), stage="debate", cause=e)
         spec = base.debate_session.spec
-        debate_session = DebateSession(s, DebateSpec(list(spec.declarations), list(spec.arguments),
-                                                     dict(spec.decorations)), name=name)
+        debate_session = DebateSession(
+            s,
+            DebateSpec(
+                list(spec.declarations),
+                list(spec.arguments),
+                dict(spec.decorations),
+                parent_env=spec.parent_env,
+                selected=list(spec.selected),
+                shared=list(spec.shared),
+                written=dict(spec.written),
+            ),
+            name=name,
+        )
         try:
             debate_session.start_debate(name, base.issue_prop, base.onus,
                                         [(m.argument, m.verb, m.target) for m in base.moves])

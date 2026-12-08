@@ -644,6 +644,11 @@ The wrapper keeps its document's environment in the kernel (PLAN 4.3, M6). The P
   its kind (=sort=, =prop= for an axiom or theorem, =moxia= for a denial, as Fellowship's
   =decls= payload names them) and its sort or proposition printed as Fellowship prints it
   (C.3).
+- =env.derive(selected, logic, minimal)= — a new environment in the logic given, holding only the
+  declarations =selected= (pairs =(name, kind)=, the kinds of =declarations()=) of this one, in
+  this one's order, with their sorts and propositions as entered; no command is read again
+  (plan item 34 b: a debate's session starts from it). A name not declared with that kind is
+  refused with =Undefined=.
 - =env.logic=, =env.minimal=.
 
 Every call runs on the module's thread with the deep stack, the interpreter released (M5).
@@ -652,6 +657,13 @@ Every call runs on the module's thread with the deep stack, the interpreter rele
 
 - =kernel.session()= — a new session of the command layer (Part B) in the kernel's store,
   in Fellowship's start: =lj=, not minimal, no declaration, no theorem open.
+  =kernel.session(env)= starts it in an environment of the same kernel instead (a debate's
+  session, from =env.derive=, plan item 34 b), its logic window open only if =env= declares
+  nothing.
+- =session.recording()= — a private session in this one's environment for an argument being
+  recorded; =session.finish_recording(recording)= submits the recording's proof state to this
+  session's =qed= (no step is replayed, plan item 34 a); =session.snapshot()= — an independent
+  copy, to roll a refused step back.
 - =session.request(text)= — one command of Fellowship's language, as Fellowship receives it;
   returns the payload =(state …)= of its reply, as Fellowship's machine mode prints it (the
   fields =mode=, =current-goal-index=, =goals=, =proof-term=, =proof-term-hash= (MD5 of the
