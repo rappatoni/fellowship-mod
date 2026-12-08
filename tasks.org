@@ -12306,7 +12306,7 @@ runs above 4 GB, and a subprocess timeout does not cap memory; and
 counting labellings without listing them (=BAss -n 0= prints only the
 count), so the CLI can refuse before listing 3^u labellings.
 
-** NEXT Compute stable labellings with BAss; adf-bdd as fallback
+** DOING Compute stable labellings with BAss; adf-bdd as fallback
 :PROPERTIES:
 :ID:             aida-bass-stable
 :AREA:           phd
@@ -12385,6 +12385,37 @@ for adoption.
 - The error codes (=adf_bdd_missing=, =adf_bdd_timeout=) and
   =ADF_BDD_TIMEOUT= are kept for both solvers; the message names the
   solver.
+
+Evidence (2026-12-08, AI-recorded):
+- =make bass= installed =.venv/bin/BAss= at the pinned commit and wrote
+  =.venv/bass.rev=; a second run skips the build. =find_bass()= finds it
+  with =BASS_BIN= unset.
+- =core/comp/oracle.py=: =run_bass= (a self-test per process and
+  binary: the even loop must give exactly its two stable models; refuses
+  truncated, partial or unknown-statement output and a non-zero exit),
+  shared exception bases =SolverNotFound=, =SolverTimeout=,
+  =SolverFailed=. =core/comp/adf_label.py=: stable from BAss, from adf-bdd
+  with a warning when BAss is missing or fails, a BAss timeout not
+  retried. =wrap/service.py= and =wrap/cli.py= catch the shared bases.
+- Tests (34 new): =tests/test_oracles.py= =TestBassCrossCheck= (stable
+  against hand-worked models and adf-bdd, complete against the oracle,
+  preferred against the maximal complete ones), =TestBassOutputGuards=
+  (stub binaries); =tests/test_adf_label.py= =TestStableFromBass= (stable
+  invokes BAss and nothing else does; agreement with adf-bdd on every
+  fixture graph and the non-unipolar shape; both fallbacks; no retry
+  after a timeout); =tests/conftest.py= =require_bass=. Focused: 121
+  passed with the installed binary.
+- The whole suite with the slow tests and
+  =bench/stable-2026-12/scripts/agreement_plugin.py=: 5,345 passed, the
+  10 failures already on main (unfold exposure, minicourse evaluation
+  and sharing) and no others. BAss and adf-bdd agreed on all 230 distinct
+  stable ADFs the suite labels (at most 12 statements). That run used a
+  build of the same commit from a scratch directory (=BASS_BIN=);
+  =-m perf= (18 passed) and the focused tests were rerun with the
+  installed binary.
+- =bench/stable-2026-12/=: the 68 hard ADFs and the chains, the scripts,
+  the raw results and README.org (the tables above).
+- Not run: =make lint= (no ruff in the venv); the changed files compile.
 
 
 ** BACKLOG A background audit: random re-checks by an independent checker, with log, alarm and issue

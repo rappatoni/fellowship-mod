@@ -830,8 +830,9 @@ up consistent with no extension at all.
 
 *How sigma is chosen (A3, 2026-09-16).* The modes are defined over a
 *labelling semantics*, a parameter of both =label= and =evaluate=:
-grounded, complete, preferred or stable, all computed by adf-bdd
-(preferred as the information-maximal complete ones). Evaluation defaults
+grounded, complete, preferred or stable, computed by adf-bdd (preferred
+as the information-maximal complete ones) and, for stable, by BAss (since
+2026-12-08, task =aida-bass-stable=). Evaluation defaults
 to preferred. Then
 
   - *credulous*: sigma is some labelling of that semantics in which the

@@ -10,9 +10,9 @@ Files
 - reduce.py
   - EtaReducer: η-reduction of recorded argument bodies; ThetaExpander; _var_occurs. (The legacy reducer is removed: normalisation is oracle_terms.py.)
 - adf_label.py
-  - Compiles a debate graph into an ADF (one acceptance condition per statement) and labels it with adf-bdd: grounded, complete, preferred, stable.
+  - Compiles a debate graph into an ADF (one acceptance condition per statement) and labels it: grounded, complete and preferred with adf-bdd, stable with BAss (adf-bdd as fallback).
 - oracle.py
-  - The naive ADF oracle, a deliberately direct transcription used to cross-check adf-bdd; locates the adf-bdd binary.
+  - The naive ADF oracle, a deliberately direct transcription used to cross-check the solvers; the DIAMOND export; locates and runs adf-bdd and BAss.
 - oracle_terms.py
   - The term normaliser: the four standard reduction rules of the COMMA paper, clash detection and normal-form classification.
 - labelled.py

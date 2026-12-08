@@ -30,7 +30,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
 from core.ac.ast import FirstOrderNotSupported
-from core.comp.oracle import AdfBddNotFound, AdfBddTimeout
+from core.comp.oracle import SolverNotFound, SolverTimeout
 from core.dc.debate_graph import DebateCompileError, DebateGraph, canonical_prop, declaration_kinds
 from core.logging_util import artifact
 from wrap.prover import ProverError
@@ -1143,7 +1143,7 @@ class Service:
             raise CompileRefused(f"register debate: {e}", stage="register debate", cause=e)
         try:
             labels = grounded_labels(graph)
-        except AdfBddNotFound as e:
+        except SolverNotFound as e:
             logger.warning("Debate '%s' registered without labels: %s", name, e)
             labels = None
         debate = RegisteredDebate(name, issue, onus, "closed", finished=True, given_term=given.body,
@@ -1173,7 +1173,7 @@ class Service:
             recompiled = child.debate_term(inner)
             graph = Service.of(child).graph(debate.name).graph
             labels = grounded_labels(graph)
-        except (AidaError, UnfoldError, AdfBddNotFound) as e:
+        except (AidaError, UnfoldError, SolverNotFound) as e:
             logger.warning("Debate '%s': its arguments could not be unfolded again: %s",
                            debate.name, e)
             return
@@ -1631,7 +1631,7 @@ class Service:
                 else:
                     debate.evaluations[key] = evaluate_debate(term, debate.name, mode=mode,
                                                               witness=witness, **common)
-            except AdfBddNotFound as e:
+            except SolverNotFound as e:
                 raise LabellerMissing(str(e), stage="evaluate", cause=e)
             except (EvaluationRefused, DebateCompileError, FirstOrderNotSupported) as e:
                 raise EvaluationFailed(str(e), stage="evaluate", cause=e)
@@ -1947,7 +1947,7 @@ class Service:
                 result.labels, result.labelling = self._overlay(result.graph, semantics, mode, issue)
                 if result.labels is None:
                     result.labels_unavailable = result.labelling
-            except (AdfBddNotFound, AdfBddTimeout) as e:
+            except (SolverNotFound, SolverTimeout) as e:
                 # The graph needs no labeller; labels are an overlay.  But
                 # say loudly why they are missing - there is no fallback.
                 logger.warning("Labels unavailable for the graph view: %s", e)
@@ -1987,10 +1987,10 @@ class Service:
         graph = self.graph(target).graph
         try:
             found = labellings(graph, semantics)
-        except AdfBddNotFound as e:
+        except SolverNotFound as e:
             logger.error("Labelling refused for '%s': %s", target.text, e)
             raise LabellerMissing(str(e), stage="label", cause=e)
-        except AdfBddTimeout as e:
+        except SolverTimeout as e:
             logger.error("Labelling refused for '%s': %s", target.text, e)
             raise LabellerTimeout(str(e), stage="label", cause=e)
         return LabelResult(target, graph, semantics, found)
@@ -2076,7 +2076,7 @@ class Service:
                 try:
                     return on_shared(shared, name, **options)
                 except (EvaluationRefused, DebateCompileError, FirstOrderNotSupported,
-                        AdfBddNotFound, AdfBddTimeout, RecursionError):
+                        SolverNotFound, SolverTimeout, RecursionError):
                     raise
                 except Exception as e:
                     logger.warning("Evaluating '%s' from its shared debate failed (%s: %s); "
@@ -2097,10 +2097,10 @@ class Service:
                 options["favour"] = favoured
             nf, nf_class, sigma, graph = run(evaluate_shared, evaluate_debate, **options)
             self._remember_strict_edges(graph, name)
-        except AdfBddNotFound as e:
+        except SolverNotFound as e:
             logger.warning("Evaluation refused for '%s': %s", name, e)
             raise LabellerMissing(str(e), stage="evaluate", cause=e)
-        except AdfBddTimeout as e:
+        except SolverTimeout as e:
             logger.warning("Evaluation refused for '%s': %s", name, e)
             raise LabellerTimeout(str(e), stage="evaluate", cause=e)
         except (EvaluationRefused, DebateCompileError, FirstOrderNotSupported) as e:

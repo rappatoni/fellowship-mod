@@ -6,7 +6,13 @@ PIP := $(VENV)/bin/pip
 ADF_BDD_VERSION := 0.3.0
 ADF_BDD := $(VENV)/bin/adf-bdd
 
-.PHONY: venv install reset-venv cli test test-all test-perf test-tm lint format typecheck binlink clean adf-bdd
+# BAss has no releases and no --version flag: pinned to a commit, which the
+# `bass` target records in $(BASS_STAMP) for the labeller's audit.
+BASS_REPO := https://github.com/sybila/biodivine-bass
+BASS_REV := 1366658cb1c7be653035ae2510851c11bf66c888
+BASS_STAMP := $(VENV)/bass.rev
+
+.PHONY: venv install reset-venv cli test test-all test-perf test-tm lint format typecheck binlink clean adf-bdd bass
 
 # Create the venv only if none exists: re-running `python3 -m venv` over a
 # venv made by a different interpreter (e.g. uv's 3.12 vs Homebrew's 3.14)
@@ -15,17 +21,29 @@ venv:
 	@[ -x $(PY) ] || $(PYTHON) -m venv $(VENV)
 	$(PY) -m pip install -U pip wheel
 
-install: venv adf-bdd
+install: venv adf-bdd bass
 	$(PIP) install -e .
 	$(PIP) install -r requirements-dev.txt
 
-# The ADF solver used as the primary labeller (see tasks.org,
-# aida-adf-bdd-primary). Installed into the venv next to `acdc`, pinned.
+# The ADF solver for grounded, complete and preferred labellings, and the
+# fallback for stable (see tasks.org, aida-adf-bdd-primary and
+# aida-bass-stable). Installed into the venv next to `acdc`, pinned.
 # Requires a Rust toolchain (https://rustup.rs). No fallback exists: the
 # labeller refuses to run without it.
 adf-bdd:
 	@command -v cargo >/dev/null 2>&1 || { echo "cargo not found: install Rust (https://rustup.rs) to build adf-bdd $(ADF_BDD_VERSION)"; exit 1; }
 	cargo install adf-bdd-bin --version $(ADF_BDD_VERSION) --root $(VENV)
+
+# The ADF solver for stable labellings (tasks.org, aida-bass-stable);
+# without it stable falls back to adf-bdd. Pinned to a commit.
+bass:
+	@command -v cargo >/dev/null 2>&1 || { echo "cargo not found: install Rust (https://rustup.rs) to build BAss $(BASS_REV)"; exit 1; }
+	@if [ -x $(VENV)/bin/BAss ] && [ "$$(cat $(BASS_STAMP) 2>/dev/null)" = "$(BASS_REV)" ]; then \
+		echo "BAss $(BASS_REV) already installed"; \
+	else \
+		cargo install --git $(BASS_REPO) --rev $(BASS_REV) --locked --features build-binary --force --root $(VENV) \
+		&& echo $(BASS_REV) > $(BASS_STAMP); \
+	fi
 
 reset-venv:
 	rm -rf $(VENV)

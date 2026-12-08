@@ -182,10 +182,13 @@ logic programs. The agreement is evidence, not proof.
   - fully symbolic admissible, complete, preferred, two-valued and stable
     sets as BDDs, without enumeration
   - per the paper's benchmark (1,165 instances, 1,200 s): stable solved
-    1,149 vs k++ADF 1,115 (adf-bdd not run on stable); complete 974 vs
-    adf-bdd 476; preferred 982 vs k++ADF 1,081
-  - these figures were taken from a summary of the paper's HTML, not
-    checked verbatim
+    1,149 vs k++ADF 1,115 and adf-bdd 571; complete 974 vs adf-bdd 476;
+    preferred 982 vs k++ADF 1,081
+  - corrected 2026-12-08 against the paper's Table 2 (v2): this line
+    first said adf-bdd was not run on stable. It was, with plain =--stm=
+    and the default backend (BAss's =benchmarks/bench_adf-obdd.sh=). The
+    other figures check out. Measurements on AIDA's own ADFs:
+    =bench/stable-2026-12/=
 - *k++ADF* ([[https://www.cs.helsinki.fi/group/coreo/k++adf/][Helsinki]],
   SAT-based, MIT): credulous (=-c=) and skeptical (=-s=) acceptance
   without enumeration, and enumeration. The page lists

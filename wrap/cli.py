@@ -25,7 +25,7 @@ from wrap.service import (
 )
 from core.ac.grammar import Grammar, ProofTermTransformer
 from core.ac.ast import Mutilde
-from core.comp.oracle import AdfBddNotFound
+from core.comp.oracle import SolverNotFound
 from wrap.importers import ImporterNotFound, SourceImportError, load_importer, missing_importer_message
 from wrap.interpreter import QUERIES
 from wrap.prefix import shown

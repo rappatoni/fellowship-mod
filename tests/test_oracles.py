@@ -16,8 +16,9 @@ from core.ac.ast import (
 from core.comp.oracle import (
     ADF, const, var, neg, conj, disj,
     two_valued_models, gamma, complete_interpretations, grounded_interpretation,
-    diamond_export, find_adf_bdd, run_adf_bdd,
+    diamond_export, find_adf_bdd, run_adf_bdd, run_bass, BassFailed, BassNotFound,
 )
+from core.comp import oracle as oracle_module
 from core.comp.oracle_terms import (
     substitute, alpha_equal, canonical_form,
     normalize_command, normalize_strong, classify_nf, instantiate_sites,
@@ -159,6 +160,106 @@ class TestAdfBddCrossCheck:
         theirs = {frozenset(v.items()) for v in run_adf_bdd(adf, "complete")}
         ours = {frozenset(v.items()) for v in complete_interpretations(adf)}
         assert theirs == ours
+
+
+#: Stable models of the hand-worked ADFs, derived on paper: a two-valued
+#: model whose true statements are exactly what the reduct (false
+#: statements replaced by false) grounds.
+STABLE_BY_HAND = {
+    adf_acyclic_mixed: [{"a": True, "b": True, "c": False, "d": False}],
+    adf_even_loop: [{"p": True, "q": False}, {"p": False, "q": True}],
+    adf_self_attack: [],                                  # an odd cycle: none
+    adf_support_cycle: [{"p": False, "q": False}],        # p = q = T is unsupported
+}
+
+
+def _as_set(interpretations):
+    return {frozenset(v.items()) for v in interpretations}
+
+
+class TestBassCrossCheck:
+    """BAss (tasks.org, aida-bass-stable) against the hand-worked stable
+    models, adf-bdd and the naive oracle.  Both solvers are untrusted;
+    these fixtures are where they must agree with the definitions."""
+
+    @pytest.mark.parametrize("make", list(STABLE_BY_HAND))
+    def test_stable_agrees_with_hand_and_adf_bdd(self, make):
+        adf = make()
+        assert _as_set(run_bass(adf, "stable")) == _as_set(STABLE_BY_HAND[make])
+        assert _as_set(run_adf_bdd(adf, "stable")) == _as_set(STABLE_BY_HAND[make])
+
+    @pytest.mark.parametrize("make", list(STABLE_BY_HAND))
+    def test_complete_agrees_with_oracle(self, make):
+        adf = make()
+        assert _as_set(run_bass(adf, "complete")) == _as_set(complete_interpretations(adf))
+
+    @pytest.mark.parametrize("make", list(STABLE_BY_HAND))
+    def test_preferred_is_the_maximal_complete(self, make):
+        adf = make()
+        complete = complete_interpretations(adf)
+        def below(v, w):
+            return v != w and all(v[s] is None or v[s] == w[s] for s in v)
+        maximal = [v for v in complete if not any(below(v, w) for w in complete)]
+        assert _as_set(run_bass(adf, "preferred")) == _as_set(maximal)
+
+    def test_no_grounded_mode(self):
+        with pytest.raises(ValueError, match="stable"):
+            run_bass(adf_even_loop(), "grounded")
+
+    def test_missing_binary(self):
+        with pytest.raises(BassNotFound):
+            run_bass(adf_even_loop(), "stable", binary="/nonexistent/BAss")
+
+    def test_empty_adf_needs_no_solver(self):
+        # BAss panics on an empty file; the boundary answers itself.
+        assert run_bass(ADF([], {}), "stable", binary="/nonexistent/BAss") == [{}]
+
+
+def _stub(tmp_path, name, script):
+    path = tmp_path / name
+    path.write_text("#!/bin/sh\n" + script)
+    path.chmod(0o755)
+    return str(path)
+
+
+class TestBassOutputGuards:
+    """A malformed answer must never pass for a labelling.  The stubs
+    stand in for a broken or wrong BAss; ``_BASS_CHECKED`` is primed where
+    the test is about the call after a passed self-test."""
+
+    def test_self_test_refuses_a_binary_that_prints_nothing(self, tmp_path):
+        stub = _stub(tmp_path, "silent", "exit 0\n")
+        with pytest.raises(BassFailed, match="self-test"):
+            run_bass(adf_even_loop(), "stable", binary=stub)
+
+    def test_non_zero_exit(self, tmp_path, monkeypatch):
+        stub = _stub(tmp_path, "panics", "echo 'thread main panicked' >&2; exit 101\n")
+        monkeypatch.setitem(oracle_module._BASS_CHECKED, stub, None)
+        with pytest.raises(BassFailed, match="101"):
+            run_bass(adf_even_loop(), "stable", binary=stub)
+
+    def test_truncated_listing(self, tmp_path, monkeypatch):
+        stub = _stub(tmp_path, "truncates", "echo 't(s1) f(s2)'; echo '... (showing 1/2 models)'\n")
+        monkeypatch.setitem(oracle_module._BASS_CHECKED, stub, None)
+        with pytest.raises(BassFailed, match="truncated"):
+            run_bass(adf_even_loop(), "stable", binary=stub)
+
+    def test_partial_line(self, tmp_path, monkeypatch):
+        stub = _stub(tmp_path, "partial", "echo 't(s1)'\n")
+        monkeypatch.setitem(oracle_module._BASS_CHECKED, stub, None)
+        with pytest.raises(BassFailed, match="cover"):
+            run_bass(adf_even_loop(), "stable", binary=stub)
+
+    def test_unknown_statement(self, tmp_path, monkeypatch):
+        stub = _stub(tmp_path, "unknown", "echo 't(s1) f(s2) t(s9)'\n")
+        monkeypatch.setitem(oracle_module._BASS_CHECKED, stub, None)
+        with pytest.raises(BassFailed, match="unknown"):
+            run_bass(adf_even_loop(), "stable", binary=stub)
+
+    def test_empty_output_is_no_model(self, tmp_path, monkeypatch):
+        stub = _stub(tmp_path, "nomodel", "exit 0\n")
+        monkeypatch.setitem(oracle_module._BASS_CHECKED, stub, None)
+        assert run_bass(adf_self_attack(), "stable", binary=stub) == []
 
 
 # ---------------------------------------------------------------------------

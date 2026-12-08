@@ -83,6 +83,15 @@ def require_adf_bdd():
 
 
 @pytest.fixture(scope="session", autouse=True)
+def require_bass():
+    """Stable labellings come from BAss (tasks.org, aida-bass-stable).  The
+    product falls back to adf-bdd without it, but the suite must test the
+    route users get from `make install`: fail up front, once and clearly."""
+    from core.comp.oracle import resolve_bass
+    resolve_bass()
+
+
+@pytest.fixture(scope="session", autouse=True)
 def solver_answers_once():
     """adf-bdd is asked the same question over and over: 93% of its calls in
     a run of the suite repeat one already made.  Answer a repeat from memory;

@@ -11,9 +11,9 @@ production algorithms into it.
 Three-valued interpretations map statements to True, False, or None, where
 None means undecided (UNDEC).
 
-Also provides the exporter to the DIAMOND-family input format consumed by
-the third-party solvers (adf-bdd, DIAMOND, YADF) used as the independent
-cross-check.
+Also provides the exporter to the DIAMOND-family input format, and the
+harness of the two third-party solvers the labeller uses, adf-bdd and
+BAss (both untrusted; see the section at the end).
 """
 
 import logging
@@ -282,17 +282,31 @@ def diamond_export(adf: ADF):
 
 
 # ---------------------------------------------------------------------------
-# Third-party cross-check harness: adf-bdd (ellmau/adf-obdd)
+# Third-party solvers: adf-bdd (ellmau/adf-obdd) and BAss (sybila/biodivine-bass)
 #
-# CLI and output format locked against adf-bdd-bin 0.3.0:
-#   adf-bdd -q --lx --grd <file>   one line:  u(s1) T(s2) F(s3)
-#   adf-bdd -q --lx --com <file>   one such line per complete model
-#   adf-bdd -q --lx --stm <file>   one such line per stable model
+# Both are untrusted (tasks.org, aida-bass-stable): neither is the reference,
+# and a background audit has each re-check the other at random
+# (aida-labeller-cross-audit).  adf-bdd labels grounded, complete and
+# preferred; BAss labels stable, with adf-bdd as its fallback.
+#
+# adf-bdd, CLI and output locked against adf-bdd-bin 0.3.0:
+#   adf-bdd -q --lx --lib naive --grd <file>   one line:  u(s1) T(s2) F(s3)
+#   adf-bdd -q --lx --lib naive --com <file>   one such line per complete model
+#   adf-bdd -q --lx --lib naive --stm <file>   one such line per stable model
+# BAss, locked against commit 1366658 (no releases; no --version flag):
+#   BAss --stable|--complete|--preferred <file>  one line per model: t(s1) f(s2) u(s3)
+#   A line "... (showing N/M models)" appears only under -n, never passed here.
+#   An unknown flag is refused (exit 2), so empty output always means "no
+#   model"; a panic (e.g. on an empty file) is exit 101.
 # ---------------------------------------------------------------------------
 
 _ADF_BDD_MODES = {"grounded": "--grd", "complete": "--com", "stable": "--stm"}
 _ADF_BDD_TOKEN = re.compile(r"([TFu])\((\w+)\)")
 _ADF_BDD_VALUE = {"T": True, "F": False, "u": None}
+
+_BASS_MODES = {"stable": "--stable", "complete": "--complete", "preferred": "--preferred"}
+_BASS_TOKEN = re.compile(r"([tfu])\((\w+)\)")
+_BASS_VALUE = {"t": True, "f": False, "u": None}
 
 
 ADF_BDD_SEARCH_ORDER = (
@@ -303,37 +317,80 @@ ADF_BDD_SEARCH_ORDER = (
     "~/.cargo/bin/adf-bdd",
 )
 
+BASS_SEARCH_ORDER = (
+    "BASS_BIN",
+    "<active venv>/bin/BAss",
+    "./.venv/bin/BAss",
+    "BAss on PATH",
+    "~/.cargo/bin/BAss",
+)
 
-def find_adf_bdd() -> Optional[str]:
-    """Path to the adf-bdd binary, or None.  Mirrors the Fellowship
-    binary's resolution: environment variable, packaged location (the
-    active virtual environment, where `make install` puts it), repo-local
-    venv, PATH, then a plain `cargo install` location."""
+
+def _find_solver(binary: str, env_var: str) -> Optional[str]:
+    """Path to a solver binary, or None.  Mirrors the Fellowship binary's
+    resolution: environment variable, packaged location (the active virtual
+    environment, where `make install` puts it), repo-local venv, PATH, then
+    a plain `cargo install` location."""
     import sys
-    env = os.environ.get("ADF_BDD_BIN")
+    env = os.environ.get(env_var)
     if env and os.path.isfile(env) and os.access(env, os.X_OK):
         return env
     for candidate in (
-        os.path.join(sys.prefix, "bin", "adf-bdd"),
-        os.path.join(os.getcwd(), ".venv", "bin", "adf-bdd"),
+        os.path.join(sys.prefix, "bin", binary),
+        os.path.join(os.getcwd(), ".venv", "bin", binary),
     ):
         if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
             return candidate
-    on_path = shutil.which("adf-bdd")
+    on_path = shutil.which(binary)
     if on_path:
         return on_path
-    cargo = os.path.expanduser("~/.cargo/bin/adf-bdd")
+    cargo = os.path.expanduser(f"~/.cargo/bin/{binary}")
     if os.path.isfile(cargo) and os.access(cargo, os.X_OK):
         return cargo
     return None
 
 
-class AdfBddNotFound(RuntimeError):
+def find_adf_bdd() -> Optional[str]:
+    """Path to the adf-bdd binary, or None (search order ADF_BDD_SEARCH_ORDER)."""
+    return _find_solver("adf-bdd", "ADF_BDD_BIN")
+
+
+def find_bass() -> Optional[str]:
+    """Path to the BAss binary, or None (search order BASS_SEARCH_ORDER)."""
+    return _find_solver("BAss", "BASS_BIN")
+
+
+class SolverNotFound(RuntimeError):
+    """A solver the labeller needs is not installed."""
+
+
+class SolverTimeout(RuntimeError):
+    """A solver did not finish within ADF_BDD_TIMEOUT seconds (default 120)."""
+
+
+class SolverFailed(RuntimeError):
+    """A solver ran but its answer cannot be used: a non-zero exit, output
+    not in the locked format, or a failed self-test."""
+
+
+class AdfBddNotFound(SolverNotFound):
     """The labeller needs adf-bdd and it is not installed.  No fallback."""
 
 
-class AdfBddTimeout(RuntimeError):
+class AdfBddTimeout(SolverTimeout):
     """adf-bdd did not finish within ADF_BDD_TIMEOUT seconds (default 120)."""
+
+
+class BassNotFound(SolverNotFound):
+    """BAss is not installed; stable labellings fall back to adf-bdd."""
+
+
+class BassTimeout(SolverTimeout):
+    """BAss did not finish within ADF_BDD_TIMEOUT seconds (default 120)."""
+
+
+class BassFailed(SolverFailed):
+    """BAss ran but its answer cannot be used; stable falls back to adf-bdd."""
 
 
 def resolve_adf_bdd() -> str:
@@ -349,26 +406,22 @@ def resolve_adf_bdd() -> str:
     return found
 
 
-def run_adf_bdd(adf: ADF, mode: str = "grounded", binary: Optional[str] = None):
-    """Run adf-bdd on the exported ADF; interpretations on original names.
+def resolve_bass() -> str:
+    """Path to BAss, or raise BassNotFound with the search order."""
+    found = find_bass()
+    if found is None:
+        raise BassNotFound(
+            "BAss binary not found. Run `make install` (or `make bass`) to build "
+            "it into the venv, or set BASS_BIN. Searched: "
+            + ", ".join(BASS_SEARCH_ORDER) + "."
+        )
+    return found
 
-    Returns a list of three-valued interpretations (dicts to True/False/None).
-    Raises RuntimeError if the binary is missing or its output is not in the
-    locked format — the cross-check must never silently pass.
-    """
-    if mode not in _ADF_BDD_MODES:
-        raise ValueError(f"mode must be one of {sorted(_ADF_BDD_MODES)}, got {mode!r}")
-    if not adf.statements:
-        # adf-bdd panics on an empty input file (exit 101, "Parsing Error").
-        # The answer needs no solver: an ADF with no statements has exactly
-        # one interpretation, the empty one, and it is grounded, complete and
-        # stable alike.  Reached by `graph document` on a file that records
-        # no AIDA arguments, e.g. plain Fellowship theorems.
-        logger.debug("solver: no statements; the empty interpretation, adf-bdd not run")
-        return [{}]
-    binary = binary or resolve_adf_bdd()
-    if not (os.path.isfile(binary) and os.access(binary, os.X_OK)):
-        raise AdfBddNotFound(f"adf-bdd binary is not executable: {binary}")
+
+def _run_solver(solver: str, argv, adf: ADF, mode: str, timeout_error):
+    """Write ``adf`` in DIAMOND format to a temporary file, run ``argv`` with
+    the file appended, and return (completed process, atom -> statement).
+    Raises ``timeout_error`` after ADF_BDD_TIMEOUT seconds."""
     text, name_map = diamond_export(adf)
     reverse = {v: k for k, v in name_map.items()}
     with tempfile.NamedTemporaryFile("w", suffix=".adf", delete=False) as fh:
@@ -383,39 +436,131 @@ def run_adf_bdd(adf: ADF, mode: str = "grounded", binary: Optional[str] = None):
     started = time.perf_counter()
     timeout = float(os.getenv("ADF_BDD_TIMEOUT", "120"))
     try:
-        proc = subprocess.run(
-            # --lib naive: measured 2026-09-16, the default hybrid backend
-            # grows ~quartically on plain chains (9.8 s at 301 statements)
-            # while naive takes 178 ms with identical output.
-            [binary, "-q", "--lx", "--lib", "naive", _ADF_BDD_MODES[mode], path],
-            capture_output=True, text=True, timeout=timeout,
-        )
+        proc = subprocess.run(list(argv) + [path], capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired as e:
-        raise AdfBddTimeout(
-            f"adf-bdd found no {mode} labellings of {len(adf.statements)} statement(s) within "
+        raise timeout_error(
+            f"{solver} found no {mode} labellings of {len(adf.statements)} statement(s) within "
             f"{timeout:g} s (ADF_BDD_TIMEOUT); grounded is usually still available"
         ) from e
     finally:
         os.unlink(path)
     elapsed = 1000 * (time.perf_counter() - started)
-    logger.debug("solver: adf-bdd %s on %d statement(s), exit %d, %.0f ms (%s)",
-                 mode, len(adf.statements), proc.returncode, elapsed, binary)
+    logger.debug("solver: %s %s on %d statement(s), exit %d, %.0f ms (%s)",
+                 solver, mode, len(adf.statements), proc.returncode, elapsed, argv[0])
     if logger.isEnabledFor(TRACE):
         for line in proc.stdout.splitlines():
             logger.log(TRACE, "  solver: %s", line)
-    if proc.returncode != 0:
-        raise RuntimeError(f"adf-bdd failed ({proc.returncode}): {proc.stderr.strip()}")
+    return proc, reverse
+
+
+def _parse_models(solver: str, stdout: str, token, values, reverse, statements, failed):
+    """Interpretations (dicts to True/False/None) from a solver's output, one
+    per line that names statements.  Raises ``failed`` on a truncated
+    listing, an unknown atom, or a line that does not cover every statement:
+    a malformed answer must never pass for a labelling."""
     interpretations = []
-    for line in proc.stdout.splitlines():
-        tokens = _ADF_BDD_TOKEN.findall(line)
+    for line in stdout.splitlines():
+        if line.startswith("..."):
+            raise failed(f"{solver} truncated its list of models: {line!r}")
+        tokens = token.findall(line)
         if not tokens:
             continue
-        v = {reverse[atom]: _ADF_BDD_VALUE[mark] for mark, atom in tokens}
-        if set(v) != set(adf.statements):
-            raise RuntimeError(
-                f"adf-bdd output line does not cover all statements: {line!r}"
-            )
+        unknown = [atom for _, atom in tokens if atom not in reverse]
+        if unknown:
+            raise failed(f"{solver} output names unknown statement(s) {unknown}: {line!r}")
+        v = {reverse[atom]: values[mark] for mark, atom in tokens}
+        if set(v) != set(statements):
+            raise failed(f"{solver} output line does not cover all statements: {line!r}")
         interpretations.append(v)
-    if not interpretations and mode == "grounded":
-        raise RuntimeError(f"adf-bdd produced no grounded model: {proc.stdout!r}")
     return interpretations
+
+
+def run_adf_bdd(adf: ADF, mode: str = "grounded", binary: Optional[str] = None):
+    """Run adf-bdd on the exported ADF; interpretations on original names.
+
+    Returns a list of three-valued interpretations (dicts to True/False/None).
+    Raises AdfBddNotFound if the binary is missing, AdfBddTimeout after
+    ADF_BDD_TIMEOUT seconds, and SolverFailed (a RuntimeError) if it fails or
+    its output is not in the locked format - never a silently wrong answer.
+    """
+    if mode not in _ADF_BDD_MODES:
+        raise ValueError(f"mode must be one of {sorted(_ADF_BDD_MODES)}, got {mode!r}")
+    if not adf.statements:
+        # adf-bdd panics on an empty input file (exit 101, "Parsing Error").
+        # The answer needs no solver: an ADF with no statements has exactly
+        # one interpretation, the empty one, and it is grounded, complete and
+        # stable alike.  Reached by `graph document` on a file that records
+        # no AIDA arguments, e.g. plain Fellowship theorems.
+        logger.debug("solver: no statements; the empty interpretation, adf-bdd not run")
+        return [{}]
+    binary = binary or resolve_adf_bdd()
+    if not (os.path.isfile(binary) and os.access(binary, os.X_OK)):
+        raise AdfBddNotFound(f"adf-bdd binary is not executable: {binary}")
+    # --lib naive: measured 2026-09-16, the default hybrid backend grows
+    # ~quartically on plain chains (9.8 s at 301 statements) while naive
+    # takes 178 ms with identical output.
+    proc, reverse = _run_solver("adf-bdd", [binary, "-q", "--lx", "--lib", "naive", _ADF_BDD_MODES[mode]],
+                                adf, mode, AdfBddTimeout)
+    if proc.returncode != 0:
+        raise SolverFailed(f"adf-bdd failed ({proc.returncode}): {proc.stderr.strip()}")
+    interpretations = _parse_models("adf-bdd", proc.stdout, _ADF_BDD_TOKEN, _ADF_BDD_VALUE,
+                                    reverse, adf.statements, SolverFailed)
+    if not interpretations and mode == "grounded":
+        raise SolverFailed(f"adf-bdd produced no grounded model: {proc.stdout!r}")
+    return interpretations
+
+
+#: Binaries whose self-test has run in this process: path -> None if it
+#: passed, else the reason it failed.
+_BASS_CHECKED: dict = {}
+
+
+def _bass_selftest(binary: str) -> None:
+    """Once per process and binary: the two-statement even loop must have
+    exactly its two stable models.  Catches a wrong or broken binary on the
+    search path before its answer is taken for a labelling."""
+    if binary not in _BASS_CHECKED:
+        loop = ADF(["a", "b"], {"a": neg(var("b")), "b": neg(var("a"))}, guard=False)
+        expected = [{"a": True, "b": False}, {"a": False, "b": True}]
+        try:
+            proc, reverse = _run_solver("BAss", [binary, "--stable"], loop, "self-test", BassTimeout)
+            if proc.returncode != 0:
+                raise BassFailed(f"exit {proc.returncode}: {proc.stderr.strip()[:300]}")
+            found = _parse_models("BAss", proc.stdout, _BASS_TOKEN, _BASS_VALUE,
+                                  reverse, loop.statements, BassFailed)
+            if sorted(found, key=lambda v: v["a"]) != sorted(expected, key=lambda v: v["a"]):
+                raise BassFailed(f"the even loop gave {found}, expected its two stable models")
+            _BASS_CHECKED[binary] = None
+            logger.debug("solver: BAss self-test passed (%s)", binary)
+        except (BassFailed, BassTimeout) as e:
+            _BASS_CHECKED[binary] = str(e)
+    reason = _BASS_CHECKED[binary]
+    if reason is not None:
+        raise BassFailed(f"BAss self-test failed for {binary}: {reason}")
+
+
+def run_bass(adf: ADF, mode: str = "stable", binary: Optional[str] = None):
+    """Run BAss on the exported ADF; interpretations on original names.
+
+    ``mode``: stable, complete or preferred (BAss has no grounded mode).
+    Raises BassNotFound if the binary is missing, BassTimeout after
+    ADF_BDD_TIMEOUT seconds, and BassFailed if the self-test fails, BAss
+    exits non-zero, or its output is not in the locked format.  An empty
+    list means no model: BAss refuses unknown flags, so empty output cannot
+    be a flag it ignored.
+    """
+    if mode not in _BASS_MODES:
+        raise ValueError(f"mode must be one of {sorted(_BASS_MODES)}, got {mode!r}")
+    if not adf.statements:
+        # BAss panics on an empty input file (exit 101); see run_adf_bdd.
+        logger.debug("solver: no statements; the empty interpretation, BAss not run")
+        return [{}]
+    binary = binary or resolve_bass()
+    if not (os.path.isfile(binary) and os.access(binary, os.X_OK)):
+        raise BassNotFound(f"BAss binary is not executable: {binary}")
+    _bass_selftest(binary)
+    proc, reverse = _run_solver("BAss", [binary, _BASS_MODES[mode]], adf, mode, BassTimeout)
+    if proc.returncode != 0:
+        raise BassFailed(f"BAss failed ({proc.returncode}): {proc.stderr.strip()[:500]}")
+    return _parse_models("BAss", proc.stdout, _BASS_TOKEN, _BASS_VALUE,
+                         reverse, adf.statements, BassFailed)

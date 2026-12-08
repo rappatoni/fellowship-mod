@@ -424,6 +424,70 @@ class TestNoFallback:
         assert adf_label.grounded_labels is not adf_label.grounded_labels_kleene
 
 
+class TestStableFromBass:
+    """Stable labellings come from BAss, with adf-bdd as the fallback
+    (tasks.org, aida-bass-stable); the two solvers agree on every fixture
+    graph, the non-unipolar shape included."""
+
+    def test_stable_invokes_bass(self, monkeypatch):
+        from core.comp import adf_label
+        calls = []
+        real = adf_label.run_bass
+        monkeypatch.setattr(adf_label, "run_bass", lambda adf, mode: calls.append(mode) or real(adf, mode))
+        adf_label.labellings(graph_contested_presumptions(), "stable")
+        assert calls == ["stable"]
+
+    @pytest.mark.parametrize("semantics", ["grounded", "complete", "preferred"])
+    def test_other_semantics_do_not(self, monkeypatch, semantics):
+        from core.comp import adf_label
+        def refuse(*_):
+            raise AssertionError("BAss must not be asked for " + semantics)
+        monkeypatch.setattr(adf_label, "run_bass", refuse)
+        adf_label.labellings(graph_contested_presumptions(), semantics)
+
+    @pytest.mark.parametrize("graph", ALL_GRAPHS + [TestNonUnipolarShape()._graph()],
+                             ids=lambda g: ",".join(sorted(g.nodes.values())))
+    def test_bass_agrees_with_adf_bdd(self, graph):
+        from core.comp.oracle import run_bass
+        adf = graph_to_adf(graph, guard=False)
+        as_set = lambda found: {frozenset(v.items()) for v in found}
+        assert as_set(run_bass(adf, "stable")) == as_set(run_adf_bdd(adf, "stable"))
+
+    def test_missing_bass_falls_back_to_adf_bdd_with_a_warning(self, monkeypatch, caplog):
+        import logging
+        from core.comp import adf_label, oracle
+        expected = adf_label.labellings(graph_contested_presumptions(), "stable")
+        monkeypatch.setattr(oracle, "find_bass", lambda: None)
+        with caplog.at_level(logging.WARNING, logger="core.comp.adf_label"):
+            found = adf_label.labellings(graph_contested_presumptions(), "stable")
+        assert found == expected
+        assert any("BAss unavailable" in r.getMessage() and "adf-bdd" in r.getMessage()
+                   for r in caplog.records)
+
+    def test_a_failing_bass_falls_back_too(self, monkeypatch, tmp_path, caplog):
+        import logging
+        from core.comp import adf_label
+        stub = tmp_path / "BAss"
+        stub.write_text("#!/bin/sh\nexit 0\n")                  # fails the self-test
+        stub.chmod(0o755)
+        monkeypatch.setenv("BASS_BIN", str(stub))
+        with caplog.at_level(logging.WARNING, logger="core.comp.adf_label"):
+            found = adf_label.labellings(graph_contested_presumptions(), "stable")
+        assert found
+        assert any("self-test" in r.getMessage() for r in caplog.records)
+
+    def test_a_bass_timeout_is_not_retried(self, monkeypatch):
+        from core.comp import adf_label
+        from core.comp.oracle import BassTimeout
+        def slow(*_):
+            raise BassTimeout("BAss found no stable labellings within 1 s")
+        monkeypatch.setattr(adf_label, "run_bass", slow)
+        monkeypatch.setattr(adf_label, "run_adf_bdd",
+                            lambda *a: (_ for _ in ()).throw(AssertionError("no retry with adf-bdd")))
+        with pytest.raises(BassTimeout):
+            adf_label.labellings(graph_contested_presumptions(), "stable")
+
+
 class TestEmptyGraph:
     """An empty document graph - a fresh session, or right after `lk.` resets
     the document - makes adf-bdd panic on the empty input it would receive
