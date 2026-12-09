@@ -1,22 +1,27 @@
-"""The document's environment in the kernel (kernel/PLAN.md M6; kernel/SPEC.org E.4).
+"""The document's environment in the kernel (kernel/PLAN.md M6, M9; kernel/SPEC.org E.4), and
+the session's three switches (``SWITCHES``, ``setting``).
 
-``ACDC_BACKEND=fellowship|kernel|shadow`` (also ``--backend``) says who keeps the document's
-environment - its sorts, axioms, denials, theorems and logic:
+The session's backend (``ProverWrapper.backend_mode``; ``ACDC_BACKEND``, ``--backend``) says who
+executes its commands and keeps the document's environment - its sorts, axioms, denials,
+theorems and logic:
 
-- ``fellowship`` (the default): Fellowship's ``decls`` payload, as before; no kernel is used.
-- ``kernel``: the kernel's environment, ``Document.env``; the document's declarations are
-  derived from it, and a theorem enters only if the kernel accepts its term.
-- ``shadow``: both. The document's declarations come from Fellowship, and after every command
-  that changes the environment (``declare``, ``deny``, ``qed``) the two are compared, all
+- ``kernel`` (the default since the cut-over, M9): the kernel's proof-state engine executes the
+  commands (``wrap/backends/kernel.py``), no Fellowship process is started, and the document's
+  environment is the engine's (``Document.env``); the document's declarations are derived from
+  it (``derive``), and a theorem enters only when the kernel accepts its term.
+- ``fellowship``: the old route whole - Fellowship executes the commands and its ``decls``
+  payload gives the declarations; no kernel is used for them (with Lark and the replayed type
+  check unless set otherwise: ``FELLOWSHIP_ROUTE``).
+- ``shadow``: both. Fellowship's answers are used, and after every command that changes the
+  environment (``declare``, ``deny``, ``qed``) the two environments are compared, all
   declarations with their kinds and printed sorts or propositions. A difference is recorded as
   in ``core/ac/kernel_tree.py`` (and fails the test that caused it); the document is then not
   compared again, since every later comparison would repeat it.
 
-The environment follows the commands the session sends, after Fellowship has answered them
-(``ProverWrapper._send``): an environment command is applied to it as sent (elaborated); a
-theorem opened with ``theorem``/``antitheorem`` and closed with ``qed`` is checked by the
-kernel on Fellowship's final term (``Env.add_theorem``, origin ``fellowship``). Until M7 the
-proof steps are Fellowship's on every setting, so Fellowship receives every command.
+Under ``shadow`` the kernel's environment follows the commands the session sends, after
+Fellowship has answered them (``ProverWrapper._send``): an environment command is applied as
+sent (elaborated); a theorem closed with ``qed`` is checked by the kernel on Fellowship's final
+term (``Env.add_theorem``, origin ``fellowship``).
 AI-written (Claude Opus 5.5).
 """
 

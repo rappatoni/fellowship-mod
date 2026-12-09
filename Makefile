@@ -13,7 +13,7 @@ BASS_REPO := https://github.com/sybila/biodivine-bass
 BASS_REV := 1366658cb1c7be653035ae2510851c11bf66c888
 BASS_STAMP := $(VENV)/bass.rev
 
-.PHONY: kernel venv install install-kernel reset-venv cli test test-all test-fellowship test-perf test-tm lint format typecheck binlink clean adf-bdd bass fsp kernel-corpus kernel-reader kernel-check kernel-growth
+.PHONY: kernel venv install install-kernel reset-venv cli test test-all test-fellowship test-compare test-perf test-tm lint format typecheck binlink clean adf-bdd bass fsp kernel-corpus kernel-reader kernel-check kernel-growth
 
 # Create the venv only if none exists: re-running `python3 -m venv` over a
 # venv made by a different interpreter (e.g. uv's 3.12 vs Homebrew's 3.14)
@@ -94,7 +94,7 @@ cli: install
 # otherwise make every other worktree test that checkout's binary.  To test
 # another binary on purpose: make test TEST_FSP=/absolute/path/to/fsp
 TEST_FSP ?= $(CURDIR)/wrap/fellowship/fsp
-test test-all test-fellowship test-perf test-tm: export ACDC_FSP := $(TEST_FSP)
+test test-all test-fellowship test-compare test-perf test-tm: export ACDC_FSP := $(TEST_FSP)
 
 test: install
 	$(VENV)/bin/pytest -q -n auto tests
@@ -108,6 +108,14 @@ test-all: install
 # with Lark and the replayed type check), so that it stays tested after the cut-over.
 test-fellowship: install
 	ACDC_BACKEND=fellowship $(VENV)/bin/pytest -q -n auto tests
+
+# The full comparison of the two routes (kernel/PLAN.md 4.4, G7 condition 3): every test, the
+# slow ones included, with all three switches on shadow - the commands, the reading of the
+# wrapper's syntax and the type check each done both ways and compared; a difference fails the
+# test that caused it, and kernel/shadow-mismatches.jsonl (or ACDC_SHADOW_LOG) must not exist.
+test-compare: install
+	ACDC_BACKEND=shadow ACDC_PARSER=shadow ACDC_TYPECHECK_ROUTE=shadow \
+	  $(VENV)/bin/pytest -q -n auto -m "slow or not slow" tests
 
 # The performance tests (pytest marker `perf`) alone.
 test-perf: install

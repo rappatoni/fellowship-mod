@@ -34,7 +34,13 @@ An accepted certificate (``check_accepted``):
 A refused certificate goes only through the original replay. Acceptance by Fellowship diverges.
 
 A tool that is missing, times out or fails makes its part inconclusive and is logged; nothing is
-fatal.  The public body (what may go to a public issue, plan item 33) holds the kind, each part's
+fatal.  The cost is bounded (the author's decision at G7, condition 2): each tool runs for at most
+``ACDC_AUDIT_TIMEOUT`` seconds (300 by default) and in at most ``ACDC_AUDIT_MEMORY_MB`` of resident
+memory for its whole process group (a tenth of the machine's by default; ``wrap/audit/process.py``),
+and the Fellowship check (the original replay, and the closed term's, which writes the Rocq file)
+takes on a certificate of at most ``ACDC_AUDIT_MAX_NODES`` nodes (30,000 by default; the term's
+nodes as the reader reads them, ``aida_kernel.term_size``).  Past a bound the part is logged
+"not checked: too large" or "timeout" - inconclusive, never an alarm.  The public body (what may go to a public issue, plan item 33) holds the kind, each part's
 verdict, the tools' versions, the logic and the SHA-256 of the certificate - no statement, name
 or term; the certificate and every tool's input and output stay in the local report.
 """
@@ -55,6 +61,22 @@ from wrap.audit.process import run as _run
 
 ACCEPTED, REFUSED = "kernel", "kernel_refused"
 RATES = {ACCEPTED: 50, REFUSED: 200}
+
+#: The largest term the Fellowship check takes on, in nodes (``ACDC_AUDIT_MAX_NODES``).
+MAX_NODES = 30_000
+
+
+def too_large(certificate: str):
+    """Why the Fellowship check does not take the certificate on, or None."""
+    import aida_kernel
+    bound = int(os.environ.get("ACDC_AUDIT_MAX_NODES") or MAX_NODES)
+    try:
+        nodes = aida_kernel.term_size(certificate)
+    except ValueError:
+        return None                       # an unreadable term is the checks' own business
+    if nodes > bound:
+        return f"too large: {nodes} nodes, past the bound of {bound} for the Fellowship check"
+    return None
 
 _ROOT = Path(__file__).resolve().parents[2]
 logger = logging.getLogger(__name__)
@@ -252,7 +274,10 @@ def original_replay(certificate, work, timeout, parts, files, diverging, inconcl
     code, out = _run(args, cwd=_ROOT,
                      env=env, timeout=timeout)
     files["original-replay.out"] = out
-    if code not in (0, 10):
+    if code is None:
+        parts["original"] = f"inconclusive ({out})"
+        inconclusive.append(f"original Fellowship replay: {out}")
+    elif code not in (0, 10):
         parts["original"] = "inconclusive"
         inconclusive.append("original Fellowship replay unavailable or incomplete")
     else:
@@ -269,7 +294,12 @@ def check_accepted(payload: dict, timeout: float):
     parts, files, diverging, inconclusive = {}, {"certificate.cert": certificate}, [], []
     with tempfile.TemporaryDirectory(prefix="acdc-audit-kernel-") as tmp:
         work = Path(tmp)
-        original_replay(certificate, work, timeout, parts, files, diverging, inconclusive, True)
+        large = too_large(certificate)
+        if large:
+            parts["original"] = f"not checked: {large}"
+            inconclusive.append(large)
+        else:
+            original_replay(certificate, work, timeout, parts, files, diverging, inconclusive, True)
         try:
             closed = aida_kernel.close_certificate(certificate)
             report = aida_kernel.check_certificate(closed)
@@ -283,12 +313,17 @@ def check_accepted(payload: dict, timeout: float):
         parts["closing"] = ("ok, closed in full logic (a weaker check)" if "# closed in full logic" in closed
                             else "ok")
         unsupported = rocq_unsupported(certificate)
-        try:
-            script = aida_kernel.fellowship_script(closed)
-        except ValueError as e:
-            script = None
-            parts["fellowship"] = "no steps"
-            inconclusive.append(f"no steps for the closed term ({e})")
+        script = None
+        if large:
+            parts["fellowship"] = f"not checked: {large}"
+            parts["rocq"] = (f"not checked by Rocq: {unsupported}" if unsupported
+                             else "not run (the Fellowship check writes its file)")
+        else:
+            try:
+                script = aida_kernel.fellowship_script(closed)
+            except ValueError as e:
+                parts["fellowship"] = "no steps"
+                inconclusive.append(f"no steps for the closed term ({e})")
         if script is not None:
             files["replay.fsp"] = script
             defined, out, v = fellowship_replay(script, _statement_name(closed), work, unsupported is None, timeout)
@@ -320,7 +355,8 @@ def check_accepted(payload: dict, timeout: float):
                     parts["rocq"] = "confirmed"
                 elif code is None or code < 0:
                     parts["rocq"] = "interrupted"
-                    inconclusive.append("Rocq did not complete")
+                    inconclusive.append(f"Rocq did not complete ({out})" if code is None
+                                        else "Rocq did not complete")
                 else:
                     parts["rocq"] = "refuses the export"
                     diverging.append("Rocq refuses the export: export or Fellowship suspect")
@@ -343,10 +379,10 @@ def check_accepted(payload: dict, timeout: float):
 
                 def vampire(text, name):
                     (work / name).write_text(text)
-                    _, out = _run(["vampire", "--mode", "casc", "-t", str(seconds), name], cwd=work,
-                                  timeout=seconds + 30)
+                    code, out = _run(["vampire", "--mode", "casc", "-t", str(seconds), name], cwd=work,
+                                     timeout=seconds + 30)
                     files[name + ".out"] = out or ""
-                    return szs(out)
+                    return out if code is None else szs(out)       # a bound reached: its reason
 
                 restricted = ""
                 axiom_status = vampire(axioms, "axioms.p")
@@ -384,6 +420,11 @@ def check_refused(payload: dict, timeout: float):
     certificate = payload["certificate"]
     versions = tool_versions()
     parts, files, diverging, inconclusive = {}, {"certificate.cert": certificate}, [], []
+    large = too_large(certificate)
+    if large:
+        parts["original"] = parts["fellowship"] = f"not checked: {large}"
+        inconclusive.append(large)
+        return _outcome(REFUSED, certificate, parts, files, diverging, inconclusive, versions)
     with tempfile.TemporaryDirectory(prefix="acdc-audit-kernel-") as tmp:
         original_replay(certificate, Path(tmp), timeout, parts, files, diverging, inconclusive, False,
                         registration=payload.get("source") == "env.add_theorem")

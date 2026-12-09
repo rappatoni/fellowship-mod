@@ -1,0 +1,1 @@
+inconclusive {'original': 'not checked: too large: 30663 nodes, past the bound of 30000 for the Fellowship check', 'closing': 'ok', 'fellowship': 'not checked: too large: 30663 nodes, past the bound of 30000 for the Fellowship check', 'rocq': 'not run (the Fellowship check writes its file)', 'vampire': 'confirmed (a necessary condition only)'}

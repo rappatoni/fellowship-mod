@@ -146,6 +146,31 @@ def test_a_missing_tool_is_inconclusive_not_fatal(monkeypatch, tmp_path):
     assert parts["fellowship"] == "not run" and parts["vampire"] == "vampire missing"
 
 
+def test_the_term_size_is_its_nodes():
+    assert aida_kernel.term_size(GOOD) == 2
+    assert aida_kernel.term_size(FELLOWSHIP_REFUSES) == 1
+
+
+def test_a_term_past_the_size_bound_is_not_taken_on_by_fellowship(monkeypatch):
+    """G7 condition 2: past ACDC_AUDIT_MAX_NODES the Fellowship check (and so Rocq) is not run;
+    inconclusive, never an alarm, even for a term Fellowship would refuse."""
+    monkeypatch.setenv("ACDC_AUDIT_MAX_NODES", "1")
+    outcome = ak.check_accepted({"certificate": GOOD}, TIMEOUT)
+    parts = outcome.details["parts"]
+    assert outcome.verdict == "inconclusive" and "too large: 2 nodes" in outcome.summary
+    assert parts["original"].startswith("not checked: too large") and parts["fellowship"].startswith("not checked")
+    assert parts["rocq"].startswith("not run") and parts["closing"] == "ok"
+    monkeypatch.setenv("ACDC_AUDIT_MAX_NODES", "0")
+    assert ak.check_accepted({"certificate": FELLOWSHIP_REFUSES}, TIMEOUT).verdict != "diverge"
+    refused = ak.check_refused({"certificate": KERNEL_REFUSES}, TIMEOUT)
+    assert refused.verdict == "inconclusive" and refused.details["parts"]["fellowship"].startswith("not checked")
+
+
+def test_the_size_bound_is_30000_nodes_by_default(monkeypatch):
+    monkeypatch.delenv("ACDC_AUDIT_MAX_NODES", raising=False)
+    assert ak.MAX_NODES == 30_000 and ak.too_large(GOOD) is None
+
+
 # -- submission ------------------------------------------------------------------------------------
 
 def test_a_certificate_is_queued_under_its_verdicts_kind(on):

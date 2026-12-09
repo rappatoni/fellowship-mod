@@ -300,6 +300,58 @@ pub fn check_direct(text: &str) -> R<(String, Vec<String>)> {
     }
 }
 
+/// The size of a certificate's term: its nodes as the reader reads them (binders, commands,
+/// applications, pairs, destructors, sites and leaves), without checking it.  The audit bounds
+/// the terms the Fellowship check takes on by it (kernel/PLAN.md §7, G7 condition 2).
+pub fn term_size(text: &str) -> R<usize> {
+    let data = Certificate::parse(text)?;
+    let refutation = data.get("side")? == "refutation";
+    let mut st = Store::new();
+    let ast = parse_proof_term(&mut st, data.get("term")?, Some(refutation)).map_err(|e| format!("proof term: {e:?}"))?;
+    let mut count = 0usize;
+    let mut terms: Vec<&crate::syntax::Term> = Vec::new();
+    let mut ctxs: Vec<&crate::syntax::Ctx> = Vec::new();
+    match &ast {
+        crate::syntax::ProofTerm::Term(t) => terms.push(t),
+        crate::syntax::ProofTerm::Ctx(e) => ctxs.push(e),
+    }
+    while !terms.is_empty() || !ctxs.is_empty() {
+        if let Some(t) = terms.pop() {
+            count += 1;
+            use crate::syntax::Term as T;
+            match t {
+                T::Mu(_, _, c) => {
+                    terms.push(&c.term);
+                    ctxs.push(&c.ctx);
+                }
+                T::Lambda(_, _, b) | T::Pair(_, b) => terms.push(b),
+                T::Sonc(e, b) => {
+                    ctxs.push(e);
+                    terms.push(b);
+                }
+                T::Goal(_) | T::Deleg(_) | T::Leaf(_) | T::TrueIntro => {}
+            }
+        }
+        if let Some(e) = ctxs.pop() {
+            count += 1;
+            use crate::syntax::Ctx as C;
+            match e {
+                C::MuTilde(_, _, c) => {
+                    terms.push(&c.term);
+                    ctxs.push(&c.ctx);
+                }
+                C::CoLambda(_, _, b) | C::ConsFo(_, b) | C::Destruct(_, _, b) => ctxs.push(b),
+                C::Cons(t, b) => {
+                    terms.push(t);
+                    ctxs.push(b);
+                }
+                C::Laog(_) | C::Geled(_) | C::Leaf(_) | C::FalseElim => {}
+            }
+        }
+    }
+    Ok(count)
+}
+
 pub fn check_certificate(text: &str, fallback_origin: Origin) -> R<String> {
     let data = Certificate::parse(text)?;
     let _id = data.get("id")?;
@@ -394,4 +446,16 @@ pub fn check_certificate(text: &str, fallback_origin: Origin) -> R<String> {
         reported.push_str(&format!(", divergence {d}"))
     }
     Ok(reported)
+}
+
+#[cfg(test)]
+mod size_tests {
+    #[test]
+    fn a_term_is_counted_node_by_node() -> Result<(), String> {
+        let cert = "aida-certificate 1\nid t\nlogic lk full\ndeclare A : bool.\nstatement theorem t : (A -> A).\nside proof\nterm-origin caller\nterm \\x:A.x\nverdict accepted strict\n";
+        assert_eq!(super::term_size(cert)?, 2);
+        let cert = cert.replace("term \\x:A.x", "term \\x:A.;:a:A.<x:A:a>");
+        assert_eq!(super::term_size(&cert)?, 4);
+        Ok(())
+    }
 }

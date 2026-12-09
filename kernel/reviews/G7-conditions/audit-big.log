@@ -1,0 +1,9 @@
+== defaults (size bound 30,000 nodes, memory a tenth of 16 GB, 300 s per tool)
+verdict line: ['verdict accepted'] ; characters: 2689358
+inconclusive | too large: 30663 nodes, past the bound of 30000 for the Fellowship check
+seconds 0.2; largest child process 13 MB
+
+== ACDC_AUDIT_MAX_NODES=100000 (the size bound lifted: the memory bound must act)
+verdict line: ['verdict accepted'] ; characters: 2689358
+inconclusive | original Fellowship replay: too large: past the memory bound of 1638 MB (1674 MB resident); timeout
+seconds 315.6; largest child process 1751 MB

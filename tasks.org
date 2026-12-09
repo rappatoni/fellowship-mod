@@ -12474,7 +12474,8 @@ each service call and each command of the interpreter. =tests/test_session_setti
 Verified on the Mac Mini (=kernel/reviews/G7-evidence/settings/=): the whole suite 6,181 passed
 under each backend with the ten G6 failures, no shadow mismatch, 335/335 scripts the same.
 
-*** DOING Kernel M9: cut-over to the kernel
+*** DONE Kernel M9: cut-over to the kernel
+CLOSED: [2026-12-09 Wed]
 :PROPERTIES:
 :ID:             aida-kernel-cutover
 :AREA:           phd
@@ -12505,8 +12506,14 @@ kernels of G6 are caught again on a fresh archive of =98a3f7c= (=kernel/reviews/
 the ten failing tests have one cause, a pinned negation wrapper (=G7-evidence/after/=); the
 triple verification of the whole corpus: 18,051 closed strict, Rocq 18,044 confirmed and 7 not
 checked by rule, Vampire 14,879 confirmed, none contradicting (=G7-evidence/triple/=). The G7
-packet: =kernel/reviews/G7-packet.md=. DONE when gate G7 is recorded as PASS and the author has
-decided the merge.
+packet: =kernel/reviews/G7-packet.md=.
+Gate G7 passed with conditions (=kernel/reviews/G7-review.md=); the conditions are met
+(=kernel/reviews/G7-conditions.md=, 2026-12-09): the audit bounds its cost (memory a tenth of
+the machine's per tool's process group, 30,000 nodes for the Fellowship check, 300 s per tool:
+the author's defaults), =make test-compare= (all three switches on shadow: no mismatch), a
+message when =aida_kernel= is missing, =wrap/kernel_env.py='s header. The merge into =main= is
+the author's decision; the proposals of packet section 11 and the open questions of section 10
+stay the author's.
 
 ** BACKLOG Replace stepwise proof replay with certificate-oriented checking
 :PROPERTIES:

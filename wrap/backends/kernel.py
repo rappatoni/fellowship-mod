@@ -36,6 +36,12 @@ def _payload(output: str) -> str:
     return output[i + len(BEGIN.strip()):j].strip()
 
 
+#: What the kernel backend needs, said when it is missing (``acdc`` prints it and exits).
+NEEDS_KERNEL = ("the kernel's module aida_kernel is not installed: build it with `make kernel` "
+                "(it needs Rust: https://rustup.rs), or use the Fellowship route: "
+                "acdc --backend fellowship (with fsp and the extra `fellowship`)")
+
+
 class KernelBackend:
     """The proof-state engine of the kernel, in process."""
 
@@ -44,7 +50,10 @@ class KernelBackend:
     recorder = None
 
     def __init__(self, kernel: Any = None, *, with_decls: bool = False, env: Any = None):
-        import aida_kernel
+        try:
+            import aida_kernel
+        except ImportError as e:       # the default backend without its module (G7 condition 4)
+            raise ModuleNotFoundError(NEEDS_KERNEL) from e
         self.kernel = kernel if kernel is not None else aida_kernel.Kernel()
         self.session = self.kernel.session(env)
         self.session.with_decls = with_decls

@@ -143,6 +143,13 @@ fn parse_wrapper_tree(py: Python<'_>, text: String, start: String) -> PyResult<P
     })?
 }
 
+/// The number of nodes of a certificate's term, as the reader reads it, unchecked: what the
+/// audit's size bound counts (G7 condition 2); `ValueError` when the certificate is not read.
+#[pyfunction]
+fn term_size(py: Python<'_>, certificate: String) -> PyResult<usize> {
+    on_deep_stack(py, move || aida_elab::cert::term_size(&certificate))?.map_err(PyValueError::new_err)
+}
+
 /// Checks a certificate without a verdict whose term the caller wrote (the wrapper's direct
 /// type check): `(verdict, sites)`, the verdict in a certificate's words (`accepted strict`,
 /// `accepted`, `refused CODE at PATH`), the sites as site lines; `ValueError` when the
@@ -508,6 +515,7 @@ fn aida_kernel(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(check_certificate, m)?)?;
     m.add_function(wrap_pyfunction!(parse_wrapper_tree, m)?)?;
     m.add_function(wrap_pyfunction!(check_direct, m)?)?;
+    m.add_function(wrap_pyfunction!(term_size, m)?)?;
     m.add_function(wrap_pyfunction!(instances, m)?)?;
     m.add_function(wrap_pyfunction!(close_certificate, m)?)?;
     m.add_function(wrap_pyfunction!(fellowship_script, m)?)?;

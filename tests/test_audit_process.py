@@ -40,3 +40,23 @@ with open(sys.argv[1], 'w') as f:
                     fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 except BlockingIOError:
                     os.kill(int(handle.read()), signal.SIGKILL)
+
+
+def test_memory_bound_stops_the_whole_group():
+    """A tool's process group past the memory bound is ended and reported (G7 condition 2): here
+    a grandchild holds 300 MB while its parent sleeps."""
+    child = "import time; b = b'x' * (300 * 2**20); time.sleep(30)"
+    parent = ("import subprocess, sys, time; subprocess.Popen([sys.executable, '-c', sys.argv[1]]); "
+              "time.sleep(30)")
+    started = time.monotonic()
+    code, why = run([sys.executable, "-c", parent, child], timeout=60, memory_mb=100)
+    assert code is None and why.startswith("too large: past the memory bound of 100 MB"), why
+    assert time.monotonic() - started < 20
+
+
+def test_the_memory_bound_is_a_tenth_of_the_machine_by_default(monkeypatch):
+    from wrap.audit import process
+    monkeypatch.delenv("ACDC_AUDIT_MEMORY_MB", raising=False)
+    assert process.memory_bound_mb() == max(64, process.machine_memory_mb() // 10)
+    monkeypatch.setenv("ACDC_AUDIT_MEMORY_MB", "123")
+    assert process.memory_bound_mb() == 123

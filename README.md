@@ -257,6 +257,13 @@ nonempty sorts, so confirmation is only a necessary condition. When the axioms
 contradict, the worker retries with the axioms named in the closed term and records
 whether they still contradict. Missing tools and incomplete checks are logged.
 
+The audit's cost is bounded. Each tool it starts runs for at most `ACDC_AUDIT_TIMEOUT`
+seconds (300) and in at most `ACDC_AUDIT_MEMORY_MB` of resident memory for its whole
+process group (a tenth of the machine's memory by default), and the Fellowship check
+takes on certificates of at most `ACDC_AUDIT_MAX_NODES` nodes (30,000, as the kernel's
+reader counts a term; the k = 9 benchmark term, 30,663 by this count, is past it). Past a bound the part is logged as inconclusive
+("timeout", "not checked: too large"), never as an alarm.
+
 A divergence keeps the certificate, proof and tool transcripts in the local report.
 The optional GitHub issue contains the audit identifier, logic, check verdicts, tool
 versions and hashes. The issue hook defaults to off.
@@ -1668,8 +1675,11 @@ make test-perf          # or: pytest -q -m perf tests
 
 `make test` runs on the defaults (the kernel); `make test-fellowship` runs
 the same tests on the Fellowship route whole (`ACDC_BACKEND=fellowship`),
-and `ACDC_BACKEND=shadow pytest …` compares the two on every command
-(kernel/README.md). Tests of Fellowship itself are marked `fellowship` and
+and `make test-compare` compares the two routes in full: every test, the
+slow ones included, with the commands, the reading of the wrapper's syntax
+and the type check each done both ways (all three switches on `shadow`); a
+difference fails the test (kernel/README.md). `ACDC_BACKEND=shadow` alone
+compares the commands only, reading with Lark and replaying the type check. Tests of Fellowship itself are marked `fellowship` and
 run on it whatever the backend.
 
 `make test` runs on every core and leaves out the slow tests, listed in
