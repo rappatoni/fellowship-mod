@@ -1,0 +1,8 @@
+{
+ "backend: same": 578407,
+ "environment: same": 8646,
+ "parser: both read alike": 901034,
+ "typecheck: both accept": 15009,
+ "parser: both refuse": 32,
+ "typecheck: both refuse: Fellowship Not_trivial, kernel Not_trivial": 4
+}
