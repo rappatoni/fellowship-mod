@@ -12,6 +12,7 @@ use std::sync::Arc;
 use aida_elab::docenv::Read;
 use aida_elab::{Arg, FCommand};
 use aida_kernel::{
+    alpha_eq,
     check_boolean, inst, term_sort, BinOp, Cmd, Ctx, Env, Error, FoTerm, Logic, Name, Prop, PropId, Quantifier,
     Side, Sigma, SiteKind, Sort, SortId, Store, Term, TermId,
 };
@@ -31,6 +32,9 @@ pub enum StepError {
     NoGoal,
     ElimCoward,
     NoElim,
+    /// `axiom` at a refutation goal or `moxia` at a proof goal (D-11): the step used, the
+    /// one that closes such a goal
+    WrongSide(&'static str, &'static str),
 }
 
 impl From<Error> for StepError {
@@ -410,68 +414,76 @@ impl Assembler<'_> {
 
 // -- the steps ---------------------------------------------------------------------------
 
-/// `axiom`, `axiom x` (SPEC Part B; `smart_axiom`: one name at most).  On the right a named
-/// leaf is a hypothesis or a theorem; on the left a conclusion only (D-11).  Without a name:
-/// the first visible hypothesis (right) or conclusion (left) with the goal's proposition.
+/// `axiom`, `axiom x` (SPEC Part B; D-11, decided by the author 2026-12-09): closes a proof
+/// goal (right) only, with a hypothesis or a theorem; `moxia` is its exact dual.  Named: the
+/// hypothesis of that name, else the theorem (a hypothesis hides a theorem of its name, D-04).
+/// Without a name: the first visible hypothesis with the goal's proposition, else the first
+/// theorem with it in the byte order of names.  Propositions are compared up to the names of
+/// bound variables (D-01).
 fn axiom(amb: &Ambient<'_>, g: &Goal, args: &[Arg]) -> R<Made> {
-    match args {
-        [] => {
-            let list = match g.side {
-                Side::Right => &g.hyps,
-                Side::Left => &g.ccls,
-            };
-            let (x, _) = list.iter().find(|(_, p)| *p == g.prop).ok_or(Error::NotTrivial)?;
-            closed(leaf(g.side, *x))
-        }
-        [Arg::Ident(x)] => {
-            if *x == amb.affine && amb.env.sign.contains(amb.affine) {
-                return Err(Error::AffineInContextBug.into()); // `_` declared (D-06)
-            }
-            let found = match g.side {
-                Side::Right => lookup(&g.hyps, *x).or_else(|| amb.env.thms.get(x).copied()),
-                Side::Left => lookup(&g.ccls, *x),
-            };
-            match found {
-                None => Err(Error::HypCclMatch(*x).into()),
-                Some(p) if p == g.prop => closed(leaf(g.side, *x)),
-                Some(_) => Err(Error::NotTrivial.into()),
-            }
-        }
-        _ => Err(StepError::NeedArgs("at most one identifier")),
+    if g.side == Side::Left {
+        return match args {
+            [] | [Arg::Ident(_)] => Err(StepError::WrongSide("axiom", "moxia")),
+            _ => Err(StepError::NeedArgs("at most one identifier")),
+        };
     }
+    close_with(amb, g, args, &g.hyps, &amb.env.thms)
 }
 
-/// `moxia`, `moxia x`: on the left, a conclusion, else a denial (a conclusion of that name
-/// hides the denial).  Without a name: the first visible conclusion with the goal's
-/// proposition, else the first denial with it in the byte order of names, looked up again
-/// by its name.
+/// `moxia`, `moxia x`: the exact dual of `axiom` (D-11): closes a refutation goal (left)
+/// only, with a conclusion or a denial.  Named: the conclusion of that name, else the denial
+/// (a conclusion hides a denial of its name, D-04).  Without a name: the first visible
+/// conclusion with the goal's proposition, else the first denial with it in the byte order of
+/// names, every one tried by its proposition (D-11: no longer hidden by a conclusion's name).
 fn moxia(amb: &Ambient<'_>, g: &Goal, args: &[Arg]) -> R<Made> {
-    let named = |x: Name| -> R<Made> {
-        match lookup(&g.ccls, x).or_else(|| amb.env.mox.get(&x).copied()) {
-            None => Err(Error::HypCclMatch(x).into()),
-            Some(p) if p == g.prop => closed(leaf(Side::Left, x)),
-            Some(_) => Err(Error::NotTrivial.into()),
-        }
-    };
+    if g.side == Side::Right {
+        return match args {
+            [] | [Arg::Ident(_)] => Err(StepError::WrongSide("moxia", "axiom")),
+            _ => Err(StepError::NeedArgs("at most one identifier")),
+        };
+    }
+    close_with(amb, g, args, &g.ccls, &amb.env.mox)
+}
+
+/// The common part of `axiom` and `moxia`: a variable of `local` (hypotheses or
+/// conclusions), else an entry of `registered` (theorems or denials).
+fn close_with(
+    amb: &Ambient<'_>,
+    g: &Goal,
+    args: &[Arg],
+    local: &List<(Name, PropId)>,
+    registered: &HashMap<Name, PropId>,
+) -> R<Made> {
+    let same = |p: PropId| alpha_eq(amb.st, p, g.prop);
     match args {
-        [] if g.side == Side::Left => {
-            if let Some((x, _)) = g.ccls.iter().find(|(_, p)| *p == g.prop) {
-                return closed(leaf(Side::Left, *x));
-            }
-            let mut denials: Vec<(&str, Name)> = Vec::new();
-            for (n, p) in &amb.env.mox {
-                if *p == g.prop {
-                    denials.push((amb.st.text(*n)?, *n));
+        [] => {
+            for (x, p) in local.iter() {
+                if same(*p)? {
+                    return closed(leaf(g.side, *x));
                 }
             }
-            denials.sort_unstable();
-            match denials.first() {
-                Some(&(_, d)) => named(d),
+            let mut found: Vec<(&str, Name)> = Vec::new();
+            for (n, p) in registered {
+                if same(*p)? {
+                    found.push((amb.st.text(*n)?, *n));
+                }
+            }
+            found.sort_unstable();
+            match found.first() {
+                Some(&(_, x)) => closed(leaf(g.side, x)),
                 None => Err(Error::NotTrivial.into()),
             }
         }
-        [Arg::Ident(x)] if g.side == Side::Left => named(*x),
-        [] | [Arg::Ident(_)] => Err(Error::NotTrivial.into()),
+        [Arg::Ident(x)] => {
+            if *x == amb.affine && amb.env.sign.contains(amb.affine) {
+                return Err(Error::AffineInContextBug.into()); // `_` in Σ: unreachable since D-06
+            }
+            match lookup(local, *x).or_else(|| registered.get(x).copied()) {
+                None => Err(Error::HypCclMatch(*x).into()),
+                Some(p) if same(p)? => closed(leaf(g.side, *x)),
+                Some(_) => Err(Error::NotTrivial.into()),
+            }
+        }
         _ => Err(StepError::NeedArgs("at most one identifier")),
     }
 }

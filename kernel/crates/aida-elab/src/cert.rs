@@ -23,12 +23,14 @@ pub fn code(error: &Error) -> &'static str {
         Error::PredApplyErr(..) => "Pred_apply_err",
         Error::PropKind(..) => "Prop_kind",
         Error::PropNotSort(_) => "Prop_not_sort",
+        Error::NotASort(_) => "Not_a_sort",
         Error::PredicateVariable(_) => "Predicate_variable",
         Error::ReferentSort(_) => "Referent_sort",
         Error::ReferentConflict(..) => "Referent_conflict",
         Error::ReferentUnlisted(_) => "Referent_unlisted",
         Error::ReferentKind(..) => "Referent_kind",
         Error::NameClash(_) => "Name_clash",
+        Error::AffineDeclared => "Affine_declared",
         Error::HypCclMatch(_) => "Hyp_ccl_match",
         Error::NotTrivial => "Not_trivial",
         Error::AffineFirstOrderBinder => "Affine_first_order_binder",
@@ -110,7 +112,8 @@ impl<'a> Certificate<'a> {
                 "site" => data.sites.push(value),
                 "sent-term" | "refused-step" => {}
                 "id" | "logic" | "fragment" | "side" | "statement" | "term" | "term-origin" | "term-verdict"
-                | "term-site-prop" | "verdict" | "sent-term-kernel" | "sent-verdict" | "divergence" => {
+                | "term-site-prop" | "verdict" | "sent-term-kernel" | "sent-verdict" | "divergence"
+                | "environment-divergence" | "sent-divergence" => {
                     if data.fields.insert(field, value).is_some() {
                         return Err(format!("duplicate {field}"));
                     }
@@ -204,7 +207,52 @@ fn site_parts(line: &str) -> R<(&str, BTreeSet<&str>, &str)> {
     Ok((scope, vars.split(", ").filter(|s| !s.is_empty()).collect(), prop))
 }
 
-fn compare_sites(st: &Store, actual: &[Site], expected: &[&str], correction: Option<(&str, &str)>) -> R<()> {
+/// Two printed propositions are the same up to the names of bound variables (D-01) and the
+/// merging of quantifiers in print (D-02): both read into the store and compared with `≡`.
+/// Text that does not read is compared as text.
+fn same_prop(st: &mut Store, got: &str, expected: &str) -> bool {
+    if got == expected {
+        return true;
+    }
+    let (Ok(a), Ok(b)) = (
+        crate::parser::parse_prop(st, got, crate::lexer::Mode::Printed),
+        crate::parser::parse_prop(st, expected, crate::lexer::Mode::Printed),
+    ) else {
+        return false;
+    };
+    aida_kernel::alpha_eq(st, a, b).unwrap_or(false)
+}
+
+/// A site's scope `ID KIND SIDE : hyps x:A, y:B ; ccls …`, its entries compared by name and,
+/// up to `same_prop`, by proposition (entries are joined by ", ", which no printed
+/// proposition contains).
+fn same_scope(st: &mut Store, got: &str, expected: &str) -> bool {
+    if got == expected {
+        return true;
+    }
+    fn split(scope: &str) -> Option<(&str, &str, &str)> {
+        let (head, rest) = scope.split_once(" : hyps ")?;
+        let (hyps, ccls) = rest.split_once(" ; ccls ")?;
+        Some((head, hyps, ccls))
+    }
+    let (Some((gh, ghyps, gccls)), Some((eh, ehyps, eccls))) = (split(got), split(expected)) else {
+        return false;
+    };
+    let entries = |list: &str| -> Vec<(String, String)> {
+        list.trim()
+            .split(", ")
+            .filter(|e| !e.is_empty())
+            .filter_map(|e| e.split_once(':').map(|(n, p)| (n.to_owned(), p.to_owned())))
+            .collect()
+    };
+    let mut same_list = |g: &str, e: &str| -> bool {
+        let (g, e) = (entries(g), entries(e));
+        g.len() == e.len() && g.iter().zip(e.iter()).all(|((gn, gp), (en, ep))| gn == en && same_prop(st, gp, ep))
+    };
+    gh == eh && same_list(ghyps, ehyps) && same_list(gccls, eccls)
+}
+
+fn compare_sites(st: &mut Store, actual: &[Site], expected: &[&str], correction: Option<(&str, &str)>) -> R<()> {
     let mut by_id = BTreeMap::new();
     for &line in expected {
         let id = line.split_whitespace().next().ok_or("missing site number")?;
@@ -218,7 +266,7 @@ fn compare_sites(st: &Store, actual: &[Site], expected: &[&str], correction: Opt
         let (g, v, p) = site_parts(&got)?;
         let (eg, ev, ep) = site_parts(exp)?;
         let prop = correction.filter(|(id, _)| *id == s.id).map_or(ep, |(_, prop)| prop);
-        if g != eg || v != ev || p != prop {
+        if !same_scope(st, g, eg) || v != ev || !same_prop(st, p, prop) {
             return Err(format!("site differs: expected {exp} (kernel proposition {prop}), got {got}"));
         }
     }
@@ -359,10 +407,41 @@ pub fn check_certificate(text: &str, fallback_origin: Origin) -> R<String> {
     let recorded_outside = v.split_whitespace().take(2).eq(["refused", "Outside_fragment"]);
     let mut st = Store::new();
     let mut env = Env::new();
-    for line in &data.declarations {
-        declare(&mut st, &mut env, line)?;
-    }
-    let header = header(&mut st, &mut env, data.get("statement")?)?;
+    // A listed divergence of the environment (`environment-divergence D-NN refused CODE`):
+    // Fellowship accepted a declaration or the statement that the kernel refuses by the
+    // author's decision (D-05, D-06, D-08, D-20; plan item 37).  The kernel must refuse
+    // exactly there, with that code; the term is then not checked.
+    let listed = data
+        .fields
+        .get("environment-divergence")
+        .map(|f| match f.split_whitespace().collect::<Vec<_>>().as_slice() {
+            [d, "refused", code] if d.starts_with("D-") => Ok((*d, *code)),
+            _ => Err(format!("invalid environment-divergence {f}")),
+        })
+        .transpose()?;
+    let built = data
+        .declarations
+        .iter()
+        .try_for_each(|line| declare(&mut st, &mut env, line))
+        .and_then(|()| header(&mut st, &mut env, data.get("statement")?));
+    let header = match (built, listed) {
+        (Ok(h), None) => h,
+        // A declaration or the statement itself refused (D-20: a quantifier over propositions,
+        // predicates or sorts is not written at all): the certificate's refusal, if the code is
+        // the recorded one.
+        (Err(e), None) if v.strip_prefix("refused ").is_some_and(|c| {
+            e.starts_with(&format!("{} (", c.split_whitespace().next().unwrap_or("")))
+        }) =>
+        {
+            return Ok(format!("refused {} at the environment", e.split(' ').next().unwrap_or("")));
+        }
+        (Err(e), None) => return Err(e),
+        (Err(e), Some((d, code))) if e.starts_with(&format!("{code} (")) => {
+            return Ok(format!("environment refused {code}, Fellowship {v}, divergence {d}"));
+        }
+        (Err(e), Some((d, code))) => return Err(format!("{d}: expected the environment refused with {code}, got {e}")),
+        (Ok(_), Some((d, code))) => return Err(format!("{d}: expected the environment refused with {code}, it was accepted")),
+    };
     let (logic, mode) = data.get("logic")?.split_once(' ').ok_or("ill-formed logic")?;
     let logic = Logic {
         classical: match logic {
@@ -431,13 +510,25 @@ pub fn check_certificate(text: &str, fallback_origin: Origin) -> R<String> {
         reported.push_str(&format!(", steps {v}"));
     }
     if let Ok(ref sites) = result {
-        compare_sites(&st, sites, &data.sites, correction)?;
+        compare_sites(&mut st, sites, &data.sites, correction)?;
     }
     match (data.fields.get("sent-term-kernel"), data.fields.get("sent-verdict")) {
         (Some(t), Some(v)) => {
             let sent = evaluate(&mut st, &statement, t, Origin::Caller)?;
-            let verdict = outcome(&sent, &header.refs, v).map_err(|why| format!("sent term: {why}"))?;
+            // a decided divergence (`sent-divergence D-NN VERDICT`): the kernel's verdict on the
+            // sent term differs from Fellowship's recorded one by the author's decision
+            let (expected, decided) = match data.fields.get("sent-divergence") {
+                Some(f) => match f.split_once(' ') {
+                    Some((d, verdict)) if d.starts_with("D-") => (verdict, Some(d)),
+                    _ => return Err(format!("invalid sent-divergence {f}")),
+                },
+                None => (*v, None),
+            };
+            let verdict = outcome(&sent, &header.refs, expected).map_err(|why| format!("sent term: {why}"))?;
             reported.push_str(&format!(", sent {verdict}"));
+            if let Some(d) = decided {
+                reported.push_str(&format!(" (Fellowship {v}, divergence {d})"));
+            }
         }
         (None, None) => {}
         _ => return Err("incomplete sent-term-kernel/sent-verdict pair".into()),

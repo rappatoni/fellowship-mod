@@ -89,7 +89,8 @@ fn fellowship_inst(st: &mut Store, p: PropId, u: TermId) -> Result<Option<PropId
 /// Both instances of the printed proposition `prop` for the printed term `witness`, printed as
 /// Fellowship prints them: `(kernel, fellowship)`; `None` when `prop` is not a quantifier.
 pub fn instances(prop: &str, witness: &str) -> Result<Option<(String, String)>, String> {
-    let mut st = Store::new();
+    // Fellowship's reading: a quantifier over several names is one node (before D-02)
+    let mut st = Store::fellowship_reading();
     let p = parse_prop(&mut st, prop, Mode::Printed).map_err(|e| format!("{e:?}"))?;
     let u = parse_foterm(&mut st, witness, Mode::Printed).map_err(|e| format!("{e:?}"))?;
     let k = inst(&mut st, p, u).map_err(|e| format!("{e:?}"))?;

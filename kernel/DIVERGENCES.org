@@ -15,7 +15,7 @@ Examples are cited as in =kernel/SPEC.org= (=SCRIPT:THEOREM= or =SCRIPT:LINE= of
 =kernel/corpus-src/=, or a certificate id of =kernel/corpus/=).
 
 * D-01 Identity of propositions is literal, bound names included
-- *Decided by the author 2026-12-09 (plan item 37)*: the kernel compares propositions up to renaming of bound names (to be implemented before the merge).
+- *Decided by the author 2026-12-09 (plan item 37)*: the kernel compares propositions up to renaming of bound names. Done before the merge (see plan item 37).
 - Fellowship: =axiom=, =moxia= and their name-less searches compare propositions with OCaml's
   structural equality (=tactics.ml:264=, =:291=, =:305=, =:719=). =exists z:iota, smiles z= and
   =exists x:iota, smiles x= are different propositions.
@@ -27,7 +27,7 @@ Examples are cited as in =kernel/SPEC.org= (=SCRIPT:THEOREM= or =SCRIPT:LINE= of
   compares binder annotations)? It would accept the example.
 
 * D-02 A quantifier over several names is one node
-- *Decided by the author 2026-12-09 (plan item 37)*: the reader splits a quantifier over several names into nested ones, one name each; the printing still merges them (to be implemented before the merge).
+- *Decided by the author 2026-12-09 (plan item 37)*: the reader splits a quantifier over several names into nested ones, one name each; the printing still merges them. Done before the merge (see plan item 37).
 - Fellowship: =forall x,y:S, A= is one quantifier binding a list; it is not literally
   =forall x:S, forall y:S, A= (D-01). =elim= without a name binds all names at once, putting
   them into Ξ in their written order ahead of the older variables (=tactics.ml:516-529=,
@@ -40,7 +40,10 @@ Examples are cited as in =kernel/SPEC.org= (=SCRIPT:THEOREM= or =SCRIPT:LINE= of
 - The instantiation of such a quantifier is no longer copied: D-16.
 
 * D-03 Annotations on variable leaves are not compared
-- *Decided by the author 2026-12-09 (plan item 37)*: a wrong leaf annotation is refused (to be implemented before the merge).
+- *Decided by the author 2026-12-09 (plan item 37)*: a wrong leaf annotation is refused. Done: the wrapper's
+  type check compares every annotated variable leaf with what it names, up to bound names, before either
+  route (=core/dc/typecheck.py=, =leaf_annotation_mismatch=; =tests/test_leaf_annotations.py=); the
+  kernel's text syntax carries no leaf annotation (SPEC C.4).
 - The wrapper's type check compares the term it sent with the term Fellowship rebuilt up to
   renaming of binders, site numbering and spelling of propositions, but ignores any proposition
   attached to a variable leaf (=core/dc/typecheck.py:40-93=, =shape=: =DI= and =ID= compare only
@@ -50,7 +53,7 @@ Examples are cited as in =kernel/SPEC.org= (=SCRIPT:THEOREM= or =SCRIPT:LINE= of
 - Question: should a wrong leaf annotation be refused?
 
 * D-04 A hypothesis may take the name of a theorem, and hides it
-- *Decided by the author 2026-12-09 (plan item 37)*: kept; the kernel warns when a binder takes the name of a theorem or a denial (to be implemented before the merge).
+- *Decided by the author 2026-12-09 (plan item 37)*: kept; the kernel warns when a binder takes the name of a theorem or a denial. Done before the merge (see plan item 37).
 - Fellowship: =check_variable= checks a new name against the visible hypotheses and
   conclusions, the signature and the first-order variables, not against =thms= or =mox=
   (=tactics.ml:171-183=). =axiom x= then finds the hypothesis first (=tactics.ml:258-264=).
@@ -60,7 +63,7 @@ Examples are cited as in =kernel/SPEC.org= (=SCRIPT:THEOREM= or =SCRIPT:LINE= of
 - Question: should a binder be refused when it takes the name of a theorem or a denial?
 
 * D-05 Sort expressions accept names that are not sorts
-- *Decided by the author 2026-12-09 (plan item 37)*: only names of sort =type=, and arrows between sorts, are sorts: only inhabitable kinds may be used as sorts (kernel, before the merge; Fellowship: task aida-fellowship-sorts-are-types on main).
+- *Decided by the author 2026-12-09 (plan item 37)*: only names of sort =type=, and arrows between sorts, are sorts: only inhabitable kinds may be used as sorts (kernel: done before the merge; Fellowship: task aida-fellowship-sorts-are-types on main).
 - Fellowship: a sort expression is accepted if each of its names is in the signature and is not
   of sort =bool= (=instructions.ml:140-163=), whatever it is: =declare z : c.= with =c : N= a
   constant declares =z= of "sort" =c=.
@@ -69,7 +72,7 @@ Examples are cited as in =kernel/SPEC.org= (=SCRIPT:THEOREM= or =SCRIPT:LINE= of
 - Question: should only names of sort =type= (and arrows between them) be sorts?
 
 * D-06 The affine name =_= can be declared
-- *Decided by the author 2026-12-09 (plan item 37)*: =declare= and =deny= refuse =_= (kernel, before the merge; Fellowship: task aida-fellowship-refuse-declare-affine on main).
+- *Decided by the author 2026-12-09 (plan item 37)*: =declare= and =deny= refuse =_= (kernel: done before the merge; Fellowship: task aida-fellowship-refuse-declare-affine on main).
 - Fellowship: =declare _ : bool.= is accepted; an =axiom _= at a goal then fails with
   "Internal bug: affine binder '_' leaked into the usable context." (=tactics.ml:164=), a message
   meant to be unreachable.
@@ -98,7 +101,7 @@ Examples are cited as in =kernel/SPEC.org= (=SCRIPT:THEOREM= or =SCRIPT:LINE= of
 - Question: none for version 1. Quantification over =bool=: decided by D-20.
 
 * D-08 Declarations replace silently
-- *Decided by the author 2026-12-09 (plan item 37)*: a taken name is refused, not replaced (kernel, before the merge; Fellowship: task aida-fellowship-refuse-taken-names on main).
+- *Decided by the author 2026-12-09 (plan item 37)*: a taken name is refused, not replaced (kernel: done before the merge; Fellowship: task aida-fellowship-refuse-taken-names on main).
 - Fellowship: =thms= and =mox= are maps; =declare a : (P).= over an existing axiom =a=, =deny=
   over an existing denial, and =qed= of a statement whose name is taken all replace the old entry
   without a message (=instructions.ml:133=, =:173=, =:257-259=). One name may be both a theorem
@@ -136,7 +139,7 @@ Examples are cited as in =kernel/SPEC.org= (=SCRIPT:THEOREM= or =SCRIPT:LINE= of
   therefore unreachable (SPEC Part D).
 
 * D-11 =axiom= on the left does not look at denials
-- *Decided by the author 2026-12-09 (plan item 37)*: =axiom= and =moxia= behave exactly dually and stay distinct; =axiom= never takes a refutation. The rule is being settled with the author.
+- *Decided by the author 2026-12-09 (plan item 37)*: =axiom= and =moxia= behave exactly dually and stay distinct: =axiom= closes only a proof goal, with a hypothesis or a theorem; =moxia= only a refutation goal, with a conclusion or a denial; without a name, every hypothesis then theorem (conclusion then denial) of the goal's proposition is tried; the wrong side is refused naming the other step (kernel: done before the merge; Fellowship: task aida-fellowship-axiom-moxia-dual on main).
 - Fellowship: =axiom x= at a goal on the left looks only at the conclusions; =moxia x= looks at
   the conclusions, then at the denials (=tactics.ml:261-262=, =:284-291=). On the right, =axiom=
   looks at the hypotheses, then the theorems. Without a name, =axiom= searches neither theorems
@@ -224,7 +227,7 @@ Examples are cited as in =kernel/SPEC.org= (=SCRIPT:THEOREM= or =SCRIPT:LINE= of
   =PQuant.instantiate= (=core/ac/prop.py=) mirrors Fellowship on purpose and is not changed here.
 
 * D-17 A first-order variable may take the name of a theorem
-- *Decided by the author 2026-12-09 (plan item 37)*: kept; the kernel warns when a first-order binder takes the name of a theorem or a denial (to be implemented before the merge).
+- *Decided by the author 2026-12-09 (plan item 37)*: kept; the kernel warns when a first-order binder takes the name of a theorem or a denial. Done before the merge (see plan item 37).
 - Fellowship: =check_variable= does not look at =thms= or =mox= (as D-04), also for first-order
   variables: =elim ax.= on =forall z:N, A= with an axiom =ax : A= is accepted, and =axiom ax.= then
   finds the axiom. The term prints as =\ax:N.ax=: the leaf is the axiom, although it reads as the

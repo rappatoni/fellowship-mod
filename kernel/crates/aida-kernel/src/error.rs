@@ -15,6 +15,8 @@ pub enum Error {
     PredApplyErr(PropId, SortId, TermId, SortId),
     PropKind(PropId, SortId),
     PropNotSort(Name),
+    /// a name in a sort expression that is not declared of sort `type` (D-05)
+    NotASort(Name),
     // -- substitution (SPEC A.3; DIVERGENCES D-07: Fellowship ends the process) --
     PredicateVariable(Name),
     // -- discourse referents (SPEC A.6) --
@@ -24,6 +26,8 @@ pub enum Error {
     ReferentKind(Name, SortId),
     // -- names --
     NameClash(Vec<Name>),
+    /// `declare` or `deny` of `_` (D-06)
+    AffineDeclared,
     // -- the checker (SPEC A.4, A.5; Part D) --
     /// a leaf names no visible hypothesis (conclusion) nor theorem (denial)
     HypCclMatch(Name),

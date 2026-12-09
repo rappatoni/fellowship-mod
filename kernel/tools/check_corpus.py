@@ -22,6 +22,11 @@ def check_corpus(binary, corpus, jobs_log):
         for r in map(json.loads, (corpus / "index.jsonl").read_text().splitlines())
     }
     counts = collections.Counter()
+    decided = {}
+    for line in (corpus / "decided-divergences.txt").read_text().splitlines():
+        if line.strip() and not line.startswith("#"):
+            cid, field, value = line.split(None, 2)
+            decided[cid] = f"{field} {value.strip()}"
     with tempfile.TemporaryDirectory() as temp, jobs_log.open("w") as log:
         log.write(f"kernel SHA-256 {hashlib.sha256(binary.read_bytes()).hexdigest()}\n")
         pending = []
@@ -38,8 +43,10 @@ def check_corpus(binary, corpus, jobs_log):
                 category = (
                     "outside fragment"
                     if verdict.startswith("outside")
+                    else "listed divergence of the environment"
+                    if verdict.startswith("environment refused")
                     else "listed divergence"
-                    if ", divergence " in verdict
+                    if ", divergence " in verdict or "divergence D-" in verdict
                     else "agreement"
                 )
                 counts[category] += 1
@@ -88,6 +95,18 @@ def check_corpus(binary, corpus, jobs_log):
                     cert.write_text(
                         text.rstrip("\n") + "\n" + "\n".join(missing) + "\n"
                     )
+            if cert.stem in decided:
+                field = decided[cert.stem]
+                copy = Path(temp) / cert.name
+                copy.write_text(text.rstrip("\n") + f"\n{field}\n")
+                cert, text = copy, copy.read_text()
+            declarations = [v.strip() for v in lines if v.startswith(("declare ", "deny "))]
+            statement = next(v for v in lines if v.startswith("statement "))
+            env_div = trace_to_cert.environment_divergence(declarations, statement)
+            if env_div and "\nenvironment-divergence " not in text:
+                copy = Path(temp) / cert.name
+                copy.write_text(text.rstrip("\n") + f"\nenvironment-divergence {env_div}\n")
+                cert = copy
             pending.append(cert)
             if len(pending) == 8:
                 check_files()

@@ -10,7 +10,7 @@
 
 use std::fmt::Write as _;
 
-use aida_kernel::{BinOp, Error, FoTerm, Prop, PropId, Quantifier, Sort, SortId, Store, TermId};
+use aida_kernel::{BinOp, Error, FoTerm, Name, Prop, PropId, Quantifier, Sort, SortId, Store, TermId};
 
 use crate::syntax::{Annot, Command, Ctx, ProofTerm, Term};
 
@@ -139,14 +139,26 @@ fn prop_into(st: &Store, p: PropId, parent: u8, assoc: bool, command: bool, out:
                 Quantifier::Forall => "forall ",
                 Quantifier::Exists => "exists ",
             });
-            for (i, n) in names.iter().enumerate() {
+            // consecutive quantifiers of one kind over one sort are written as one, as
+            // Fellowship writes a quantifier over several names and Kirchner's notation collapses
+            // them (D-02: the nodes bind one name each)
+            let mut all: Vec<Name> = names.clone();
+            let mut inner = *body;
+            while let Prop::Quant(q2, more, s2, b2) = st.prop_node(inner)? {
+                if q2 != q || s2 != s {
+                    break;
+                }
+                all.extend(more.iter().copied());
+                inner = *b2;
+            }
+            for (i, n) in all.iter().enumerate() {
                 if i > 0 {
                     out.push(',');
                 }
                 out.push_str(st.text(*n)?);
             }
             let _ = write!(out, ":{},", sort_style(st, *s, command)?);
-            prop_into(st, *body, 0, false, command, out)?;
+            prop_into(st, inner, 0, false, command, out)?;
             if wrap {
                 out.push(')');
             }

@@ -32,10 +32,39 @@ class TestCommands:
         assert [n for n, _, _ in e1.declarations()] == ["A"]
         assert [n for n, _, _ in e2.declarations()] == ["A", "ax"]
 
-    def test_a_replaced_axiom_keeps_its_place_and_takes_the_new_proposition(self, env):
-        e = env.command("declare A, B : bool.").command("declare ax : (A).").command("declare ay : (B).")
-        e = e.command("declare ax : (B).")
-        assert e.declarations()[2:] == [("ax", "prop", "B"), ("ay", "prop", "B")]
+    @pytest.mark.parametrize("command", [
+        "declare ax : (B).",        # an axiom over an axiom
+        "deny ax : (B).",           # a denial over an axiom
+        "declare ax : bool.",       # a symbol over an axiom
+        "declare A : (B).",         # an axiom over a symbol
+        "declare C, C : bool.",     # twice in one declaration
+    ])
+    def test_a_taken_name_is_refused_not_replaced(self, env, command):
+        """D-08, decided by the author 2026-12-09 (kernel/PLAN.md item 37)."""
+        e = env.command("declare A, B : bool.").command("declare ax : (A).")
+        with pytest.raises(aida_kernel.KernelError) as excinfo:
+            e.command(command)
+        assert code_of(excinfo) == "Name_clash"
+        assert e.declarations()[2:] == [("ax", "prop", "A")]
+
+    @pytest.mark.parametrize("command, code", [
+        ("declare _ : bool.", "Affine_declared"),                      # D-06
+        ("declare _ : (A).", "Affine_declared"),
+        ("deny _ : (A).", "Affine_declared"),
+        ("declare z : c.", "Not_a_sort"),                              # D-05
+        ("declare g : N -> c.", "Not_a_sort"),
+        ("declare ax : (forall x:c, A).", "Not_a_sort"),
+        ("declare ax : (forall p:bool, p).", "Predicate_variable"),    # D-20
+        ("declare ax : (exists P:N -> bool, A).", "Predicate_variable"),
+        ("declare ax : (forall S:type, A).", "Predicate_variable"),
+    ])
+    def test_decided_refusals_of_the_environment(self, env, command, code):
+        """D-05, D-06, D-20 (kernel/PLAN.md item 37): only names of sort type are sorts, _ is
+        never declared, no quantifier over propositions, predicates or sorts is written."""
+        e = env.command("declare N : type.").command("declare c : N.").command("declare A : bool.")
+        with pytest.raises(aida_kernel.KernelError) as excinfo:
+            e.command(command)
+        assert code_of(excinfo) == code
 
     @pytest.mark.parametrize("command, code, wording", [
         ("declare f : X -> Y.", "Undefined", "Symbol Y undefined"),

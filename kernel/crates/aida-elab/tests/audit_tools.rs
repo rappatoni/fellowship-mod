@@ -54,7 +54,12 @@ fn the_kernel_accepts_every_closing_of_the_reviewers_certificates() {
 #[test]
 fn the_kernel_accepts_every_closing_of_the_committed_corpus() {
     let (closed, skipped) = closings("../../corpus/certs", Origin::Fellowship);
-    assert!(closed >= 680 && skipped <= 2, "{closed} closed, {skipped} skipped");
+    // 670 at plan item 37 (2026-12-09): the kernel refuses the environments of 22
+    // certificates by the author's decisions (D-05, D-06, D-08, D-20), among them the two
+    // with a bool quantifier that used to be skipped; check_corpus.py lists all 22.
+    // 669 since D-01 (identity up to bound names): 6ab04fc0a3ae0e2f's recorded refusal of its
+    // sent term is a decided divergence (corpus/decided-divergences.txt), not read here.
+    assert!(closed >= 669 && skipped == 0, "{closed} closed, {skipped} skipped");
 }
 
 #[test]

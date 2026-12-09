@@ -1,0 +1,8 @@
+# Corpus certificates whose recorded Fellowship verdict a decision of the author makes the kernel
+# answer differently, beyond the environment divergences that check_corpus.py derives itself.
+# The certificates are never changed; tools/check_corpus.py and crates/aida-elab/tests/checker.rs
+# append the field given here to the certificate before checking it, and the kernel must then
+# give that verdict.
+#
+# id                 field            value
+6ab04fc0a3ae0e2f     sent-divergence  D-01 accepted

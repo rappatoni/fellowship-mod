@@ -121,16 +121,45 @@ fn printing_parsing_and_rechecking_an_inferred_cut() -> Result<(), String> {
 #[test]
 fn every_reviewers_certificate_runs_through_the_checker() -> Result<(), String> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/adversarial/terms");
+    let listed = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/superseded-by-decision.txt"),
+    )
+    .map_err(|e| e.to_string())?;
+    let superseded: Vec<(&str, &str, &str)> = listed
+        .lines()
+        .filter(|l| !l.trim().is_empty() && !l.starts_with('#'))
+        .filter_map(|l| match l.split_whitespace().collect::<Vec<_>>().as_slice() {
+            [name, d, "refused", code, ..] => Some((*name, *d, *code)),
+            [name, d, "accepted", "strict", ..] => Some((*name, *d, "accepted strict")),
+            _ => None,
+        })
+        .collect();
     let mut count = 0;
     for entry in std::fs::read_dir(root).map_err(|e| e.to_string())? {
         let path = entry.map_err(|e| e.to_string())?.path();
         if path.extension().is_some_and(|ext| ext == "cert") {
             let text = std::fs::read_to_string(&path).map_err(|e| e.to_string())?;
-            check_certificate(&text, Origin::Caller).map_err(|e| format!("{}: {e}", path.display()))?;
+            let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
+            let listed_here = superseded.iter().find(|(n, _, _)| *n == name);
+            // a superseded certificate is checked against its listed verdict, not its own
+            let text = match listed_here {
+                Some((_, _, "accepted strict")) => text.lines().map(|l| if l.starts_with("verdict ") { "verdict accepted strict" } else { l })
+                    .collect::<Vec<_>>().join("\n"),
+                _ => text,
+            };
+            match (check_certificate(&text, Origin::Caller), listed_here) {
+                (Ok(_), None) => {}
+                (Err(e), None) => return Err(format!("{}: {e}", path.display())),
+                // superseded by a decision of the author: refused with the listed code instead
+                (Err(e), Some((_, _, code))) if e.starts_with(&format!("{code} (")) => {}
+                (Ok(v), Some((_, _, "accepted strict"))) if v == "accepted strict" => {}
+                (r, Some((_, d, code))) => return Err(format!("{name}: {d} expects {code}, got {r:?}")),
+            }
             count += 1;
         }
     }
     assert!(count >= 18);
+    assert_eq!(superseded.len(), 4);
     Ok(())
 }
 
@@ -142,22 +171,58 @@ fn every_reviewers_certificate_runs_through_the_checker() -> Result<(), String> 
 #[test]
 fn every_committed_corpus_certificate_runs_through_the_checker() -> Result<(), String> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../corpus/certs");
-    let (mut count, mut divergences, mut outside) = (0, 0, 0);
+    let (mut count, mut divergences, mut outside, mut environment, mut sent_decided) = (0, 0, 0, 0, 0);
+    let listed = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../corpus/decided-divergences.txt"),
+    )
+    .map_err(|e| e.to_string())?;
+    let decided: Vec<(&str, String)> = listed
+        .lines()
+        .filter(|l| !l.trim().is_empty() && !l.starts_with('#'))
+        .filter_map(|l| {
+            let mut it = l.split_whitespace();
+            let id = it.next()?;
+            Some((id, it.collect::<Vec<_>>().join(" ")))
+        })
+        .collect();
+    // The codes with which the kernel refuses an environment Fellowship accepted, by the
+    // author's decisions of plan item 37 (D-08, D-06, D-05, D-20).  check_corpus.py derives
+    // each such divergence from the certificate's lines independently and has the kernel
+    // confirm the code; here they are counted.
+    const DECIDED: [&str; 4] = ["Name_clash (", "Affine_declared (", "Not_a_sort (", "Predicate_variable ("];
     for entry in std::fs::read_dir(root).map_err(|e| e.to_string())? {
         let path = entry.map_err(|e| e.to_string())?.path();
         if path.extension().is_some_and(|ext| ext == "cert") {
-            let text = std::fs::read_to_string(&path).map_err(|e| e.to_string())?;
-            let verdict =
-                check_certificate(&text, Origin::Fellowship).map_err(|e| format!("{}: {e}", path.display()))?;
+            let mut text = std::fs::read_to_string(&path).map_err(|e| e.to_string())?;
+            let stem = path.file_stem().and_then(|n| n.to_str()).unwrap_or("");
+            if let Some((_, field)) = decided.iter().find(|(id, _)| *id == stem) {
+                text = format!("{}\n{field}\n", text.trim_end());
+                sent_decided += 1;
+            }
+            count += 1;
+            let verdict = match check_certificate(&text, Origin::Fellowship) {
+                Ok(v) => v,
+                Err(e) if DECIDED.iter().any(|c| e.starts_with(c)) => {
+                    environment += 1;
+                    continue;
+                }
+                Err(e) => return Err(format!("{}: {e}", path.display())),
+            };
+            if verdict.ends_with(" at the environment") {
+                environment += 1;
+                continue;
+            }
             divergences += usize::from(verdict.contains(", divergence "));
             outside += usize::from(verdict.starts_with("outside"));
-            count += 1;
         }
     }
     // the subset of 3a03e1b's corpus regenerated after G2: 703 attempts, 8 outside the
-    // fragment; 12 listed divergences since D-20 (plan item 32 a: 08-bool-quantifier's b1,
-    // 11 before) (kernel/tools/check_corpus.py reports the same)
+    // fragment; since plan item 37 the environments of 22 are refused (D-05, D-06, D-08,
+    // D-20), two of the 12 listed divergences among them, so 10 remain; with the sent term of D-01, 11
+    // (kernel/tools/check_corpus.py reports the same)
     assert!(count >= 700, "{count} certificates");
-    assert_eq!((divergences, outside), (12, 8));
+    assert_eq!((divergences, outside, environment), (11, 8, 22));
+    // D-01 (plan item 37): one sent term Fellowship refused is accepted (decided-divergences.txt)
+    assert_eq!(sent_decided, decided.len());
     Ok(())
 }

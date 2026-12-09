@@ -180,8 +180,10 @@ pub fn referent_env(
     let set = st.sort(Sort::Set)?;
     for &(n, s) in &env {
         for sym in st.sort_symbols(s)? {
-            if !sign.contains(sym) {
-                return Err(Error::Undefined(sym));
+            match sign.get(sym) {
+                None => return Err(Error::Undefined(sym)),
+                Some(so) if so != set => return Err(Error::NotASort(sym)),
+                Some(_) => {}
             }
         }
         let result = st.sort_result(s)?;

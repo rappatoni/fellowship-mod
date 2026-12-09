@@ -234,7 +234,7 @@ class TestCurriedAttack:
         from core.dc.argument import Argument
         c = Argument(prover, 'cArg', 'C',
                      ['cut (A->(B->C)) r', 'axiom abc', 'elim', 'next',
-                      'elim', 'by default', 'next', 'axiom r'])
+                      'elim', 'by default', 'next', 'moxia r'])
         c.execute()
         return c
 

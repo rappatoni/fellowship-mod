@@ -113,7 +113,7 @@ class TestStatements:
         """The regression: `qed` used to reset Fellowship's term to ?1 before
         the wrapper read it."""
         run(fresh, HEADER + "argument lemma : (B).\ncut (A -> B) th.\naxiom r.\nelim.\n"
-                   "axiom ax.\naxiom.\nqed.\n", tmp_path)
+                   "axiom ax.\nmoxia.\nqed.\n", tmp_path)
         lemma = fresh.get_argument("lemma")
         assert lemma.citable and lemma.conclusion == "B"
         assert contains(lemma.body, lambda n: getattr(n, "name", None) == "r")
@@ -301,7 +301,7 @@ class TestRefinement:
 
     def test_strictness_propagates_to_citers(self, fresh, tmp_path):
         run(fresh, HEADER + "claim guess : (A).\n"
-                   "argument uses : (B).\ncut (A -> B) th.\naxiom r.\nelim.\ncite guess.\naxiom.\n"
+                   "argument uses : (B).\ncut (A -> B) th.\naxiom r.\nelim.\ncite guess.\nmoxia.\n"
                    "dixi.\n", tmp_path)
         assert not fresh.get_argument("uses").citable
         run(fresh, "prove guess.\naxiom ax.\nqed.\n", tmp_path, "later.fspy")
@@ -325,7 +325,7 @@ class TestLogicDefault:
         run(fresh, "declare A, B : bool.\ndeclare rule : (A -> B).\n"
                    "claim test : (A).\n"
                    "argument testing : (B).\ncut (A -> B) x.\naxiom rule.\nelim.\ncite test.\n"
-                   "axiom.\ndixi.\nclaim another : (B).\ngraph another.\n", tmp_path)
+                   "moxia.\ndixi.\nclaim another : (B).\ngraph another.\n", tmp_path)
         assert not any("Type check failed" in r.getMessage() for r in caplog.records)
         assert fresh.logic == "lk"
 

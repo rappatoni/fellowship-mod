@@ -328,6 +328,67 @@ def certificate(header, steps, final, sources=(), refusals_only=False):
     return "\n".join(lines) + "\n"
 
 
+# -- environment divergences (plan item 37, decided by the author 2026-12-09) ------------------
+
+_DECL_SORT = re.compile(r"^declare\s+([^:()]+?)\s*:\s*([^()]+?)\s*\.$")
+_DECL_PROP = re.compile(r"^(declare|deny)\s+(\S+)\s*:\s*\(.*\)\s*\.$")
+_QUANT = re.compile(r"(?:forall|exists)\s+[^:,.()]+(?:,[^:,.()]+)*\s*:\s*([^,.]+?)\s*[,.]")
+
+
+def _sort_names(sort: str):
+    return [n for n in re.split(r"\s*->\s*|[()\s]+", sort) if n and n not in ("bool", "type")]
+
+
+def _quantifier_divergence(text: str, sorts: dict):
+    for m in _QUANT.finditer(text):
+        sort = m.group(1).strip()
+        parts = [x.strip() for x in sort.split("->")]
+        if parts[-1] == "bool" or sort == "type":
+            return "D-20 refused Predicate_variable"
+        for n in _sort_names(sort):
+            if sorts.get(n) not in (None, "type"):
+                return "D-05 refused Not_a_sort"
+    return None
+
+
+def environment_divergence(declarations, statement):
+    """The decided divergence at which the kernel refuses a certificate's environment, derived
+    from its lines alone: a name declared twice (D-08), ``_`` declared (D-06), a sort expression
+    naming something not declared of sort ``type`` (D-05), a quantifier over ``bool``, a
+    predicate sort or ``type`` (D-20).  ``"D-NN refused CODE"`` for the first one met, in the
+    kernel's order, or None."""
+    sorts, taken = {}, set()
+    for line in declarations:
+        m = _DECL_SORT.match(line.strip())
+        if m:
+            names = [n.strip() for n in m.group(1).split(",")]
+            sort = m.group(2).strip()
+            for n in _sort_names(sort):
+                if sorts.get(n) not in (None, "type"):
+                    return "D-05 refused Not_a_sort"
+            for n in names:
+                if n == "_":
+                    return "D-06 refused Affine_declared"
+                if n in taken:
+                    return "D-08 refused Name_clash"
+            for n in names:
+                taken.add(n)
+                sorts[n] = sort
+            continue
+        m = _DECL_PROP.match(line.strip())
+        if m:
+            name = m.group(2)
+            if name == "_":
+                return "D-06 refused Affine_declared"
+            if name in taken:
+                return "D-08 refused Name_clash"
+            found = _quantifier_divergence(line, sorts)
+            if found:
+                return found
+            taken.add(name)
+    return _quantifier_divergence(statement, sorts)
+
+
 def main() -> int:
     if len(sys.argv) < 2:
         print(__doc__)
@@ -361,6 +422,11 @@ def main() -> int:
         except NotBuilt as e:
             failed.append((cid, str(e)))
             continue
+        cert_lines = text.splitlines()
+        env_div = environment_divergence([v for v in cert_lines if v.startswith(("declare ", "deny "))],
+                                         next(v for v in cert_lines if v.startswith("statement ")))
+        if env_div:
+            text = text.rstrip("\n") + f"\nenvironment-divergence {env_div}\n"
         outside += "Outside_fragment" in text
         marked += "\ndivergence " in text
         (corpus / "certs" / f"{cid}.cert").write_text(text, encoding="utf-8")
@@ -378,3 +444,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+

@@ -976,8 +976,29 @@ above. Each is explained in the review named.
     not replaced; D-04 and D-17, a binder that takes a theorem's or denial's name is kept
     and warned about; D-20, the kernel stays first-order and refuses quantifiers over
     propositions, predicates and sorts (a later extension to higher order is a task);
-    D-11, `axiom` and `moxia` behave exactly dually and stay distinct (`axiom` never takes
-    a refutation): the rule is being settled with the author. D-12 stays as it is. For
+    D-11, `axiom` and `moxia` behave exactly dually and stay distinct, so that users
+    internalize the proof/refutation duality: `axiom` closes only a proof goal, with a
+    hypothesis or a theorem, `moxia` only a refutation goal, with a conclusion or a denial;
+    without a name `axiom` tries the hypotheses, then the theorems, `moxia` the conclusions,
+    then the denials, every one of the goal's proposition; the wrong side is refused with a
+    message naming the other step (settled 2026-12-09). D-12 stays as it is. For
     Fellowship, tasks on `main` (`tasks.org`): D-15, D-16, D-19 (existing tasks, confirmed),
-    D-21, D-05, D-06, D-08, D-20; the higher-order extension is
-    `aida-higher-order-quantification`.
+    D-21, D-05, D-06, D-08, D-20, D-11; the higher-order extension is
+    `aida-higher-order-quantification` (Kirchner's thesis is first-order, Figure 1.1: no
+    quantifier over `bool`; it names higher order as future work and gives first-order classes
+    as an alternative, chapter 8).
+    *Done* (2026-12-09, on the MacBook while the Mac Mini was away): the kernel's environment
+    (D-05, D-06, D-08, D-20 in any proposition), identity up to bound names (D-01), one name
+    per quantifier with merged printing (D-02), the dual `axiom`/`moxia` (D-11), the warnings
+    (D-04, D-17), and the wrapper's check of leaf annotations (D-03). Consequences, each
+    recorded where it is checked: four reviewers' certificates are superseded by these
+    decisions (`kernel/tests/superseded-by-decision.txt`; the certificates are unchanged);
+    the corpus certificates whose environment the kernel now refuses are listed divergences
+    of the environment, derived by `check_corpus.py` (22), and one sent term is a decided
+    divergence (`kernel/corpus/decided-divergences.txt`, D-01); site lines compare
+    propositions up to bound names; the shadow comparison classifies the new divergences
+    (`wrap/backends/compare.py`); the wrapper's canonical form has one quantifier per name;
+    `axiom` at a refutation goal became `moxia` in the scripts that had it (tests, `lib/`,
+    `eval/`, found and checked by running them) and in the generators (`tactic coneg`,
+    `bench/gen.py`, `eval/scaling.py`, `eval/dung.py`, `eval/adf_crosscheck.py`,
+    `eval/tweety/tw2fspy.py`).

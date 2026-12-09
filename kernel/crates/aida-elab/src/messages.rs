@@ -51,6 +51,8 @@ fn wording_in(st: &Store, e: &Error, quiet: bool) -> Result<String, Error> {
         ),
         Error::PropKind(p, s) => format!("Proposition {} of type {} is not a boolean.", prop(st, *p)?, sort(st, *s)?),
         Error::PropNotSort(n) => format!("{} is a proposition, not a sort.", st.text(*n)?),
+        Error::NotASort(n) => format!("{} is not a sort: only a name declared of type type is a sort.", st.text(*n)?),
+        Error::AffineDeclared => "_ cannot be declared: it is the name for an unused binder.".to_owned(),
         Error::PredicateVariable(n) => format!(
             "The propositional variable {} (over propositions, predicates or sorts) is neither instantiated nor introduced by the kernel (DIVERGENCES D-07, D-20).",
             st.text(*n)?

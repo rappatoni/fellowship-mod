@@ -51,22 +51,87 @@ def goal_view(g):
     return view
 
 
+#: The kernel's warning on a binder that takes a theorem's or denial's name (D-04, D-17, decided
+#: by the author 2026-12-09: kept, with a warning); Fellowship gives none, and nothing else differs.
+_NAME_WARNING = re.compile(r"^The (hypothesis|conclusion|variable) \S+ takes the name of the (theorem|denial) ")
+
+
+def _messages(state, field, kernel):
+    out = list(state.get(field) or [])
+    if kernel and field == "warnings":
+        out = [w for w in out if not _NAME_WARNING.match(w)]
+    return out
+
+
+def _canon(prop):
+    """A proposition as the comparison takes it: up to the names of bound variables (D-01) and
+    the merging of quantifiers in print (D-02), as the wrapper's canonical form has it."""
+    if not isinstance(prop, str):
+        return prop
+    try:
+        from core.dc.debate_graph import canonical_prop
+        return canonical_prop(prop)
+    except Exception:
+        return prop
+
+
+def _canon_goal(view):
+    out = dict(view)
+    if "active-prop" in out:
+        out["active-prop"] = _canon(out["active-prop"])
+    for key in ("hyps", "ccls"):
+        if key in out:
+            out[key] = tuple(tuple((k, _canon(v) if k == "prop" else v) for k, v in e) for e in out[key])
+    return out
+
+
 def compare(fs, ks, *, final=False):
     """Fellowship's state and the kernel's: [(field, fellowship, kernel)]."""
     out = []
     for f in FIELDS:
         a, b = fs.get(f), ks.get(f)
         if f in ("errors", "warnings", "notes"):
-            a, b = list(a or []), list(b or [])
+            a, b = _messages(fs, f, False), _messages(ks, f, True)
         if a != b:
             out.append((f, a, b))
     ga, gb = goals_of(fs), goals_of(ks)
-    if ga != gb:
+    if [_canon_goal(g) for g in ga] != [_canon_goal(g) for g in gb]:
         out.append(("goals", ga, gb))
-    if fs.get("proof-term-hash") != ks.get("proof-term-hash"):
+    if fs.get("proof-term-hash") != ks.get("proof-term-hash") \
+            and not _same_but_merged(fs.get("proof-term-hash"), ks.get("proof-term")):
         out.append(("proof-term-hash", fs.get("proof-term") if final else fs.get("proof-term-hash"),
                     ks.get("proof-term")))
     return out
+
+
+def unmerged(text: str) -> str:
+    """A printed term or proposition with every quantifier over several names written as nested
+    quantifiers, as Fellowship prints what was written nested (D-02: the kernel prints
+    consecutive quantifiers of one kind and sort as one)."""
+    out, i, n = [], 0, len(text)
+    head = re.compile(r"(forall|exists) ((?:[A-Za-z0-9_']+,)+[A-Za-z0-9_']+):")
+    while i < n:
+        m = head.match(text, i)
+        if m is None or (i > 0 and (text[i - 1].isalnum() or text[i - 1] == "_")):
+            out.append(text[i]); i += 1
+            continue
+        j, depth = m.end(), 0          # the sort runs to the first ',' outside parentheses
+        while j < n and not (text[j] == "," and depth == 0):
+            depth += {"(": 1, ")": -1}.get(text[j], 0)
+            j += 1
+        sort = text[m.end():j]
+        out.append("".join(f"{m.group(1)} {name}:{sort}," for name in m.group(2).split(",")))
+        i = j + 1
+    return "".join(out)
+
+
+def _same_but_merged(fellowship_hash, kernel_term) -> bool:
+    """D-02: the kernel's term printed as Fellowship prints nested quantifiers has Fellowship's hash."""
+    if not fellowship_hash or not isinstance(kernel_term, str) or "," not in kernel_term:
+        return False
+    import hashlib
+    nested = unmerged(kernel_term)
+    return nested != kernel_term and hashlib.md5(nested.encode()).hexdigest() == fellowship_hash
 
 
 def same_but_marks(x, y):
@@ -86,6 +151,7 @@ def only_d19(diffs):
         if len(a) != len(b):
             return False
         for x, y in zip(a, b):
+            x, y = _canon_goal(x), _canon_goal(y)
             if x == y:
                 continue
             x2, y2 = dict(x), dict(y)
@@ -105,6 +171,17 @@ def decided(command, kernel_state):
         return "D-09"
     if "not part of AIDA's kernel" in errs:
         return "D-10"
+    # plan item 37 (decided by the author 2026-12-09)
+    if "closes a proof goal, and this is a refutation goal" in errs \
+            or "closes a refutation goal, and this is a proof goal" in errs:
+        return "D-11"
+    word = command.strip().split(" ")[0].rstrip(".")
+    if "is already defined" in errs and word in ("qed", "declare", "deny"):
+        return "D-08"
+    if "is not a sort: only a name declared of type type" in errs:
+        return "D-05"
+    if "_ cannot be declared" in errs:
+        return "D-06"
     return None
 
 
@@ -113,7 +190,8 @@ def decls_of(state):
     decls = state.get("decls")
     if not isinstance(decls, list):
         return None
-    return frozenset((d.get("name"), d.get("kind"), d.get("sort") or d.get("prop")) for d in decls)
+    # a declared proposition up to bound names and the merging of quantifiers (D-01, D-02)
+    return frozenset((d.get("name"), d.get("kind"), d.get("sort") or _canon(d.get("prop"))) for d in decls)
 
 
 #: The logic switches, refused while a theorem is open (D-18: the kernel keeps the proof).
@@ -168,7 +246,10 @@ def predicted_instance(command, fs, ks, before, instances):
 
 def classify(command, fs, ks, before=None, instances=None):
     """``(verdict, diffs)``: ``same``; a divergence (``D-19``, ``D-18``, ``D-16/D-21``,
-    ``D-15``, ``D-20``, ``D-09``, ``D-10``) that explains every difference; or ``differ``.
+    ``D-15``, ``D-20``, ``D-09``, ``D-10``; since plan item 37 ``D-11``, ``D-08``, ``D-05``,
+    ``D-06``, ``D-01``, ``D-02``) that explains every difference; or ``differ``.  The kernel's
+    warnings of D-04 and D-17 are left out, and goals are compared up to bound names and the
+    merging of quantifiers (D-01, D-02).
     ``before``: Fellowship's last full state before the command; ``instances``:
     ``aida_kernel.instances`` (D-16/D-21 is predicted only with both)."""
     d = compare(fs, ks)
@@ -186,12 +267,24 @@ def classify(command, fs, ks, before=None, instances=None):
     if why is None and instances is not None and {f for f, _, _ in d} <= {"goals", "proof-term-hash"} \
             and predicted_instance(command, fs, ks, before, instances):
         return "D-16/D-21", d
+    # D-01: the kernel closes the goal with a proposition the same up to bound names, which
+    # Fellowship refuses as not trivial
+    if why is None and word.split(" ")[0] in ("axiom", "moxia") and not ks.get("errors") \
+            and any("not trivial" in e for e in fs.get("errors") or []):
+        return "D-01", d
+    # D-02: `elim` without a name on a quantifier over several names binds them all in
+    # Fellowship and only the first in the kernel (one name per quantifier)
+    goal = focused_goal(before) if before else None
+    if why is None and word == "elim" and goal is not None \
+            and re.match(r"^\(*(forall|exists) [^:,]+,[^:]+:", goal.get("active-prop") or ""):
+        return "D-02", d
     return why or "differ", d
 
 
 #: The verdicts after which the two are no longer in step: the comparison waits for the next
 #: ``discard all`` (D-18 is brought back in step instead).
-OUT_OF_STEP = ("D-16/D-21", "D-15", "D-20", "D-09", "D-10", "differ")
+OUT_OF_STEP = ("D-16/D-21", "D-15", "D-20", "D-09", "D-10", "D-11", "D-08", "D-05", "D-06", "D-01", "D-02",
+               "differ")
 
 
 class Comparison:

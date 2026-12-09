@@ -116,7 +116,19 @@ fn step_message(st: &Store, e: &StepError) -> Msg {
             "Cowardly refusing to do something complex to obtain back the same goal.".to_owned()
         }
         StepError::NoElim => "Nothing to elim.".to_owned(),
+        StepError::WrongSide(used, other) => match *used {
+            "axiom" => format!("{used} closes a proof goal, and this is a refutation goal: use {other}."),
+            _ => format!("{used} closes a refutation goal, and this is a proof goal: use {other}."),
+        },
     })
+}
+
+/// The names a goal binds, with what they are: hypotheses, conclusions, first-order variables.
+fn bound_names(g: &crate::state::Goal) -> Vec<(Name, &'static str)> {
+    let mut out: Vec<(Name, &'static str)> = g.hyps.iter().map(|(n, _)| (*n, "hypothesis")).collect();
+    out.extend(g.ccls.iter().map(|(n, _)| (*n, "conclusion")));
+    out.extend(g.vars.iter().map(|(n, _)| (*n, "variable")));
+    out
 }
 
 fn logic_words(logic: Logic) -> (&'static str, &'static str) {
@@ -379,18 +391,51 @@ impl Session {
             return self.notes.push(Msg::from(NO_GOAL));
         };
         let logic = self.env.logic();
+        let before = proof.focused().map(|g| bound_names(g)).unwrap_or_default();
         let result = {
             let mut amb = Ambient { st, env: self.env.env(), logic, sigma: &mut self.sigma, affine: self.affine };
             proof.step(&mut amb, c)
         };
         match result {
             Ok(next) => {
+                self.warn_registered_names(st, &before, &next);
                 self.mode = if next.goals.is_empty() { Mode::Success } else { Mode::Subgoals };
                 self.proof = Some(next);
             }
             Err(e) => {
                 let message = step_message(st, &e);
                 self.refuse(message);
+            }
+        }
+    }
+
+    /// D-04 and D-17 (decided by the author 2026-12-09: kept, with a warning): a binder a step
+    /// introduces that takes the name of a theorem or a denial.  A hypothesis hides a theorem
+    /// of its name from `axiom`, a conclusion a denial of its name from `moxia`; a first-order
+    /// variable hides nothing, but reads like the theorem in the term.
+    fn warn_registered_names(&mut self, st: &Store, before: &[(Name, &'static str)], next: &ProofState) {
+        let env = self.env.env();
+        let mut warned: Vec<Name> = Vec::new();
+        for g in &next.goals {
+            for (x, what) in bound_names(g) {
+                if before.iter().any(|(y, w)| *y == x && *w == what) || warned.contains(&x) {
+                    continue;
+                }
+                let (theorem, denial) = (env.thms.contains_key(&x), env.mox.contains_key(&x));
+                if !(theorem || denial) {
+                    continue;
+                }
+                warned.push(x);
+                let Ok(name) = st.text(x) else { continue };
+                let registered = if theorem { "theorem" } else { "denial" };
+                let hides = match what {
+                    "hypothesis" if theorem => format!(", and hides it from axiom {name}"),
+                    "conclusion" if denial => format!(", and hides it from moxia {name}"),
+                    _ => String::new(),
+                };
+                self.warnings.push(Msg::from(format!(
+                    "The {what} {name} takes the name of the {registered} {name}{hides}."
+                )));
             }
         }
     }

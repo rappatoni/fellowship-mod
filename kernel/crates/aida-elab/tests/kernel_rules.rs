@@ -100,7 +100,10 @@ fn explicit_rules_check_the_constructor_before_its_children() -> Result<(), Stri
     }
     assert!(check_statement(&mut st, &env, logic, top, &[], Body::Proof(&Term::TrueIntro), vec![]).is_ok());
     assert!(check_statement(&mut st, &env, logic, exists, &[], Body::Refutation(&destruct), vec![]).is_ok());
-    env.declare_sorts(&mut st, &[affine], boolean).map_err(f)?;
+    // `_` cannot be declared (D-06, plan item 37); the checker's own test for a `_` in Σ
+    // stays as a defence, reached here by entering it into Σ directly
+    assert_eq!(env.declare_sorts(&mut st, &[affine], boolean), Err(Error::AffineDeclared));
+    env.sign.push(affine, boolean);
     let ax = st.name("a").map_err(f)?;
     env.declare_axiom(&mut st, ax, top).map_err(f)?;
     let cut = Term::Mu(affine, top, Box::new(Cmd { term: Term::Var(ax), formula: top, ctx: site }));
@@ -170,13 +173,18 @@ fn a_renamed_binder_avoids_the_names_of_its_quantifier() -> Result<(), String> {
     let mut st = Store::new();
     let ax = parse_prop(&mut st, "forall e:N, forall a,a2:N, R a e", Mode::Printed).map_err(d)?;
     let a = st.sym_term("a").map_err(d)?;
+    // since D-02 the nodes bind one name each, so the renamed binder is chosen against the
+    // inner quantifier's name; the instance is the intended one up to bound names (D-01)
     let got = inst(&mut st, ax, a).map_err(d)?.ok_or("not a quantifier")?;
     let want = parse_prop(&mut st, "forall a3,a2:N, R a3 a", Mode::Printed).map_err(d)?;
-    assert_eq!(got, want);
+    assert!(alpha_eq(&st, got, want).map_err(d)?);
+    // and not Fellowship's, whose renamed binder took the quantifier's other name
+    let fellowship = parse_prop(&mut st, "forall a2,a2:N, R a2 a", Mode::Printed).map_err(d)?;
+    assert!(!alpha_eq(&st, got, fellowship).map_err(d)?);
     // a name of the quantifier that the body uses was avoided before, as Fellowship does
     let bx = parse_prop(&mut st, "forall e:N, forall a,a2:N, R a a2 e", Mode::Printed).map_err(d)?;
     let got = inst(&mut st, bx, a).map_err(d)?.ok_or("not a quantifier")?;
     let want = parse_prop(&mut st, "forall a3,a2:N, R a3 a2 a", Mode::Printed).map_err(d)?;
-    assert_eq!(got, want);
+    assert!(alpha_eq(&st, got, want).map_err(d)?);
     Ok(())
 }

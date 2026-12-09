@@ -271,7 +271,8 @@ impl Checker<'_> {
     fn leaf(&self, x: Name, found: Option<PropId>, a: PropId) -> Result<(), Refusal> {
         match found {
             None => self.fail(Error::HypCclMatch(x)),
-            Some(p) if p == a => Ok(()),
+            // the same proposition up to the names of bound variables (D-01, plan item 37)
+            Some(p) if self.lift(alpha_eq(self.st, p, a))? => Ok(()),
             Some(_) => self.fail(Error::NotTrivial),
         }
     }

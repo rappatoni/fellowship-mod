@@ -186,10 +186,8 @@ impl DocEnv {
     }
 
     fn enter(&mut self, name: Name, kind: Kind, shown: Shown) {
-        match self.entries.iter_mut().find(|e| e.name == name && e.kind == kind) {
-            Some(e) => e.shown = shown, // replaced silently, the first place kept (D-08)
-            None => self.entries.push(Entry { name, kind, shown }),
-        }
+        // a name is declared once: the kernel's environment refuses a taken one (D-08)
+        self.entries.push(Entry { name, kind, shown });
     }
 
     /// `declare x1,..,xn : S.`, `declare a : (P).` or `deny d : (P).` (SPEC A.7).
@@ -314,8 +312,7 @@ impl DocEnv {
     }
 
     /// The environment as the commands of a certificate (SPEC E.1), in the order the names were
-    /// declared: `declare x : S.`, `declare a : (P).`, `deny d : (P).` (a replaced axiom with its
-    /// last proposition, D-08).
+    /// declared: `declare x : S.`, `declare a : (P).`, `deny d : (P).`.
     pub fn commands(&self, st: &Store) -> R<Vec<String>> {
         let internal = |e: Error| EnvError::new("Internal_error", format!("{e:?}"));
         self.entries

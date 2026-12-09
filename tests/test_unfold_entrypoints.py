@@ -205,7 +205,7 @@ def test_an_unfolded_term_is_cached_until_the_document_changes(fresh, tmp_path):
     after_declaration = fresh.unfolded_term(p1)
     assert after_declaration is not first                        # a declaration makes it stale
     script.write_text("argument p4 : (B).\ncut (A -> B) th.\naxiom r1.\nelim.\nby default.\n"
-                      "next.\naxiom.\ndixi.\n")
+                      "next.\nmoxia.\ndixi.\n")
     run(fresh, script)
     term = fresh.unfolded_term(p1)
     assert term is not after_declaration and "p4" in pres_str(term)   # so does an argument

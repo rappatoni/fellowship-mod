@@ -87,6 +87,9 @@ pub struct Store {
     /// The free first-order names of each proposition (SPEC A.3), sorted.
     prop_free: Vec<Vec<Name>>,
     pub(crate) subst_memo: HashMap<(PropId, Name, TermId), Result<PropId, Error>>,
+    /// Keep a quantifier over several names as one node, as Fellowship does: only for the
+    /// emulation of Fellowship's instances (aida-elab instances.rs); never for the checker.
+    keep_multi_name: bool,
 }
 
 fn index(raw: u32) -> usize {
@@ -107,6 +110,12 @@ fn union(a: &[Name], b: &[Name]) -> Vec<Name> {
 impl Store {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// A store that keeps a quantifier over several names as one node (Fellowship's reading,
+    /// before D-02), for emulating Fellowship only; the checker never uses one.
+    pub fn fellowship_reading() -> Self {
+        Self { keep_multi_name: true, ..Self::default() }
     }
 
     // -- names ---------------------------------------------------------------
@@ -210,6 +219,20 @@ impl Store {
     // -- propositions ----------------------------------------------------------
 
     pub fn prop(&mut self, p: Prop) -> Result<PropId, Error> {
+        // A quantifier over several names is read as nested quantifiers, one name each, the
+        // last innermost (DIVERGENCES D-02, decided by the author 2026-12-09, PLAN item 37): no
+        // node binds more than one name, so `forall x,y:S, A` and `forall x:S, forall y:S, A`
+        // are one proposition.  The printer merges them again (print.rs).
+        if let Prop::Quant(q, names, s, body) = &p {
+            if names.len() > 1 && !self.keep_multi_name {
+                let (q, s) = (*q, *s);
+                let mut inner = *body;
+                for &n in names.iter().rev() {
+                    inner = self.prop(Prop::Quant(q, vec![n], s, inner))?;
+                }
+                return Ok(inner);
+            }
+        }
         if let Some(&id) = self.prop_ids.get(&p) {
             return Ok(id);
         }

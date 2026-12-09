@@ -45,7 +45,8 @@ with open(sys.argv[1], 'w') as f:
 def test_memory_bound_stops_the_whole_group():
     """A tool's process group past the memory bound is ended and reported (G7 condition 2): here
     a grandchild holds 300 MB while its parent sleeps."""
-    child = "import time; b = b'x' * (300 * 2**20); time.sleep(30)"
+    # random bytes: macOS compresses a page of one repeated byte, which then is not resident
+    child = "import os, time; b = os.urandom(300 * 2**20); time.sleep(30)"
     parent = ("import subprocess, sys, time; subprocess.Popen([sys.executable, '-c', sys.argv[1]]); "
               "time.sleep(30)")
     started = time.monotonic()

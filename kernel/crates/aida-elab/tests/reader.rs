@@ -31,7 +31,11 @@ fn propositions_print_as_fellowship_prints_them() {
         ("~forall x:N,P x", "~(forall x:N,P x)"),
         ("A->forall x:N,P x", "A->(forall x:N,P x)"),
         ("(forall x:N,P x)->A", "(forall x:N,P x)->A"),
-        ("forall x:N,forall y:N,R x y", "forall x:N,forall y:N,R x y"),
+        // D-02 (plan item 37): one quantifier per name, consecutive ones of one kind and sort
+        // printed as one; nested quantifiers over different sorts stay nested
+        ("forall x:N,forall y:N,R x y", "forall x,y:N,R x y"),
+        ("forall x:N,forall y:M,R x y", "forall x:N,forall y:M,R x y"),
+        ("forall x:N,exists y:N,R x y", "forall x:N,exists y:N,R x y"),
         ("exists x,y:N->N,R (x c) y", "exists x,y:N->N,R (x c) y"),
         ("P (f (g x))", "P (f (g x))"),
         ("P [f x] y", "P (f x) y"),

@@ -184,6 +184,21 @@ def fellowship_declarations(prover, state) -> set | None:
     return out
 
 
+def _canonical_declarations(declarations) -> set:
+    """Declarations with their propositions up to bound names and the merging of quantifiers
+    (kernel DIVERGENCES D-01, D-02: the kernel prints forall x:N, forall y:N as forall x,y:N)."""
+    from core.dc.debate_graph import canonical_prop
+    out = set()
+    for name, kind, text in declarations:
+        if kind in ("prop", "moxia"):
+            try:
+                text = canonical_prop(text)
+            except Exception:
+                pass
+        out.add((name, kind, text))
+    return out
+
+
 def _compare_or_derive(prover, command: str, state) -> None:
     doc = prover.doc
     if backend(prover) == "kernel":
@@ -195,7 +210,8 @@ def _compare_or_derive(prover, command: str, state) -> None:
     theirs = fellowship_declarations(prover, state)
     if theirs is None:
         return
-    mine = set(doc.env.declarations())
+    mine = _canonical_declarations(doc.env.declarations())
+    theirs = _canonical_declarations(theirs)
     kernel_tree.count("environment", "same" if mine == theirs else "differ")
     if mine != theirs:
         doc.env_diverged = True

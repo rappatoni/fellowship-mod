@@ -101,6 +101,7 @@ pub fn prop_sort(st: &mut Store, sigma: &mut Sigma, p: PropId) -> Result<SortId,
             expect_bool(st, sigma, b, boolean)
         }
         Prop::Quant(_, names, s, body) => {
+            quantifier_sort(st, sigma, &names, s)?;
             let mark = sigma.mark();
             for n in names {
                 sigma.push(n, s);
@@ -126,4 +127,37 @@ fn expect_bool(st: &mut Store, sigma: &mut Sigma, p: PropId, boolean: SortId) ->
 pub fn check_boolean(st: &mut Store, sigma: &mut Sigma, p: PropId) -> Result<(), Error> {
     let boolean = st.sort(Sort::Prop)?;
     expect_bool(st, sigma, p, boolean).map(|_| ())
+}
+
+/// A sort expression (SPEC A.7; D-05, decided by the author 2026-12-09): each
+/// name in it, from the last to the first occurring, is declared of sort
+/// `type`; only inhabitable kinds are sorts.  `bool` itself is written as
+/// `bool`, never as a name.
+pub fn check_sort(st: &mut Store, sigma: &Sigma, s: SortId) -> Result<(), Error> {
+    let boolean = st.sort(Sort::Prop)?;
+    let set = st.sort(Sort::Set)?;
+    for sym in st.sort_symbols(s)? {
+        match sigma.get(sym) {
+            None => return Err(Error::Undefined(sym)),
+            Some(so) if so == boolean => return Err(Error::PropNotSort(sym)),
+            Some(so) if so != set => return Err(Error::NotASort(sym)),
+            Some(_) => {}
+        }
+    }
+    Ok(())
+}
+
+/// A quantifier's sort: a sort (D-05) whose result is neither `bool` nor
+/// `type` (D-20, decided by the author 2026-12-08 and 2026-12-09: the calculus
+/// is first-order, so no quantifier over propositions, predicates or sorts is
+/// written at all): Predicate_variable(its first name).
+fn quantifier_sort(st: &mut Store, sigma: &Sigma, names: &[Name], s: SortId) -> Result<(), Error> {
+    let boolean = st.sort(Sort::Prop)?;
+    let set = st.sort(Sort::Set)?;
+    let result = st.sort_result(s)?;
+    if result == boolean || s == set {
+        let first = names.first().copied().ok_or(Error::Corrupt("a quantifier without names"))?;
+        return Err(Error::PredicateVariable(first));
+    }
+    check_sort(st, sigma, s)
 }

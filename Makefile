@@ -184,7 +184,7 @@ kernel-check:
 	$(PY) kernel/tools/source_stamp.py check cli
 	cd kernel && export PYO3_PYTHON=$(abspath $(PY)) && cargo clippy --workspace --all-targets -- -D warnings && cargo test -q && cargo build --release -q
 	$(PY) kernel/tools/source_stamp.py write cli
-	$(KERNEL_BIN) check kernel/tests/adversarial/terms/*.cert
+	$(PY) kernel/tools/check_adversarial.py $(KERNEL_BIN)
 	$(PY) kernel/tools/check_corpus.py $(KERNEL_BIN) kernel/corpus --log kernel/target/m3-corpus.log
 	$(PY) kernel/tools/m3_properties.py $(KERNEL_BIN)
 

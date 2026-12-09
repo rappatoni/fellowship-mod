@@ -52,7 +52,7 @@ def test_the_false_theorem_is_refused(prover):
                     "cut (forall z:iota, R [z] [z]) k.", "axiom h.", "elim [w]."):
         prover.send_command(command)
     with pytest.raises(ProverError, match="not trivial"):
-        prover.send_command("axiom.")
+        prover.send_command("moxia.")          # a refutation goal (D-11)
 
 
 def test_substitution_stops_at_a_binder_of_the_same_name(prover):
@@ -76,4 +76,7 @@ def test_a_renaming_past_a_taken_name_agrees_with_aida(prover):
     got = active(prover.send_command("elim [y]."))
     expected = Prop.parse(stated.replace("[", "").replace("]", "")).instantiate(
         Prop.parse("R y y").arg)
-    assert got == str(elaborate(expected))      # what Fellowship was sent: ~P as P -> false
+    # what Fellowship was sent (~P as P -> false), the names chosen alike; the kernel prints
+    # consecutive quantifiers of one sort as one (D-02), so compared in the nested spelling
+    from wrap.backends.compare import unmerged
+    assert unmerged(got) == str(elaborate(expected))

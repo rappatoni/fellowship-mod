@@ -100,6 +100,58 @@ def shape(node) -> tuple:
     return walk(node, {}, {})
 
 
+def leaf_annotation_mismatch(node, declarations=None):
+    """The first variable leaf whose annotation is not the proposition of what it names, or None
+    (DIVERGENCES D-03, decided by the author 2026-12-09, kernel/PLAN.md item 37: a wrong one is
+    refused).  A leaf ``x:A`` names a binder of the term (``μ``, ``μ̃``, ``λ``, ``λ̄``: the
+    binder's proposition) or, free, a declared theorem (a proof leaf) or denial (a refutation
+    leaf).  Compared as ``shape`` compares propositions: up to bound names and the spelling of
+    the derived connectives.  A leaf without an annotation, or naming nothing known, is left to
+    the type check itself.  Returns ``(name, annotation, expected)``."""
+    declarations = declarations or {}
+
+    def same(a, b):
+        try:
+            return canonical_prop(str(a)) == canonical_prop(str(b))
+        except Exception:
+            return str(a) == str(b)
+
+    def declared(name, kind):
+        d = declarations.get(name)
+        return d if d is not None and getattr(d, "kind", None) == kind else None
+
+    stack = [(node, {}, {})]
+    while stack:
+        n, term_env, ctx_env = stack.pop()
+        if n is None:
+            continue
+        if isinstance(n, DI):
+            expected = term_env.get(n.name, declared(n.name, "prop"))
+            if n.prop and expected is not None and not same(n.prop, expected):
+                return n.name, str(n.prop), str(expected)
+        elif isinstance(n, ID):
+            expected = ctx_env.get(n.name, declared(n.name, "moxia"))
+            if n.prop and expected is not None and not same(n.prop, expected):
+                return n.name, str(n.prop), str(expected)
+        elif isinstance(n, Mu):
+            inner = {**ctx_env, n.id.name: n.prop}
+            stack += [(n.term, term_env, inner), (n.context, term_env, inner)]
+        elif isinstance(n, Mutilde):
+            inner = {**term_env, n.di.name: n.prop}
+            stack += [(n.term, inner, ctx_env), (n.context, inner, ctx_env)]
+        elif isinstance(n, Lamda):
+            stack.append((n.term, {**term_env, n.di.di.name: n.di.prop}, ctx_env))
+        elif isinstance(n, Admal):
+            stack.append((n.context, term_env, {**ctx_env, n.id.id.name: n.id.prop}))
+        elif isinstance(n, (Cons, Sonc)):
+            stack += [(n.term, term_env, ctx_env), (n.context, term_env, ctx_env)]
+        elif isinstance(n, (LamdaFO, TermsPairFO)):
+            stack.append((n.term, term_env, ctx_env))
+        elif isinstance(n, (ConsFO, DestructTermsPairFO)):
+            stack.append((n.context, term_env, ctx_env))
+    return None
+
+
 def shape_mismatch(sent, rebuilt, path=()):
     """Where two shapes first differ: (path, sent-subshape, rebuilt-subshape).
 
@@ -132,6 +184,11 @@ def typecheck(prover, term: ProofTerm, name: str, conclusion: str, is_anti: bool
     (module docstring).  Returns the term Fellowship rebuilt (the term itself on the direct
     route); raises TypeCheckFailed."""
     route = getattr(prover, "typecheck_route", None) or os.environ.get("ACDC_TYPECHECK_ROUTE", "direct")
+    wrong = leaf_annotation_mismatch(term, getattr(prover, "declarations", None))
+    if wrong is not None:
+        leaf, written, expected = wrong
+        raise TypeCheckFailed(f"the leaf {leaf} is annotated {written}, but {leaf} stands for "
+                              f"{expected} (a wrong annotation is refused, D-03)")
     if route == "replay":
         return _typecheck_replay(prover, term, name, conclusion, is_anti, referents)
     if route == "direct":
@@ -314,6 +371,10 @@ def _typecheck_shadow(prover, term, name, conclusion, is_anti, referents=None) -
         # (the statistics file tabulates them).  The two check in different orders, so a wrong
         # term often stops each at a different fault (G4 review 2.5, 2.6; condition 6).
         kernel_tree.count("typecheck", f"both refuse: Fellowship {_reason(replayed)}, kernel {_reason(direct)}")
+    elif replayed is not None and "not trivial" in str(replayed):
+        # D-01 (decided by the author 2026-12-09): the kernel's propositions are the same up to
+        # bound names, Fellowship's literally; counted apart, not compared further
+        kernel_tree.count("typecheck", "D-01: replay refuses as not trivial, kernel accepts")
     else:
         kernel_tree.count("typecheck", "replay refuses, kernel accepts" if replayed else
                           "replay accepts, kernel refuses")

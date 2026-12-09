@@ -337,7 +337,7 @@ def chain_script(levels):
     for i in range(1, levels + 1):
         for a in range(2):
             lines += [f"argument a{i}_{a} : (P{i}).", f"cut (P{i-1} -> P{i}) th.",
-                      f"axiom r{i}_{a}.", "elim.", "next.", "axiom.", "dixi."]
+                      f"axiom r{i}_{a}.", "elim.", "next.", "moxia.", "dixi."]
     return "\n".join(lines) + "\n"
 
 
@@ -405,14 +405,14 @@ cut (S -> (Q -> false)) th.
 axiom n.
 elim.
 next.
-axiom.
+moxia.
 dixi.
 argument p : (P).
 cut (~Q -> P) th.
 axiom r.
 elim.
 next.
-axiom.
+moxia.
 dixi.
 """
 

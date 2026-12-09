@@ -123,12 +123,13 @@ impl Reader<'_> {
         }
         let Annot::Prop(p) = a else { return Ok(None) };
         let Some(s) = self.prop_as_sort(*p)? else { return Ok(None) };
-        let boolean = self.st.sort(Sort::Prop)?;
+        // a sort's names are declared of sort `type` (D-05)
+        let set = self.st.sort(Sort::Set)?;
         Ok(self
             .st
             .sort_symbols(s)?
             .into_iter()
-            .all(|n| self.env.sign.get(n).is_some_and(|t| t != boolean))
+            .all(|n| self.env.sign.get(n) == Some(set))
             .then_some(s))
     }
 

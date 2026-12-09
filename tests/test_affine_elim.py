@@ -52,7 +52,7 @@ def test_affine_elim_left_minus_preserves_underscore_and_keeps_it_out_of_context
 
     with_prover_error = None
     try:
-        prover.send_command("axiom _.", silent=1)
+        prover.send_command("moxia _.", silent=1)   # a refutation goal (D-11)
     except ProverError as exc:
         with_prover_error = str(exc)
 

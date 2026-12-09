@@ -17,7 +17,18 @@ rule applies to a quantifier over propositions, predicates or sorts, and a renam
 name avoids the other names of its quantifier (DIVERGENCES D-20, D-21; Fellowship accepts proofs
 of statements that do not follow, or of a statement that is not the instance). Other behaviour
 that looks accidental is copied here and listed
-in =kernel/DIVERGENCES.org= for the author. =divergences/= in the corpus scripts holds the
+in =kernel/DIVERGENCES.org= for the author.
+
+*Plan item 37* (decided by the author 2026-12-09, after gate G7) changes the kernel further, and
+the rules below say so where they apply: propositions are the same up to the names of bound
+variables (=≡=, D-01); a quantifier binds one name, =forall x,y:S, A= being read as =forall x:S,
+forall y:S, A= and printed merged again (D-02); a wrong annotation on a variable leaf is refused
+by the wrapper's type check (D-03); a binder that takes the name of a theorem or a denial is
+kept with a warning (D-04, D-17); only names of sort =type= are sorts (D-05); =_= is never
+declared (D-06); a taken name is refused, not replaced (D-08); no quantifier over propositions,
+predicates or sorts is written at all (D-20); =axiom= and =moxia= are exact duals, =axiom= closing
+proof goals only, =moxia= refutation goals only (D-11). Fellowship is to follow for D-05, D-06,
+D-08, D-11, D-15, D-16, D-19, D-20, D-21 (tasks on =main=). =divergences/= in the corpus scripts holds the
 examples where the kernel's verdict or goals differ from Fellowship's.
 
 Examples. Every rule and step has recorded examples in the corpus scripts of
@@ -48,7 +59,7 @@ Terms used here:
 | Sort | =type=, =bool=, a name, =S -> T= (right associative) | =core.ml:110-114= |
 | Sort identity | structural: same constructors, same names | =core.ml:128-146= (=eq_sort=) |
 | First-order term | a name, or an application =u v= (left associative, curried) | =core.ml:157-159= |
-| Proposition | =true=, =false=, a name, an application =P[u]= of a proposition to a term, =A -> B=, =A - B=, =A /\ B=, =A \/ B=, =~A=, =forall x1,..,xn:S, A=, =exists x1,..,xn:S, A= (a quantifier binds a list of names of one sort) | =core.ml:198-207= |
+| Proposition | =true=, =false=, a name, an application =P[u]= of a proposition to a term, =A -> B=, =A - B=, =A /\ B=, =A \/ B=, =~A=, =forall x1,..,xn:S, A=, =exists x1,..,xn:S, A= (in Fellowship a quantifier binds a list of names of one sort; in the kernel since plan item 37 one name, =forall x1,..,xn:S, A= being =forall x1:S, … forall xn:S, A=, D-02) | =core.ml:198-207= |
 | Term | =x= (a hypothesis or a theorem), =λx:A.t=, =λx:S.t= (first order), =e*t= (subtraction introduction), =(u,t)= (existential introduction), =_T_=, =μx:A.c=, sites =?k= =!k=; outside AIDA's fragment =(t,t')=, =L(t)=, =R(t)= | =core.ml:564-578= |
 | Context | =α= (a conclusion or a denial), =t*e=, =u*e= (first order), =λx:A.e= (co-abstraction), =(x:S).e= (existential elimination), =_F_=, =μ'x:A.c=, sites =k?= =k!=; outside the fragment =(x:A,y:B).c=, =(e,e')= | =core.ml:579-590= |
 | Command | =<t‖e>= (printed =<t||e>=) | =core.ml:591-592= |
@@ -94,14 +105,16 @@ Conventions:
   not the name of a visible hypothesis, of a visible conclusion, of an entry of =sign=, or of an
   entry of Ξ, and does not occur twice among the names bound at once (=check_variable=,
   =tactics.ml:171-183=). Names of =thms= and =mox= are not checked: a hypothesis may take the
-  name of a theorem and then hides it (=rules/01-identity.fsp:s1=, =:s2=). All bindings of AIDA's
+  name of a theorem and then hides it (=rules/01-identity.fsp:s1=, =:s2=); the kernel's session
+  then warns (=The hypothesis x takes the name of the theorem x, and hides it from axiom x.=;
+  D-04, plan item 37). All bindings of AIDA's
   fragment are visible; invisible ones arise only from =weaken= and the =~= rules (not ported).
 - =fresh₁(x)=, at the binders of first-order variables (=λx:S.t=, =(x:S).e=): first, =x= is not
   =_= (refused with =Affine_first_order_binder=); then =fresh(x)=. Amendment 7 of the plan, decided
   by the author 2026-12-06: Fellowship exempts =_= here too and adds it to Ξ, so that two
   variables share the name =_= and one can be a declared constant; it accepts wrong proofs that
   way (DIVERGENCES D-15). As in Fellowship, a first-order variable may take the name of a theorem
-  or a denial (D-17).
+  or a denial (D-17); the kernel's session warns (plan item 37).
 - =A == B=: Fellowship's identity of propositions, OCaml's structural equality on the syntax
   tree: same constructors, same names, bound names included (=tactics.ml:264=, =:291=, =:305=,
   =:719=). =forall x:N, P x= and =forall y:N, P y= are different.
@@ -110,7 +123,10 @@ Conventions:
   =forall p:bool, p= and =forall q:bool, q= are equal and =forall q:bool, p= is not (G2 review,
   condition 4); a quantifier's names are numbered in order, a repeated name shadowing. It is what the type check of AIDA applies to
   binder annotations (=core/dc/typecheck.py=, =shape=); Fellowship never compares an annotation
-  with anything, because its steps build the annotation from the goal.
+  with anything, because its steps build the annotation from the goal. Since plan item 37 (D-01)
+  it is also the kernel's identity of propositions: a leaf's proposition is compared with the one
+  at hand by =≡= (A.4, A.5, row =x=), and =axiom= and =moxia= find a match by =≡= (Part B), where
+  Fellowship compares by ===.
 - =A[n:=u]=: Fellowship's substitution (=core.ml:331-353=): it stops at a quantifier that binds
   =n= or under which =n= is not free; a quantifier binding a name of =u= is renamed first, to the
   first of =m=, =m2=, =m3=, … that is not =n=, not a name of =u=, not free in the body, not a
@@ -164,7 +180,7 @@ Conventions:
 
 | Term =t= against =A= | Conditions and premises | Source | Examples (accepting; refusing) |
 |---|---|---|---|
-| =x= | =x= names a visible hypothesis of Γ (the most recent one of that name), else an entry of =thms=; its proposition =A' == A=. A first-order variable of that name is never a candidate: in =\ax:N.ax= the leaf is the axiom =ax= (D-17) | =tactics.ml:258-264=, =core.ml:19-23= (=search=) | =rules/01-identity.fsp:t1=, =:t2=, =:t3=; =census/03-axiom-moxia.fsp:17= (a denial looked up on the right), =:19= (another proposition), =rules/01-identity.fsp:s1= (hidden by a hypothesis), =:r1= (a denial is not a term) |
+| =x= | =x= names a visible hypothesis of Γ (the most recent one of that name), else an entry of =thms=; its proposition =A' == A= (the kernel: =A' ≡ A=, D-01). A first-order variable of that name is never a candidate: in =\ax:N.ax= the leaf is the axiom =ax= (D-17) | =tactics.ml:258-264=, =core.ml:19-23= (=search=) | =rules/01-identity.fsp:t1=, =:t2=, =:t3=; =census/03-axiom-moxia.fsp:17= (a denial looked up on the right), =:19= (another proposition), =rules/01-identity.fsp:s1= (hidden by a hypothesis), =:r1= (a denial is not a term) |
 | =μx:A'.<t‖e>= with formula =P= | =A' ≡ A=; =fresh(x)=; =P= of sort =bool=; =t= proves =P= under Γ with conclusions =(x:A,Δ)↓=; =e= refutes =P= under Γ with =x:A,Δ= | =tactics.ml:330-343= | =rules/02-cut.fsp:c1=, =:c3= (affine); =rules/02-cut.fsp:c5= (taken name, not a proposition), =:cutr= (=lj= drops x) |
 | =λx:A'.t= | =A = A1 -> A2=; =A' ≡ A1=; =fresh(x)=; =t= proves =A2= under =x:A1,Γ=, Δ | =tactics.ml:365-375= | =rules/03-implication.fsp:mp=, =:af= (affine); =census/02-names.fsp:16= (taken name), =rules/03-implication.fsp:af2= (=_= cannot be used) |
 | =e*t= | =A = A1 - A2=; =e= refutes =A2= under Γ, Δ; =t= proves =A1= under Γ, Δ | =tactics.ml:386-394= | =rules/04-subtraction.fsp:s1= |
@@ -177,7 +193,7 @@ Conventions:
 
 | Context =e= against =A= | Conditions and premises | Source | Examples (accepting; refusing) |
 |---|---|---|---|
-| =α= | =α= names a visible conclusion of Δ (the most recent one), else an entry of =mox=; its proposition =A' == A= | =tactics.ml:261-262= (=axiom= on the left: conclusions only), =:284-291= (=moxia=: conclusions, then denials) | =rules/01-identity.fsp:t5=, =:u1=, =:u2=; =:r2= (a theorem is not a context), =census/03-axiom-moxia.fsp:45= (another denial) |
+| =α= | =α= names a visible conclusion of Δ (the most recent one), else an entry of =mox=; its proposition =A' == A= (the kernel: =A' ≡ A=, D-01) | =tactics.ml:261-262= (=axiom= on the left: conclusions only), =:284-291= (=moxia=: conclusions, then denials) | =rules/01-identity.fsp:t5=, =:u1=, =:u2=; =:r2= (a theorem is not a context), =census/03-axiom-moxia.fsp:45= (another denial) |
 | =μ'x:A'.<t‖e>= with formula =P= | =A' ≡ A=; =fresh(x)=; =P= of sort =bool=; =t= proves =P= under =x:A,Γ= with conclusions =Δ↓=; =e= refutes =P= under =x:A,Γ=, Δ | =tactics.ml:344-357= | =rules/02-cut.fsp:c2=, =:c4= (affine); =:cutl= (=lj= drops Δ) |
 | =t*e= | =A = A1 -> A2=; =t= proves =A1= under Γ, =Δ↓=; =e= refutes =A2= under Γ, Δ | =tactics.ml:377-384= | =rules/03-implication.fsp:mp=; =:peirce= (=lj= drops x) |
 | =λx:A'.e= (co-abstraction) | =A = A1 - A2=; =A' ≡ A2=; =fresh(x)=; =e= refutes =A1= under Γ with conclusions =x:A2,(Δ↓)= | =tactics.ml:396-409= | =rules/04-subtraction.fsp:s2=, =:s3= (affine); =:s4= (no name, taken name), =:sl= (=lj= drops c) |
@@ -225,15 +241,19 @@ No rule decomposes =true= on the left or =false= on the right (=tactics.ml:631-6
 
 | Operation | Accepted when | Effect | Source | Examples |
 |---|---|---|---|---|
-| =declare x1,..,xn : S.= | no theorem open; every name in =S= is in =sign= and not of sort =bool= (checked first, the names of =S= by first occurrence from the last to the first, =core.ml:149-153=: =declare f : X -> Y.= with neither declared reports =Y=; when the sort and a name are both wrong, the sort is reported, =instructions.ml:142-161=); no =xi= in =sign= (the first taken one is reported) | =sign += =xi : S= | =instructions.ml:140-163= | =census/02-names.fsp:9-13=, =census/07-sorts.fsp:10-14= |
-| =declare a : (P).= | =P= of sort =bool= | =thms(a) := P= (silently replaces) | =instructions.ml:129-139= | =rules/01-identity.fsp:w1=, =:w2= |
-| =deny d : (P).= | =P= of sort =bool= | =mox(d) := P= (silently replaces) | =instructions.ml:168-180= | =rules/01-identity.fsp:u1= |
+| =declare x1,..,xn : S.= | no theorem open; every name in =S= is in =sign= and, in the kernel, of sort =type= (Not_a_sort; D-05: only inhabitable kinds are sorts), in Fellowship not of sort =bool= (checked first, the names of =S= by first occurrence from the last to the first, =core.ml:149-153=: =declare f : X -> Y.= with neither declared reports =Y=; when the sort and a name are both wrong, the sort is reported, =instructions.ml:142-161=); no =xi= in =sign= (the first taken one is reported); in the kernel no =xi= is =_= (Affine_declared, D-06), in =thms= or =mox=, or twice in the list (Name_clash, D-08) | =sign += =xi : S= | =instructions.ml:140-163= | =census/02-names.fsp:9-13=, =census/07-sorts.fsp:10-14= |
+| =declare a : (P).= | =P= of sort =bool=; in the kernel =a= is not =_= (Affine_declared) nor taken in =sign=, =thms= or =mox= (Name_clash; plan item 37) | =thms(a) := P= (Fellowship silently replaces, D-08) | =instructions.ml:129-139= | =rules/01-identity.fsp:w1=, =:w2= |
+| =deny d : (P).= | =P= of sort =bool=; in the kernel as =declare a : (P).= | =mox(d) := P= (Fellowship silently replaces, D-08) | =instructions.ml:168-180= | =rules/01-identity.fsp:u1= |
 | =lk.= =lj.= =minimal.= =full.= | before the first other instruction since the start or =discard all=; later, refused with a note; an open proof is kept by the kernel, abandoned by Fellowship (Part B, D-18) | sets the logic | =instructions.ml:115-125=, =:381-385= | =census/09-logic.fsp= |
 
-A sort expression is accepted if its names are in =sign= and are not of sort =bool=, whatever they
-are: =declare z : c.= with =c= a constant is accepted (=census/07-sorts.fsp:44=; D-05).
-=declare _ : bool.= is accepted, and then =axiom _= reports an internal bug
-(=census/12-affine.fsp=; D-06).
+Fellowship accepts a sort expression if its names are in =sign= and are not of sort =bool=,
+whatever they are: =declare z : c.= with =c= a constant is accepted (=census/07-sorts.fsp:44=;
+D-05). It accepts =declare _ : bool.=, and then =axiom _= reports an internal bug
+(=census/12-affine.fsp=; D-06). The kernel refuses both (plan item 37), and a statement, an
+axiom, a denial or a cut formula with a quantifier over =bool=, a predicate sort or =type=
+anywhere in it (Predicate_variable, D-20). The corpus certificates that record Fellowship
+accepting such an environment are listed divergences of the environment
+(=kernel/tools/check_corpus.py= derives them; =environment-divergence D-NN refused CODE=, E.1).
 
 * Part B. The proof steps
 
@@ -280,11 +300,11 @@ differ from Fellowship's (decided by the author, plan item 13, D-18;
 
 | Step | At a goal | Term fragment at the site | New goals, in order | Refusals | Source |
 |---|---|---|---|---|---|
-| =axiom x= | right, =A= | =x= | none | =x= not found: Hyp_ccl_match; found with another proposition: Not_trivial | =tactics.ml:250-274= |
-| =axiom x= | left, =A= | =x= (a conclusion only) | none | as above | =tactics.ml:261-262= |
-| =axiom= | either | the first visible hypothesis (right) or conclusion (left) in list order whose proposition is =A=; theorems and denials are not searched | none | Not_trivial | =tactics.ml:709-724= |
-| =moxia x= | left, =A= | =x= (a conclusion, else a denial: a conclusion of that name hides the denial) | none | right side: Not_trivial; not found: Hyp_ccl_match; another proposition: Not_trivial | =tactics.ml:276-297= |
-| =moxia= | left, =A= | the first visible conclusion with proposition =A=; else the first denial with proposition =A= in OCaml's string order of names (byte order: upper case before lower case), which is then looked up by its name again, as =moxia x= (=:309-315=): a conclusion of that name hides it and the step is refused, other denials are not tried (=adversarial/steps/05-hidden-denial.fsp=) | none | Not_trivial | =tactics.ml:298-316= |
+| =axiom x= | right, =A= | =x= (a hypothesis, else a theorem: a hypothesis of that name hides the theorem) | none | =x= not found: Hyp_ccl_match; found with another proposition (in the kernel: not =≡ A=): Not_trivial | =tactics.ml:250-274= |
+| =axiom x= | left, =A= | Fellowship: =x= (a conclusion only). The kernel refuses (D-11): =axiom closes a proof goal, and this is a refutation goal: use moxia.= | none | as above | =tactics.ml:261-262= |
+| =axiom= | Fellowship: either; the kernel: right | Fellowship: the first visible hypothesis (right) or conclusion (left) in list order whose proposition is =A=; theorems and denials are not searched. The kernel (D-11): the first visible hypothesis =≡ A=, else the first theorem =≡ A= in byte order of names | none | Not_trivial; the kernel at a left goal: as =axiom x= | =tactics.ml:709-724= |
+| =moxia x= | left, =A= | =x= (a conclusion, else a denial: a conclusion of that name hides the denial) | none | right side: Not_trivial (the kernel, D-11: =moxia closes a refutation goal, and this is a proof goal: use axiom.=); not found: Hyp_ccl_match; another proposition: Not_trivial | =tactics.ml:276-297= |
+| =moxia= | left, =A= | Fellowship: the first visible conclusion with proposition =A=; else the first denial with proposition =A= in OCaml's string order of names (byte order: upper case before lower case), which is then looked up by its name again, as =moxia x= (=:309-315=): a conclusion of that name hides it and the step is refused, other denials are not tried (=adversarial/steps/05-hidden-denial.fsp=). The kernel (D-11): the first visible conclusion =≡ A=, else the first denial =≡ A= in byte order, taken by its proposition, so a conclusion's name hides nothing | none | Not_trivial | =tactics.ml:298-316= |
 | =cut (P) x= | right, =A= | =μx:A.<?m.1‖?m.2>= | =m.1=: right =P=, conclusions =(x:A,Δ)↓=; =m.2=: left =P=, conclusions =x:A,Δ= | Name_clash; =P= not boolean: Prop_kind or a type_msg | =tactics.ml:321-343= |
 | =cut (P) x= | left, =A= | =μ'x:A.<?m.1‖?m.2>= | =m.1=: right =P=, hypotheses =x:A,Γ=, conclusions =Δ↓=; =m.2=: left =P=, hypotheses =x:A,Γ= | as above | =tactics.ml:344-357= |
 | =elim x= | right, =A -> B= | =λx:A.?m.1= | =m.1=: right =B=, hypotheses =x:A,Γ= | no name: Need_args; Name_clash | =tactics.ml:365-375= |
@@ -420,7 +440,10 @@ only explicit terms.
 
 Since =:= separates, the text syntax has no annotations on variable leaves or on sites (=x:A=,
 =?1:A=, as the wrapper's verbose form writes them): =<x:A:e>= would otherwise have two readings.
-Such annotations exist only in the tuple trees (E.2, D-03).
+Such annotations exist only in the tuple trees (E.2, D-03). Since plan item 37 the wrapper's type
+check compares each one with what the leaf names (its binder's proposition, or the declared
+theorem or denial) up to =≡= and refuses a wrong one before either route checks the term
+(=core/dc/typecheck.py=, =leaf_annotation_mismatch=); the kernel's text has none to compare.
 
 Fellowship's own printing =<t||e>= stays what it is in payloads and step traces (C.3); the
 reader reads it as =<t::e>=. (Proposed here for the author to confirm: the kernel's printer has
@@ -468,7 +491,9 @@ stays idle) is part of the behaviour copied.
 
 | Code | Wording (=%s= the data) | Error or note | Raised at |
 |---|---|---|---|
-| Name_clash | =A symbol named %s is already defined. Be more imaginative != / =Symbols named %s are already defined. …= | error in a proof, note at the top level | =tactics.ml:331=, =:369=, =:400=, =:423=, =:528=, =:541=, =:602=, =:618=; =instructions.ml:153= |
+| Name_clash | =A symbol named %s is already defined. Be more imaginative != / =Symbols named %s are already defined. …= | error in a proof, note at the top level | =tactics.ml:331=, =:369=, =:400=, =:423=, =:528=, =:541=, =:602=, =:618=; =instructions.ml:153=; the kernel also at a taken axiom, denial or statement name (D-08) |
+| Not_a_sort | none (Fellowship accepts, D-05); the kernel's =%s is not a sort: only a name declared of type type is a sort.= | as Name_clash | the kernel only |
+| Affine_declared | none (Fellowship accepts, D-06); the kernel's =_ cannot be declared: it is the name for an unused binder.= | as Name_clash | the kernel only |
 | Hyp_ccl_match | =%s is neither in your hypothesis nor in your conclusion.= | error | =tactics.ml:272=, =:296= |
 | Not_trivial | =This is not trivial. Work some more.= | error | =tactics.ml:271=, =:280=, =:294=, =:300=, =:316=, =:722= |
 | Goal_exists false | =Where is the goal ?= | note (idle), error (no goal left) | =tactics.ml:227=, =:244=; =instructions.ml:225=, =:235=, =:240=, =:250=, =:333= |

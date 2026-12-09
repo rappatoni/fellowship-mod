@@ -66,6 +66,9 @@ def test_the_kernel_reads_the_wrapper_grammar_as_lark_does():
 
 
 ADVERSARIAL = sorted((ROOT / "kernel" / "tests" / "adversarial" / "terms").glob("*.cert"))
+SUPERSEDED = {line.split()[0] for line in
+              (ROOT / "kernel" / "tests" / "superseded-by-decision.txt").read_text().splitlines()
+              if line.strip() and not line.startswith("#")}
 
 
 @pytest.mark.skipif(shutil.which("cargo") is None and not (ROOT / "kernel/target/release/aida-kernel").exists(),
@@ -76,6 +79,15 @@ def test_the_reviewers_certificates_through_the_module_as_through_the_tool(cert)
     if not binary.exists():
         pytest.skip("aida-kernel not built (make kernel-check)")
     tool = subprocess.run([str(binary), "check", str(cert)], capture_output=True, text=True)
+    if cert.name in SUPERSEDED:
+        # superseded by a decision of the author (kernel/tests/superseded-by-decision.txt): the
+        # certificate's own verdict is no longer the kernel's, and the module says so as the tool does
+        assert tool.returncode != 0
+        why = tool.stderr.strip().split(": FAIL ", 1)[1].splitlines()[0]
+        with pytest.raises(Exception) as excinfo:
+            aida_kernel.check_certificate(cert.read_text())
+        assert why in str(excinfo.value)
+        return
     assert tool.returncode == 0, tool.stdout + tool.stderr
     reported = tool.stdout.strip().split(": ", 1)[1]
     assert aida_kernel.check_certificate(cert.read_text()) == reported
@@ -165,7 +177,7 @@ class TestTheDirectRouteComparesSites:
         from core.dc.unfold import unfold
         prover = _fresh("lk.", "declare P0, P1 : bool.", "declare r : (P0 -> P1).",
                         "argument a0 : (P0).", "by default.", "dixi.",
-                        "argument a1 : (P1).", "cut (P0 -> P1) th.", "axiom r.", "elim.", "next.", "axiom.", "dixi.")
+                        "argument a1 : (P1).", "cut (P0 -> P1) th.", "axiom r.", "elim.", "next.", "moxia.", "dixi.")
         doc = prover.graph
         statement = next(s for s in doc.statements() if doc.nodes[s[0]] == "P1" and s[1] == "term")
         yield prover, unfold(doc, statement)

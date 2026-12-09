@@ -54,7 +54,7 @@ axiom feathered.
 elim.
 by default.
 next.
-axiom rule.
+moxia rule.
 dixi.
 """
 
@@ -142,7 +142,7 @@ axiom winged.
 elim.
 by default.
 next.
-axiom rule.
+moxia rule.
 dixi.
 """
 

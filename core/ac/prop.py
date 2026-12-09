@@ -499,11 +499,15 @@ class PQuant(Prop):
         return PQuant(self.quantifier, tuple(renamed), self.sort, body.subst(name, replacement))
 
     def _canonical(self, env, depth) -> str:
+        # one quantifier per name (kernel DIVERGENCES D-02, decided by the author 2026-12-09):
+        # forall x,y:S, A and forall x:S, forall y:S, A are one proposition
         inner = dict(env)
         for offset, bound in enumerate(self.names):
             inner[bound] = depth + offset
-        body = self.body._canonical(inner, depth + len(self.names))
-        return f"Q({self.quantifier.value},{len(self.names)},{self.sort},{body})"
+        out = self.body._canonical(inner, depth + len(self.names))
+        for _ in self.names:
+            out = f"Q({self.quantifier.value},1,{self.sort},{out})"
+        return out
 
     # -- convenience -------------------------------------------------------
 

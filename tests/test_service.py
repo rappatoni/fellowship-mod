@@ -218,7 +218,7 @@ def test_a_thread_collects_only_its_own_warnings(svc):
 
 def test_record_state_prove(svc):
     done = svc.record_argument("wing", "Flies", ["cut (Bird -> Flies) r", "by default", "next",
-                                                  "elim", "axiom bird", "axiom r"])
+                                                  "elim", "axiom bird", "moxia r"])
     assert isinstance(done, Done) and "wing" in svc.session.arguments
     with pytest.raises(ContentRefused) as e:
         svc.record_argument("wing", "Flies", ["by default"])
