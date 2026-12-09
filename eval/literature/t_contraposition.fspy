@@ -24,7 +24,7 @@ cut (A->B) y.
 next.
 elim.
 next.
-axiom y.
+moxia y.
 dixi.
 # Falsum is refuted outright.
 counterargument nofalse : (false).

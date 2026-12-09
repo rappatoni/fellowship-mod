@@ -31,7 +31,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -43,7 +43,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -55,7 +55,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -67,7 +67,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -79,7 +79,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -91,7 +91,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -103,7 +103,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.

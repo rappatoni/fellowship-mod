@@ -12,7 +12,7 @@ elim g.
 next.
 elim.
 next.
-axiom alpha.
+moxia alpha.
 dixi.
 argument s2 : (P).
 cut (P->Q) beta.

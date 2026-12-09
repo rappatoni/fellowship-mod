@@ -19,14 +19,14 @@ cut (Alive0 -> Alive1) s.
 axiom persist01.
 elim.
 axiom alive0.
-axiom s.
+moxia s.
 elim.
 elim h.
 cut (Clipped1) k.
 axiom h.
 by default.
 next.
-axiom r.
+moxia r.
 dixi.
 counterargument dead : (Alive2).
 moxia dead2.

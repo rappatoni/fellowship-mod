@@ -17,7 +17,7 @@ cut (SmokingArea -> PSmoke) t.
 axiom perm_rule.
 elim.
 axiom area.
-axiom t.
+moxia t.
 dixi.
 counterargument exception : (ONotSmoke).
 cut (~ONotSmoke) x.
@@ -25,7 +25,7 @@ cut (PSmoke -> ~ONotSmoke) th.
 axiom perm_excludes.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.

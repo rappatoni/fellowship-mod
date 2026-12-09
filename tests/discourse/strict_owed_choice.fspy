@@ -15,7 +15,7 @@ elim [?x].
 cut (forall x:iota, Q [x]) h.
 axiom ax.
 elim [?x].
-axiom.
+moxia.
 dixi.
 counterargument n : (exists x:iota, Q [x]).
 by default.

@@ -25,7 +25,7 @@ elim.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r_c (strict): B -> C
 argument r_c : (C).
@@ -33,7 +33,7 @@ cut (B -> C) th.
 axiom r_c_rule.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r_d (strict): D
 argument r_d : (D).
@@ -46,7 +46,7 @@ cut (D -> ~A) th.
 axiom r_na_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -57,7 +57,7 @@ cut (D -> ~C) th.
 axiom r_nc_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.

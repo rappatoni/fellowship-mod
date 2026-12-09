@@ -15,7 +15,7 @@ cut (B -> Ox) t.
 axiom n_b.
 elim.
 next.
-axiom t.
+moxia t.
 dixi.
 # b from not-a (owed), by the input.
 argument b_from_input : (B).
@@ -23,7 +23,7 @@ cut ((A -> false) -> B) t.
 axiom input.
 elim.
 next.
-axiom t.
+moxia t.
 dixi.
 # not-a: assume a; then Ox by (a,x), thrown to Ox's continuation (owed).
 argument not_a : (A -> false).
@@ -33,6 +33,6 @@ cut (A -> Ox) y.
 axiom n_a.
 elim.
 axiom h.
-axiom y.
+moxia y.
 next.
 dixi.

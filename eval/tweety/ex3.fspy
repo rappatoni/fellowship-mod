@@ -26,7 +26,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # d2 (defeasible): Scottish -> LikesWhisky
 argument d2 : (LikesWhisky).
@@ -35,7 +35,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # d3 (defeasible): FitnessLover -> ~LikesWhisky
 counterargument d3 : (LikesWhisky).
@@ -45,7 +45,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.

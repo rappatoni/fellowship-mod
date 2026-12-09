@@ -20,7 +20,7 @@ by default.
 next.
 elim.
 axiom listed.
-axiom r.
+moxia r.
 dixi.
 counterargument r2 : (Forbidden).
 cut (Owner -> ~Forbidden) r.

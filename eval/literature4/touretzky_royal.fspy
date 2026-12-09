@@ -28,7 +28,7 @@ cut (AbE [clyde]) k.
 axiom h.
 by default.
 next.
-axiom r.
+moxia r.
 dixi.
 # Grey, by the path through royal elephant.
 argument grey_path : (Grey [clyde]).
@@ -41,14 +41,14 @@ axiom royals_elephants.
 elim [clyde].
 elim.
 axiom royal_clyde.
-axiom s.
+moxia s.
 elim.
 elim h.
 cut (AbE [clyde]) k.
 axiom h.
 by default.
 next.
-axiom r.
+moxia r.
 dixi.
 # Not grey, royal elephants being normally not grey (presumed).
 counterargument not_grey : (Grey [clyde]).
@@ -68,5 +68,5 @@ axiom royals_abnormal.
 elim [clyde].
 elim.
 axiom royal_clyde.
-axiom r.
+moxia r.
 dixi.

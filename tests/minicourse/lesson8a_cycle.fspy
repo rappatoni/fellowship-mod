@@ -15,7 +15,7 @@ cut (A -> B) th.
 axiom r1.
 elim.
 next.
-axiom.
+moxia.
 dixi.
 
 argument back : (A).
@@ -23,7 +23,7 @@ cut (B -> A) th.
 axiom r3.
 elim.
 next.
-axiom.
+moxia.
 dixi.
 
 graph document.

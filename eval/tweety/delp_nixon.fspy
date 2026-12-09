@@ -19,7 +19,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r1_nixon (defeasible): Lives_in_chicago_nixon -> Pacifist_nixon -> ~Has_a_gun_nixon
 counterargument r1_nixon : (Has_a_gun_nixon).
@@ -31,7 +31,7 @@ elim.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -42,7 +42,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r3_nixon (defeasible): Republican_nixon -> ~Pacifist_nixon
 counterargument r3_nixon : (Pacifist_nixon).
@@ -52,7 +52,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.

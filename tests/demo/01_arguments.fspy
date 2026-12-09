@@ -18,7 +18,7 @@ by default.
 next.
 elim.
 axiom bird_tweety.
-axiom birds_fly.
+moxia birds_fly.
 dixi.
 # opus: Opus does NOT fly - it is a penguin, and penguins don't fly.
 counterargument opus : (Flies_Opus).

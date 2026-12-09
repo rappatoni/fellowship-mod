@@ -22,7 +22,7 @@ cut (A -> P) th.
 axiom r0_rule.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r1 (strict): B -> P
 argument r1 : (P).
@@ -30,7 +30,7 @@ cut (B -> P) th.
 axiom r1_rule.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r2 (strict): C
 argument r2 : (C).
@@ -59,7 +59,7 @@ cut (B -> ~A) th.
 axiom contrary_a_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -70,7 +70,7 @@ cut (A -> ~B) th.
 axiom contrary_b_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -81,7 +81,7 @@ cut (D -> ~C) th.
 axiom contrary_c_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -92,7 +92,7 @@ cut (P -> ~D) th.
 axiom contrary_d_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.

@@ -25,5 +25,5 @@ prove fo_forall.
 cut (forall n:N, P [n]) th.
 axiom ax.
 elim [O].
-axiom.
+moxia.
 qed.

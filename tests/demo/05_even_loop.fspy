@@ -16,7 +16,7 @@ cut (Q) alpha.
 axiom h.
 by default.
 next.
-axiom.
+moxia.
 dixi.
 argument Qdefault : (Q).
 cut ((P->false)->Q) rule.
@@ -27,7 +27,7 @@ cut (P) alpha.
 axiom h.
 by default.
 next.
-axiom.
+moxia.
 dixi.
 %stop
 # ---- paste from here ----------------------------------------------------

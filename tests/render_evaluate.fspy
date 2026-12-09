@@ -18,7 +18,7 @@ cut (A->B) h.
 axiom axAB.
 elim.
 axiom axA.
-axiom.
+moxia.
 dixi.
 
 #2. show the argument's debate term and the argument as registered

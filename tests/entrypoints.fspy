@@ -23,7 +23,7 @@ axiom r1.
 elim.
 by default.
 next.
-axiom.
+moxia.
 dixi.
 
 argument p2 : (B).
@@ -32,7 +32,7 @@ axiom r2.
 elim.
 by default.
 next.
-axiom.
+moxia.
 dixi.
 
 argument p3 : (B).
@@ -41,7 +41,7 @@ axiom r3.
 elim.
 by default.
 next.
-axiom.
+moxia.
 dixi.
 
 argument s1 : (E).
@@ -71,5 +71,5 @@ cut (A -> G) th.
 axiom rg.
 elim.
 next.
-axiom.
+moxia.
 dixi.

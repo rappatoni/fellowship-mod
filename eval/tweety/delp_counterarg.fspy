@@ -19,7 +19,7 @@ cut (A -> H) th.
 axiom r0_rule.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r1 (strict): C -> ~H
 counterargument r1 : (H).
@@ -28,7 +28,7 @@ cut (C -> ~H) th.
 axiom r1_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -47,7 +47,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r5 (defeasible): D -> C
 argument r5 : (C).
@@ -56,5 +56,5 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.

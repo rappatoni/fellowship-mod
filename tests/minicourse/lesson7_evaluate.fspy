@@ -16,7 +16,7 @@ cut (Q->P) rule.
 axiom pRule.
 elim.
 next.
-axiom rule.
+moxia rule.
 dixi.
 
 argument pPres : (P).
@@ -25,7 +25,7 @@ axiom pRule.
 elim.
 by default.
 next.
-axiom rule.
+moxia rule.
 dixi.
 
 label pOpen.

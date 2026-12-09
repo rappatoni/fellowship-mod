@@ -23,7 +23,7 @@ cut (Penguin_tweety -> Bird_tweety) th.
 axiom r1_rule.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r3 (strict): Bird_tweety -> (~Flies_tweety -> false) -> Flies_tweety
 argument r3 : (Flies_tweety).
@@ -37,7 +37,7 @@ cut (~Flies_tweety) k1.
 axiom h1.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.
 # r5 (strict): Penguin_tweety -> ~Flies_tweety
 counterargument r5 : (Flies_tweety).
@@ -46,7 +46,7 @@ cut (Penguin_tweety -> ~Flies_tweety) th.
 axiom r5_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -56,7 +56,7 @@ cut (Bat_batman -> Flies_batman) th.
 axiom r6_rule.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r8 (strict): Penguin_tweety
 argument r8 : (Penguin_tweety).

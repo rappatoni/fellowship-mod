@@ -28,7 +28,7 @@ cut (A -> X) th.
 axiom sup_a_x_rule.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # sup_b_c (strict): B -> C
 argument sup_b_c : (C).
@@ -36,7 +36,7 @@ cut (B -> C) th.
 axiom sup_b_c_rule.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # att_x_c (strict): X -> ~C
 counterargument att_x_c : (C).
@@ -45,7 +45,7 @@ cut (X -> ~C) th.
 axiom att_x_c_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.

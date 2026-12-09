@@ -24,7 +24,7 @@ cut (X2 -> ~X1) th.
 axiom att_x2_x1.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -34,7 +34,7 @@ cut (X2 -> ~X3) th.
 axiom att_x2_x3.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -44,7 +44,7 @@ cut (X3 -> ~X2) th.
 axiom att_x3_x2.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -54,7 +54,7 @@ cut (X3 -> ~X3) th.
 axiom att_x3_x3.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -64,7 +64,7 @@ cut (X4 -> ~X2) th.
 axiom att_x4_x2.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.

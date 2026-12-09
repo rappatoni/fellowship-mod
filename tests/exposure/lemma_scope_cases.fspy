@@ -15,7 +15,7 @@ cut ((A->false)->B) x.
 next.
 elim.
 next.
-axiom x.
+moxia x.
 dixi.
 # P: ~A: assume A (h); then B by A->B, thrown to B's continuation (owed).
 argument p3 : (A->false).
@@ -25,6 +25,6 @@ cut (A->B) y.
 next.
 elim.
 axiom h.
-axiom y.
+moxia y.
 next.
 dixi.

@@ -14,5 +14,5 @@ cut ((A -> false) -> C) th.
 axiom c1.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.

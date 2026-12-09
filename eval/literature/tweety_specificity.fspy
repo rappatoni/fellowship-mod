@@ -18,8 +18,8 @@ cut (Penguin -> Bird) s.
 axiom penguins_are_birds.
 elim.
 axiom penguin.
-axiom s.
-axiom r.
+moxia s.
+moxia r.
 dixi.
 # penguinsdont: Tweety does not fly - penguins do not fly (presumed).
 counterargument penguinsdont : (Flies).

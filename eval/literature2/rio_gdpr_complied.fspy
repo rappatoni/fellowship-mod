@@ -11,7 +11,7 @@ cut (RexistProcess_e1 -> OInform_e1) t.
 axiom norm.
 elim.
 axiom process_e1.
-axiom t.
+moxia t.
 dixi.
 argument violation : (Violation_e1).
 cut (OInform_e1 -> (RexistInform_e2 -> false) -> Violation_e1) th.
@@ -24,7 +24,7 @@ cut (RexistInform_e2) k.
 axiom h.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.
 argument inform : (RexistInform_e2).
 axiom informed.

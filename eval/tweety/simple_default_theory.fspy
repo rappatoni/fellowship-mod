@@ -32,7 +32,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # d3 (defeasible): ~D
 counterargument d3 : (D).
@@ -45,5 +45,5 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.

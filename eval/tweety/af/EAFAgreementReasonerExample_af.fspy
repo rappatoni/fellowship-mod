@@ -15,7 +15,7 @@ cut (A -> ~R) th.
 axiom att_a_r.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -25,7 +25,7 @@ cut (R -> ~A) th.
 axiom att_r_a.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.

@@ -29,7 +29,7 @@ elim.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r4 (strict): Q
 argument r4 : (Q).
@@ -43,5 +43,5 @@ elim.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.

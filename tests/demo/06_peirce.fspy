@@ -18,7 +18,7 @@ elim g.
 next.
 elim.
 next.
-axiom alpha.
+moxia alpha.
 dixi.
 # S: to get P->Q I offer you P - now prove Q.
 argument s2 : (P).

@@ -23,7 +23,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r1_acme (defeasible): Good_price_acme -> Risky_company_acme -> ~Buy_stock_acme
 counterargument r1_acme : (Buy_stock_acme).
@@ -35,7 +35,7 @@ elim.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -46,7 +46,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r4_acme_steel (defeasible): In_fusion_acme_steel -> Strong_steel -> ~Risky_company_acme
 counterargument r4_acme_steel : (Risky_company_acme).
@@ -58,7 +58,7 @@ elim.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.

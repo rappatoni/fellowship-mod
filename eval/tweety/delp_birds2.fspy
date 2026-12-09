@@ -31,7 +31,7 @@ cut (Penguin_tweety -> Bird_tweety) th.
 axiom r3_tweety_rule.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r4_opus (defeasible): Bird_opus -> Fly_opus
 argument r4_opus : (Fly_opus).
@@ -40,7 +40,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r4_tweety (defeasible): Bird_tweety -> Fly_tweety
 argument r4_tweety : (Fly_tweety).
@@ -49,7 +49,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r5_tweety (defeasible): Penguin_tweety -> ~Fly_tweety
 counterargument r5_tweety : (Fly_tweety).
@@ -59,7 +59,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.

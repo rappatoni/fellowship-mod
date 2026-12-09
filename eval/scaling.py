@@ -15,7 +15,7 @@ def doc(n):
         for tgt in ("X", "Y"):
             for src in ("X", "Y"):
                 out += [f"argument {tgt.lower()}{i}_{src.lower()} : ({tgt}{i}).",
-                        f"cut ({src}{i-1} -> {tgt}{i}) r.", "by default.", "next.", "elim.", "next.", "axiom r.", "dixi."]
+                        f"cut ({src}{i-1} -> {tgt}{i}) r.", "by default.", "next.", "elim.", "next.", "moxia r.", "dixi."]
     return "\n".join(out) + "\n", f"x{n}_x"
 
 def main():

@@ -19,7 +19,7 @@ by default.
 next.
 elim.
 axiom monotreme.
-axiom r.
+moxia r.
 dixi.
 argument r2 : (Mammal).
 cut (HasFur -> Mammal) r.
@@ -27,7 +27,7 @@ by default.
 next.
 elim.
 axiom hasfur.
-axiom r.
+moxia r.
 dixi.
 counterargument r3 : (Mammal).
 cut (LaysEggs -> ~Mammal) r.
@@ -53,7 +53,7 @@ cut (Monotreme -> ~(LaysEggs -> ~Mammal)) th.
 axiom r1_over_r3.
 elim.
 axiom monotreme.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -63,7 +63,7 @@ cut (HasFur -> ~(HasBill -> ~Mammal)) th.
 axiom r2_over_r4.
 elim.
 axiom hasfur.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.

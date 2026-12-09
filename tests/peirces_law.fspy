@@ -45,7 +45,7 @@ elim g.
 next.
 elim.
 next.
-axiom alpha.
+moxia alpha.
 dixi.
 
 debate pro open d2 : ((P -> Q)->P)->P.

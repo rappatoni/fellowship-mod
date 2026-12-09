@@ -31,7 +31,7 @@ cut (Minor) k.
 axiom h.
 by default.
 next.
-axiom r.
+moxia r.
 dixi.
 # a2: Agreement, by a witness (testimony presumed reliable).
 argument a2 : (Agreement).
@@ -40,7 +40,7 @@ axiom witness_rule.
 elim.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.
 # a4: no Contract - it is not in writing, and the statute of frauds (presumed).
 counterargument a4 : (Contract).

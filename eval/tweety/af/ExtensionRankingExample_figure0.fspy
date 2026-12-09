@@ -18,7 +18,7 @@ cut (A_1 -> ~A_2) th.
 axiom att_a_1_a_2.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -28,7 +28,7 @@ cut (A_2 -> ~A_3) th.
 axiom att_a_2_a_3.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.

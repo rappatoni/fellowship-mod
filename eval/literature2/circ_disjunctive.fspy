@@ -23,7 +23,7 @@ cut (Ab1) k.
 axiom h.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.
 argument flies2 : (Flies2).
 cut (Bird2 -> (Ab2 -> false) -> Flies2) th.
@@ -36,7 +36,7 @@ cut (Ab2) k.
 axiom h.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.
 argument ab2 : (Ab2).
 cut ((Ab1 -> false) -> Ab2) th.
@@ -46,7 +46,7 @@ elim h.
 cut (Ab1) k.
 axiom h.
 next.
-axiom th.
+moxia th.
 dixi.
 argument ab1 : (Ab1).
 cut ((Ab2 -> false) -> Ab1) th.
@@ -56,5 +56,5 @@ elim h.
 cut (Ab2) k.
 axiom h.
 next.
-axiom th.
+moxia th.
 dixi.

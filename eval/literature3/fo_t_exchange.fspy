@@ -17,8 +17,8 @@ elim [y].
 cut (forall x:D, R [x] [y]) K2.
 axiom K.
 elim [x].
-axiom.
-axiom th.
+moxia.
+moxia th.
 dixi.
 argument p1 : ((exists y:D, forall x:D, R [x] [y]) -> (forall x:D, exists y:D, R [x] [y])).
 dixi.

@@ -16,7 +16,7 @@ axiom src_q.
 elim.
 by default.
 next.
-axiom t.
+moxia t.
 dixi.
 argument r : (P -> Q -> false).
 cut (S3 -> (P -> Q -> false)) t.
@@ -24,7 +24,7 @@ axiom src_r.
 elim.
 by default.
 next.
-axiom t.
+moxia t.
 dixi.
 counterargument att_p : (P).
 cut (P -> Q -> false) th.

@@ -8,5 +8,5 @@ cut (Children -> Rate15) th.
 axiom exc_rule.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.

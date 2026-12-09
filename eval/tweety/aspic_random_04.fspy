@@ -121,7 +121,7 @@ tactic neg.
 cut (A13) k0.
 axiom.
 next.
-axiom th.
+moxia th.
 dixi.
 # p1 (defeasible): ~A31 -> ~A33
 counterargument p1 : (A33).
@@ -134,7 +134,7 @@ tactic neg.
 cut (A31) k0.
 axiom.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -180,7 +180,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # p13 (defeasible): ~A18
 counterargument p13 : (A18).
@@ -200,7 +200,7 @@ cut (A1 -> ~A12) th.
 axiom k15_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -215,7 +215,7 @@ tactic neg.
 cut (A13) k0.
 axiom.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -226,7 +226,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # k18 (strict): A31 -> ~A0
 counterargument k18 : (A0).
@@ -235,7 +235,7 @@ cut (A31 -> ~A0) th.
 axiom k18_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -248,7 +248,7 @@ tactic neg.
 cut (A18) k0.
 axiom.
 next.
-axiom th.
+moxia th.
 dixi.
 # p20 (defeasible): ~A16 -> ~A22
 counterargument p20 : (A22).
@@ -261,7 +261,7 @@ tactic neg.
 cut (A16) k0.
 axiom.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -272,7 +272,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # k23 (strict): ~A11
 counterargument k23 : (A11).
@@ -299,7 +299,7 @@ tactic neg.
 cut (A20) k0.
 axiom.
 next.
-axiom th.
+moxia th.
 dixi.
 # p27 (defeasible): A25
 argument p27 : (A25).
@@ -336,7 +336,7 @@ tactic neg.
 cut (A7) k0.
 axiom.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -359,7 +359,7 @@ tactic neg.
 cut (A5) k0.
 axiom.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -376,7 +376,7 @@ tactic neg.
 cut (A7) k0.
 axiom.
 next.
-axiom th.
+moxia th.
 dixi.
 # p39 (defeasible): ~A14 -> A4
 argument p39 : (A4).
@@ -388,7 +388,7 @@ tactic neg.
 cut (A14) k0.
 axiom.
 next.
-axiom th.
+moxia th.
 dixi.
 # p40 (defeasible): ~A17 -> ~A2
 counterargument p40 : (A2).
@@ -401,7 +401,7 @@ tactic neg.
 cut (A17) k0.
 axiom.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -413,7 +413,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -427,7 +427,7 @@ tactic neg.
 cut (A22) k0.
 axiom.
 next.
-axiom th.
+moxia th.
 dixi.
 # p46 (defeasible): ~A21 -> ~A10
 counterargument p46 : (A10).
@@ -440,7 +440,7 @@ tactic neg.
 cut (A21) k0.
 axiom.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -467,7 +467,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # p53 (defeasible): A34
 argument p53 : (A34).
@@ -483,7 +483,7 @@ tactic neg.
 cut (A7) k0.
 axiom.
 next.
-axiom th.
+moxia th.
 dixi.
 # k55 (strict): ~A12
 counterargument k55 : (A12).
@@ -506,7 +506,7 @@ tactic neg.
 cut (A24) k0.
 axiom.
 next.
-axiom th.
+moxia th.
 dixi.
 # p58 (defeasible): A6 -> ~A26
 counterargument p58 : (A26).
@@ -516,7 +516,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -527,7 +527,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # k60 (strict): ~A0 -> ~A4
 counterargument k60 : (A4).
@@ -539,7 +539,7 @@ tactic neg.
 cut (A0) k0.
 axiom.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -554,7 +554,7 @@ tactic neg.
 cut (A13) k0.
 axiom.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -565,7 +565,7 @@ cut (A7 -> ~A5) th.
 axiom k63_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -585,7 +585,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -628,7 +628,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -646,7 +646,7 @@ tactic neg.
 cut (A9) k0.
 axiom.
 next.
-axiom th.
+moxia th.
 dixi.
 # p78 (defeasible): A19
 argument p78 : (A19).
@@ -660,7 +660,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -678,7 +678,7 @@ tactic neg.
 cut (A8) k0.
 axiom.
 next.
-axiom th.
+moxia th.
 dixi.
 # k82 (strict): A34 -> ~A3
 counterargument k82 : (A3).
@@ -687,7 +687,7 @@ cut (A34 -> ~A3) th.
 axiom k82_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -701,7 +701,7 @@ tactic neg.
 cut (A10) k0.
 axiom.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -712,7 +712,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # p85 (defeasible): ~A17 -> ~A33
 counterargument p85 : (A33).
@@ -725,7 +725,7 @@ tactic neg.
 cut (A17) k0.
 axiom.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -738,5 +738,5 @@ tactic neg.
 cut (A26) k0.
 axiom.
 next.
-axiom th.
+moxia th.
 dixi.

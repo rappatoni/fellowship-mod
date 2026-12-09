@@ -18,7 +18,7 @@ elim [ctrl].
 elim [subj].
 elim.
 axiom process.
-axiom r.
+moxia r.
 dixi.
 argument violated : (Violated [ctrl] [subj]).
 cut (forall x:Ag, forall y:Ag, Obliged [x] [y] -> ((exists e:Ev, RInform [e] [x] [y]) -> false) -> Violated [x] [y]) r.
@@ -33,7 +33,7 @@ cut (exists e:Ev, RInform [e] [ctrl] [subj]) k.
 axiom h.
 by default.
 next.
-axiom r.
+moxia r.
 dixi.
 argument complied : (exists e:Ev, RInform [e] [ctrl] [subj]).
 elim [e2].

@@ -12,7 +12,7 @@ by default.
 next.
 elim.
 axiom bird.
-axiom birds_fly.
+moxia birds_fly.
 dixi.
 # penguin: Tweety does not fly - it is a penguin, presumed.
 counterargument penguin : (Flies).

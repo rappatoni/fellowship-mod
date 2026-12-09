@@ -19,8 +19,8 @@ cut (B -> A) h.
 axiom f.
 elim.
 next.
-axiom.
-axiom alt. 
+moxia.
+moxia alt. 
 cut (A) _.
 cut (A_h -> A) h.
 axiom f_h.
@@ -28,7 +28,7 @@ elim.
 cut (A_h) att.
 cut (A_h) _.
 next.
-axiom att.
+moxia att.
 cut (A_h) _.
 next.
 cut (A_h) alt_h.
@@ -46,8 +46,8 @@ elim.
 next.
 axiom att2.
 moxia beta.
-axiom h.
-axiom.
+moxia h.
+moxia.
 dixi.
 render arg1 vanilla.
 render arg1.
@@ -59,7 +59,7 @@ cut (A_h -> A) h.
 axiom f_h.
 elim.
 next.
-axiom.
+moxia.
 dixi.
 
 argument sup1 : (A).
@@ -67,7 +67,7 @@ cut (B -> A) h.
 axiom f.
 elim.
 next.
-axiom.
+moxia.
 dixi.
 
 counterargument counter1 : (A_h).

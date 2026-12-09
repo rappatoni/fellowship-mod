@@ -38,6 +38,6 @@ elim [y].
 elim p.
 cut (P [y]) m.
 axiom p.
-axiom k.
+moxia k.
 next.
 dixi.

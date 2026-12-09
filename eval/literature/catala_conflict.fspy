@@ -21,14 +21,14 @@ cut (Children -> Rate15) th.
 axiom exc1_rule.
 elim.
 axiom children.
-axiom th.
+moxia th.
 dixi.
 argument exc2 : (Rate10).
 cut (Disabled -> Rate10) th.
 axiom exc2_rule.
 elim.
 axiom disabled.
-axiom th.
+moxia th.
 dixi.
 counterargument not15 : (Rate15).
 cut (~Rate15) x.
@@ -36,7 +36,7 @@ cut (Rate10 -> ~Rate15) th.
 axiom excl_10_15.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -46,7 +46,7 @@ cut (Rate15 -> ~Rate10) th.
 axiom excl_15_10.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -56,7 +56,7 @@ cut (Rate15 -> ~Rate20) th.
 axiom excl_15_20.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.

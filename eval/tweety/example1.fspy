@@ -29,7 +29,7 @@ cut (B -> A) th.
 axiom r2_rule.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r3 (strict): Y -> B -> Z
 argument r3 : (Z).
@@ -39,7 +39,7 @@ elim.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r4 (strict): Y
 argument r4 : (Y).

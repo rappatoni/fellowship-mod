@@ -13,7 +13,7 @@ cut (StrikeMetro -> ~EfficientMetro) th.
 axiom r2.
 elim.
 axiom a2.
-axiom.
+moxia.
 qed.
 
 # A defeasible argument: the metro is efficient, by default.
@@ -28,7 +28,7 @@ cut (EfficientMetro -> UseMetro) th.
 axiom r1.
 elim.
 cite efficient.
-axiom.
+moxia.
 dixi.
 
 # The theorem is used by `axiom`, since Fellowship holds it; the default

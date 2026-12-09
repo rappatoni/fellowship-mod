@@ -19,8 +19,8 @@ next.
 elim [x].
 elim.
 axiom b.
-axiom w.
-axiom r.
+moxia w.
+moxia r.
 dixi.
 # Somebody presumes that birds have wings.
 argument wings : (forall x:Animal, Bird [x] -> Wings [x]).
@@ -34,5 +34,5 @@ next.
 elim [tweety].
 elim.
 axiom bird_tweety.
-axiom r.
+moxia r.
 dixi.

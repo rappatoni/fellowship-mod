@@ -14,7 +14,7 @@ axiom rule_p.
 elim.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.
 argument arg_q : (Q).
 cut (B -> Q) th.
@@ -22,7 +22,7 @@ axiom rule_q.
 elim.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.
 counterargument att_a : (A).
 cut (~A) x.
@@ -30,7 +30,7 @@ cut (Q -> ~A) th.
 axiom contrary_a.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -40,7 +40,7 @@ cut (P -> ~B) th.
 axiom contrary_b.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.

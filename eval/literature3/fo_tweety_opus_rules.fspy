@@ -21,7 +21,7 @@ next.
 elim [tweety].
 elim.
 axiom bird_tweety.
-axiom r.
+moxia r.
 dixi.
 argument flies_opus : (Flies [opus]).
 cut (forall x:Animal, Bird [x] -> Flies [x]) r.
@@ -34,8 +34,8 @@ axiom penguins_birds.
 elim [opus].
 elim.
 axiom penguin_opus.
-axiom s.
-axiom r.
+moxia s.
+moxia r.
 dixi.
 counterargument opus_grounded : (Flies [opus]).
 cut (forall x:Animal, Penguin [x] -> Flies [x] -> false) r.

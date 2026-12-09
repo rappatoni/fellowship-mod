@@ -19,7 +19,7 @@ cut (C -> X) th.
 axiom r0_rule.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r1 (strict): B -> Z
 argument r1 : (Z).
@@ -27,7 +27,7 @@ cut (B -> Z) th.
 axiom r1_rule.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r2 (strict): B -> A
 argument r2 : (A).
@@ -35,7 +35,7 @@ cut (B -> A) th.
 axiom r2_rule.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # asm_a (defeasible): A
 argument asm_a : (A).
@@ -56,7 +56,7 @@ cut (X -> ~A) th.
 axiom contrary_a_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -67,7 +67,7 @@ cut (Z -> ~C) th.
 axiom contrary_c_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.

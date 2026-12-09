@@ -30,7 +30,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # att_e_a (strict): E -> ~A
 counterargument att_e_a : (A).
@@ -39,7 +39,7 @@ cut (E -> ~A) th.
 axiom att_e_a_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -50,7 +50,7 @@ cut (B -> ~A) th.
 axiom att_b_a_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -61,7 +61,7 @@ cut (C -> ~D) th.
 axiom att_c_d_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.

@@ -17,7 +17,7 @@ axiom src_p.
 elim.
 by default.
 next.
-axiom t.
+moxia t.
 dixi.
 argument r : (R).
 cut (Sr -> R) t.
@@ -25,7 +25,7 @@ axiom src_r.
 elim.
 by default.
 next.
-axiom t.
+moxia t.
 dixi.
 counterargument nr : (R).
 cut (~R) x.
@@ -34,7 +34,7 @@ axiom src_nr.
 elim.
 by default.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -43,12 +43,12 @@ cut (P -> Q) t.
 axiom ds_q.
 elim.
 next.
-axiom t.
+moxia t.
 dixi.
 argument s : (S).
 cut (R -> S) t.
 axiom ds_s.
 elim.
 next.
-axiom t.
+moxia t.
 dixi.

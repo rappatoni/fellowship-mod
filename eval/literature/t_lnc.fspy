@@ -10,5 +10,5 @@ tactic neg.
 elim h.
 cut (P) k.
 axiom.
-axiom.
+moxia.
 dixi.

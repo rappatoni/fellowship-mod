@@ -14,7 +14,7 @@ by default.
 next.
 elim.
 axiom snores.
-axiom r.
+moxia r.
 dixi.
 argument denied : (Denied).
 cut (Misbehaves -> Denied) r.
@@ -22,7 +22,7 @@ by default.
 next.
 elim.
 next.
-axiom r.
+moxia r.
 dixi.
 counterargument allowed : (Denied).
 cut (Professor -> ~Denied) r.

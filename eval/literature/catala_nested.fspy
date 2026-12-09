@@ -15,7 +15,7 @@ by default.
 next.
 elim.
 axiom children.
-axiom r.
+moxia r.
 dixi.
 counterargument income : (Children -> Eligible).
 cut (~(Children -> Eligible)) x.
@@ -23,7 +23,7 @@ cut (HighIncome -> ~(Children -> Eligible)) th.
 axiom income_overrides.
 elim.
 axiom high_income.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.

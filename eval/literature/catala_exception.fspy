@@ -20,7 +20,7 @@ cut (Children -> Rate15) th.
 axiom exc_rule.
 elim.
 axiom children.
-axiom th.
+moxia th.
 dixi.
 counterargument excl : (Rate20).
 cut (~Rate20) x.
@@ -28,7 +28,7 @@ cut (Rate15 -> ~Rate20) th.
 axiom one_value.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.

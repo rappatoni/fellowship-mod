@@ -25,7 +25,7 @@ elim.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # p3 (defeasible): B -> D
 argument p3 : (D).
@@ -34,7 +34,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # p4 (defeasible): A -> ~D
 counterargument p4 : (D).
@@ -44,7 +44,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.

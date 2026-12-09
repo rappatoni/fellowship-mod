@@ -16,7 +16,7 @@ cut (Kill -> Gently) t.
 axiom n_gently.
 elim.
 axiom kill.
-axiom t.
+moxia t.
 dixi.
 argument kill_fact : (Kill).
 axiom kill.

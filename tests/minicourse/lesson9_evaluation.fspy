@@ -19,7 +19,7 @@ axiom r1.
 elim.
 by default.
 next.
-axiom.
+moxia.
 dixi.
 
 counterargument con : (A).
@@ -29,7 +29,7 @@ axiom r2.
 elim.
 by default.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.

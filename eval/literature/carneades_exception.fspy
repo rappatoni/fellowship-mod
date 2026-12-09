@@ -23,7 +23,7 @@ cut (Minor) k.
 axiom h.
 by default.
 next.
-axiom r.
+moxia r.
 dixi.
 argument a2 : (Agreement).
 cut (Witness -> Agreement) th.
@@ -31,7 +31,7 @@ axiom witness_rule.
 elim.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.
 argument a3 : (Minor).
 cut (BirthCert -> Minor) th.
@@ -39,5 +39,5 @@ axiom certificate_rule.
 elim.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.

@@ -23,9 +23,9 @@ cut (A -> B) t2.
 axiom c2.
 elim.
 axiom a.
-axiom t2.
-axiom t1.
+moxia t2.
+moxia t1.
 tactic neg.
 axiom.
-axiom th.
+moxia th.
 dixi.

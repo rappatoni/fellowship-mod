@@ -24,7 +24,7 @@ axiom qp.
 elim.
 by default.
 next.
-axiom.
+moxia.
 dixi.
 
 argument argQ : (Q).
@@ -36,8 +36,8 @@ axiom rp.
 elim.
 by default.
 next.
-axiom.
-axiom.
+moxia.
+moxia.
 dixi.
 
 counterargument killR : (R).

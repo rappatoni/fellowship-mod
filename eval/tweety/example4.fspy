@@ -17,7 +17,7 @@ cut (C -> D) th.
 axiom r0_rule.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # asm_a (defeasible): A
 argument asm_a : (A).
@@ -42,7 +42,7 @@ cut (A -> ~B) th.
 axiom contrary_b_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -53,7 +53,7 @@ cut (B -> ~C) th.
 axiom contrary_c_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -64,7 +64,7 @@ cut (D -> ~D) th.
 axiom contrary_d_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.

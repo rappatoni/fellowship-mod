@@ -22,7 +22,7 @@ next.
 elim [a].
 elim.
 axiom heavy_a.
-axiom r.
+moxia r.
 dixi.
 argument on_b : (OnTable [b]).
 cut (forall x:Block, Heavy [x] -> OnTable [x]) r.
@@ -31,7 +31,7 @@ next.
 elim [b].
 elim.
 axiom heavy_b.
-axiom r.
+moxia r.
 dixi.
 counterargument a_off : (OnTable [a]).
 moxia not_on_a.

@@ -22,8 +22,8 @@ cut (R) alpha.
 axiom h.
 by default.
 next.
-axiom.
-axiom rule.
+moxia.
+moxia rule.
 dixi.
 
 # argument Qfirst derives Q from geled R
@@ -36,7 +36,7 @@ cut (R) alpha.
 axiom h.
 by default.
 next.
-axiom.
+moxia.
 dixi.
 
 # argument Rfirst derives R from geled R
@@ -55,7 +55,7 @@ cut (R) alpha.
 axiom h.
 by default.
 next.
-axiom.
-axiom rule2.
-axiom rule.
+moxia.
+moxia rule2.
+moxia rule.
 dixi.

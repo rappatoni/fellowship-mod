@@ -16,7 +16,7 @@ by default.
 next.
 elim.
 axiom said1.
-axiom t.
+moxia t.
 dixi.
 argument w2 : (Robbery).
 cut (Reliable2 -> Said2 -> Robbery) t.
@@ -26,7 +26,7 @@ by default.
 next.
 elim.
 axiom said2.
-axiom t.
+moxia t.
 dixi.
 counterargument undercut1 : (Reliable1).
 cut (~Reliable1) x.
@@ -34,7 +34,7 @@ cut (Absent1 -> ~Reliable1) th.
 axiom absent_undercuts_own.
 elim.
 axiom absent1.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.

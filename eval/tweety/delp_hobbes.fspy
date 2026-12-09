@@ -18,7 +18,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r1_hobbes (defeasible): Baby_hobbes -> ~Dangerous_hobbes
 counterargument r1_hobbes : (Dangerous_hobbes).
@@ -28,7 +28,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -40,7 +40,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.

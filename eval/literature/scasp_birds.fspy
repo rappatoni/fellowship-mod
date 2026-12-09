@@ -24,7 +24,7 @@ cut (Ab_tweety) k.
 axiom h.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.
 argument flies_sam : (Flies_sam).
 cut (Bird_sam -> (Ab_sam -> false) -> Flies_sam) th.
@@ -37,7 +37,7 @@ cut (Ab_sam) k.
 axiom h.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.
 argument bird_t : (Bird_tweety).
 axiom bird_tweety.
@@ -50,7 +50,7 @@ cut (Penguin_sam -> Ab_sam) th.
 axiom ab_rule_sam.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 argument penguin_s : (Penguin_sam).
 axiom penguin_sam.

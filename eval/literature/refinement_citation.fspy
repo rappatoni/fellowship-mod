@@ -10,7 +10,7 @@ cut (A -> B) th.
 axiom ab.
 elim.
 cite la.
-axiom th.
+moxia th.
 dixi.
 # la is an open claim: B is not established yet.
 label usesA.

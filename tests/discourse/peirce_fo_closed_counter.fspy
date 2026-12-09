@@ -40,8 +40,8 @@ elim.
 cut (forall x:Pub, Dr [x] -> false) u.
 next.
 elim [z].
-axiom u.
-axiom g.
+moxia u.
+moxia g.
 dixi.
 argument sup : (forall x:Pub, Dr [x] -> false).
 elim x.

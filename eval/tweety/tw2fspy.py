@@ -213,7 +213,7 @@ def emit(th, header=""):
                     body += ["elim.", f"elim h{i}.", f"cut ({formula(('+' if x[0] == 'n' else '-', x[1]), stmts)}) k{i}.", f"axiom h{i}.", "by default.", "next."]
                 else:
                     body += ["elim.", "next."]
-            body.append("axiom th.")
+            body.append("moxia th.")   # the refutation goal, by the conclusion th (D-11)
         else:
             body += [f"axiom {name}_rule."] if k == "strict" else ["by default."]
         if neg and not b and k != "strict":

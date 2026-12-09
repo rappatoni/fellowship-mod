@@ -20,7 +20,7 @@ axiom src_np.
 elim.
 by default.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -31,7 +31,7 @@ axiom src_nq.
 elim.
 by default.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -43,7 +43,7 @@ elim h.
 cut (P) k.
 axiom h.
 next.
-axiom th.
+moxia th.
 dixi.
 argument p : (P).
 cut ((Q -> false) -> P) th.
@@ -53,7 +53,7 @@ elim h.
 cut (Q) k.
 axiom h.
 next.
-axiom th.
+moxia th.
 dixi.
 argument r : (R).
 cut ((P -> false) -> R) th.
@@ -63,7 +63,7 @@ elim h.
 cut (P) k.
 axiom h.
 next.
-axiom th.
+moxia th.
 dixi.
 argument s : (S).
 cut ((Q -> false) -> S) th.
@@ -73,5 +73,5 @@ elim h.
 cut (Q) k.
 axiom h.
 next.
-axiom th.
+moxia th.
 dixi.

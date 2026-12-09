@@ -17,7 +17,7 @@ cut (C -> A) bla.
 axiom r2.
 elim.
 next.
-axiom.
+moxia.
 dixi.
 #
 # Supporter
@@ -27,7 +27,7 @@ cut (D -> A) th.
 axiom r3.
 elim.
 next.
-axiom.
+moxia.
 dixi.
 #
 # Construct support, reduce, color.
@@ -91,7 +91,7 @@ argument admaltest : (A).
 cut (A-D) th.
 axiom r7.
 elim alpha.
-axiom th.
+moxia th.
 dixi.
 #
 #Supporting arg1

@@ -12,7 +12,7 @@ by default.
 next.
 elim.
 axiom monotreme.
-axiom r.
+moxia r.
 dixi.
 argument r2 : (Mammal).
 cut (HasFur -> Mammal) r.
@@ -20,7 +20,7 @@ by default.
 next.
 elim.
 axiom hasfur.
-axiom r.
+moxia r.
 dixi.
 counterargument r3 : (Mammal).
 cut (LaysEggs -> ~Mammal) r.

@@ -15,7 +15,7 @@ cut (Q->P) rule.
 axiom pRule.
 elim.
 next.
-axiom rule.
+moxia rule.
 dixi.
 
 % Strict supporter for Q.

@@ -19,7 +19,7 @@ cut (Minor) k.
 axiom h.
 by default.
 next.
-axiom r.
+moxia r.
 dixi.
 argument a2 : (Agreement).
 cut (Witness -> Agreement) th.
@@ -27,7 +27,7 @@ axiom witness_rule.
 elim.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.
 # The opponent questions Consideration: a bare presumption of its refutation.
 counterargument question : (Consideration).

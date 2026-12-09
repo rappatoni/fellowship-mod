@@ -17,7 +17,7 @@ axiom b_a.
 elim.
 by default.
 next.
-axiom t.
+moxia t.
 dixi.
 counterargument nb : (B).
 cut (~B) x.
@@ -26,7 +26,7 @@ axiom r_nb.
 elim.
 by default.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -37,7 +37,7 @@ axiom s_nr.
 elim.
 by default.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -48,7 +48,7 @@ axiom r_ns.
 elim.
 by default.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.

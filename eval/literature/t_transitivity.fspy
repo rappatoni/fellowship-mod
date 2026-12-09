@@ -15,7 +15,7 @@ cut (B->C) y.
 next.
 elim.
 next.
-axiom y.
+moxia y.
 dixi.
 # P: B from A->B (owed) and A (owed).
 argument p3 : (B).
@@ -23,5 +23,5 @@ cut (A->B) z.
 next.
 elim.
 next.
-axiom z.
+moxia z.
 dixi.

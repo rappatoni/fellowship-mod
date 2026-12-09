@@ -17,7 +17,7 @@ cut (Penguin_tweety -> ~Flies_tweety) th.
 axiom r1_tweety_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -28,5 +28,5 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.

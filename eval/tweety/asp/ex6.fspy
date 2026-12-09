@@ -32,7 +32,7 @@ cut (N_q_a) k1.
 axiom h1.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.
 # r3 (strict): P_b -> (N_q_b -> false) -> Q_b
 argument r3 : (Q_b).
@@ -46,7 +46,7 @@ cut (N_q_b) k1.
 axiom h1.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.
 # r4 (strict): P_a -> (Q_a -> false) -> N_q_a
 argument r4 : (N_q_a).
@@ -60,7 +60,7 @@ cut (Q_a) k1.
 axiom h1.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.
 # r5 (strict): P_b -> (Q_b -> false) -> N_q_b
 argument r5 : (N_q_b).
@@ -74,5 +74,5 @@ cut (Q_b) k1.
 axiom h1.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.
