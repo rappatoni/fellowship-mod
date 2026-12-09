@@ -46,7 +46,7 @@ def doc(k: int) -> str:
     for i in range(1, k + 1):
         for a in range(2):
             lines += [f"argument a{i}_{a} : (P{i}).", f"cut (P{i-1} -> P{i}) th.", f"axiom r{i}_{a}.",
-                      "elim.", "next.", "axiom.", "dixi."]
+                      "elim.", "next.", "moxia.", "dixi."]   # the refutation goal (D-11)
     return "\n".join(lines) + "\n"
 
 
