@@ -1,0 +1,7 @@
+acdc wheel: 0
+aida_kernel wheel: 0
+install: 0
+acdc --script (kernel): 0
+acdc --script debate (kernel, a debate type-checked directly): 0
+service check: 0
+acdc --backend fellowship (expected to be refused): 1

@@ -1,0 +1,9 @@
+module: /tmp/g7-fable/site/aida_kernel/__init__.py
+declare N : type.                            ok: 
+declare A : bool.                            ok: 
+argument a : (A -> A).                       ok: Started recording argument 'a' with conclusion 'A -> A'.
+elim x.                                      ok: 
+axiom x.                                     ok: 
+declare A : N -> bool. (while recording): refused: 'A' is already a declaration in this document; names are unique per document (`new document` starts a new one).
+dixi.                                        ok: Argument 'a' executed and registered with conclusion 'A->A'.
+a among the arguments: True ; among the declarations: True

@@ -1,0 +1,4 @@
+tests/debates.fspy: exit 0,       60 lines, 1 lines with error
+lib/fol.fspy: exit 0,       53 lines, 1 lines with error
+tests/demo/01_arguments.fspy: exit 0,       41 lines, 1 lines with error
+eval/literature3/fo_t_drinker.fspy: exit 0,       51 lines, 1 lines with error

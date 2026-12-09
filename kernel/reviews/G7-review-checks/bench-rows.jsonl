@@ -1,0 +1,18 @@
+{"measure": "doubled-chain", "binding_s": 0.0318952499947045, "report": "accepted, sent accepted", "cli": "/tmp/m5-doubled-chain-k9.cert: accepted, sent accepted (us: 29712)", "cli_s": 0.029712, "run"
+{"measure": "declarations", "declarations": 3200, "kernel_s": 0.0024442499998258427, "verdict": "accepted strict", "run": 1}
+{"measure": "typecheck", "route": "direct", "k": 8, "nodes": 22441, "verdict": "accepted", "sites": 1021, "certificate_bytes": 190577, "total_s": 0.22378712499630637, "certificate_s": 0.20863199999439
+{"measure": "typecheck", "route": "replay", "k": 8, "nodes": 22441, "total_s": 25.869054040987976, "run": 1}
+{"measure": "typecheck", "route": "direct", "k": 9, "nodes": 44969, "verdict": "accepted", "sites": 2045, "certificate_bytes": 388912, "total_s": 0.43710941600147635, "certificate_s": 0.40621412500331
+{"measure": "typecheck", "route": "replay", "k": 9, "nodes": 44969, "total_s": 75.65936137500103, "run": 1}
+{"measure": "doubled-chain", "binding_s": 0.031016332999570295, "report": "accepted, sent accepted", "cli": "/tmp/m5-doubled-chain-k9.cert: accepted, sent accepted (us: 29455)", "cli_s": 0.029455, "ru
+{"measure": "declarations", "declarations": 3200, "kernel_s": 0.0023028750001685694, "verdict": "accepted strict", "run": 2}
+{"measure": "typecheck", "route": "direct", "k": 8, "nodes": 22441, "verdict": "accepted", "sites": 1021, "certificate_bytes": 190577, "total_s": 0.21915725000144448, "certificate_s": 0.20389925000199
+{"measure": "typecheck", "route": "replay", "k": 8, "nodes": 22441, "total_s": 24.43511791700439, "run": 2}
+{"measure": "typecheck", "route": "direct", "k": 9, "nodes": 44969, "verdict": "accepted", "sites": 2045, "certificate_bytes": 388912, "total_s": 0.43206525000277907, "certificate_s": 0.40191800000320
+{"measure": "typecheck", "route": "replay", "k": 9, "nodes": 44969, "total_s": 74.00348766600655, "run": 2}
+{"measure": "doubled-chain", "binding_s": 0.030739875001017936, "report": "accepted, sent accepted", "cli": "/tmp/m5-doubled-chain-k9.cert: accepted, sent accepted (us: 29228)", "cli_s": 0.029228, "ru
+{"measure": "declarations", "declarations": 3200, "kernel_s": 0.00235387499560602, "verdict": "accepted strict", "run": 3}
+{"measure": "typecheck", "route": "direct", "k": 8, "nodes": 22441, "verdict": "accepted", "sites": 1021, "certificate_bytes": 190577, "total_s": 0.22004945800290443, "certificate_s": 0.20496070799708
+{"measure": "typecheck", "route": "replay", "k": 8, "nodes": 22441, "total_s": 24.444464999993215, "run": 3}
+{"measure": "typecheck", "route": "direct", "k": 9, "nodes": 44969, "verdict": "accepted", "sites": 2045, "certificate_bytes": 388912, "total_s": 0.4283536250004545, "certificate_s": 0.398376625002129
+{"measure": "typecheck", "route": "replay", "k": 9, "nodes": 44969, "total_s": 73.59158520800702, "run": 3}

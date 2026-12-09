@@ -1,0 +1,29 @@
+module: /tmp/g7-both/site/aida_kernel/__init__.py
+lk.                                  accepted  (0.1 ms)
+declare APriv, BPriv : bool.         accepted  (0.1 ms)
+theorem tPriv : (APriv -> BPriv).    accepted  (0.1 ms)
+elim x.                              accepted  (0.1 ms)
+axiom x.                             accepted  (0.0 ms)
+qed.                                 accepted  (2.5 ms)
+tPriv stored: True
+audit.jsonl: {"time": "2026-12-09T00:56:29", "id": "kernel-d583f582728b72f4", "kind": "kernel", "verdict": "diverge", "summary": "Fellowship refuses the original term; Fellowship refuses the closed term; Vampire finds a counter-model", "seconds": 0.112, "details": {"parts": {"original": "refused", "closing": "ok", "fellowship": "refuses the closed term", "rocq": "not run", "vampire": "counter-model"}, "versions": {"kernel": "bc86d99d5814983a429c87ca5934152b72b7c465d5693134343f33b62a031461", "fellowship": "24d0a5aeb61d97c88fe2a558271981bd2a839de12b7dbfda1f7d04bc88d9404f", "rocq": "The Rocq Prover, version 9.3.0", "vampire": "Vampire 5.1.2 (Release build, commit )"}}}
+
+alarm files: 1
+--- public body:
+kind: kernel
+certificate sha256: 026b118edd08d75d4f54b58142ed48dd3bb44ba8321718e6c8f0d6f567278d6d
+logic: lk full
+original: refused
+closing: ok
+fellowship: refuses the closed term
+rocq: not run
+vampire: counter-model
+kernel: bc86d99d5814983a429c87ca5934152b72b7c465d5693134343f33b62a031461
+fellowship: 24d0a5aeb61d97c88fe2a558271981bd2a839de12b7dbfda1f7d04bc88d9404f
+rocq: The Rocq Prover, version 9.3.0
+vampire: Vampire 5.1.2 (Release build, commit )
+
+statement text in the public body: False
+report directory holds: ['REPORT.md', 'axioms.p', 'axioms.p.out', 'certificate.cert', 'closed.cert', 'conjecture.p.out', 'fellowship.out', 'original-replay.out', 'payload.json', 'problem.p', 'public.md', 'replay.fsp']
+WARNING:wrap.audit:audit_alarm: Fellowship refuses the original term; Fellowship refuses the closed term; Vampire finds a counter-model - an independent re-check disagreed with a result AIDA used (report: /tmp/g7-fable/logs/audit-wrong/reports/kernel-d583f582728b72f4; remove with: python -m wrap.audit clear kernel-d583f582728b72f4)
+a new session's look for alarms: 1

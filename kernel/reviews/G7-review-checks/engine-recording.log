@@ -1,0 +1,7 @@
+module: /tmp/g7-engine/site/aida_kernel/__init__.py
+declare A, B : bool.                         ok: 
+argument a : (A -> B).                       ok: Started recording argument 'a' with conclusion 'A -> B'.
+elim x.                                      ok: 
+axiom x.                                     ok: 
+dixi.                                        refused: The kernel refuses the proof: This is not trivial. Work some more.
+a among the arguments: False ; among the declarations: False

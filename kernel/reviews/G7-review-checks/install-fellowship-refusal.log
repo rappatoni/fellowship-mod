@@ -1,0 +1,3 @@
+acdc: Fellowship binary 'fsp' not found; the Fellowship route (--backend fellowship or shadow) needs it, the kernel (the default) does not.
+Build it (make fsp) or set ACDC_FSP=/absolute/path/to/fsp.
+Searched: ACDC_FSP/FSP_PATH, package path, repo path, and PATH.

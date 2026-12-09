@@ -1,0 +1,27 @@
+== fresh baseline
+module: /tmp/g7-fable/site/aida_kernel/__init__.py kernel: refused Name_clash at 1.1
+Fellowship refusal: Fellowship rejected the unfolded term for 't': A symbol named y is already defined. Be more imaginative !
+shadow mismatches: 0
+== fresh mutant
+module: /tmp/g7-fable/logs/three/modules/fresh/site/aida_kernel/__init__.py kernel: accepted strict
+Fellowship refusal: Fellowship rejected the unfolded term for 't': A symbol named y is already defined. Be more imaginative !
+shadow mismatches: 1
+  "summary": "Fellowship refuses the original term; Fellowship refuses the closed term; Vampire finds a counter-model",
+== delta baseline
+module: /tmp/g7-fable/site/aida_kernel/__init__.py kernel: refused Hyp_ccl_match at 1.1.2.1.1.2
+Fellowship refusal: Fellowship rejected the unfolded term for 'peirce': k is neither in your hypothesis nor in your conclusion.
+shadow mismatches: 0
+== delta mutant
+module: /tmp/g7-fable/logs/three/modules/delta/site/aida_kernel/__init__.py kernel: accepted strict
+Fellowship refusal: Fellowship rejected the unfolded term for 'peirce': k is neither in your hypothesis nor in your conclusion.
+shadow mismatches: 1
+  "summary": "Fellowship refuses the original term; Fellowship refuses the closed term",
+== equal baseline
+module: /tmp/g7-fable/site/aida_kernel/__init__.py kernel: refused Not_trivial at root
+Fellowship refusal: Fellowship rejected the unfolded term for 'conclusionPrivate': This is not trivial. Work some more.
+shadow mismatches: 0
+== equal mutant
+module: /tmp/g7-fable/logs/three/modules/equal/site/aida_kernel/__init__.py kernel: accepted strict
+Fellowship refusal: Fellowship rejected the unfolded term for 'conclusionPrivate': This is not trivial. Work some more.
+shadow mismatches: 1
+  "summary": "Fellowship refuses the original term; Fellowship refuses the closed term; Vampire finds a counter-model",
