@@ -965,3 +965,19 @@ above. Each is explained in the review named.
     statement, Fellowship against everything else. This is accepted for version 1 and
     stated in the audit's README. A time-out of a tool ends the tool's whole process
     group (G6 review, condition 2).
+37. **The author's decisions on the divergences** (2026-12-09, after G7, before the merge;
+    `kernel/DIVERGENCES.org`). On `kernel-rewrite`, before the merge, the kernel changes:
+    D-01, propositions are the same up to renaming of bound names; D-02, a quantifier over
+    several names is read as nested quantifiers, one name each (an AST of single-name
+    quantifiers; the printing still merges them as Fellowship does); D-03, a leaf's
+    annotation is checked against its binder and a wrong one refused; D-05, only names of
+    sort `type` (and arrows between sorts) are sorts, since only inhabitable kinds may be
+    used as sorts; D-06, `declare` and `deny` refuse `_`; D-08, a taken name is refused,
+    not replaced; D-04 and D-17, a binder that takes a theorem's or denial's name is kept
+    and warned about; D-20, the kernel stays first-order and refuses quantifiers over
+    propositions, predicates and sorts (a later extension to higher order is a task);
+    D-11, `axiom` and `moxia` behave exactly dually and stay distinct (`axiom` never takes
+    a refutation): the rule is being settled with the author. D-12 stays as it is. For
+    Fellowship, tasks on `main` (`tasks.org`): D-15, D-16, D-19 (existing tasks, confirmed),
+    D-21, D-05, D-06, D-08, D-20; the higher-order extension is
+    `aida-higher-order-quantification`.
