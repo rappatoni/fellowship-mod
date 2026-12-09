@@ -123,11 +123,14 @@ fn step_message(st: &Store, e: &StepError) -> Msg {
     })
 }
 
-/// The names a goal binds, with what they are: hypotheses, conclusions, first-order variables.
-fn bound_names(g: &crate::state::Goal) -> Vec<(Name, &'static str)> {
-    let mut out: Vec<(Name, &'static str)> = g.hyps.iter().map(|(n, _)| (*n, "hypothesis")).collect();
-    out.extend(g.ccls.iter().map(|(n, _)| (*n, "conclusion")));
-    out.extend(g.vars.iter().map(|(n, _)| (*n, "variable")));
+/// The binders a new goal has beyond the focused goal it replaced (whose list lengths are
+/// `before`): the entries in front of its lists, newest first.
+fn new_binders(g: &crate::state::Goal, before: (usize, usize, usize)) -> Vec<(Name, &'static str)> {
+    let (h, c, v) = before;
+    let mut out: Vec<(Name, &'static str)> =
+        g.hyps.iter().take(g.hyps.len().saturating_sub(h)).map(|(n, _)| (*n, "hypothesis")).collect();
+    out.extend(g.ccls.iter().take(g.ccls.len().saturating_sub(c)).map(|(n, _)| (*n, "conclusion")));
+    out.extend(g.vars.iter().take(g.vars.len().saturating_sub(v)).map(|(n, _)| (*n, "variable")));
     out
 }
 
@@ -391,14 +394,19 @@ impl Session {
             return self.notes.push(Msg::from(NO_GOAL));
         };
         let logic = self.env.logic();
-        let before = proof.focused().map(|g| bound_names(g)).unwrap_or_default();
+        // the focused goal's list lengths and place: a step's new goals replace it there, and
+        // their lists extend its lists at the front (D-04, D-17: only new binders are looked at)
+        let before = proof.focused().map(|g| (g.hyps.len(), g.ccls.len(), g.vars.len())).unwrap_or_default();
+        let (at, old_len) = (proof.focus.saturating_sub(1), proof.goals.len());
         let result = {
             let mut amb = Ambient { st, env: self.env.env(), logic, sigma: &mut self.sigma, affine: self.affine };
             proof.step(&mut amb, c)
         };
         match result {
             Ok(next) => {
-                self.warn_registered_names(st, &before, &next);
+                let made = (next.goals.len() + 1).saturating_sub(old_len);
+                let new_goals: Vec<_> = next.goals.iter().skip(at).take(made).cloned().collect();
+                self.warn_registered_names(st, before, &new_goals);
                 self.mode = if next.goals.is_empty() { Mode::Success } else { Mode::Subgoals };
                 self.proof = Some(next);
             }
@@ -413,12 +421,12 @@ impl Session {
     /// introduces that takes the name of a theorem or a denial.  A hypothesis hides a theorem
     /// of its name from `axiom`, a conclusion a denial of its name from `moxia`; a first-order
     /// variable hides nothing, but reads like the theorem in the term.
-    fn warn_registered_names(&mut self, st: &Store, before: &[(Name, &'static str)], next: &ProofState) {
+    fn warn_registered_names(&mut self, st: &Store, before: (usize, usize, usize), made: &[std::sync::Arc<crate::state::Goal>]) {
         let env = self.env.env();
         let mut warned: Vec<Name> = Vec::new();
-        for g in &next.goals {
-            for (x, what) in bound_names(g) {
-                if before.iter().any(|(y, w)| *y == x && *w == what) || warned.contains(&x) {
+        for g in made {
+            for (x, what) in new_binders(g, before) {
+                if warned.contains(&x) {
                     continue;
                 }
                 let (theorem, denial) = (env.thms.contains_key(&x), env.mox.contains_key(&x));
@@ -750,6 +758,24 @@ mod tests {
                 }
             }
         }
+        Ok(())
+    }
+
+    /// D-04, D-17 (plan item 37): a binder a step introduces that takes the name of a theorem
+    /// or a denial is warned about once, at that step; binders inherited from earlier are not.
+    #[test]
+    fn a_binder_named_like_a_theorem_is_warned_about_at_its_step() -> Result<(), Error> {
+        let mut st = Store::new();
+        let mut s = Session::new(&mut st)?;
+        run(&mut s, &mut st, &["lk.", "declare A, B : bool.", "declare ax : (A).", "deny d : (B).",
+                                "theorem t : (A -> A)."]);
+        let hidden = s.request(&mut st, "elim ax.");
+        assert!(hidden.contains("The hypothesis ax takes the name of the theorem ax, and hides it from axiom ax."), "{hidden}");
+        let later = s.request(&mut st, "cut (B) d.");
+        assert!(later.contains("The conclusion d takes the name of the denial d, and hides it from moxia d."), "{later}");
+        assert!(!later.contains("hypothesis ax"), "{later}");
+        let plain = s.request(&mut st, "axiom ax.");
+        assert!(plain.contains("(warnings)"), "{plain}");
         Ok(())
     }
 
