@@ -1,0 +1,11 @@
+lk.
+declare N : type.
+declare R : N -> N -> bool.
+declare ax : (forall a:N, forall x:N, R [a] [x]).
+argument arg : (forall x:N, forall x2:N, R [x] [x2]).
+elim x.
+cut (forall a:N, forall x:N, R [a] [x]) k.
+axiom ax.
+elim [x].
+moxia k.
+dixi.

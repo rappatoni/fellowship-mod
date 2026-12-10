@@ -1,0 +1,13 @@
+aida-certificate 1
+id hypothesis-renamed
+logic lk full
+declare N, M : type.
+declare P, Q : N -> bool.
+declare R : N -> N -> bool.
+declare c : N.
+declare A, B : bool.
+statement theorem t : ((forall x:N, P [x]) -> (forall y:N, P [y])).
+side proof
+term-origin caller
+term \h:forall x:N,P x.h
+verdict accepted strict

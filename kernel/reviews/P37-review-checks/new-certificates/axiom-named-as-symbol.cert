@@ -1,0 +1,14 @@
+aida-certificate 1
+id axiom-named-as-symbol
+logic lk full
+declare N, M : type.
+declare P, Q : N -> bool.
+declare R : N -> N -> bool.
+declare c : N.
+declare A, B : bool.
+declare A : (A).
+statement theorem t : (A).
+side proof
+term-origin caller
+term A
+verdict refused Name_clash

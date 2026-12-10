@@ -1,0 +1,11 @@
+aida-certificate 1
+id quantifier-over-families-of-sorts-declared
+logic lk full
+declare N : type.
+declare A : bool.
+declare ax : (forall F:N -> type, A).
+statement theorem t : (true).
+side proof
+term-origin caller
+term _T_
+verdict refused Predicate_variable
