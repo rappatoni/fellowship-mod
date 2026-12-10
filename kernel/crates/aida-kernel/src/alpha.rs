@@ -71,3 +71,39 @@ fn props(st: &Store, a: PropId, b: PropId, e: &mut Envs) -> Result<bool, Error> 
 pub fn alpha_eq(st: &Store, a: PropId, b: PropId) -> Result<bool, Error> {
     props(st, a, b, &mut Envs { left: Vec::new(), right: Vec::new(), depth: 0 })
 }
+
+#[cfg(test)]
+mod tests {
+    //! A quantifier over several names exists only in Fellowship's reading
+    //! (`Store::fellowship_reading`, D-02); each name is numbered by its place.
+    use super::alpha_eq;
+    use crate::error::Error;
+    use crate::store::{FoTerm, Prop, PropId, Quantifier, Sort, Store};
+
+    /// `forall z:N, forall x,y:N, P <body>`, `body` naming one of z, x, y.
+    fn nested(st: &mut Store, z: &str, x: &str, y: &str, body: &str) -> Result<PropId, Error> {
+        let n = st.name("N")?;
+        let sort = st.sort(Sort::Sym(n))?;
+        let p = st.name("P")?;
+        let head = st.prop(Prop::Sym(p))?;
+        let arg = st.name(body)?;
+        let t = st.term(FoTerm::Sym(arg))?;
+        let app = st.prop(Prop::App(head, t))?;
+        let (z, x, y) = (st.name(z)?, st.name(x)?, st.name(y)?);
+        let inner = st.prop(Prop::Quant(Quantifier::Forall, vec![x, y], sort, app))?;
+        st.prop(Prop::Quant(Quantifier::Forall, vec![z], sort, inner))
+    }
+
+    #[test]
+    fn several_names_are_numbered_by_their_place() -> Result<(), Error> {
+        let mut st = Store::fellowship_reading();
+        let a = nested(&mut st, "z", "x", "y", "y")?;
+        let same = nested(&mut st, "z", "a", "b", "b")?;
+        let first = nested(&mut st, "z", "a", "b", "a")?;
+        let outer = nested(&mut st, "z", "a", "b", "z")?;
+        assert!(alpha_eq(&st, a, same)?);
+        assert!(!alpha_eq(&st, a, first)?);
+        assert!(!alpha_eq(&st, a, outer)?);
+        Ok(())
+    }
+}
