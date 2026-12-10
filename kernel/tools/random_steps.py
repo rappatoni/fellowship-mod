@@ -49,7 +49,8 @@ def prop(rng, depth, bound=()):
         return f"({prop(rng, depth - 1, bound)} -> {prop(rng, depth - 1, bound)})"
     if k < 0.6:
         return f"({prop(rng, depth - 1, bound)} - {prop(rng, depth - 1, bound)})"
-    names = rng.choice([["x"], ["y"], ["x", "y"], ["c"], ["x", "x"]])
+    # several names in one quantifier now and then: a step on them is D-02, which ends the seed
+    names = rng.choices([["x"], ["y"], ["x", "y"], ["c"], ["x", "x"]], weights=[30, 30, 3, 30, 2])[0]
     q = rng.choice(["forall", "exists"])
     return f"({q} {','.join(names)}:N, {prop(rng, depth - 1, tuple(bound) + tuple(names))})"
 
@@ -66,13 +67,18 @@ def environment(rng):
     return logic, minimal, env
 
 
-def command(rng):
+def command(rng, side=None):
+    """A random command; ``side``: the focused goal's (``rhs`` a proof goal, ``lhs`` a refutation
+    goal), so that `axiom` closes proof goals and `moxia` refutation goals, the other one now
+    and then to test its refusal (D-11, decided by the author 2026-12-09; P37 review,
+    condition 4)."""
     k = rng.random()
     name = rng.choice(BINDERS + ["ax0", "dn0", "thesis", "nonsense"])
-    if k < 0.18:
-        return rng.choice(["axiom.", f"axiom {name}.", f"axiom {name} {name}."])
     if k < 0.28:
-        return rng.choice(["moxia.", f"moxia {name}.", "moxia x y."])
+        step = "axiom" if (side == "rhs") == (rng.random() < 0.99) else "moxia"
+        if side is None:
+            step = "axiom" if k < 0.18 else "moxia"
+        return rng.choice([f"{step}.", f"{step} {name}.", f"{step} {name} {name}."])
     if k < 0.40:
         return rng.choice([f"cut ({prop(rng, 1)}) {rng.choice(BINDERS)}.", "cut.", f"cut {name}.",
                            f"cut ({prop(rng, 1)})."])
@@ -97,7 +103,7 @@ def main(argv=None) -> int:
     ap.add_argument("--show", type=int, default=5)
     args = ap.parse_args(argv)
     import aida_kernel
-    from wrap.backends.compare import FIELDS, OUT_OF_STEP, Comparison
+    from wrap.backends.compare import FIELDS, OUT_OF_STEP, Comparison, _messages, focused_goal
     from wrap.backends.fellowship import FellowshipBackend, MACHINE_BLOCK_RE, state_from_payload
     from wrap.cli import resolve_fsp_path
 
@@ -115,8 +121,9 @@ def main(argv=None) -> int:
         return state_from_payload(session.request(c))
 
     def quiet_fields_differ(fs, ks):
+        # messages as the comparison takes them (the kernel's D-04/D-17 warnings left out)
         return [(f, fs.get(f), ks.get(f)) for f in FIELDS
-                if (list(fs.get(f) or []) != list(ks.get(f) or []) if f in ("errors", "warnings", "notes")
+                if (_messages(fs, f, False) != _messages(ks, f, True) if f in ("errors", "warnings", "notes")
                     else fs.get(f) != ks.get(f))]
 
     lo, hi = (int(x) for x in args.seeds.split(":"))
@@ -131,10 +138,17 @@ def main(argv=None) -> int:
         for c in prologue:
             theirs(c)
             mine(c)
-        script = [*decls, f"{side} t : ({prop(rng, 3)})."] + [command(rng) for _ in range(args.steps)]
+        script = [*decls, f"{side} t : ({prop(rng, 3)})."]
+        steps = args.steps
         cmp = Comparison(send_kernel=mine, instances=aida_kernel.instances)
-        verdict, at, diffs, quiet = "same", None, [], False
-        for i, c in enumerate(script):
+        verdict, at, diffs, quiet, goal_side = "same", None, [], False, None
+        i = -1
+        while i + 1 < len(script) or steps > 0:
+            if i + 1 == len(script):
+                script.append(command(rng, goal_side))   # written for the goal now in focus
+                steps -= 1
+            i += 1
+            c = script[i]
             if fellowship.lost:
                 verdict, at = "process-ended", i
                 break
@@ -160,6 +174,8 @@ def main(argv=None) -> int:
                 fs, ks = theirs("machine quiet off."), mine("machine quiet off.")
                 theirs("machine quiet on.")
                 mine("machine quiet on.")
+            if "goals" in fs:
+                goal_side = (focused_goal(fs) or {}).get("side")
             v, d = cmp.step(c, fs, ks)
             if quiet_diffs and v in ("same", "D-19"):
                 v, d = "differ", quiet_diffs
@@ -168,7 +184,7 @@ def main(argv=None) -> int:
             if v in OUT_OF_STEP:
                 verdict, at, diffs = v, i, d
                 break
-        else:
+        if at is None:
             complete += 1
         counts[verdict] += 1
         if out:

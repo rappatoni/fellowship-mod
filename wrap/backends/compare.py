@@ -98,7 +98,7 @@ def compare(fs, ks, *, final=False):
     if [_canon_goal(g) for g in ga] != [_canon_goal(g) for g in gb]:
         out.append(("goals", ga, gb))
     if fs.get("proof-term-hash") != ks.get("proof-term-hash") \
-            and not _same_but_merged(fs.get("proof-term-hash"), ks.get("proof-term")):
+            and not _same_but_merged(fs.get("proof-term-hash"), ks.get("proof-term"), fs.get("proof-term")):
         out.append(("proof-term-hash", fs.get("proof-term") if final else fs.get("proof-term-hash"),
                     ks.get("proof-term")))
     return out
@@ -125,12 +125,18 @@ def unmerged(text: str) -> str:
     return "".join(out)
 
 
-def _same_but_merged(fellowship_hash, kernel_term) -> bool:
-    """D-02: the kernel's term printed as Fellowship prints nested quantifiers has Fellowship's hash."""
+def _same_but_merged(fellowship_hash, kernel_term, fellowship_term=None) -> bool:
+    """D-02: the two terms are the same written with one quantifier per name.  With Fellowship's
+    term (whose hash must be its own), both are written so; Fellowship keeps a quantifier over
+    several names as written, the kernel merges consecutive ones in print, so `forall x,x:N,
+    forall x,y:N` is `forall x,x,x,y:N` for it (P37 review, finding 3).  Without it, the kernel's
+    term so written must have Fellowship's hash."""
     if not fellowship_hash or not isinstance(kernel_term, str) or "," not in kernel_term:
         return False
     import hashlib
     nested = unmerged(kernel_term)
+    if isinstance(fellowship_term, str) and hashlib.md5(fellowship_term.encode()).hexdigest() == fellowship_hash:
+        return nested == unmerged(fellowship_term)
     return nested != kernel_term and hashlib.md5(nested.encode()).hexdigest() == fellowship_hash
 
 
@@ -161,8 +167,9 @@ def only_d19(diffs):
 
 
 def decided(command, kernel_state):
-    """The divergence of a step the kernel refuses by decision, if its error names one."""
-    errs = " ".join(kernel_state.get("errors") or [])
+    """The divergence of a step the kernel refuses by decision, if its error names one (a
+    command at the top level is refused in a note)."""
+    errs = " ".join((kernel_state.get("errors") or []) + (kernel_state.get("notes") or []))
     if "cannot be named _" in errs:
         return "D-15"
     if "propositional variable" in errs and "D-20" in errs:
@@ -316,19 +323,26 @@ def predicted_several_names(command, fs, ks, before, d):
     """D-02 by prediction (P37 review, condition 3): ``elim.`` at a focused goal whose quantifier
     Fellowship holds over several names: Fellowship's new goal is the body with every name taken,
     the kernel's the quantifier over the names after the first (one name per quantifier), both by
-    the wrapper's canonical form; nothing else differs but the goals and the term."""
+    the wrapper's canonical form; nothing else differs but the goals and the term.  Where a name
+    is repeated, Fellowship refuses the step and keeps its goal."""
     if command.strip().rstrip(".").strip() != "elim" or not before:
         return False
     goal = focused_goal(before)
     prop = (goal or {}).get("active-prop") or ""
     m = re.match(r"^(forall|exists) ((?:[A-Za-z0-9_']+,)+[A-Za-z0-9_']+):", prop)
-    if m is None or not {f for f, _, _ in d} <= {"goals", "proof-term-hash"}:
+    if m is None:
+        return False
+    fields = {f for f, _, _ in d}
+    # a name repeated in the quantifier: Fellowship refuses to take both, the goal unchanged
+    repeated = len(set(m.group(2).split(","))) < len(m.group(2).split(",")) \
+        and any("already defined" in e for e in fs.get("errors") or []) and not ks.get("errors")
+    if not fields <= ({"goals", "proof-term-hash"} | ({"mode", "errors"} if repeated else set())):
         return False
     names = len(m.group(2).split(","))
     heads = _quantifier_heads(prop)
     if len(heads) < names:
         return False
-    kernel_expected, fellowship_expected = heads[0][1], heads[names - 1][1]
+    kernel_expected, fellowship_expected = heads[0][1], (prop if repeated else heads[names - 1][1])
     fg, kg = focused_goal(fs), focused_goal(ks)
     if fg is None or kg is None:
         return False

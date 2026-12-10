@@ -118,3 +118,11 @@ def test_elim_without_a_name_on_several_names_is_d02():
     assert classify("elim.", fs, ks, before=before)[0] == "D-02"
     wrong = state([goal("forall y:N,R y x", meta="1.1")])
     assert classify("elim.", fs, wrong, before=before)[0] == "differ"
+
+
+def test_elim_on_a_repeated_name_is_d02():
+    before = state([goal("exists x,x:N,P x", side="lhs")])
+    fs = state([goal("exists x,x:N,P x", side="lhs")], errors=["Symbols named x,x are already defined. Be more imaginative !"])
+    fs["mode"] = "exception"
+    ks = state([goal("exists x:N,P x", side="lhs", meta="1.1")])
+    assert classify("elim.", fs, ks, before=before)[0] == "D-02"
