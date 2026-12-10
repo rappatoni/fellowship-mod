@@ -1,0 +1,13 @@
+kernel/tools/axiom_moxia.py on the scripts as they were before plan item 37 (git show 5324533:PATH),
+compared with the scripts as committed in e44b20e/410dfec (rewritten then by hand-run trials):
+- tests/fo_forall.fspy, tests/debates.fspy (the two README examples): both the same as committed.
+- 9 scripts of tests/ (every 9th changed one): same as committed: 9, different: 0.
+- 18 scripts outside tests/ (every 12th changed one, lib/ and eval/): same as committed: 18, different: 0.
+27 of 27 sampled scripts are rewritten as they were committed.
+
+docs/minicourses: steps written as commands appear in minicourse-api.org (line 207, `axiom nothing.`, at
+the proof goal of `argument broken : (Flies).`) and in no other minicourse (their proofs are terms,
+which D-11 does not concern; minicourse-sharing.org line 712 is prose). The API example run on the
+kernel (Service.check of tests/debates.fspy followed by the example) gives the printed output:
+ok False entries 50; 44 refused (rebut); 47 reported (nobody); 50 refused "nothing is neither in
+your hypothesis nor in your conclusion." No passage to list for the author.

@@ -241,13 +241,20 @@ The kernel submits certificates from the direct type check, theorem registration
 (`ACDC_AUDIT_RATE_KERNEL`) and one in 200 refusals (`ACDC_AUDIT_RATE_KERNEL_REFUSED`).
 The worker starts a fresh, pinned Fellowship, replays the original term, and compares
 the reconstructed shape and open sites. A difference in acceptance raises an alarm.
+What Fellowship reads is the certificate written for it: every quantifier over one
+name (D-02), and a leaf whose proposition is the goal's only up to bound names
+(D-01, where Fellowship compares literally) spelled out by the quantifier and
+implication rules. Where such a difference lies below a conjunction, disjunction
+or subtraction it cannot be spelled out; the Fellowship and Rocq checks are then
+logged as not done, and the closing and Vampire still run.
 
 For an acceptance, the worker also closes the proof by turning open sites into axioms.
 It checks the closed term with the kernel and Fellowship, compiles Fellowship’s export
-with Rocq, and asks Vampire for a countermodel. The Rocq rule excludes a declared
-affine name `_` (D-06), a constant used as a sort (D-05), and an axiom or denial
-whose name collides with a symbol or first-order binder (D-17). It decides from the certificate
-before export. Every other Rocq refusal raises an alarm. Fellowship must accept
+with Rocq, and asks Vampire for a countermodel. The Rocq rule excludes an axiom
+or denial whose name collides with a symbol or first-order binder (D-17), and a
+declared affine name `_` (D-06) or a constant used as a sort (D-05), which the
+kernel itself now refuses to declare, so only certificates written before reach
+the audit with them. It decides from the certificate before export. Every other Rocq refusal raises an alarm. Fellowship must accept
 the closed term before it can write a file for Rocq. Rocq can therefore catch a
 mistake shared by Fellowship and the kernel. If an invalid intuitionistic or
 minimal proof claims a classically valid statement, only Fellowship can contradict
@@ -1263,6 +1270,16 @@ deny r5 : (LowballOffer - BadNegotiations).
 `moxia NAME.` invokes a denied declaration inside a proof / counterproof.
 This is part of the current counterargument workflow.
 
+**`axiom` closes proof goals, `moxia` refutation goals.** `axiom x.` closes a
+proof goal with a hypothesis or a theorem `x` stating the goal's proposition;
+`moxia x.` closes a refutation goal with a conclusion or a denial `x`. Without
+a name, each looks for one among them. Each is refused at the other kind of
+goal, and the message names the other step (decided 2026-12-09, D-11 in
+`kernel/DIVERGENCES.org`). The two stay distinct, so that the duality of
+proofs and refutations is visible in every script. Fellowship let `axiom`
+close either kind; `kernel/tools/axiom_moxia.py` rewrites a script written
+that way (`--write` to change the files).
+
 Minimal example:
 
 ```text
@@ -1389,7 +1406,7 @@ theorem fo_forall : (P [O]).
 cut (forall n:N, P [n]) th.
 axiom ax.
 elim [O].
-axiom.
+moxia.
 qed.
 ```
 
@@ -1596,7 +1613,7 @@ by default.
 next.
 elim.
 axiom bird.
-axiom birds_fly.
+moxia birds_fly.
 dixi.
 ...
 debate pro closed d : Flies.
