@@ -371,9 +371,11 @@ def _typecheck_shadow(prover, term, name, conclusion, is_anti, referents=None) -
         # (the statistics file tabulates them).  The two check in different orders, so a wrong
         # term often stops each at a different fault (G4 review 2.5, 2.6; condition 6).
         kernel_tree.count("typecheck", f"both refuse: Fellowship {_reason(replayed)}, kernel {_reason(direct)}")
-    elif replayed is not None and "not trivial" in str(replayed):
+    elif replayed is not None and "not trivial" in str(replayed) \
+            and _bound_names_only(prover, term, name, conclusion, is_anti, referents):
         # D-01 (decided by the author 2026-12-09): the kernel's propositions are the same up to
-        # bound names, Fellowship's literally; counted apart, not compared further
+        # bound names, Fellowship's literally; filed so only when Fellowship accepts the term
+        # with the renamings spelled out (P37 review, condition 3)
         kernel_tree.count("typecheck", "D-01: replay refuses as not trivial, kernel accepts")
     else:
         kernel_tree.count("typecheck", "replay refuses, kernel accepts" if replayed else
@@ -386,6 +388,33 @@ def _typecheck_shadow(prover, term, name, conclusion, is_anti, referents=None) -
     if replayed is not None:
         raise replayed
     return rebuilt
+
+
+def _bound_names_only(*args) -> bool:
+    """Whether Fellowship's refusal of a term the kernel accepted is D-01 alone (P37 review,
+    condition 3): the kernel's certificate written for Fellowship
+    (``aida_kernel.fellowship_certificate``: a leaf the same up to bound names spelled out by the
+    quantifier and implication rules; a leaf that differs otherwise left as it is) is replayed in
+    a Fellowship process of its own and accepted.  A wrong kernel's acceptance is left alone by
+    the rewriting, so Fellowship refuses it and the comparison records the mismatch."""
+    try:
+        import aida_kernel
+        sent = aida_kernel.fellowship_certificate(direct_certificate(*args) + "verdict accepted\n")
+    except Exception:
+        return False
+    import sys
+    import tempfile
+    from pathlib import Path
+
+    from wrap.audit.process import run
+    with tempfile.TemporaryDirectory(prefix="acdc-d01-") as tmp:
+        path = Path(tmp) / "sent.cert"
+        path.write_text(sent)
+        env = dict(os.environ, ACDC_BACKEND="fellowship", ACDC_TYPECHECK_ROUTE="replay", ACDC_PARSER="lark",
+                   ACDC_AUDIT="off", ACDC_AUDIT_ISSUES="off")
+        code, _ = run([sys.executable, "-m", "wrap.audit.fellowship_leg", str(path)],
+                      cwd=str(Path(__file__).resolve().parents[2]), env=env, timeout=300)
+    return code == 0
 
 
 def _certificate_or_none(*args):

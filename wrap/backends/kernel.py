@@ -23,6 +23,7 @@ import logging
 from typing import Any, Dict, List, Optional
 
 from wrap.backends.base import MachinePayloadError
+from wrap.backends.compare import _LEAF_STEP
 
 logger = logging.getLogger("fsp.wrapper")
 
@@ -125,6 +126,7 @@ class ShadowBackend:
         from wrap.backends.compare import Comparison
         import aida_kernel
         self.comparison = Comparison(send_kernel=self._kernel_alone, instances=aida_kernel.instances)
+        self._quiet = False
 
     def _kernel_alone(self, command: str) -> None:
         self.kernel.request(command)
@@ -153,6 +155,17 @@ class ShadowBackend:
             self.kernel.restart()
         if not self.comparison.in_step and word != "discard all":
             return
+        if word in ("machine quiet on", "machine quiet off"):
+            self._quiet = word.endswith("on")
+        elif self._quiet and _LEAF_STEP.match(command):
+            # a quiet reply has no goals, so the kernel's goal before `axiom` or `moxia` is asked
+            # for (the kernel alone, its printing only) to predict D-01 (P37 review, condition 3)
+            try:
+                full = self.kernel.state(self.kernel.request("machine quiet off."))
+                self.kernel.request("machine quiet on.")
+                self.comparison.kernel_before = full if "goals" in full else None
+            except Exception:
+                self.comparison.kernel_before = None
         try:
             mine = self.kernel.state(self.kernel.request(command))
         except Exception as e:

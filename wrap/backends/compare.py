@@ -244,14 +244,108 @@ def predicted_instance(command, fs, ks, before, instances):
     return same_but_marks(x2, y2) and x.get("meta") == new
 
 
-def classify(command, fs, ks, before=None, instances=None):
+_LEAF_STEP = re.compile(r"^\s*(?P<step>axiom|moxia)(?:\s+(?P<name>[^\s.]+))?\s*\.\s*$")
+_DECLARATION = re.compile(r"^\s*(?P<verb>declare|deny)\s+(?P<name>[^\s:,]+)\s*:\s*\((?P<prop>.*)\)\s*\.\s*$", re.S)
+_STATEMENT = re.compile(r"^\s*(?P<verb>theorem|antitheorem)\s+(?P<name>[^\s:]+)\s*:\s*(?:\[[^\]]*\]\s*)?"
+                        r"\((?P<prop>.*)\)\s*\.\s*$", re.S)
+
+
+def registered(command, fs, known, pending):
+    """Keep ``known`` (``{name: (kind, proposition)}``, kind ``theorem`` or ``denial``) up to date
+    after ``command``, accepted by Fellowship; ``pending`` holds the statement being proved.
+    Returns the new ``pending``."""
+    if fs.get("errors"):
+        return pending
+    m = _DECLARATION.match(command)
+    if m:
+        known[m["name"]] = ("denial" if m["verb"] == "deny" else "theorem", m["prop"])
+        return pending
+    m = _STATEMENT.match(command)
+    if m:
+        return (m["name"], "denial" if m["verb"] == "antitheorem" else "theorem", m["prop"])
+    if command.strip().rstrip(".").strip() == "qed" and pending is not None:
+        known[pending[0]] = pending[1:]
+        return None
+    return pending
+
+
+def predicted_bound_names(command, fs, ks, before, known=None):
+    """D-01 by prediction (P37 review, condition 3): ``axiom`` or ``moxia`` at Fellowship's focused
+    goal before it, refused by Fellowship as not trivial and closed by the kernel, where what the
+    step names (a hypothesis, else a theorem; a conclusion, else a denial; without a name, any of
+    them) states the goal's proposition up to bound names by the wrapper's canonical form."""
+    m = _LEAF_STEP.match(command)
+    if m is None or ks.get("errors") or not any("not trivial" in e for e in fs.get("errors") or []):
+        return False
+    goal = focused_goal(before) if before else None
+    if goal is None or not goal.get("active-prop"):
+        return False
+    local_key, kind = ("hyps", "theorem") if m["step"] == "axiom" else ("ccls", "denial")
+    local = [dict(e) for e in goal.get(local_key) or ()]
+    local = [(e.get("name"), e.get("prop")) for e in local]
+    registered_ = [(n, p) for n, (k, p) in (known or {}).items() if k == kind]
+    for d in (before.get("decls") or []) if isinstance(before.get("decls"), list) else []:
+        if d.get("prop"):
+            registered_.append((d.get("name"), d.get("prop")))
+    name = m["name"]
+    if name is not None:
+        candidates = [p for n, p in local if n == name] or [p for n, p in registered_ if n == name]
+    else:
+        candidates = [p for _, p in local + registered_]
+    target = _canon(goal["active-prop"])
+    return any(isinstance(p, str) and _canon(p) == target for p in candidates)
+
+
+def _quantifier_heads(prop):
+    """``[(head, rest)]`` for each quantifier at the top of a proposition written nested."""
+    out, text = [], unmerged(prop.strip())
+    head = re.compile(r"(forall|exists) [A-Za-z0-9_']+:")
+    while True:
+        m = head.match(text)
+        if m is None:
+            return out
+        j, depth = m.end(), 0
+        while j < len(text) and not (text[j] == "," and depth == 0):
+            depth += {"(": 1, ")": -1}.get(text[j], 0)
+            j += 1
+        out.append((text[:j + 1], text[j + 1:]))
+        text = text[j + 1:]
+
+
+def predicted_several_names(command, fs, ks, before, d):
+    """D-02 by prediction (P37 review, condition 3): ``elim.`` at a focused goal whose quantifier
+    Fellowship holds over several names: Fellowship's new goal is the body with every name taken,
+    the kernel's the quantifier over the names after the first (one name per quantifier), both by
+    the wrapper's canonical form; nothing else differs but the goals and the term."""
+    if command.strip().rstrip(".").strip() != "elim" or not before:
+        return False
+    goal = focused_goal(before)
+    prop = (goal or {}).get("active-prop") or ""
+    m = re.match(r"^(forall|exists) ((?:[A-Za-z0-9_']+,)+[A-Za-z0-9_']+):", prop)
+    if m is None or not {f for f, _, _ in d} <= {"goals", "proof-term-hash"}:
+        return False
+    names = len(m.group(2).split(","))
+    heads = _quantifier_heads(prop)
+    if len(heads) < names:
+        return False
+    kernel_expected, fellowship_expected = heads[0][1], heads[names - 1][1]
+    fg, kg = focused_goal(fs), focused_goal(ks)
+    if fg is None or kg is None:
+        return False
+    return _canon(fg.get("active-prop")) == _canon(fellowship_expected) \
+        and _canon(kg.get("active-prop")) == _canon(kernel_expected)
+
+
+
+def classify(command, fs, ks, before=None, instances=None, known=None):
     """``(verdict, diffs)``: ``same``; a divergence (``D-19``, ``D-18``, ``D-16/D-21``,
     ``D-15``, ``D-20``, ``D-09``, ``D-10``; since plan item 37 ``D-11``, ``D-08``, ``D-05``,
     ``D-06``, ``D-01``, ``D-02``) that explains every difference; or ``differ``.  The kernel's
     warnings of D-04 and D-17 are left out, and goals are compared up to bound names and the
     merging of quantifiers (D-01, D-02).
     ``before``: Fellowship's last full state before the command; ``instances``:
-    ``aida_kernel.instances`` (D-16/D-21 is predicted only with both)."""
+    ``aida_kernel.instances`` (D-16/D-21 is predicted only with both); ``known``: the theorems and
+    denials registered so far, ``{name: (kind, proposition)}`` (``Comparison`` keeps them)."""
     d = compare(fs, ks)
     da, db = decls_of(fs), decls_of(ks)
     if da is not None and db is not None and da != db:
@@ -267,16 +361,10 @@ def classify(command, fs, ks, before=None, instances=None):
     if why is None and instances is not None and {f for f, _, _ in d} <= {"goals", "proof-term-hash"} \
             and predicted_instance(command, fs, ks, before, instances):
         return "D-16/D-21", d
-    # D-01: the kernel closes the goal with a proposition the same up to bound names, which
-    # Fellowship refuses as not trivial
-    if why is None and word.split(" ")[0] in ("axiom", "moxia") and not ks.get("errors") \
-            and any("not trivial" in e for e in fs.get("errors") or []):
+    # D-01 and D-02 by prediction (P37 review, condition 3), as D-16 above
+    if why is None and predicted_bound_names(command, fs, ks, before, known):
         return "D-01", d
-    # D-02: `elim` without a name on a quantifier over several names binds them all in
-    # Fellowship and only the first in the kernel (one name per quantifier)
-    goal = focused_goal(before) if before else None
-    if why is None and word == "elim" and goal is not None \
-            and re.match(r"^\(*(forall|exists) [^:,]+,[^:]+:", goal.get("active-prop") or ""):
+    if why is None and predicted_several_names(command, fs, ks, before, d):
         return "D-02", d
     return why or "differ", d
 
@@ -304,9 +392,13 @@ sent again, refused alike, so that both hold the too-late note as their last mes
         self.before = None
         self.abandoned = None
         self.in_step = True
+        self.known, self.pending = {}, None
+        #: the kernel's full state just before a step in quiet mode (``ShadowBackend`` asks for it)
+        self.kernel_before = None
 
     def reset(self):
         self.before, self.abandoned, self.in_step = None, None, True
+        self.known, self.pending = {}, None
 
     def step(self, command, fs, ks):
         word = command.strip().rstrip(".").strip()
@@ -323,7 +415,12 @@ sent again, refused alike, so that both hold the too-late note as their last mes
                 theirs.pop("goals", None)        # the abandoned goals Fellowship keeps showing
                 ks = dict(ks)
                 ks.pop("goals", None)
-        verdict, d = classify(command, theirs, ks, self.before, self.instances)
+        before = self.before
+        if "goals" not in fs and self.kernel_before is not None:
+            before = self.kernel_before         # a quiet reply: Fellowship's last full state is older
+        self.kernel_before = None
+        verdict, d = classify(command, theirs, ks, before, self.instances, self.known)
+        self.pending = registered(command, fs, self.known, self.pending)
         if verdict == "D-18" and self.send_kernel is not None:
             # the kernel's proof dropped as Fellowship's was, then the refused switch again, so
             # that the kernel's last messages are the too-late note, as Fellowship's are

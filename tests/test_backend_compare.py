@@ -3,7 +3,7 @@ divergences the author decided on 2026-12-09 (kernel/PLAN.md item 37, kernel/DIV
 AI-written (Claude Opus 5.5)."""
 import hashlib
 
-from wrap.backends.compare import classify, compare, unmerged
+from wrap.backends.compare import classify, compare, registered, unmerged
 
 
 def goal(prop, side="rhs", hyps=(), meta="1"):
@@ -72,11 +72,43 @@ def test_a_taken_name_at_qed_is_d08():
     assert classify("qed.", state(), ks)[0] == "D-08"
 
 
+def goal_with(prop, side, ccls=(), hyps=()):
+    g = goal(prop, side=side, hyps=hyps)
+    g[6] = ["ccls"] + [[["name", n], ["prop", p], ["visible", "t"]] for n, p in ccls]
+    return g
+
+
+NOT_TRIVIAL = ["This is not trivial. Work some more."]
+
+
 def test_closing_up_to_bound_names_is_d01():
-    before = state([goal("exists z:iota,smiles z", side="lhs")])
-    fs = state([goal("exists z:iota,smiles z", side="lhs")], errors=["This is not trivial. Work some more."])
-    ks = state()
-    assert classify("moxia alt2.", fs, ks, before=before)[0] == "D-01"
+    """P37 condition 3: predicted from what the step names, by the wrapper's canonical form."""
+    before = state([goal_with("exists z:iota,smiles z", "lhs", ccls=[("alt2", "exists y:iota,smiles y")])])
+    fs = state([goal("exists z:iota,smiles z", side="lhs")], errors=NOT_TRIVIAL)
+    assert classify("moxia alt2.", fs, state(), before=before)[0] == "D-01"
+    assert classify("moxia.", fs, state(), before=before)[0] == "D-01"
+
+
+def test_a_wrong_closing_is_not_d01():
+    """The wrong step engine of G5 (a named step closes whatever the name states) differs."""
+    before = state([goal_with("exists z:iota,smiles z", "lhs", ccls=[("alt2", "exists y:iota,frowns y")])])
+    fs = state([goal("exists z:iota,smiles z", side="lhs")], errors=NOT_TRIVIAL)
+    assert classify("moxia alt2.", fs, state(), before=before)[0] == "differ"
+
+
+def test_closing_with_a_registered_theorem_up_to_bound_names_is_d01():
+    before = state([goal("forall y:N,P y")])
+    fs = state([goal("forall y:N,P y")], errors=NOT_TRIVIAL)
+    known = {"ax": ("theorem", "forall x:N, P[x]"), "bad": ("theorem", "forall x:N, Q[x]")}
+    assert classify("axiom ax.", fs, state(), before=before, known=known)[0] == "D-01"
+    assert classify("axiom bad.", fs, state(), before=before, known=known)[0] == "differ"
+
+
+def test_registered_follows_the_commands_fellowship_accepts():
+    known, pending = {}, None
+    for command in ["declare ax : (forall x:N, P[x]).", "theorem t : (A -> A).", "qed.", "deny d : (B)."]:
+        pending = registered(command, state(), known, pending)
+    assert known == {"ax": ("theorem", "forall x:N, P[x]"), "t": ("theorem", "A -> A"), "d": ("denial", "B")}
 
 
 def test_elim_without_a_name_on_several_names_is_d02():
@@ -84,3 +116,5 @@ def test_elim_without_a_name_on_several_names_is_d02():
     fs = state([goal("R x y", meta="1.1")])
     ks = state([goal("forall y:N,R x y", meta="1.1")])
     assert classify("elim.", fs, ks, before=before)[0] == "D-02"
+    wrong = state([goal("forall y:N,R y x", meta="1.1")])
+    assert classify("elim.", fs, wrong, before=before)[0] == "differ"
