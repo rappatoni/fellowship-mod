@@ -59,7 +59,11 @@ struct Literal<'a> {
     counter: usize,
     /// leaves expanded and annotations replaced
     changes: usize,
+    /// sameness up to bound names: `alpha_eq`, a wrong one in a test
+    same: Same,
 }
+
+type Same = fn(&Store, PropId, PropId) -> Result<bool, Error>;
 
 fn lookup(list: &[(Name, PropId)], x: Name) -> Option<PropId> {
     list.iter().rev().find(|(n, _)| *n == x).map(|&(_, p)| p)
@@ -89,7 +93,7 @@ impl Literal<'_> {
 
     /// The annotation, the expected proposition when the two differ in bound names only.
     fn annotation(&mut self, given: PropId, expected: PropId) -> R<PropId> {
-        if given == expected || !alpha_eq(self.st, given, expected).map_err(kernel)? {
+        if given == expected || !(self.same)(self.st, given, expected).map_err(kernel)? {
             return Ok(given);
         }
         self.changes += 1;
@@ -119,12 +123,12 @@ impl Literal<'_> {
     /// Anything else is left as it is, for Fellowship to judge (a wrong kernel's acceptance
     /// keeps its alarm).
     fn expand(&mut self, t: Term, p: PropId, a: PropId) -> R<Term> {
-        if p == a || !alpha_eq(self.st, p, a).map_err(kernel)? {
+        if p == a || !(self.same)(self.st, p, a).map_err(kernel)? {
             return Ok(t);
         }
-        self.changes += 1;
         match (self.st.prop_node(p).map_err(kernel)?.clone(), self.st.prop_node(a).map_err(kernel)?.clone()) {
             (Prop::Quant(q, _, s, _), Prop::Quant(q2, _, s2, _)) if q == q2 && s == s2 => {
+                self.changes += 1;
                 let v = self.fresh(if q == Quantifier::Forall { "etav" } else { "etaw" })?;
                 let var = self.st.term(FoTerm::Sym(v)).map_err(kernel)?;
                 let (pv, av) = (self.instance(p, var)?, self.instance(a, var)?);
@@ -143,6 +147,7 @@ impl Literal<'_> {
                 }
             }
             (Prop::Bin(BinOp::Imp, p1, p2), Prop::Bin(BinOp::Imp, a1, a2)) => {
+                self.changes += 1;
                 let (h, k, alpha) = (self.fresh("etah")?, self.fresh("etah")?, self.fresh("etac")?);
                 let arg = self.expand(Term::Var(h), a1, p1)?;
                 let res = self.expand(Term::Var(k), p2, a2)?;
@@ -150,13 +155,17 @@ impl Literal<'_> {
                 let cut = Cmd { term: t, formula: p, ctx: Ctx::Cons(Box::new(arg), Box::new(back)) };
                 Ok(Term::Lam(h, a1, Box::new(Term::Mu(alpha, a2, Box::new(cut)))))
             }
-            _ => Err(UNEXPANDABLE.into()),
+            // the same connective without a rule to spell the renaming out by
+            (Prop::Bin(o1, ..), Prop::Bin(o2, ..)) if o1 == o2 && o1 != BinOp::Imp => Err(UNEXPANDABLE.into()),
+            // any other pair is not the same up to bound names (only a wrong sameness test says
+            // so): left as it is, for Fellowship to refuse (P37 conditions review)
+            _ => Ok(t),
         }
     }
 
     /// A refutation of `a` from the refutation `e` of `p`.
     fn expand_ctx(&mut self, e: Ctx, p: PropId, a: PropId) -> R<Ctx> {
-        if p == a || !alpha_eq(self.st, p, a).map_err(kernel)? {
+        if p == a || !(self.same)(self.st, p, a).map_err(kernel)? {
             return Ok(e);
         }
         let h = self.fresh("etah")?;
@@ -288,6 +297,7 @@ fn fellowship_certificate_nested(text: &str, fallback_origin: Origin) -> R<Strin
             .collect();
         let mut lit = Literal {
             st: &mut st, env: &env, logic, affine, hyps: Vec::new(), ccls: Vec::new(), taken, counter: 0, changes: 0,
+            same: alpha_eq,
         };
         let rewritten = match &explicit {
             Explicit::Proof(t, p) => Explicit::Proof(lit.term(t, header.prop)?, p.clone()),
@@ -345,4 +355,39 @@ fn fellowship_certificate_nested(text: &str, fallback_origin: Origin) -> R<Strin
     }
     out.extend(sites.into_iter().map(|s| format!("site {s}")));
     Ok(out.join("\n") + "\n")
+}
+
+#[cfg(test)]
+mod tests {
+    //! A kernel whose sameness test always answers yes (the P37 conditions review): a leaf
+    //! that differs otherwise than in bound names is left for Fellowship, never logged as not
+    //! checked.
+    #![allow(clippy::unwrap_used)]
+    use super::*;
+
+    fn always(_: &Store, _: PropId, _: PropId) -> Result<bool, Error> {
+        Ok(true)
+    }
+
+    #[test]
+    fn with_a_wrong_sameness_test_a_different_leaf_is_left_for_fellowship() {
+        let mut st = Store::new();
+        let env = Env::new();
+        let affine = st.name("_").unwrap();
+        let (a, b, x) = (st.name("A").unwrap(), st.name("B").unwrap(), st.name("x").unwrap());
+        let (pa, pb) = (st.prop(Prop::Sym(a)).unwrap(), st.prop(Prop::Sym(b)).unwrap());
+        let (and_ab, and_ba) =
+            (st.prop(Prop::Bin(BinOp::And, pa, pb)).unwrap(), st.prop(Prop::Bin(BinOp::And, pb, pa)).unwrap());
+        let imp = st.prop(Prop::Bin(BinOp::Imp, pa, pb)).unwrap();
+        let logic = Logic { classical: true, minimal: false };
+        let mut lit = Literal {
+            st: &mut st, env: &env, logic, affine, hyps: Vec::new(), ccls: Vec::new(), taken: BTreeSet::new(),
+            counter: 0, changes: 0, same: always,
+        };
+        assert_eq!(lit.expand(Term::Var(x), pa, pb).unwrap(), Term::Var(x));
+        assert_eq!(lit.expand(Term::Var(x), imp, and_ab).unwrap(), Term::Var(x));
+        assert_eq!(lit.changes, 0);
+        // the same connective without a rule: not spelled out, by the right test as by this one
+        assert_eq!(lit.expand(Term::Var(x), and_ab, and_ba).unwrap_err(), UNEXPANDABLE);
+    }
 }
