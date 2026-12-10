@@ -1,0 +1,31 @@
+audit_alarm: Fellowship refuses the original term; Fellowship refuses the closed term - an independent re-check disagreed with a result AIDA used (report: /tmp/p37-fable/logs/audit-live-nested/reports/kernel-da44187e1c87f2cf; remove with: python -m wrap.audit clear kernel-da44187e1c87f2cf)
+lk.                                                                                    accepted
+declare NPriv : type.                                                                  accepted
+declare PPriv : NPriv -> bool.                                                         accepted
+declare RPriv : NPriv -> NPriv -> bool.                                                accepted
+declare axPriv : (forall a:NPriv, forall x:NPriv, RPriv [a] [x]).                      accepted
+theorem tPriv : (forall x:NPriv, forall x2:NPriv, RPriv [x] [x2]).                     accepted
+elim x.                                                                                accepted
+cut (forall a:NPriv, forall x:NPriv, RPriv [a] [x]) k.                                 accepted
+axiom axPriv.                                                                          accepted
+elim [x].                                                                              accepted
+moxia k.                                                                               accepted
+qed.                                                                                   accepted
+tPriv stored: True
+audit: diverge | Fellowship refuses the original term; Fellowship refuses the closed term | {'original': 'refused', 'closing': 'ok', 'fellowship': 'refuses the closed term', 'rocq': 'not run', 'vampire': 'confirmed (a necessary condition only)'}
+alarm files: 1
+--- the certificate in the report:
+aida-certificate 1
+id engine-tPriv
+logic lk full
+declare NPriv : type.
+declare PPriv : NPriv->bool.
+declare RPriv : NPriv->NPriv->bool.
+declare axPriv : (forall a,x:NPriv,RPriv[a][x]).
+statement theorem tPriv : (forall x,x2:NPriv,RPriv[x][x2]).
+side proof
+term-origin caller
+term \x:NPriv.;:k:forall x2:NPriv,RPriv x x2.<axPriv:forall a,x:NPriv,RPriv a x:x*k>
+verdict accepted strict
+
+a new session's look for alarms: 1

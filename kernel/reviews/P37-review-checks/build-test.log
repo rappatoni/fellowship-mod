@@ -1,0 +1,12 @@
+fsp /private/tmp/p37-fable/wrap/fellowship/fsp SHA-256 24d0a5aeb61d97c88fe2a558271981bd2a839de12b7dbfda1f7d04bc88d9404f (pinned: M8 Mac Mini build (macOS 26.1), same sources. 18,067/18,067 sessions; compile 13,488 OK, 4,579 session-only, zero failures; 2,084/2,084 script expectations.)
+   5 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   1 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   1 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+   1 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+   1 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+   1 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+   1 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+   1 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+📡 Using build options features from pyproject.toml
+💻 Using `MACOSX_DEPLOYMENT_TARGET=11.0` for aarch64-apple-darwin by default
+📦 Built wheel for abi3 Python ≥ 3.11 to /tmp/p37-fable/wheel/aida_kernel-0.1.0-cp311-abi3-macosx_11_0_arm64.whl

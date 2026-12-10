@@ -1,0 +1,27 @@
+audit_alarm: Fellowship refuses the original term; Fellowship refuses the closed term - an independent re-check disagreed with a result AIDA used (report: /tmp/p37-fable/logs/audit-live-renamed/reports/kernel-d1460cd4738e764a; remove with: python -m wrap.audit clear kernel-d1460cd4738e764a)
+lk.                                                                                    accepted
+declare NPriv : type.                                                                  accepted
+declare PPriv : NPriv -> bool.                                                         accepted
+declare RPriv : NPriv -> NPriv -> bool.                                                accepted
+declare axPriv : (forall x:NPriv, PPriv [x]).                                          accepted
+theorem tPriv : (forall y:NPriv, PPriv [y]).                                           accepted
+axiom axPriv.                                                                          accepted
+qed.                                                                                   accepted
+tPriv stored: True
+audit: diverge | Fellowship refuses the original term; Fellowship refuses the closed term | {'original': 'refused', 'closing': 'ok', 'fellowship': 'refuses the closed term', 'rocq': 'not run', 'vampire': 'confirmed (a necessary condition only)'}
+alarm files: 1
+--- the certificate in the report:
+aida-certificate 1
+id engine-tPriv
+logic lk full
+declare NPriv : type.
+declare PPriv : NPriv->bool.
+declare RPriv : NPriv->NPriv->bool.
+declare axPriv : (forall x:NPriv,PPriv[x]).
+statement theorem tPriv : (forall y:NPriv,PPriv[y]).
+side proof
+term-origin caller
+term axPriv
+verdict accepted strict
+
+a new session's look for alarms: 1

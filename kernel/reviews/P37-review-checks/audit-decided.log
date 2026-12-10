@@ -1,0 +1,14 @@
+bound-names-literal.cert: kernel accepted strict | audit diverge | Fellowship refuses the original term; Fellowship refuses the closed term
+   parts: {'original': 'refused', 'closing': 'ok', 'fellowship': 'refuses the closed term', 'rocq': 'not run', 'vampire': 'confirmed (a necessary condition only)'}
+rename-not-another-variant.cert: kernel accepted strict | audit diverge | Fellowship refuses the original term; Fellowship refuses the closed term
+   parts: {'original': 'refused', 'closing': 'ok', 'fellowship': 'refuses the closed term', 'rocq': 'not run', 'vampire': 'confirmed (a necessary condition only)'}
+several-names-against-nested.cert: kernel accepted strict | audit diverge | Fellowship refuses the original term; Fellowship refuses the closed term
+   parts: {'original': 'refused', 'closing': 'ok', 'fellowship': 'refuses the closed term', 'rocq': 'not run', 'vampire': 'confirmed (a necessary condition only)'}
+Traceback (most recent call last):
+  File "/tmp/p37-fable/logs/audit_decided.py", line 13, in <module>
+    cert, verdict = kernel_verdict(Path(path).read_text())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/p37-fable/logs/audit_decided.py", line 10, in kernel_verdict
+    verdict, sites = aida_kernel.check_direct(text)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Affine_declared (AffineDeclared)

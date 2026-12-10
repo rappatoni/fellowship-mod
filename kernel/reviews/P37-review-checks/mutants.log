@@ -1,0 +1,8 @@
+Found 194 mutants to test
+ok       Unmutated baseline in 0s build + 0s test
+MISSED   crates/aida-kernel/src/alpha.rs:56:40: replace + with - in props in 1s build + 7s test
+MISSED   crates/aida-kernel/src/alpha.rs:57:41: replace + with - in props in 0s build + 8s test
+TIMEOUT  crates/aida-kernel/src/infer.rs:41:31: replace > with == in Sigma::reset in 1s build + 60s test
+TIMEOUT  crates/aida-kernel/src/infer.rs:41:31: replace > with >= in Sigma::reset in 1s build + 60s test
+TIMEOUT  crates/aida-kernel/src/subst.rs:31:12: delete ! in fresh_variant in 0s build + 60s test
+194 mutants tested in 3m: 2 missed, 151 caught, 38 unviable, 3 timeouts
