@@ -20,7 +20,7 @@ pub use alpha::alpha_eq;
 pub use check::{check_statement, Body, Logic, Refusal, Side, Site};
 pub use env::Env;
 pub use error::Error;
-pub use infer::{check_boolean, prop_sort, term_sort, Sigma};
+pub use infer::{check_boolean, first_order_quantifier, prop_sort, term_sort, Sigma};
 pub use store::{BinOp, FoTerm, Name, Prop, PropId, Quantifier, Sort, SortId, Store, TermId};
 pub use subst::{fresh_variant, inst, subst, term_subst};
 pub use term::{Cmd, Ctx, SiteKind, Term};

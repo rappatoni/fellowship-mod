@@ -1,0 +1,15 @@
+aida-certificate 1
+id denial-over-axiom
+logic lk full
+declare N, M : type.
+declare P, Q : N -> bool.
+declare R : N -> N -> bool.
+declare c : N.
+declare A, B : bool.
+declare a : (A).
+deny a : (B).
+statement antitheorem t : (B).
+side refutation
+term-origin caller
+term a
+verdict refused Name_clash

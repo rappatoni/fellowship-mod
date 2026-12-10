@@ -1,0 +1,14 @@
+aida-certificate 1
+id hypothesis-hides-theorem-kept
+logic lk full
+declare N, M : type.
+declare P, Q : N -> bool.
+declare R : N -> N -> bool.
+declare c : N.
+declare A, B : bool.
+declare h : (B).
+statement theorem t : (A -> A).
+side proof
+term-origin caller
+term \h:A.h
+verdict accepted strict

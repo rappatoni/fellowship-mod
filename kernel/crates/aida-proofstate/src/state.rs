@@ -13,8 +13,8 @@ use aida_elab::docenv::Read;
 use aida_elab::{Arg, FCommand};
 use aida_kernel::{
     alpha_eq,
-    check_boolean, inst, term_sort, BinOp, Cmd, Ctx, Env, Error, FoTerm, Logic, Name, Prop, PropId, Quantifier,
-    Side, Sigma, SiteKind, Sort, SortId, Store, Term, TermId,
+    check_boolean, first_order_quantifier, inst, term_sort, BinOp, Cmd, Ctx, Env, Error, FoTerm, Logic, Name, Prop, PropId, Quantifier,
+    Side, Sigma, SiteKind, SortId, Store, Term, TermId,
 };
 
 use crate::list::List;
@@ -175,8 +175,7 @@ impl Ambient<'_> {
     /// The sort of a quantifier one of the four quantifier rules applies to: not one over
     /// propositions, predicates or sorts (SPEC A.3; D-20).
     fn quantifier_sort(&self, names: &[Name], s: SortId) -> R<SortId> {
-        let result = self.st.sort_result(s)?;
-        if matches!(self.st.sort_node(result)?, Sort::Prop | Sort::Set) {
+        if !first_order_quantifier(self.st, s)? {
             let first = names.first().copied().ok_or(Error::Corrupt("a quantifier without names"))?;
             return Err(Error::PredicateVariable(first).into());
         }

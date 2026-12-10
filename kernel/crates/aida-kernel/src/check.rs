@@ -12,8 +12,8 @@ use std::collections::HashMap;
 use crate::alpha::alpha_eq;
 use crate::env::Env;
 use crate::error::Error;
-use crate::infer::{check_boolean, term_sort, Sigma};
-use crate::store::{BinOp, FoTerm, Name, Prop, PropId, Quantifier, Sort, SortId, Store, TermId};
+use crate::infer::{check_boolean, first_order_quantifier, term_sort, Sigma};
+use crate::store::{BinOp, FoTerm, Name, Prop, PropId, Quantifier, SortId, Store, TermId};
 use crate::subst::inst;
 use crate::term::{Ctx, SiteKind, Term};
 
@@ -169,8 +169,7 @@ impl Checker<'_> {
             Prop::Quant(k, names, s, _) if *k == q => (names.first().copied(), *s),
             _ => return self.fail(Error::ConstructorMismatch),
         };
-        let result = self.lift(self.st.sort_result(s))?;
-        if matches!(self.lift(self.st.sort_node(result))?, Sort::Prop | Sort::Set) {
+        if !self.lift(first_order_quantifier(self.st, s))? {
             let Some(n) = first else {
                 return self.fail(Error::Corrupt("a quantifier without names"));
             };

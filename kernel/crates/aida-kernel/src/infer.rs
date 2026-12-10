@@ -147,15 +147,19 @@ pub fn check_sort(st: &mut Store, sigma: &Sigma, s: SortId) -> Result<(), Error>
     Ok(())
 }
 
-/// A quantifier's sort: a sort (D-05) whose result is neither `bool` nor
-/// `type` (D-20, decided by the author 2026-12-08 and 2026-12-09: the calculus
-/// is first-order, so no quantifier over propositions, predicates or sorts is
-/// written at all): Predicate_variable(its first name).
-fn quantifier_sort(st: &mut Store, sigma: &Sigma, names: &[Name], s: SortId) -> Result<(), Error> {
-    let boolean = st.sort(Sort::Prop)?;
-    let set = st.sort(Sort::Set)?;
+/// Whether a quantifier over the sort `s` is first-order: its result is neither `bool` nor
+/// `type` (D-20, decided by the author 2026-12-08 and 2026-12-09: the calculus is first-order, so
+/// no quantifier over propositions, predicates, sorts or families of sorts is written at all).
+/// The one test of the environment, the checker's quantifier rules and the step engine.
+pub fn first_order_quantifier(st: &Store, s: SortId) -> Result<bool, Error> {
     let result = st.sort_result(s)?;
-    if result == boolean || s == set {
+    Ok(!matches!(st.sort_node(result)?, Sort::Prop | Sort::Set))
+}
+
+/// A quantifier's sort: a sort (D-05) over which the quantifier is first-order
+/// ([`first_order_quantifier`]), else Predicate_variable(its first name).
+fn quantifier_sort(st: &mut Store, sigma: &Sigma, names: &[Name], s: SortId) -> Result<(), Error> {
+    if !first_order_quantifier(st, s)? {
         let first = names.first().copied().ok_or(Error::Corrupt("a quantifier without names"))?;
         return Err(Error::PredicateVariable(first));
     }
