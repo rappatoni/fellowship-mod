@@ -1,0 +1,7 @@
+unchanged: tests pass
+no-type: caught by every_reviewers_certificate_runs_through_the_checker, no_quantifier_rule_for_propositions_predicates_or_sorts
+no-bool: caught by every_committed_corpus_certificate_runs_through_the_checker, every_reviewers_certificate_runs_through_the_checker, no_quantifier_rule_for_propositions_predicates_or_sorts
+environment-refusal-off: caught by every_committed_corpus_certificate_runs_through_the_checker, every_reviewers_certificate_runs_through_the_checker
+rule-refusal-off: tests pass
+engine-refusal-off: tests pass
+own-names-not-avoided: caught by instances::tests::the_divergences_examples
