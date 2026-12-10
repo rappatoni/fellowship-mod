@@ -14044,6 +14044,12 @@ Compound witnesses such as =[A -> B]= are not terms at all and cannot be
 written. Separately, the =Quant= case substitutes under a binder that
 rebinds the substituted name.
 
+
+Superseded for now (the author, 2026-12-09): AIDA's calculus stays first-order, and Fellowship is
+to refuse such quantifiers as the kernel does (aida-fellowship-refuse-higher-order-quantifiers);
+substituting a witness for a propositional or predicate variable belongs to the later extension,
+aida-higher-order-quantification. The state of this task is the author's to change.
+
 ** BACKLOG A batch of two or more commands is never answered over pipes
 :PROPERTIES:
 :ID:             aida-batch-send-hangs
@@ -14085,6 +14091,50 @@ Decided by the author 2026-12-06: recorded, not fixed now. The path belongs
 to the Fellowship route; once the kernel is the default (kernel/PLAN.md, M9)
 it matters only for =acdc --backend fellowship=, and this task is reviewed
 then (fix, remove the path, or close).
+
+** BACKLOG Eight tests pass or fail with the number of test workers
+:PROPERTIES:
+:ID:             aida-tests-depend-on-worker-count
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      no
+:URGENT:         no
+:EISENHOWER:     Q4
+:ICK:            2
+:EFFORT:         2:00
+:DEFERRALS:      0
+:OUTCOME:        The eight tests below give the same result whatever the number of workers and whichever tests ran before them in the same worker; the cause is named in this task.
+:VERIFY:         =pytest -q -m "slow or not slow" tests= with =-n 4=, =-n 8= and =-n auto=, and each of the eight tests run alone, fail the same tests (those known since G0 of the kernel rewrite and no others).
+:END:
+
+AI note (Claude Fable 5.2), 2026-12-08. Found in the review of gate G4 of the
+kernel rewrite (kernel/reviews/G4-review.md, section 2.7, on branch
+kernel-rewrite at b869e6e), on the Mac Mini. The whole suite with the slow
+tests fails 10 tests with ten workers (=-n auto= there) and 18 with eight
+(=-n 8=), the same 18 with the type check by replay, by the kernel, and by
+both. The eight more:
+
+- =tests/minicourse/test_superdeduction_course.py=:
+  =TestLessonS2Inclusion::test_left_rule=, =::test_right_rule=,
+  =TestLessonS3Fly::test_left_rule=, =::test_right_rule=,
+  =TestLessonS6Crab::test_both_theorems_are_accepted_under_lj=,
+  =::test_proof_terms=;
+- =tests/test_recorder.py= (on kernel-rewrite only):
+  =test_refused_logic_switches_and_discard_all_are_recorded=,
+  =test_a_logic_switch_inside_a_proof_ends_the_attempt=.
+
+What I saw of the failures: an expected printed term that differs from the
+one produced by an extra =μ'H1:~R.<H1||…>= around a subterm, and one
+=IndexError: list index out of range=. So the tests seem to depend on what
+ran before them in the same worker (the session-wide prover, or names already
+taken). The cause was not looked for, and the failures were not reproduced on
+=main=; the six course tests exist there, the recorder's tests do not. The
+lists of failing tests are in
+=kernel/reviews/G4-review-checks/failed-default.txt= (eight workers) and
+=failed-default-auto.txt= (ten) on kernel-rewrite.
+
+Asked for by the author 2026-12-08: recorded as a task.
 
 ** BACKLOG Fellowship: close the two fresh-variable holes at quantifier steps
 :PROPERTIES:
@@ -14215,6 +14265,11 @@ body, so that =prop_subst='s renaming applies to the remaining names; and
 refuse =_= as the name of a first-order variable. =PQuant.instantiate=
 must change with it, names chosen identically.
 
+
+Confirmed by the author 2026-12-09 (kernel/DIVERGENCES.org D-15 and D-16, branch
+kernel-rewrite, where the kernel refuses both): to be fixed in Fellowship too, so the Fellowship
+route agrees with the kernel.
+
 ** BACKLOG Fellowship: a step at a delegated goal makes obligations, not delegations
 :PROPERTIES:
 :ID:             aida-delegation-children-obligations
@@ -14321,6 +14376,227 @@ term's"), and records Fellowship's behaviour as divergence D-19
 divergence, and changes the binary the kernel pins as its reference
 (kernel/reference-fsp.sha256, decision 12): coordinate with that branch
 before the rebuilt fsp is committed on main.
+
+
+Confirmed by the author 2026-12-09 (kernel/DIVERGENCES.org D-19, branch kernel-rewrite, where
+the kernel makes obligations): to be fixed in Fellowship too.
+
+** BACKLOG Fellowship: a renamed binder avoids the other names of its quantifier (D-21)
+:PROPERTIES:
+:ID:             aida-fellowship-renamed-binder-own-names
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         2:00
+:DEFERRALS:      0
+:OUTCOME:        When Fellowship's substitution renames a captured binder (=fresh_variant=, core.ml:343-353), the new name avoids the quantifier's own names as well: =forall a,a2:N, R a e= with =e:=a= gives =forall a3,a2:N, R a3 a=, as the kernel does (SPEC A.3, D-21); the proof of =kernel/tests/adversarial/terms/rename-own-unused-name.cert= is refused.
+:VERIFY:         A test for the instance above and for the certificate's proof replayed in Fellowship; =PQuant.instantiate= (core/ac/prop.py) chooses the same names; fsp is rebuilt; =make test-all= passes.
+:END:
+
+Asked for by the author 2026-12-09, deciding the divergences of the kernel rewrite
+(kernel/DIVERGENCES.org on branch kernel-rewrite): the kernel and Fellowship are to agree, so the
+Fellowship route (=acdc --backend fellowship=) behaves as the kernel does. A rebuilt fsp changes
+the binary the kernel pins as its reference (kernel/reference-fsp.sha256): coordinate with
+kernel-rewrite before committing it on main. AI-written (Claude Opus 5.5).
+
+Fellowship renames a captured binder to the first variant not free in the body, which may
+be another, unused name of the same quantifier: =forall a,a2:N, R a e= with =e:=a= gives
+=forall a2,a2:N, R a2 a=. A verdict depends on it: Fellowship accepts a proof of
+=forall a:N, forall a2,a2:N, R a2 a= from =forall e:N, forall a,a2:N, R a e= (G3 review 2.2 of
+the kernel rewrite); the statement is equivalent to the instance but is not it, and Rocq
+refuses the exported proof.
+
+** BACKLOG Fellowship: only types are sorts (D-05)
+:PROPERTIES:
+:ID:             aida-fellowship-sorts-are-types
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            1
+:EFFORT:         1:00
+:DEFERRALS:      0
+:OUTCOME:        A sort expression in Fellowship (a declaration, a quantifier, a binder) accepts only names declared of sort =type=, and arrows between sorts: =declare z : c.= with =c : N= a constant is refused, as in the kernel (D-05, decided 2026-12-09: only inhabitable kinds may be used as sorts).
+:VERIFY:         =census/07-sorts.fsp:44= of the kernel's corpus (=declare z : c.=) is refused with a message naming =c=; the tests and scripts are unchanged otherwise; fsp is rebuilt; =make test-all= passes.
+:END:
+
+Asked for by the author 2026-12-09, deciding the divergences of the kernel rewrite
+(kernel/DIVERGENCES.org on branch kernel-rewrite): the kernel and Fellowship are to agree, so the
+Fellowship route (=acdc --backend fellowship=) behaves as the kernel does. A rebuilt fsp changes
+the binary the kernel pins as its reference (kernel/reference-fsp.sha256): coordinate with
+kernel-rewrite before committing it on main. AI-written (Claude Opus 5.5).
+
+Today a sort expression is accepted if each of its names is in the signature and is not of
+sort =bool= (instructions.ml:140-163), whatever it is: =declare z : c.= with =c : N= declares
+=z= of "sort" =c=. Rocq cannot read such a certificate, so the audit leaves it out of its
+Rocq check (2 certificates of the corpus).
+
+** BACKLOG Fellowship: =declare= and =deny= refuse the affine name =_= (D-06)
+:PROPERTIES:
+:ID:             aida-fellowship-refuse-declare-affine
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            1
+:EFFORT:         1:00
+:DEFERRALS:      0
+:OUTCOME:        =declare _ : …= and =deny _ : …= are refused by Fellowship with a message, as by the kernel (D-06, decided 2026-12-09); the message "Internal bug: affine binder '_' leaked into the usable context" (tactics.ml:164) becomes unreachable.
+:VERIFY:         =census/12-affine.fsp= of the kernel's corpus is refused at its declaration; a test; fsp is rebuilt; =make test-all= passes.
+:END:
+
+Asked for by the author 2026-12-09, deciding the divergences of the kernel rewrite
+(kernel/DIVERGENCES.org on branch kernel-rewrite): the kernel and Fellowship are to agree, so the
+Fellowship route (=acdc --backend fellowship=) behaves as the kernel does. A rebuilt fsp changes
+the binary the kernel pins as its reference (kernel/reference-fsp.sha256): coordinate with
+kernel-rewrite before committing it on main. AI-written (Claude Opus 5.5).
+
+=declare _ : bool.= is accepted today; =axiom _= at a goal then fails with the message meant to
+be unreachable. A constant =_= is also what lets a first-order variable =_= be taken for it
+(D-15, task aida-fellowship-eigenvariable-unsound).
+
+** BACKLOG Fellowship: a taken name is refused, not replaced (D-08)
+:PROPERTIES:
+:ID:             aida-fellowship-refuse-taken-names
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         2:00
+:DEFERRALS:      0
+:OUTCOME:        Fellowship refuses =declare a : (P).= over an existing axiom or theorem =a=, =deny= over an existing denial, a declaration of a name already a symbol, and =qed= of a statement whose name is taken, with a message naming the name, as the kernel does (D-08, decided 2026-12-09); nothing is replaced silently.
+:VERIFY:         =rules/01-identity.fsp:w1=, =:w2= and the second =t1= of the kernel's corpus are refused; the wrapper's own namespace checks (=claim_name=) agree with Fellowship's; fsp is rebuilt; =make test-all= passes.
+:END:
+
+Asked for by the author 2026-12-09, deciding the divergences of the kernel rewrite
+(kernel/DIVERGENCES.org on branch kernel-rewrite): the kernel and Fellowship are to agree, so the
+Fellowship route (=acdc --backend fellowship=) behaves as the kernel does. A rebuilt fsp changes
+the binary the kernel pins as its reference (kernel/reference-fsp.sha256): coordinate with
+kernel-rewrite before committing it on main. AI-written (Claude Opus 5.5).
+
+=thms= and =mox= are maps today: a second declaration, deny or qed under a taken name replaces
+the old entry without a message (instructions.ml:133, :173, :257-259), and one name may be both
+a theorem and a denial.
+
+** BACKLOG Fellowship: refuse the rules of a quantifier over propositions or predicates (D-20)
+:PROPERTIES:
+:ID:             aida-fellowship-refuse-higher-order-quantifiers
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         2:00
+:DEFERRALS:      0
+:OUTCOME:        Fellowship refuses every quantifier rule and step on a quantifier whose sort is =bool=, an arrow ending in =bool=, or =type=, with a message, as the kernel does (D-20: Predicate_variable); it neither accepts the unsound proofs of the two certificates below nor ends the process (D-07).
+:VERIFY:         =kernel/tests/adversarial/terms/predicate-alias.cert= and =bool-alias.cert= replayed in Fellowship are refused; =elim [B].= on =forall X:bool, X -> X= is refused with the message instead of aborting; fsp is rebuilt; =make test-all= passes.
+:END:
+
+Asked for by the author 2026-12-09, deciding the divergences of the kernel rewrite
+(kernel/DIVERGENCES.org on branch kernel-rewrite): the kernel and Fellowship are to agree, so the
+Fellowship route (=acdc --backend fellowship=) behaves as the kernel does. A rebuilt fsp changes
+the binary the kernel pins as its reference (kernel/reference-fsp.sha256): coordinate with
+kernel-rewrite before committing it on main. AI-written (Claude Opus 5.5).
+
+AIDA's calculus stays first-order for now (the author, 2026-12-09); quantifying over
+propositions and predicates is a later extension: task aida-higher-order-quantification. This
+supersedes the outcome of aida-fellowship-higher-order-instantiation (substitute the witness)
+for now. Fellowship's substitution does not count proposition and predicate symbols as free
+names (core.ml:308-314), so a bound =P= that occurs only under an inner quantifier is never
+replaced and means a declared symbol =P=: Fellowship accepts =forall P:N->bool, forall y:N, P y=
+from an axiom about one =P=; where the variable occurs elsewhere the process ends.
+
+** BACKLOG Design: quantification over propositions and predicates (higher order)
+:PROPERTIES:
+:ID:             aida-higher-order-quantification
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      no
+:URGENT:         no
+:EISENHOWER:     Q4
+:ICK:            3
+:EFFORT:         16:00
+:DEFERRALS:      0
+:OUTCOME:        A written design for quantifiers over =bool= and predicate sorts in AIDA's calculus - the rules (a higher-order calculus, or first-order classes as in Kirchner's thesis, chapter 8), substitution of predicates, what the debate compiler and the evaluation make of them, and what the audit can still check (Vampire is first-order) - decided by the author, and then the kernel and Fellowship extended alike.
+:VERIFY:         The design is written here or in kernel/SPEC.org and accepted by the author; for the extension: the adversarial certificates =predicate-alias.cert= and =bool-alias.cert= stay refused (they are unsound), and higher-order proofs of the design's examples are accepted by the kernel and Fellowship alike.
+:END:
+
+Asked for by the author 2026-12-09: the kernel stays first-order for now and refuses such
+quantifiers (D-20; task aida-fellowship-refuse-higher-order-quantifiers for Fellowship); this
+task is the later extension. AI-written (Claude Opus 5.5).
+
+What Kirchner's thesis says (Florent Kirchner, /Systèmes de preuve interopérables/, the
+thesis Fellowship implements; read 2026-12-09 from the copy in ~/Downloads):
+
+- *Its logic is many-sorted first-order.* The language L1m (Definition 1.1.2, p. 8) has sorts
+  including =bool=, predicate symbols of rank =s1 -> ... -> sn -> bool= and variables of sorts
+  only; its well-formedness rules (Figure 1.1, p. 9) allow =forall x^s. A= and =exists x^s. A=
+  only for =s ≠ bool=. Quantifying over propositions or predicates is outside the logic
+  Fellowship is meant to implement: Fellowship accepting =forall P:N->bool, ...= (D-20) is a
+  defect against the thesis, and refusing it (the author's decision) is what the thesis
+  prescribes.
+- *Higher order is named as future work* (Conclusion, "Higher-order sequent calculi", p. 143):
+  the next frontier is pure type systems. Pinto and Dyckhoff (1998) extend sequent calculus
+  with dependent types under restrictions; Lengrand, Dyckhoff and McKinna (2006), pure type
+  sequent calculi, intuitionistic only; Lengrand and Miquel (2006), a classical λ̄µµ̃ for Fω,
+  but with one-sided sequents, which loses the µ/µ̃ duality (and with it the call-by-name /
+  call-by-value distinction); Herbelin (2005): dependent types break the symmetry of sequents;
+  a possible route is a "λ̄µµ̃Π" via Cousineau and Dowek (2007), every PTS embeds conservatively
+  in the λΠ-calculus modulo.
+- *A first-order alternative* (Chapter 8, "Classes", p. 125ff): a theory of classes, with a weak
+  calculus of explicit substitutions, expresses any theory with axiom schemes - comprehension,
+  so second-order theories such as arithmetic - by finitely many first-order axioms. Quantifying
+  over classes (first-order objects) instead of predicates keeps the calculus first-order, the
+  kernel's checker and the audit (Vampire is first-order) as they are.
+
+So the design has two candidates: extend the calculus to higher order (a research question the
+thesis leaves open, the proof/refutation duality to be kept), or give AIDA classes in Kirchner's
+first-order way. AIDA's debate compiler and evaluation would have to treat either.
+
+** BACKLOG Fellowship: =axiom= and =moxia= exactly dual (D-11)
+:PROPERTIES:
+:ID:             aida-fellowship-axiom-moxia-dual
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         3:00
+:DEFERRALS:      0
+:OUTCOME:        In Fellowship, as in the kernel, =axiom= closes only a proof goal (right), with a hypothesis or a theorem, and =moxia= only a refutation goal (left), with a conclusion or a denial; without a name, =axiom= tries the hypotheses, then the theorems, and =moxia= the conclusions, then the denials, every one whose proposition is the goal's; =axiom= at a refutation goal and =moxia= at a proof goal are refused with a message naming the other step.
+:VERIFY:         Tests: =axiom α.= at a left goal with a conclusion =α= is refused, pointing to =moxia=; =axiom.= finds a theorem of the goal; =moxia.= finds a second denial of the goal when a conclusion named like the first one hides it (=kernel/tests/adversarial/steps/05-hidden-denial.fsp=); hand-written scripts that close a refutation goal with =axiom= are changed to =moxia=; fsp is rebuilt; =make test-all= passes.
+:END:
+
+Asked for by the author 2026-12-09 (kernel/DIVERGENCES.org D-11, branch kernel-rewrite): the two
+steps behave exactly dually and stay distinct - =axiom= never takes a refutation - so that users
+internalize the proof/refutation duality; the kernel changes before the merge, and Fellowship
+with this task, so that both routes agree. AI-written (Claude Opus 5.5).
+
+Today (tactics.ml:258-316, :709-724): =axiom x= on the right looks at the hypotheses, then the
+theorems, on the left at the conclusions; =moxia x= looks at the conclusions, then the denials,
+and is refused on the right; without a name, =axiom= looks at the hypotheses only and =moxia= at
+the denials only, in byte order of their names, and a conclusion named like a denial hides it.
+AIDA's step generator (core/ac/instructions.py) already writes =moxia= for a refutation leaf and
+=axiom= for a proof leaf; of the recorded proof attempts of the kernel rewrite, 115 close a
+refutation goal with =axiom= (hand-written steps), against 563 uses of =axiom= on proof goals.
+A rebuilt fsp changes the kernel's pinned reference (kernel/reference-fsp.sha256): coordinate
+with kernel-rewrite.
 
 ** DONE Keep a binder named _ apart from the unfolder's unused binders
 CLOSED: [2026-10-16 Fri]
