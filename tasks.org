@@ -12515,6 +12515,32 @@ message when =aida_kernel= is missing, =wrap/kernel_env.py='s header. The merge 
 the author's decision; the proposals of packet section 11 and the open questions of section 10
 stay the author's.
 
+*** DOING Kernel plan item 37: the author's decisions on the divergences
+:PROPERTIES:
+:ID:             aida-kernel-divergence-decisions
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         8:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-kernel-cutover
+:OUTCOME:        The kernel follows the author's decisions of 2026-12-09 on the divergences from Fellowship (=kernel/PLAN.md= item 37, =kernel/DIVERGENCES.org=): sameness up to bound names (D-01), one name per quantifier (D-02), a leaf's annotation checked (D-03), names kept with a warning (D-04, D-17), only types as sorts (D-05), =_= and taken names refused (D-06, D-08), =axiom= and =moxia= tied to the side (D-11), first-order quantifiers only (D-20); the audit, the comparison with Fellowship and the random step sequences check what they checked before.
+:VERIFY:         Review =kernel/reviews/P37-review.md= passed with conditions; the conditions met and recorded in =kernel/reviews/P37-conditions.md=; on the Mac Mini =make kernel-check= passes, the whole suite on the defaults, on the Fellowship route and compared has only the ten known failures and no mismatch, the wrong engine of G5 and the three wrong kernels of G6 are caught.
+:END:
+Implemented 2026-12-09 (=218b59c=, =63844a9=, =e44b20e=, =410dfec=, =afd093d=). The tasks to
+fix the same points in Fellowship are in =main='s =tasks.org= (uncommitted there). Review at
+=afd093d=: PASS WITH CONDITIONS (2026-12-09). Conditions, 2026-12-10: the review and its checks
+committed, the reviewer's 33 certificates held to their verdicts (=ada18b7=, =7f8ea7e=,
+=92c6dfe=); the audit hands Fellowship a certificate with literal leaves and one quantifier per
+name (=e5528ad=); D-01 and D-02 filed by prediction (=8681a9a=); the random sequences work again
+(=2d4710d=); README and =kernel/tools/axiom_moxia.py= (=844af3d=); one test for first-order
+quantifiers, the missed mutants tested, the hand-made and G6 wrong kernels up to date (=92c6dfe=,
+=156acd1=). DONE once the Mini's runs are recorded in =P37-conditions.md=.
+
 ** BACKLOG Replace stepwise proof replay with certificate-oriented checking
 :PROPERTIES:
 :ID:             aida-certificate-checking-architecture
