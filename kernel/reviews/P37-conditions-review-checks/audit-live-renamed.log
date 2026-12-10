@@ -1,0 +1,12 @@
+lk.                                                                                    accepted
+declare NPriv : type.                                                                  accepted
+declare PPriv : NPriv -> bool.                                                         accepted
+declare RPriv : NPriv -> NPriv -> bool.                                                accepted
+declare axPriv : (forall x:NPriv, PPriv [x]).                                          accepted
+theorem tPriv : (forall y:NPriv, PPriv [y]).                                           accepted
+axiom axPriv.                                                                          accepted
+qed.                                                                                   accepted
+tPriv stored: True
+audit: agree | original: accepted; closing: ok; fellowship: confirmed; rocq: confirmed; vampire: confirmed (a necessary condition only) | {'original': 'accepted', 'closing': 'ok', 'fellowship': 'confirmed', 'rocq': 'confirmed', 'vampire': 'confirmed (a necessary condition only)'}
+alarm files: 0
+a new session's look for alarms: 0

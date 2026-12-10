@@ -1,0 +1,7 @@
+run.sh exit 0
+delta-baseline.log: module: /private/tmp/p37c-fable/.venv/lib/python3.12/site-packages/aida_kernel/__init__.py kernel: refused Hyp_ccl_match at 1.1.2.1.1.2;shadow mismatches: 0;
+delta-mutant.log: module: /tmp/p37c-fable/logs/three/modules/delta/site/aida_kernel/__init__.py kernel: accepted strict;shadow mismatches: 1;  "verdict": "diverge",;
+equal-baseline.log: module: /private/tmp/p37c-fable/.venv/lib/python3.12/site-packages/aida_kernel/__init__.py kernel: refused Not_trivial at root;shadow mismatches: 0;
+equal-mutant.log: module: /tmp/p37c-fable/logs/three/modules/equal/site/aida_kernel/__init__.py kernel: accepted strict;shadow mismatches: 1;  "verdict": "diverge",;
+fresh-baseline.log: module: /private/tmp/p37c-fable/.venv/lib/python3.12/site-packages/aida_kernel/__init__.py kernel: refused Name_clash at 1.1;shadow mismatches: 0;
+fresh-mutant.log: module: /tmp/p37c-fable/logs/three/modules/fresh/site/aida_kernel/__init__.py kernel: accepted strict;shadow mismatches: 1;  "verdict": "diverge",;

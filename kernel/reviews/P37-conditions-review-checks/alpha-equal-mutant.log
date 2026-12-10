@@ -1,0 +1,27 @@
+module: /tmp/p37c-alpha/site/aida_kernel/__init__.py kernel: accepted strict
+Fellowship refusal: Fellowship rejected the unfolded term for 'conclusionPrivate': This is not trivial. Work some more.
+shadow mismatches: 1
+{
+  "time": "2026-12-10T08:48:33",
+  "id": "kernel-f2bae0eb76e2cb38",
+  "kind": "kernel",
+  "verdict": "diverge",
+  "summary": "Vampire finds a counter-model",
+  "seconds": 0.021,
+  "details": {
+    "parts": {
+      "original": "not checked by Fellowship: bound names (D-01) differ below a conjunction, disjunction or subtraction",
+      "closing": "ok",
+      "fellowship": "not checked by Fellowship: bound names (D-01) differ below a conjunction, disjunction or subtraction",
+      "rocq": "not run (the Fellowship check writes its file)",
+      "vampire": "counter-model"
+    },
+    "versions": {
+      "kernel": "f28ff540244a297050623a486ad8c3584eeda02272695ef5e01148d11100a37f",
+      "fellowship": "24d0a5aeb61d97c88fe2a558271981bd2a839de12b7dbfda1f7d04bc88d9404f",
+      "rocq": "The Rocq Prover, version 9.3.0",
+      "vampire": "Vampire 5.1.2 (Release build, commit )"
+    }
+  }
+}
+exit 0

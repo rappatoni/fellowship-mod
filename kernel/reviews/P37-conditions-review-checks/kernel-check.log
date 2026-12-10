@@ -1,0 +1,8 @@
+/private/tmp/p37c-fable/kernel/tests/adversarial/terms/witness-renames-inner-binder.cert: accepted strict
+bound-names-literal.cert: superseded by D-01, accepted strict
+rename-not-another-variant.cert: superseded by D-01, accepted strict
+underscore-declared.cert: superseded by D-06, refused Affine_declared
+underscore-theorem.cert: superseded by D-06, refused Affine_declared
+127 certificate(s) with their own verdict, 4 superseded by a decision
+adversarial: exit 0
+703 certificates: {'agreement': 662, 'listed divergence of the environment': 22, 'listed divergence': 11, 'outside fragment': 8}
