@@ -175,9 +175,21 @@ fn fellowship_term(py: Python<'_>, text: String, refutation: bool) -> PyResult<S
         let mut st = Store::new();
         let term = aida_elab::parse_proof_term(&mut st, &text, Some(refutation))
             .map_err(|e| format!("proof term: {e:?}"))?;
-        aida_elab::print::proof_term(&st, &term, aida_elab::print::Commands::Fellowship)
+        // one quantifier per name, as Fellowship reads it (D-02)
+        aida_elab::print::nested(|| aida_elab::print::proof_term(&st, &term, aida_elab::print::Commands::Fellowship))
             .map_err(|e| format!("printing: {e:?}"))
     })?.map_err(PyValueError::new_err)
+}
+
+/// The certificate the audit hands to Fellowship (P37 condition 2; aida-elab literal.rs): one
+/// quantifier per name, and for an accepted certificate every leaf and annotation literal.
+/// `ValueError` with the reason, `aida_elab::literal::UNEXPANDABLE` when a difference in bound
+/// names cannot be spelled out.
+#[pyfunction]
+#[pyo3(signature = (certificate, recorded = false))]
+fn fellowship_certificate(py: Python<'_>, certificate: String, recorded: bool) -> PyResult<String> {
+    let o = if recorded { Origin::Fellowship } else { Origin::Caller };
+    on_deep_stack(py, move || aida_elab::literal::fellowship_certificate(&certificate, o))?.map_err(PyValueError::new_err)
 }
 
 /// The audit's tools (kernel/PLAN.md §7; `aida-kernel close|steps|tptp`): the closed
@@ -519,6 +531,7 @@ fn aida_kernel(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(instances, m)?)?;
     m.add_function(wrap_pyfunction!(close_certificate, m)?)?;
     m.add_function(wrap_pyfunction!(fellowship_script, m)?)?;
+    m.add_function(wrap_pyfunction!(fellowship_certificate, m)?)?;
     m.add_function(wrap_pyfunction!(fellowship_term, m)?)?;
     m.add_function(wrap_pyfunction!(tptp_problem, m)?)?;
     m.add("STACK_BYTES", STACK)?;

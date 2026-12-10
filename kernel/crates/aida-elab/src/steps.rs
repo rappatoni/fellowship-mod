@@ -92,6 +92,11 @@ impl Steps<'_> {
 /// A Fellowship script that states the certificate's environment and statement and
 /// builds its term, ending with `qed.`.
 pub fn fellowship_script(text: &str, fallback_origin: Origin) -> R<String> {
+    // the script goes to Fellowship: one quantifier per name (D-02)
+    print::nested(|| fellowship_script_nested(text, fallback_origin))
+}
+
+fn fellowship_script_nested(text: &str, fallback_origin: Origin) -> R<String> {
     let loaded = load(text, fallback_origin)?;
     let (data, mut st, env, header, logic, origin) =
         (loaded.data, loaded.st, loaded.env, loaded.header, loaded.logic, loaded.origin);

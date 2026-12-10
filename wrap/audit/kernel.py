@@ -10,6 +10,12 @@ by default, and ``kernel_refused`` when it refused it, 1 in 200 (``ACDC_AUDIT_RA
 audited at most once and the choice is reproducible.
 
 Both kinds first replay the original term through the wrapper, checking the reconstructed shape.
+What Fellowship reads is the certificate written for it (``for_fellowship``, P37 condition 2): one
+quantifier per name (D-02) and, for an accepted certificate, every leaf literal, a difference in
+bound names (D-01) spelled out by the quantifier and implication rules, so that Fellowship and Rocq
+check such terms too.  Where a difference lies below a conjunction, disjunction or subtraction it
+cannot be spelled out: the Fellowship check and Rocq are logged "not checked by Fellowship: bound
+names (D-01) ..." (inconclusive), the closing and Vampire still run.
 An accepted certificate (``check_accepted``):
 1. *closing* (``aida_kernel.close_certificate``, close.rs): sites become axioms of their sequents,
    denials axioms of their negation, referents constants, a refutation of P a proof of
@@ -287,6 +293,29 @@ def original_replay(certificate, work, timeout, parts, files, diverging, inconcl
                              "Fellowship accepts what the kernel refused")
 
 
+def for_fellowship(certificate: str, files: dict):
+    """The certificate as Fellowship is to read it (``aida_kernel.fellowship_certificate``, P37
+    condition 2): one quantifier per name (D-02) and, when accepted, every leaf literal, a
+    difference in bound names (D-01) spelled out by the quantifier and implication rules.
+    ``(text, None)``, or ``(None, why)`` when a difference in bound names cannot be spelled out
+    (``UNEXPANDABLE``), or ``(certificate, None)`` when it cannot be written for another reason
+    (the checks then take the original as before)."""
+    import aida_kernel
+    try:
+        sent = aida_kernel.fellowship_certificate(certificate)
+    except ValueError as e:
+        if str(e).startswith(UNEXPANDABLE_PREFIX):
+            return None, str(e)
+        files["for-fellowship.txt"] = str(e)
+        return certificate, None
+    files["for-fellowship.cert"] = sent
+    return sent, None
+
+
+#: The start of aida_elab::literal::UNEXPANDABLE.
+UNEXPANDABLE_PREFIX = "not checked by Fellowship: bound names (D-01)"
+
+
 def check_accepted(payload: dict, timeout: float):
     import aida_kernel
     certificate = payload["certificate"]
@@ -294,14 +323,15 @@ def check_accepted(payload: dict, timeout: float):
     parts, files, diverging, inconclusive = {}, {"certificate.cert": certificate}, [], []
     with tempfile.TemporaryDirectory(prefix="acdc-audit-kernel-") as tmp:
         work = Path(tmp)
-        large = too_large(certificate)
+        sent, unexpandable = for_fellowship(certificate, files)
+        large = unexpandable or too_large(sent)
         if large:
-            parts["original"] = f"not checked: {large}"
+            parts["original"] = large if unexpandable else f"not checked: {large}"
             inconclusive.append(large)
         else:
-            original_replay(certificate, work, timeout, parts, files, diverging, inconclusive, True)
+            original_replay(sent, work, timeout, parts, files, diverging, inconclusive, True)
         try:
-            closed = aida_kernel.close_certificate(certificate)
+            closed = aida_kernel.close_certificate(sent or certificate)
             report = aida_kernel.check_certificate(closed)
             if "accepted strict" not in report:
                 raise ValueError(report)
@@ -315,7 +345,7 @@ def check_accepted(payload: dict, timeout: float):
         unsupported = rocq_unsupported(certificate)
         script = None
         if large:
-            parts["fellowship"] = f"not checked: {large}"
+            parts["fellowship"] = large if unexpandable else f"not checked: {large}"
             parts["rocq"] = (f"not checked by Rocq: {unsupported}" if unsupported
                              else "not run (the Fellowship check writes its file)")
         else:
@@ -420,13 +450,15 @@ def check_refused(payload: dict, timeout: float):
     certificate = payload["certificate"]
     versions = tool_versions()
     parts, files, diverging, inconclusive = {}, {"certificate.cert": certificate}, [], []
-    large = too_large(certificate)
+    sent, _ = for_fellowship(certificate, files)      # a refused term is printed only (D-02)
+    sent = sent or certificate
+    large = too_large(sent)
     if large:
         parts["original"] = parts["fellowship"] = f"not checked: {large}"
         inconclusive.append(large)
         return _outcome(REFUSED, certificate, parts, files, diverging, inconclusive, versions)
     with tempfile.TemporaryDirectory(prefix="acdc-audit-kernel-") as tmp:
-        original_replay(certificate, Path(tmp), timeout, parts, files, diverging, inconclusive, False,
+        original_replay(sent, Path(tmp), timeout, parts, files, diverging, inconclusive, False,
                         registration=payload.get("source") == "env.add_theorem")
         parts["fellowship"] = {"accepted": "accepts the term", "refused": "refuses the term"}.get(
             parts["original"], "not run")

@@ -8,6 +8,7 @@
 //! SPEC C.3; commands `<t||e>` ([`Commands::Fellowship`]) or the kernel's
 //! `<t:P:e>` ([`Commands::Kernel`], `<t::e>` without a formula).
 
+use std::cell::Cell;
 use std::fmt::Write as _;
 
 use aida_kernel::{BinOp, Error, FoTerm, Name, Prop, PropId, Quantifier, Sort, SortId, Store, TermId};
@@ -27,6 +28,20 @@ pub enum Commands {
 }
 
 type R<T> = Result<T, Error>;
+
+thread_local! {
+    static NESTED: Cell<bool> = const { Cell::new(false) };
+}
+
+/// Runs `f` with every quantifier printed over its one name, never merged with the next
+/// (D-02): the text that goes to Fellowship, which reads `forall x,y:S` as one quantifier over
+/// two names (P37 review, condition 2).
+pub fn nested<T>(f: impl FnOnce() -> T) -> T {
+    let before = NESTED.with(|n| n.replace(true));
+    let r = f();
+    NESTED.with(|n| n.set(before));
+    r
+}
 
 pub fn sort(st: &Store, s: SortId) -> R<String> {
     sort_style(st, s, false)
@@ -141,10 +156,11 @@ fn prop_into(st: &Store, p: PropId, parent: u8, assoc: bool, command: bool, out:
             });
             // consecutive quantifiers of one kind over one sort are written as one, as
             // Fellowship writes a quantifier over several names and Kirchner's notation collapses
-            // them (D-02: the nodes bind one name each)
+            // them (D-02: the nodes bind one name each); not in text for Fellowship (`nested`)
             let mut all: Vec<Name> = names.clone();
             let mut inner = *body;
-            while let Prop::Quant(q2, more, s2, b2) = st.prop_node(inner)? {
+            let merge = !NESTED.with(Cell::get);
+            while let (true, Prop::Quant(q2, more, s2, b2)) = (merge, st.prop_node(inner)?) {
                 if q2 != q || s2 != s {
                     break;
                 }

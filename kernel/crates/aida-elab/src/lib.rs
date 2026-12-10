@@ -16,6 +16,7 @@ pub mod dump;
 pub mod elaborate;
 pub mod instances;
 pub mod lexer;
+pub mod literal;
 pub mod messages;
 pub mod parser;
 pub mod print;

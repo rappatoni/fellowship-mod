@@ -294,6 +294,11 @@ pub(crate) fn statement_name(line: &str) -> R<&str> {
 /// The closed certificate of an accepted one (module comment).  `Err` when the kernel
 /// does not accept the certificate's term, or the closing cannot be built.
 pub fn close_certificate(text: &str, fallback_origin: Origin) -> R<String> {
+    // the closed certificate goes to Fellowship: one quantifier per name (D-02)
+    print::nested(|| close_certificate_nested(text, fallback_origin))
+}
+
+fn close_certificate_nested(text: &str, fallback_origin: Origin) -> R<String> {
     let loaded = load(text, fallback_origin)?;
     let (data, mut st, env, header, logic, origin) =
         (loaded.data, loaded.st, loaded.env, loaded.header, loaded.logic, loaded.origin);

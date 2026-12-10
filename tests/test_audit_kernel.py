@@ -109,6 +109,39 @@ def test_environment_statement_without_outer_parentheses(tmp_path):
     assert parts["original"] == "accepted", files
 
 
+#: The reviewer's two theorems of plan item 37 (kernel/reviews/P37-review.md, finding 1): right by
+#: the author's decisions, refused by Fellowship as the kernel wrote them.
+PRE = ["logic lk full", "declare N : type.", "declare P : N -> bool.", "declare R : N -> N -> bool."]
+RENAMED = cert(PRE + ["declare ax : (forall x:N, P[x]).", "statement theorem t : (forall y:N, P[y]).",
+                      "side proof", "term-origin caller", "term ax"])
+NESTED = cert(PRE + ["declare ax : (forall a,x:N,R[a][x]).", "statement theorem t : (forall x,x2:N,R[x][x2]).",
+                     "side proof", "term-origin caller",
+                     "term \\x:N.;:k:forall x2:N,R x x2.<ax:forall a,x:N,R a x:x*k>"])
+
+
+@pytest.mark.parametrize("certificate", [RENAMED, NESTED], ids=["D-01", "D-02"])
+def test_a_decided_difference_raises_no_alarm(certificate):
+    """P37 condition 2: what goes to Fellowship has one quantifier per name and literal leaves."""
+    outcome = ak.check_accepted({"certificate": certificate}, TIMEOUT)
+    parts = outcome.details["parts"]
+    assert outcome.verdict != "diverge", outcome.summary
+    assert parts["original"] == "accepted" and parts["fellowship"] == "confirmed", outcome.summary
+    assert parts["rocq"] in ("confirmed", "rocq missing")
+    assert "forall a,x" not in outcome.files["for-fellowship.cert"]
+
+
+def test_a_difference_below_a_conjunction_is_not_checked_by_fellowship():
+    certificate = cert(PRE + ["declare A : bool.", "declare ax : (A /\\ forall x:N, P[x]).",
+                              "statement theorem t : (A /\\ forall y:N, P[y]).", "side proof",
+                              "term-origin caller", "term ax"])
+    outcome = ak.check_accepted({"certificate": certificate}, TIMEOUT)
+    parts = outcome.details["parts"]
+    assert outcome.verdict == "inconclusive", outcome.summary
+    assert parts["original"].startswith("not checked by Fellowship: bound names (D-01)")
+    assert parts["fellowship"] == parts["original"] and parts["closing"] == "ok"
+    assert parts["vampire"].startswith(("confirmed", "vampire missing"))
+
+
 def test_a_closed_term_fellowship_refuses_diverges():
     outcome = ak.check_accepted({"certificate": FELLOWSHIP_REFUSES}, TIMEOUT)
     assert outcome.verdict == "diverge" and "Fellowship refuses the closed term" in outcome.summary
