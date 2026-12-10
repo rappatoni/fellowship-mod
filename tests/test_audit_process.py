@@ -61,3 +61,17 @@ def test_the_memory_bound_is_a_tenth_of_the_machine_by_default(monkeypatch):
     assert process.memory_bound_mb() == max(64, process.machine_memory_mb() // 10)
     monkeypatch.setenv("ACDC_AUDIT_MEMORY_MB", "123")
     assert process.memory_bound_mb() == 123
+
+
+def test_a_group_that_cannot_be_signalled_keeps_the_tools_result(monkeypatch):
+    """macOS refuses killpg with EPERM on a group of zombies; the tool's result stands (P37
+    conditions: a suite run on the Mini lost a Fellowship verdict so)."""
+    import os
+
+    from wrap.audit import process
+
+    def refuse(pgid, sig):
+        raise PermissionError(1, "Operation not permitted")
+
+    monkeypatch.setattr(os, "killpg", refuse)
+    assert process.run(["echo", "done"], timeout=10) == (0, "done\n")

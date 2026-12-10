@@ -68,7 +68,10 @@ def run(cmd, cwd=None, env=None, timeout=120, memory_mb=None):
                                           f"({used:.0f} MB resident)")
             finally:
                 # The leader can exit before a child, including on an internal solver timeout.
-                with suppress(ProcessLookupError):
+                # A group already gone is ProcessLookupError; macOS gives EPERM for a group of
+                # zombies (seen under parallel tests on the Mini, P37 conditions): neither undoes
+                # the result the tool gave.
+                with suppress(ProcessLookupError, PermissionError):
                     os.killpg(proc.pid, signal.SIGKILL)
                 with suppress(Exception):
                     proc.communicate(timeout=5)
