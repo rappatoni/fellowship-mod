@@ -14,7 +14,7 @@ by default.
 next.
 elim.
 axiom alive0.
-axiom r.
+moxia r.
 dixi.
 argument alive2 : (Alive2).
 cut (Alive1 -> Alive2) r.
@@ -22,7 +22,7 @@ by default.
 next.
 elim.
 next.
-axiom r.
+moxia r.
 dixi.
 argument alive3 : (Alive3).
 cut (Alive2 -> Alive3) r.
@@ -30,7 +30,7 @@ by default.
 next.
 elim.
 next.
-axiom r.
+moxia r.
 dixi.
 argument loaded2 : (Loaded2).
 cut (Loaded1 -> Loaded2) r.
@@ -38,7 +38,7 @@ by default.
 next.
 elim.
 axiom load_effect.
-axiom r.
+moxia r.
 dixi.
 counterargument dead3 : (Alive3).
 cut (~Alive3) x.
@@ -46,7 +46,7 @@ cut (Loaded2 -> ~Alive3) th.
 axiom shoot_effect.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.

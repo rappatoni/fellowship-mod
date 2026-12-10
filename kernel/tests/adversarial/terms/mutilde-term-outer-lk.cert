@@ -1,0 +1,8 @@
+aida-certificate 1
+id mutilde-term-outer-lk
+logic lk full
+declare A, B : bool.
+statement theorem t : (A -> A).
+side proof
+term \h:A.;:k:A.<h:A:;:'x:A.<;:j:A.<x:A:k>:A:k>>
+verdict accepted strict

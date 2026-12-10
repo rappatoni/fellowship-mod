@@ -1,0 +1,23 @@
+Running script nested-probe.fspy (strict=False, stop_on_error=True, echo_notes=False)
+'N' : 'type'  declared.
+'R' : 'N->N->bool'  declared.
+'ax' : 'forall a:N,forall x:N,R a x'  declared.
+Started recording argument 'arg' with conclusion 'forall x:N, forall x2:N, R [x] [x2]'.
+Executing argument 'arg'.
+Starting theorem 'arg' for issue 'forall x:N, forall x2:N, R [x] [x2]'
+Enriching argument 'arg'.
+Argument 'arg' enriched.
+Starting proof term generation for enriched argument 'arg'
+Finished proof term generation for enriched argument 'arg'
+
+Enriched proof term: 'μarg:forall x:N,forall x2:N,R x x2.<λx:N.μk:forall x2:N,R x x2.<ax:forall a:N,forall x:N,R a x||x*k:forall x2:N,R x x2>||arg:forall x:N,forall x2:N,R x x2>'.
+
+'arg' : 'forall x:N,forall x2:N,R x x2'  declared.
+'arg' is strict; Fellowship now holds it as a theorem.
+Argument 'arg' executed.
+
+Argument term: 'μthesis:forall x:N,forall x2:N,R x x2.<λx:N.μk:forall x2:N,R x x2.<ax||x*k>||thesis>'.
+
+'arg' is strict: `axiom arg` and `cite arg` both use it.
+Argument 'arg' executed and registered with conclusion 'forall x:N,forall x2:N,R x x2'.
+Finished script nested-probe.fspy

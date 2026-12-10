@@ -28,7 +28,7 @@ def chain(n, stated=False, alts=1, label=True):
                 lines += [f"claim {name}: (P{i}).", f"prove {name}"]
             else:
                 lines.append(f"start argument {name} P{i}")
-            lines += [f"cut (P{i-1} -> P{i}) th.", f"axiom r{i}_{a}.", "elim.", "next.", "axiom.",
+            lines += [f"cut (P{i-1} -> P{i}) th.", f"axiom r{i}_{a}.", "elim.", "next.", "moxia.",
                       "end argument"]
     if label:
         lines.append(f"label a{n}_0")

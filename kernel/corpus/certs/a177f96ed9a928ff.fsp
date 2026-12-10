@@ -1,0 +1,25 @@
+(* aida-certificate 0 *)
+(* id: a177f96ed9a928ff *)
+(* outcome: proved *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_extract.py::test_an_import_is_rebuilt_from_its_arguments[simple_pred-5] *)
+(* expected-term: ;:thesis:Bird Clumsy.<d__bird_clumsy||thesis> *)
+(* sent-term (register): μalpha2:Bird Clumsy.<d__bird_clumsy:Bird Clumsy||alpha2:Bird Clumsy> *)
+(* sent-term-explicit: μalpha2:Bird Clumsy.<d__bird_clumsy:Bird Clumsy|Bird Clumsy|alpha2:Bird Clumsy> *)
+lk.
+full.
+declare iota : type.
+declare Clumsy : iota.
+declare List_tweety_clumsy : iota.
+declare Tweety : iota.
+declare Bird : iota->bool.
+declare Bird_list : iota->bool.
+declare d__H_Bird_list_List_tweety_clumsy : bool.
+declare d__bird_clumsy : (Bird[Clumsy]).
+declare d__bird_tweety : (Bird[Tweety]).
+declare d__f_H_Bird_list_List_tweety_clumsy_Bird_list_List_tweety_clumsy : (d__H_Bird_list_List_tweety_clumsy -> Bird_list[List_tweety_clumsy]).
+deny d__h_H_Bird_list_List_tweety_clumsy_Bird_Clumsy : (d__H_Bird_list_List_tweety_clumsy-Bird[Clumsy]).
+deny d__h_H_Bird_list_List_tweety_clumsy_Bird_Tweety : (d__H_Bird_list_List_tweety_clumsy-Bird[Tweety]).
+theorem d__a3 : (Bird[Clumsy]).
+axiom d__bird_clumsy.
+qed.

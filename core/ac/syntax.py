@@ -166,10 +166,27 @@ NUMBER:     /[0-9]+/
 """
 
 
+import contextvars
+import os
 from functools import lru_cache
 
-from lark import Lark, Transformer, v_args
-from lark.exceptions import LarkError, VisitError
+try:
+    from lark import Lark, Transformer, v_args
+    from lark.exceptions import LarkError, VisitError
+except ImportError:          # Lark reads only on the routes lark and shadow (kernel/PLAN.md M9)
+    Lark = None
+
+    class Transformer:
+        """Stands in for Lark's, which is not installed."""
+
+    def v_args(**_kwargs):
+        return lambda cls: cls
+
+    class LarkError(Exception):
+        """Stands in for Lark's, which is not installed."""
+
+    class VisitError(Exception):
+        """Stands in for Lark's, which is not installed."""
 
 
 class SyntaxErrorInSource(PropError):
@@ -196,6 +213,10 @@ def _parser(ambiguity: str = "resolve") -> Lark:
     skip whitespace and reports the resulting identical derivations as
     ambiguity, which would drown the real signal in the ambiguity test.
     """
+    if Lark is None:
+        raise ModuleNotFoundError(
+            "lark is not installed: the parser routes lark and shadow need the optional extra "
+            "`fellowship` (pip install -e '.[fellowship]'); ACDC_PARSER=kernel needs only aida_kernel")
     return Lark(
         GRAMMAR,
         start=["prop", "sort", "foterm", "term", "context"],
@@ -205,8 +226,79 @@ def _parser(ambiguity: str = "resolve") -> Lark:
     )
 
 
+#: The parser of the session at work (``ProverWrapper.parser_route``, kernel/PLAN.md 4.4, plan
+#: item 34 d), set by ``ProverWrapper.settings()`` around its work; unset, ACDC_PARSER decides.
+ROUTE: contextvars.ContextVar = contextvars.ContextVar("acdc_parser", default=None)
+
+
 def parse(text: str, start: str):
-    """Parse ``text`` at the given start symbol into the AC AST."""
+    """Parse ``text`` at the given start symbol into the AC AST.
+
+    The session's parser (``ROUTE``), else ``ACDC_PARSER``, chooses who reads it (kernel/PLAN.md,
+    M5, M9): ``kernel`` (the default since the cut-over: the kernel's reader of this grammar,
+    through ``aida_kernel``), ``lark`` (the reference, an optional extra), or ``shadow`` (both;
+    Lark's answer is returned and a difference is recorded, ``core/ac/kernel_tree.py``).
+    """
+    route = ROUTE.get() or os.environ.get("ACDC_PARSER") or _default_route()
+    if route == "lark":
+        return _parse_lark(text, start)
+    if route == "kernel":
+        return _parse_kernel(text, start)
+    if route == "shadow":
+        return _parse_shadow(text, start)
+    raise ValueError(f"ACDC_PARSER must be lark, kernel or shadow, not {route!r}")
+
+
+def _default_route() -> str:
+    """Outside a session: the kernel's reader, or Lark on the Fellowship route whole (ACDC_BACKEND
+    ``fellowship`` or ``shadow``; ``wrap/kernel_env.FELLOWSHIP_ROUTE``)."""
+    return "lark" if os.environ.get("ACDC_BACKEND") in ("fellowship", "shadow") else "kernel"
+
+
+def _parse_kernel(text: str, start: str):
+    from core.ac import kernel_tree
+
+    try:
+        return kernel_tree.parse(text, start)
+    except kernel_tree.KernelSyntaxError as error:
+        raise SyntaxErrorInSource(f"cannot parse {text!r} as a {start}: {error}") from None
+
+
+def _parse_shadow(text: str, start: str):
+    from core.ac import kernel_tree
+
+    try:
+        reference = _parse_lark(text, start)
+    except SyntaxErrorInSource as refused:
+        reference, lark_refused = None, refused
+    else:
+        lark_refused = None
+    try:
+        kernel = kernel_tree.parse(text, start)
+    except kernel_tree.KernelSyntaxError as refused:
+        kernel, kernel_refused = None, refused
+    else:
+        kernel_refused = None
+    if lark_refused is None and kernel_refused is None:
+        # a tree that differs is counted apart, not among those read alike (G4 review 2.5)
+        alike = kernel_tree.shape(reference) == kernel_tree.shape(kernel)
+        kernel_tree.count("parser", "both read alike" if alike else "both read, trees differ")
+        if not alike:
+            kernel_tree.record_mismatch("parser", start=start, text=text,
+                                        lark=kernel_tree.shape(reference), kernel=kernel_tree.shape(kernel))
+    elif lark_refused is not None and kernel_refused is not None:
+        kernel_tree.count("parser", "both refuse")
+    else:
+        kernel_tree.count("parser", "one refuses")
+        kernel_tree.record_mismatch("parser", start=start, text=text,
+                                    lark=str(lark_refused) if lark_refused else kernel_tree.shape(reference),
+                                    kernel=str(kernel_refused) if kernel_refused else kernel_tree.shape(kernel))
+    if lark_refused is not None:
+        raise lark_refused
+    return reference
+
+
+def _parse_lark(text: str, start: str):
     try:
         tree = _parser().parse(text, start=start)
     except LarkError as error:

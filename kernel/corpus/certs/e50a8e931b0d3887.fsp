@@ -1,0 +1,25 @@
+(* aida-certificate 0 *)
+(* id: e50a8e931b0d3887 *)
+(* outcome: proved *)
+(* side: proof; logic: lk minimal; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/rules/10-intuitionistic.fsp#lk-minimal *)
+(* expected-term: ;:thesis:(((A->false)->false)->false)->A->false.<\h:((A->false)->false)->false.\a:A.;:k:false.<h||\n:A->false.;:m:false.<n||a*m>*k>||thesis> *)
+lk.
+minimal.
+declare A, B : bool.
+declare dni : (A -> (A -> false) -> false).
+declare cp : ((A -> B) -> (B -> false) -> A -> false).
+theorem nnem : ((((A -> false) -> false) -> false) -> A -> false).
+elim h.
+elim a.
+cut (((A -> false) -> false) -> false) k.
+axiom h.
+elim.
+elim n.
+cut (A -> false) m.
+axiom n.
+elim.
+axiom a.
+axiom m.
+axiom k.
+qed.

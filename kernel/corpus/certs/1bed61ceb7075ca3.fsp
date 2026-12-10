@@ -1,0 +1,15 @@
+(* aida-certificate 0 *)
+(* id: 1bed61ceb7075ca3 *)
+(* outcome: proved *)
+(* side: proof; logic: lj; fragment: first-order *)
+(* first recorded by: variant:145fb1b2f8df90b2#lj *)
+(* expected-term: ;:thesis:exists x:iota,true.<(pedro,_T_)||thesis> *)
+lj.
+full.
+declare iota : type.
+declare pedro : iota.
+declare farmer : iota -> bool.
+theorem inh : (exists x:iota, true).
+elim [pedro].
+elim.
+qed.

@@ -1,0 +1,22 @@
+# lib/division.fspy on both routes (acdc --script), then the session state (division_probe.py)
+== acdc --backend kernel --script lib/division.fspy
+Running script lib/division.fspy (strict=False, stop_on_error=True, echo_notes=False)
+A minimal example of integer-like division as debate-based default computation
+Prover error: Line 1, character 22: Parse error: syntactical analysis.
+Finished script lib/division.fspy
+== acdc --backend fellowship --script lib/division.fspy
+Running script lib/division.fspy (strict=False, stop_on_error=True, echo_notes=False)
+A minimal example of integer-like division as debate-based default computation
+'Int' : 'type'  declared.
+'zero' : 'Int'  declared.
+'add' : 'Int->Int->Int'  declared.
+'mul' : 'Int->Int->Int'  declared.
+'div' : 'Int->Int->Int'  declared.
+'mod' : 'Int->Int->Int'  declared.
+'neq' : 'Int->Int->bool'  declared.
+'eq' : 'Int->Int->bool'  declared.
+'A' : 'Int'  declared.
+'B' : 'Int'  declared.
+Prover error: Line 1, character 22: Parse error: syntactical analysis.
+Finished script lib/division.fspy
+zsh:1: = not found

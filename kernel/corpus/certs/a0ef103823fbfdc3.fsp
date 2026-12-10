@@ -1,0 +1,24 @@
+(* aida-certificate 0 *)
+(* id: a0ef103823fbfdc3 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_debate_session.py::TestSameResults::test_fixture_debates[tests/rationality/two_witnesses.fspy-d] *)
+(* expected-term: ;:thesis:Q.<;:r:Q.<sq||!1.2.1*r>||thesis> *)
+(* expected-site: 1.2.1 delegation rhs S *)
+(* sent-term (register): μyQ:Q.<μr:Q.<sq:S->Q||!1.2.1:S*r:Q>||yQ:Q> *)
+(* sent-term-explicit: μyQ:Q.<μr:Q.<sq:S->Q|S->Q|!1.2.1:S*r:Q>|Q|yQ:Q> *)
+lk.
+full.
+declare P : bool.
+declare Q : bool.
+declare S : bool.
+declare pRule : (Q -> P).
+declare sq : (S -> Q).
+theorem yQ : (Q).
+cut (S -> Q) r.
+axiom sq.
+elim.
+by default.
+next.
+moxia r.
+(* discard theorem. *)

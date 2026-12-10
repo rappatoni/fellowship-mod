@@ -1,0 +1,16 @@
+{"run": 1, "setting": "defaults", "seconds": 76.89, "summary": "10 failed, 5320 passed, 62 skipped, 4 xfailed, 503 warnings in 76.64s (0:01:16)"}
+{"run": 1, "setting": "kernel", "seconds": 17.42, "summary": "12 failed, 5318 passed, 62 skipped, 4 xfailed, 503 warnings in 17.18s"}
+{"run": 1, "setting": "shadow", "seconds": 89.75, "summary": "10 failed, 5320 passed, 62 skipped, 4 xfailed, 503 warnings in 89.56s (0:01:29)"}
+{"run": 2, "setting": "defaults", "seconds": 76.96, "summary": "10 failed, 5320 passed, 62 skipped, 4 xfailed, 503 warnings in 76.75s (0:01:16)"}
+{"run": 2, "setting": "kernel", "seconds": 17.5, "summary": "12 failed, 5318 passed, 62 skipped, 4 xfailed, 503 warnings in 17.27s"}
+{"run": 2, "setting": "shadow", "seconds": 89.57, "summary": "10 failed, 5320 passed, 62 skipped, 4 xfailed, 503 warnings in 89.36s (0:01:29)"}
+{"run": 3, "setting": "defaults", "seconds": 77.19, "summary": "10 failed, 5320 passed, 62 skipped, 4 xfailed, 503 warnings in 76.97s (0:01:16)"}
+{"run": 3, "setting": "kernel", "seconds": 17.53, "summary": "12 failed, 5318 passed, 62 skipped, 4 xfailed, 503 warnings in 17.31s"}
+{"run": 3, "setting": "shadow", "seconds": 90.11, "summary": "10 failed, 5320 passed, 62 skipped, 4 xfailed, 503 warnings in 89.90s (0:01:29)"}
+{"run": 4, "setting": "defaults", "seconds": 77.73, "summary": "10 failed, 5320 passed, 62 skipped, 4 xfailed, 503 warnings in 77.49s (0:01:17)"}
+{"run": 4, "setting": "kernel", "seconds": 17.86, "summary": "12 failed, 5318 passed, 62 skipped, 4 xfailed, 503 warnings in 17.57s"}
+{"run": 4, "setting": "shadow", "seconds": 92.9, "summary": "10 failed, 5320 passed, 62 skipped, 4 xfailed, 503 warnings in 92.66s (0:01:32)"}
+{"run": 5, "setting": "defaults", "seconds": 77.6, "summary": "10 failed, 5320 passed, 62 skipped, 4 xfailed, 503 warnings in 77.31s (0:01:17)"}
+{"run": 5, "setting": "kernel", "seconds": 18.0, "summary": "12 failed, 5318 passed, 62 skipped, 4 xfailed, 503 warnings in 17.75s"}
+{"run": 5, "setting": "shadow", "seconds": 90.09, "summary": "10 failed, 5320 passed, 62 skipped, 4 xfailed, 503 warnings in 89.86s (0:01:29)"}
+suite-times-done

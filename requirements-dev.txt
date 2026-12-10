@@ -4,3 +4,4 @@ jsonschema>=4,<5
 black>=24.0
 ruff>=0.6
 mypy>=1.10
+maturin>=1.9,<2

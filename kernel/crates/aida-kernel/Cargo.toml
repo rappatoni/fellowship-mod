@@ -1,0 +1,12 @@
+[package]
+name = "aida-kernel"
+description = "The checker of AIDA's kernel: interned data, substitution, sort inference, proof checking (SPEC Part A)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

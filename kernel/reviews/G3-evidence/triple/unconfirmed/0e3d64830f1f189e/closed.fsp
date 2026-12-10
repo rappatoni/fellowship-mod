@@ -1,0 +1,20 @@
+lk.
+declare A, B : bool.
+declare site_1_1_2_2 : (((true-A)->false)->false->false).
+theorem nc_closed : (((true-A)->false)->A).
+elim h.
+cut ((true-A)->false) k.
+axiom h.
+elim.
+elim.
+moxia k.
+elim.
+cut (((true-A)->false)->false->false) x_site_1_1_2_2.
+axiom site_1_1_2_2.
+elim.
+axiom h.
+elim.
+axiom x_site_1_1_2_2.
+elim.
+qed.
+checkout proof term coq.

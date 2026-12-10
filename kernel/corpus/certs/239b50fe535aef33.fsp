@@ -1,0 +1,21 @@
+(* aida-certificate 0 *)
+(* id: 239b50fe535aef33 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: eval/literature4/stolen_car.fspy *)
+(* expected-term: ;:thesis:P2.<;:r:P2.<!1.1||?1.2.1*r>||thesis> *)
+(* expected-site: 1.1 delegation rhs P1->P2 *)
+(* expected-site: 1.2.1 goal rhs P1 *)
+lk.
+full.
+declare P0, P1, P2, P3 : bool.
+declare parked0 : (P0).
+deny gone3 : (P3).
+theorem p2 : (P2).
+cut (P1 -> P2) r.
+by default.
+next.
+elim.
+next.
+axiom r.
+(* discard theorem. *)

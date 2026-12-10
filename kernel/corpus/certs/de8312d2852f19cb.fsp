@@ -1,0 +1,29 @@
+(* aida-certificate 0 *)
+(* id: de8312d2852f19cb *)
+(* outcome: refused-step *)
+(* side: proof; logic: lj; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/rules/03-implication.fsp#lj *)
+(* expected-term: ;:thesis:((A->B)->A)->A.<\h:(A->B)->A.;:x:A.<h||\a:A.;:y:B.<a||1.1.2.1.1.2?>*1.1.2.2?>||thesis> *)
+(* expected-site: 1.1.2.1.1.2 goal lhs A *)
+(* expected-site: 1.1.2.2 goal lhs A *)
+(* refused: step 8 `axiom x.`: x is neither in your hypothesis nor in your conclusion. *)
+(* refused: step 9 `axiom x.`: x is neither in your hypothesis nor in your conclusion. *)
+(* refused: step 10 `qed.`: Tut tut tut. Finish the proof before issuing instructions! *)
+lj.
+full.
+declare A, B, C : bool.
+declare mp : (A -> (A -> B) -> B).
+declare tr : ((A -> B) -> (B -> C) -> A -> C).
+declare af : (A -> B -> A).
+theorem peirce : (((A -> B) -> A) -> A).
+elim h.
+cut ((A -> B) -> A) x.
+axiom h.
+elim.
+elim a.
+cut (A) y.
+axiom a.
+axiom x.
+axiom x.
+qed.
+(* discard theorem. *)

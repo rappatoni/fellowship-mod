@@ -1,0 +1,16 @@
+{"pid": 52772, "backend: same": 36, "environment: same": 3, "parser: both read alike": 43}
+{"pid": 52785, "backend: same": 155, "environment: same": 5, "parser: both read alike": 233, "typecheck: both accept": 1}
+{"pid": 52819, "backend: same": 52, "environment: same": 2, "parser: both read alike": 58, "typecheck: both accept": 1}
+{"pid": 52836, "backend: same": 129, "environment: same": 3, "parser: both read alike": 157, "typecheck: both accept": 3}
+{"pid": 52873, "backend: same": 129, "environment: same": 3, "parser: both read alike": 157, "typecheck: both accept": 3}
+{"pid": 51516, "backend: same": 44600, "environment: same": 1253, "parser: both read alike": 62621, "typecheck: both accept": 811, "parser: both refuse": 1}
+{"pid": 51517, "backend: same": 70788, "environment: same": 573, "parser: both read alike": 108563, "typecheck: both accept": 2099}
+{"pid": 51532, "backend: same": 34361, "environment: same": 756, "parser: both read alike": 66779, "typecheck: both accept": 683, "parser: both refuse": 18}
+{"pid": 51518, "backend: same": 75642, "environment: same": 620, "parser: both read alike": 116767, "typecheck: both accept": 2272}
+{"pid": 51524, "backend: same": 73219, "environment: same": 619, "parser: both read alike": 114385, "typecheck: both accept": 2220}
+{"pid": 51536, "backend: same": 39389, "environment: same": 1369, "parser: both read alike": 55686, "typecheck: both accept": 611, "parser: both refuse": 4, "typecheck: both refuse: Fellowship Not_trivial, kernel Not_trivial": 1}
+{"pid": 51519, "backend: same": 75189, "environment: same": 615, "parser: both read alike": 115767, "typecheck: both accept": 2259}
+{"pid": 51540, "backend: same": 46937, "environment: same": 1089, "parser: both read alike": 84779, "typecheck: both accept": 988, "parser: both refuse": 4, "typecheck: both refuse: Fellowship Not_trivial, kernel Not_trivial": 3}
+{"pid": 51528, "backend: same": 42517, "environment: same": 1113, "parser: both read alike": 58783, "typecheck: both accept": 797, "parser: both refuse": 5}
+{"pid": 51520, "backend: same": 75257, "environment: same": 621, "parser: both read alike": 116256, "typecheck: both accept": 2261}
+{"pid": 51514, "backend: same": 7, "environment: same": 2}

@@ -1,0 +1,18 @@
+aida-certificate 1
+id several-names-capture
+# D-16: Fellowship's goal after the first step would be forall x, R x x
+logic lk full
+declare N, M : type.
+declare P, Q : N -> bool.
+declare R : N -> N -> bool.
+declare T : N -> N -> N -> bool.
+declare c, d : N.
+declare f : N -> N.
+declare g : N -> N -> N.
+declare A, B : bool.
+declare ax : (forall z:N, R [z] [z]).
+statement theorem t : (forall a,x:N, R [a] [x]).
+side proof
+term-origin caller
+term \x:N.\y:N.;:k:R x y.<ax:forall z:N,R z z:y*k>
+verdict refused Not_trivial

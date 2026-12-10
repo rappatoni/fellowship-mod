@@ -1,0 +1,14 @@
+aida-certificate 1
+id 76cbaaf2b4edc368
+logic lj full
+declare A,B,C:bool.
+statement antitheorem typecheck_r1_6 : (A).
+side refutation
+term-origin fellowship
+term ;:'thesis:A.<thesis:A:;:'alt7:A.<;:b7:A.<;:_:A.<alt7:A:;:'_:A.<alt7:A:1.1.1.2.2?>>:A:1.1.2?>:A:1.2?>>
+verdict accepted
+site 1.1.1.2.2 obligation left : hyps alt7:A ; ccls  ; vars  ; A
+site 1.1.2 obligation left : hyps alt7:A ; ccls b7:A ; vars  ; A
+site 1.2 obligation left : hyps alt7:A ; ccls  ; vars  ; A
+refused-step 5 Hyp_ccl_match `moxia b7.` : b7 is neither in your hypothesis nor in your conclusion.
+refused-step 8 Hyp_ccl_match `moxia b7.` : b7 is neither in your hypothesis nor in your conclusion.

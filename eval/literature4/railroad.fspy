@@ -16,7 +16,7 @@ cut (Train) k.
 axiom h.
 by default.
 next.
-axiom r.
+moxia r.
 dixi.
 argument cross_strong : (CrossStrong).
 cut ((Train -> false) -> CrossStrong) r.
@@ -27,5 +27,5 @@ elim h.
 cut (Train) k.
 axiom h.
 next.
-axiom r.
+moxia r.
 dixi.

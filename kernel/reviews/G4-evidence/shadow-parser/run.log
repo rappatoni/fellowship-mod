@@ -1,0 +1,26 @@
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_statements_and_citations.py::TestAdopt::test_adopt_makes_the_thesis_citable
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node h_2 not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+tests/test_statements_and_citations.py::TestAdopt::test_adopt_makes_the_thesis_citable
+tests/test_unit_closing_elim.py::test_free_standing_negation_proof_keeps_its_own_commands
+  /Users/maxrapp/Work/Uni/fellowship-mod-kernel/core/comp/enrich.py:401: UserWarning: Enrichment of node h not possible.
+    warnings.warn(f'Enrichment of node {node.name} not possible.')
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/minicourse/test_sharing_course.py::TestLesson17Instances::test_the_debate_names_three
+FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_an_axiom_is_exposed
+FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_trace_and_term
+FAILED tests/minicourse/test_evaluation_course.py::TestLesson9Input::test_unfolded_term
+FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_two_decisions_in_the_debate_about_c
+FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_substitution_renames_every_binder
+FAILED tests/minicourse/test_evaluation_course.py::TestLesson11Sigma::test_the_labelled_term
+FAILED tests/test_unfold_exposure.py::TestAnAxiomIsExposed::test_the_debate_about_the_axiom_stands_where_the_axiom_stood
+FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_the_lemma_is_a_stack_element_of_its_statement
+FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_bound_where_it_stands_the_lemma_is_captured
+10 failed, 5450 passed, 143 skipped, 4 xfailed, 574 warnings in 98.24s (0:01:38)
+shadow-all-done
+env ACDC_FSP=$PWD/wrap/fellowship/fsp ACDC_PARSER=shadow   .venv/bin/pytest -  628.43s user 90.18s system 729% cpu 1:38.47 total

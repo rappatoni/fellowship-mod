@@ -1,0 +1,19 @@
+aida-certificate 1
+id c5292cb1d0fd6b6d
+logic lj minimal
+declare A, B : bool.
+declare axA : (A).
+declare axAB : (A - B).
+deny dA : (A).
+deny dB : (B).
+declare s1 : (A - B).
+deny s2 : (A - B).
+deny s3 : (A - B).
+statement theorem sl : (A).
+side proof
+term-origin fellowship
+term ;:thesis:A.<;:c:A.<axAB:A-B:\x:B.1.2.1?>:A:thesis>
+verdict accepted
+site 1.2.1 obligation left : hyps  ; ccls x:B ; vars  ; A
+refused-step 4 Hyp_ccl_match `axiom c.` : c is neither in your hypothesis nor in your conclusion.
+refused-step 5 Instr_misuse `qed.` : Tut tut tut. Finish the proof before issuing instructions!

@@ -28,7 +28,7 @@ def doc(k):
     for i in range(1, k + 1):
         for a in range(2):
             L += [f"argument a{i}_{a} : (P{i}).", f"cut (P{i-1} -> P{i}) th.", f"axiom r{i}_{a}.",
-                  "elim.", "next.", "axiom.", "dixi."]
+                  "elim.", "next.", "moxia.", "dixi."]   # the refutation goal (D-11)
     return "\n".join(L) + "\n"
 
 
@@ -62,7 +62,7 @@ def send(self, command, *a, **kw):
     t0 = time.perf_counter()
     self.prover.sendline(command); self.prover.expect(wp.REPLY_END)
     REC.append((command[:40], len(self.prover.before or ""), time.perf_counter() - t0))
-    return self._finalize_state_from_output(self._reply(), command_for_error=command,
+    return self._finalize_state_from_output(self.backend._reply(), command_for_error=command,
         silent=kw.get("silent", 1), include_ui=kw.get("include_ui", False),
         allow_incomplete=kw.get("allow_incomplete", False))
 

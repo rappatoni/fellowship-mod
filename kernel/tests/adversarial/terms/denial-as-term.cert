@@ -1,0 +1,9 @@
+aida-certificate 1
+id denial-as-term
+logic lk full
+declare A : bool.
+deny d : (A).
+statement theorem w1 : (A).
+side proof
+term ;:thesis:A.<d:A:thesis>
+verdict refused Hyp_ccl_match

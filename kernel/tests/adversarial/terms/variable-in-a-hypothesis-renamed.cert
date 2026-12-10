@@ -1,0 +1,16 @@
+aida-certificate 1
+id variable-in-a-hypothesis-renamed
+logic lk full
+declare N, M : type.
+declare P, Q : N -> bool.
+declare R : N -> N -> bool.
+declare T : N -> N -> N -> bool.
+declare c, d : N.
+declare f : N -> N.
+declare g : N -> N -> N.
+declare A, B : bool.
+statement theorem t : (forall y:N, (P [y] -> forall z:N, P [z])).
+side proof
+term-origin caller
+term \y:N.\h:P y.\w:N.h
+verdict refused Not_trivial

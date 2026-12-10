@@ -1,0 +1,50 @@
+declare iota : type.
+declare farmer, donkey : iota -> bool.
+declare has, beat, kick, bite : iota -> iota -> bool.
+declare a_farmer_has_a_donkey: (exists x:iota, exists y:iota, farmer[x]-donkey[y] -> false-has[x][y] -> false).
+declare refq_x : iota.
+declare refq_y : iota.
+declare den_no_farmer_bites_a_donkey : ((exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-bite[x][y]->false)->false).
+declare site_1_1 : (farmer[refq_x]-donkey[refq_y]->false).
+declare site_1_2_1_2_1_1_1 : ((farmer[refq_x]-donkey[refq_y]->false)->donkey[refq_y]).
+declare site_1_2_1_2_1_2 : ((farmer[refq_x]-donkey[refq_y]->false)->farmer[refq_x]).
+declare site_1_2_1_2_2 : ((farmer[refq_x]-donkey[refq_y]->false)->(farmer[refq_x]-donkey[refq_y]->false)->false).
+declare site_1_2_2 : ((farmer[refq_x]-donkey[refq_y]->false)->(farmer[refq_x]-donkey[refq_y]->false)->false).
+theorem typecheck_issue_x_iota_y_iota_farmer_x_donkey_y_false_closed : (farmer[refq_x]-donkey[refq_y]->false).
+cut (farmer[refq_x]-donkey[refq_y]->false) alt1.
+cut (farmer[refq_x]-donkey[refq_y]->false) k_site_1_1.
+axiom site_1_1.
+moxia k_site_1_1.
+cut (farmer[refq_x]-donkey[refq_y]->false) b1.
+cut (farmer[refq_x]-donkey[refq_y]->false) _.
+axiom b1.
+cut (farmer[refq_x]-donkey[refq_y]->false) _.
+elim.
+elim.
+cut ((farmer[refq_x]-donkey[refq_y]->false)->donkey[refq_y]) k_site_1_2_1_2_1_1_1.
+axiom site_1_2_1_2_1_1_1.
+elim.
+axiom b1.
+moxia k_site_1_2_1_2_1_1_1.
+elim.
+cut ((farmer[refq_x]-donkey[refq_y]->false)->farmer[refq_x]) k_site_1_2_1_2_1_2.
+axiom site_1_2_1_2_1_2.
+elim.
+axiom b1.
+moxia k_site_1_2_1_2_1_2.
+cut ((farmer[refq_x]-donkey[refq_y]->false)->(farmer[refq_x]-donkey[refq_y]->false)->false) x_site_1_2_1_2_2.
+axiom site_1_2_1_2_2.
+elim.
+axiom b1.
+elim.
+axiom x_site_1_2_1_2_2.
+elim.
+cut ((farmer[refq_x]-donkey[refq_y]->false)->(farmer[refq_x]-donkey[refq_y]->false)->false) x_site_1_2_2.
+axiom site_1_2_2.
+elim.
+axiom b1.
+elim.
+axiom x_site_1_2_2.
+elim.
+qed.
+checkout proof term coq.

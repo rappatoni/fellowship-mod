@@ -1,0 +1,1 @@
+{"kind": "backend", "test": "tests/test_registered_debate.py::TestRefusals::test_an_ill_typed_term_is_refused_and_leaves_nothing (call)", "command": "axiom d__b.", "fields": [["mode", "'exception'", "'success'"], ["current-goal-index", "'1'", "'0'"], ["errors", "['This is not trivial. Work some more.']", "[]"]]}

@@ -1,0 +1,24 @@
+(* aida-certificate 0 *)
+(* id: cb756f3f68566328 *)
+(* outcome: refused-step *)
+(* side: refutation; logic: lj minimal; fragment: propositional *)
+(* first recorded by: variant:1b9889033ad03aa2#lj-minimal *)
+(* expected-term: ;:'thesis:B.<thesis||;:'alt6:B.<;:b6:B.<;:_:B.<alt6||;:'_:B.<alt6||1.1.1.2.2?>>||1.1.2?>||1.2?>> *)
+(* expected-site: 1.1.1.2.2 goal lhs B *)
+(* expected-site: 1.1.2 goal lhs B *)
+(* expected-site: 1.2 goal lhs B *)
+(* refused: step 5 `moxia b6.`: b6 is neither in your hypothesis nor in your conclusion. *)
+(* refused: step 8 `moxia b6.`: b6 is neither in your hypothesis nor in your conclusion. *)
+lj.
+minimal.
+declare A,B,C:bool.
+antitheorem typecheck_r1_5 : (B).
+cut (B) alt6.
+cut (B) b6.
+cut (B) _.
+axiom alt6.
+moxia b6.
+cut (B) _.
+axiom alt6.
+moxia b6.
+(* discard theorem. *)

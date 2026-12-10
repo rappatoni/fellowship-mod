@@ -1,0 +1,11 @@
+aida-certificate 1
+id 2cdd9ba5587b74be
+logic lk full
+declare N : type.
+declare R : N -> N -> bool.
+statement theorem o1 : (forall x,y:N, R [x] [y]).
+side proof
+term-origin fellowship
+term ;:thesis:forall x,y:N,R x y.<\x:N.\y:N.?1.1:forall x,y:N,R x y:thesis>
+verdict accepted
+site 1.1 obligation right : hyps  ; ccls  ; vars x:N, y:N ; R x y

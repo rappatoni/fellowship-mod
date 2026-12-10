@@ -1,0 +1,30 @@
+(* aida-certificate 0 *)
+(* id: 28625ed84f0a02a4 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_adequacy.py::test_an_issue_in_under_the_witness_evaluates_to_a_value[discourse/anaphora_silent.fspy] *)
+(* expected-term: ;:thesis:knight !a-walks !a->false.<;:alt1:knight !a-walks !a->false.<?1.1||;:'b1:knight !a-walks !a->false.<;:_:knight !a-walks !a->false.<b1||alt1>||;:'_:knight !a-walks !a->false.<1.2.2.1.1!*!1.2.2.1.2||alt1>>>||thesis> *)
+(* expected-site: 1.1 goal rhs knight !a-walks !a->false *)
+(* expected-site: 1.2.2.1.1 delegation lhs walks !a->false *)
+(* expected-site: 1.2.2.1.2 delegation rhs knight !a *)
+(* sent-term (typecheck): μalt1:knight !a-~walks !a.<?1:knight !a-~walks !a||μ'b1:knight !a-~walks !a.<μ_:knight !a-~walks !a.<b1:knight !a-~walks !a||alt1:knight !a-~walks !a>||μ'_:knight !a-~walks !a.<2:~walks !a!*!3:knight !a||alt1:knight !a-~walks !a>>> *)
+(* sent-term-explicit: μalt1:knight !a-~walks !a.<?1:knight !a-~walks !a|knight !a-~walks !a|μ'b1:knight !a-~walks !a.<μ_:knight !a-~walks !a.<b1:knight !a-~walks !a|knight !a-~walks !a|alt1:knight !a-~walks !a>|knight !a-~walks !a|μ'_:knight !a-~walks !a.<2:~walks !a!*!3:knight !a|knight !a-~walks !a|alt1:knight !a-~walks !a>>> *)
+lk.
+full.
+declare iota : type.
+declare knight,queen,whistles,walks : iota -> bool.
+theorem typecheck_issue_a_iota_knight_a_walks_a : [!a:iota] (knight[!a]-walks[!a] -> false).
+cut (knight[!a]-walks[!a] -> false) alt1.
+next.
+cut (knight[!a]-walks[!a] -> false) b1.
+cut (knight[!a]-walks[!a] -> false) _.
+axiom b1.
+moxia alt1.
+cut (knight[!a]-walks[!a] -> false) _.
+elim.
+by default.
+next.
+by default.
+next.
+moxia alt1.
+(* discard theorem. *)

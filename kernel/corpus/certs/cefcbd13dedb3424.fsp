@@ -1,0 +1,17 @@
+(* aida-certificate 0 *)
+(* id: cefcbd13dedb3424 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk minimal; fragment: first-order *)
+(* first recorded by: variant:c6dc811e0c8fd930#lk-minimal *)
+(* expected-term: ;:thesis:P0 c0.<?1||thesis> *)
+(* expected-site: 1 goal rhs P0 c0 *)
+(* refused: step 1 `next.`: There is only one goal, impossible to switch. *)
+lk.
+minimal.
+declare person : type.
+declare c0, c1, c2, c3 : person.
+declare P0, P1 : person -> bool.
+declare Q : person -> bool.
+theorem f0_0 : (P0[c0]).
+next.
+(* discard theorem. *)

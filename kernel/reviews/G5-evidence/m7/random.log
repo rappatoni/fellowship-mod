@@ -1,0 +1,4 @@
+seeds 0:5000, 171045 states compared: {'D-19 (continued)': 3962, 'same': 3468, 'D-18': 1411, 'D-16/D-21': 63, 'D-15': 58}
+real 86.60
+user 27.60
+sys 5.32

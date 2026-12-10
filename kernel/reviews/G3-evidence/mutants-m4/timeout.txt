@@ -1,0 +1,3 @@
+crates/aida-kernel/src/infer.rs:41:31: replace > with == in Sigma::reset
+crates/aida-kernel/src/infer.rs:41:31: replace > with >= in Sigma::reset
+crates/aida-kernel/src/subst.rs:31:12: delete ! in fresh_variant

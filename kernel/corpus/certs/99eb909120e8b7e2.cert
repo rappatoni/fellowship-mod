@@ -1,0 +1,13 @@
+aida-certificate 1
+id 99eb909120e8b7e2
+logic lk full
+declare N : type.
+declare R : N -> N -> bool.
+declare x : N.
+declare h : (R [x] [x]).
+statement theorem w : (exists a,x:N, R [a] [x]).
+side proof
+term-origin fellowship
+term ;:thesis:exists a,x:N,R a x.<(x,(x,h)):exists a,x:N,R a x:thesis>
+verdict accepted strict
+divergence D-16 goals differ from step 1

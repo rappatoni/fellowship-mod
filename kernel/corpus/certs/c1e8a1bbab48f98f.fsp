@@ -1,0 +1,25 @@
+(* aida-certificate 0 *)
+(* id: c1e8a1bbab48f98f *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/minicourse/test_first_order_course.py::test_lesson10_the_strict_phase_takes_every_alternative *)
+(* expected-term: ;:thesis:forall z:Pub,((Dr z->false)->Dr z)->Dr z.<\z:Pub.\f:(Dr z->false)->Dr z.;:g:Dr z.<f||;:u:Dr z->false.<?1.1.1.2.1.1||z*u>*g>||thesis> *)
+(* expected-site: 1.1.1.2.1.1 goal rhs forall x:Pub,Dr x->false *)
+lk.
+full.
+declare Pub : type.
+declare Dr : Pub -> bool.
+declare c : Pub.
+deny not_dc : (Dr [c] -> false).
+theorem a : (forall z:Pub, ((Dr[z] -> false) -> Dr[z]) -> Dr[z]).
+elim z.
+elim f.
+cut ((Dr [z] -> false) -> Dr [z]) g.
+axiom f.
+elim.
+cut (forall x:Pub, Dr [x] -> false) u.
+next.
+elim [z].
+axiom u.
+axiom g.
+(* discard theorem. *)

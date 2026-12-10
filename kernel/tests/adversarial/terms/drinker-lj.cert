@@ -1,0 +1,17 @@
+aida-certificate 1
+id drinker-lj
+# the same term in lj
+logic lj full
+declare N, M : type.
+declare P, Q : N -> bool.
+declare R : N -> N -> bool.
+declare T : N -> N -> N -> bool.
+declare c, d : N.
+declare f : N -> N.
+declare g : N -> N -> N.
+declare A, B : bool.
+statement theorem t : (exists x:N, (P [x] -> forall y:N, P [y])).
+side proof
+term-origin caller
+term ;:k:exists x:N,(P x->forall y:N,P y).<(c,\p:P c.\y:N.;:j:P y.<(y,\q:P y.\z:N.;:_:P z.<q:P y:j>):exists x:N,(P x->forall y:N,P y):k>):exists x:N,(P x->forall y:N,P y):k>
+verdict refused Hyp_ccl_match

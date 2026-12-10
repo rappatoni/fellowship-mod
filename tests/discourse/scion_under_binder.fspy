@@ -18,7 +18,7 @@ argument r : (forall x:iota, A).
 elim x.
 cut (A) g.
 next.
-axiom.
+moxia.
 dixi.
 argument s : A.
 cut (B -> A) th.
@@ -26,5 +26,5 @@ axiom rule.
 elim.
 by default.
 next.
-axiom.
+moxia.
 dixi.

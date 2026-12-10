@@ -1,0 +1,8 @@
+aida-certificate 1
+id negation-spellings
+logic lj full
+declare A, B : bool.
+statement theorem t : (~A -> ~A).
+side proof
+term \h:A->false.h
+verdict accepted strict

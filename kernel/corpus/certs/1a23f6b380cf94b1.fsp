@@ -1,0 +1,15 @@
+(* aida-certificate 0 *)
+(* id: 1a23f6b380cf94b1 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_syntax.py::test_load_without_prompt_on_error_exits *)
+(* expected-term: ;:thesis:A->B.<?1||thesis> *)
+(* expected-site: 1 goal rhs A->B *)
+(* refused: step 1 `axiom nonsense.`: nonsense is neither in your hypothesis nor in your conclusion. *)
+lk.
+full.
+declare A, B : bool.
+declare r : (A -> B).
+theorem a : (A -> B).
+axiom nonsense.
+(* discard theorem. *)

@@ -1,0 +1,14 @@
+aida-certificate 1
+id c48791005b6a43e5
+logic lj full
+declare iota : type.
+declare c : iota.
+declare P : iota -> bool.
+deny not_pc : (P [c]).
+deny not_c : (P[c]).
+statement antitheorem typecheck_issue_c_iota_P_c : [?c:iota] (P[?c]).
+side refutation
+term-origin fellowship
+term ;:'thesis:P ?c.<thesis:P ?c:1?>
+verdict accepted
+site 1 obligation left : hyps  ; ccls  ; vars ?c:iota ; P ?c

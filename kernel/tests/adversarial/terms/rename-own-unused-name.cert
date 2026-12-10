@@ -1,0 +1,17 @@
+aida-certificate 1
+id rename-own-unused-name
+# D-16, amendment 8: the instance of ax at a is forall a2,a2:N, R a2 a (the variant a2 is the node's own unused name); Rocq refuses the exported proof
+logic lk full
+declare N, M : type.
+declare P, Q : N -> bool.
+declare R : N -> N -> bool.
+declare T : N -> N -> N -> bool.
+declare c, d : N.
+declare f : N -> N.
+declare g : N -> N -> N.
+declare A, B : bool.
+declare ax : (forall e:N, forall a,a2:N, R [a] [e]).
+statement theorem t : (forall a:N, forall a2,a2:N, R [a2] [a]).
+side proof
+term \a:N.;:k:forall a2,a2:N,R a2 a.<ax:forall e:N,forall a,a2:N,R a e:a*k>
+verdict refused Not_trivial

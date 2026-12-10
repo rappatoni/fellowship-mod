@@ -1,0 +1,14 @@
+aida-certificate 1
+id cc3a331c703b511d
+logic lk full
+declare A, B : bool.
+declare N : type.
+declare c : N.
+declare P : N -> bool.
+declare R : N -> N -> bool.
+statement theorem f : (forall x:N, P[x]).
+side proof
+term-origin fellowship
+term ;:thesis:forall x:N,P x.<\x:N.?1.1:forall x:N,P x:thesis>
+verdict accepted
+site 1.1 obligation right : hyps  ; ccls  ; vars x:N ; P x

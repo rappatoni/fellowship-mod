@@ -1,0 +1,18 @@
+(* aida-certificate 0 *)
+(* id: 5456d491950a58ab *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_duality.py::test_the_dual_of_a_first_order_proof_is_a_refutation_of_the_dual[P c -> (exists x:S, P x)-\u03bbh:P c.(c,h:P c)] *)
+(* expected-term: ;:'thesis:(forall x:S,P x)-P c.<thesis||\h:P c.(c*h)> *)
+(* sent-term (typecheck): μ'thesis:(forall x:S,P x)-P c.<thesis:(forall x:S,P x)-P c||λh:P c.(c*h:P c)> *)
+(* sent-term-explicit: μ'thesis:(forall x:S,P x)-P c.<thesis:(forall x:S,P x)-P c|(forall x:S,P x)-P c|λh:P c.(c*h:P c)> *)
+lk.
+full.
+declare S : type.
+declare c : S.
+declare P, Q : S -> bool.
+antitheorem typecheck_dual : ((forall x:S, P[x])-P[c]).
+elim h.
+elim [c].
+moxia h.
+(* discard theorem. *)

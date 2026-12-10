@@ -1,0 +1,26 @@
+(* Coq script *) 
+Require Import Classical. 
+Arguments classic {P}. 
+Parameter form : Set. 
+Parameter termf : Set. 
+Parameter botf : form. 
+Parameter andf orf implf : (form -> (form -> form)). 
+Parameter forallf existsf : ((termf -> form) -> form). 
+Parameter truef : (form -> Prop). 
+Axiom andfi : (forall p:form, (forall q:form, ((truef p) -> ((truef q) -> (truef ((andf p) q)))))). 
+Axiom andfe1 : (forall p:form, (forall q:form, ((truef ((andf p) q)) -> (truef p)))). 
+Axiom andfe2 : (forall p:form, (forall q:form, ((truef ((andf p) q)) -> (truef q)))). 
+Axiom orfi1 : (forall p:form, (forall q:form, ((truef p) -> (truef ((orf p) q))))). 
+Axiom orfi2 : (forall p:form, (forall q:form, ((truef q) -> (truef ((orf p) q))))). 
+Axiom orfe : (forall p:form, (forall q:form, (forall r:form, ((truef ((orf p) q)) -> (((truef p) -> (truef r)) -> (((truef q) -> (truef r)) -> (truef r))))))). 
+Axiom implfi : (forall p:form, (forall q:form, (((truef p) -> (truef q)) -> (truef ((implf p) q))))). 
+Axiom implfe : (forall p:form, (forall q:form, ((truef ((implf p) q)) -> ((truef p) -> (truef q))))). 
+Axiom botfe : (forall p:form, ((truef botf) -> (truef p))). 
+Axiom forallfi : (forall f:(termf -> form), ((forall x:termf, (truef (f x))) -> (truef (forallf f)))). 
+Axiom forallfe : (forall f:(termf -> form), (forall x:termf, ((truef (forallf f)) -> (truef (f x))))). 
+Axiom existsfi : (forall f:(termf -> form), (forall x:termf, ((truef (f x)) -> (truef (existsf f))))). 
+Axiom existsfe : (forall f:(termf -> form), (forall c:form, ((truef (existsf f)) -> ((forall x:termf, ((truef (f x)) -> (truef c))) -> (truef c))))). 
+Parameter P : (termf -> form). 
+Parameter c : termf. 
+Theorem all_ex_closed : ((truef (forallf P)) -> (truef (existsf P))). 
+Proof (fun (H:(truef (forallf P))) => (((existsfi P) c) (((forallfe P) c) H))). 

@@ -1,0 +1,18 @@
+aida-certificate 1
+id rename-variant-taken
+# x2 is free in the body, so the binder x becomes x3
+logic lk full
+declare N, M : type.
+declare P, Q : N -> bool.
+declare R : N -> N -> bool.
+declare T : N -> N -> N -> bool.
+declare c, d : N.
+declare f : N -> N.
+declare g : N -> N -> N.
+declare A, B : bool.
+declare ax : (forall b:N, forall a:N, forall x:N, T [a] [x] [b]).
+statement theorem t : (forall x2:N, forall x:N, forall x3:N, T [x] [x3] [x2]).
+side proof
+term-origin caller
+term \x2:N.\x:N.;:k:forall x3:N,T x x3 x2.<ax:forall b:N,forall a:N,forall x:N,T a x b:x2*x*k>
+verdict accepted strict

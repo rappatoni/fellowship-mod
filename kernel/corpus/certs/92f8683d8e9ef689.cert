@@ -1,0 +1,13 @@
+aida-certificate 1
+id 92f8683d8e9ef689
+logic lk minimal
+declare A, B : bool.
+declare ax : (A).
+deny d : (B).
+declare t1 : (A -> A).
+declare t2 : (A -> A).
+statement theorem t3 : (A).
+side proof
+term-origin fellowship
+term ;:thesis:A.<ax:A:thesis>
+verdict accepted strict

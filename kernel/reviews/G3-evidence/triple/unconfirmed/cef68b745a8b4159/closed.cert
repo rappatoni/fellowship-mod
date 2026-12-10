@@ -1,0 +1,9 @@
+aida-certificate 1
+id cef68b745a8b4159-closed
+logic lj full
+declare P : bool.
+statement theorem c1_closed : ((P-P)->false).
+side proof
+term-origin caller
+term \z_refuted:P-P.;:k_refuted:false.<z_refuted:P-P:\k:P.k>
+verdict accepted strict

@@ -1,0 +1,26 @@
+(* aida-certificate 0 *)
+(* id: 80a088e8902cecc5 *)
+(* outcome: refused-step *)
+(* side: refutation; logic: lj minimal; fragment: propositional *)
+(* first recorded by: variant:8464973f9f9c4dda#lj-minimal *)
+(* expected-term: ;:'thesis:Q.<thesis||;:'alt1:Q.<;:b1:Q.<;:_:Q.<alt1||;:'_:Q.<alt1||1.1.1.2.2!>>||1.1.2?>||1.2?>> *)
+(* expected-site: 1.1.1.2.2 delegation lhs Q *)
+(* expected-site: 1.1.2 goal lhs Q *)
+(* expected-site: 1.2 goal lhs Q *)
+(* refused: step 5 `moxia b1.`: b1 is neither in your hypothesis nor in your conclusion. *)
+(* refused: step 8 `moxia b1.`: b1 is neither in your hypothesis nor in your conclusion. *)
+lj.
+minimal.
+declare P,Q:bool.
+declare pRule : (Q->P).
+antitheorem typecheck_x : (Q).
+cut (Q) alt1.
+cut (Q) b1.
+cut (Q) _.
+axiom alt1.
+moxia b1.
+cut (Q) _.
+axiom alt1.
+moxia b1.
+by default.
+(* discard theorem. *)

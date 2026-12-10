@@ -1,0 +1,8 @@
+aida-certificate 1
+id colam-own
+logic lj full
+declare A, B : bool.
+statement antitheorem t : (B - B).
+side refutation
+term \x:B.x
+verdict accepted strict

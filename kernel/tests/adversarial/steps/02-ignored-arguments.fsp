@@ -1,0 +1,43 @@
+(* Adversarial (G1 review): steps that ignore their arguments.  The rules of tactics.ml:377-384
+   (left implication), :386-394 (right subtraction), :622-623 (right true) and :625-629 (left
+   false) never look at args.  SPEC Part B lists no refusal for them but does not say that
+   arguments are accepted. *)
+lk.
+declare A, B : bool.
+(* expect: accepted *)
+antitheorem a1 : (A -> B).
+(* expect: accepted *)
+elim foo bar.
+(* expect: accepted *)
+discard theorem.
+(* expect: accepted *)
+theorem a2 : (A - B).
+(* expect: accepted *)
+elim foo (A) [bar].
+(* expect: accepted *)
+discard theorem.
+(* expect: accepted *)
+theorem a3 : (true).
+(* expect: accepted *)
+elim foo.
+(* expect: accepted *)
+qed.
+(* expect: accepted *)
+antitheorem a4 : (false).
+(* expect: accepted *)
+elim foo.
+(* expect: accepted *)
+qed.
+(* the refusals that do not look at the arguments either *)
+(* expect: accepted *)
+theorem a5 : (A).
+(* expect: refused @tactics.ml:634 | Nothing to elim. *)
+elim foo.
+(* expect: accepted *)
+discard theorem.
+(* expect: accepted *)
+theorem a6 : (false).
+(* expect: refused @tactics.ml:633 | Cowardly refusing *)
+elim foo.
+(* expect: accepted *)
+discard theorem.

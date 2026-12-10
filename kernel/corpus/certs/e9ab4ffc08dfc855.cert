@@ -1,0 +1,17 @@
+aida-certificate 1
+id e9ab4ffc08dfc855
+logic lk full
+declare Animal : type.
+declare tweety : Animal.
+declare Bird, Wings, Flies : Animal -> bool.
+declare wf : (forall x:Animal, Wings [x] -> Flies [x]).
+declare bird_tweety : (Bird [tweety]).
+statement theorem typecheck_nf_tweety_flies : (Flies[tweety]).
+side proof
+term-origin fellowship
+term ;:thesis:Flies tweety.<;:tweety_flies:Flies tweety.<wf:forall x:Animal,Wings x->Flies x:tweety*;:b3:Wings tweety.<!1.2.1.1.1:forall x:Animal,Bird x->Wings x:tweety*bird_tweety*b3>*tweety_flies>:Flies tweety:thesis>
+verdict accepted
+site 1.2.1.1.1 delegation right : hyps  ; ccls b3:Wings tweety, tweety_flies:Flies tweety ; vars  ; forall x:Animal,Bird x->Wings x
+sent-term μtweety_flies:Flies tweety.<wf:forall x:Animal,Wings x->Flies x||tweety*μb3:Wings tweety.<!IN:forall x:Animal,Bird x->Wings x||tweety*bird_tweety:Bird tweety*b3:Wings tweety>*tweety_flies:Flies tweety>
+sent-term-kernel ;:tweety_flies:Flies tweety.<wf:forall x:Animal,Wings x->Flies x:tweety*;:b3:Wings tweety.<!IN:forall x:Animal,Bird x->Wings x:tweety*bird_tweety*b3>*tweety_flies>
+sent-verdict accepted

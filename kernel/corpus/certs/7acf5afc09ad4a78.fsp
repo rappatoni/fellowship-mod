@@ -1,0 +1,26 @@
+(* aida-certificate 0 *)
+(* id: 7acf5afc09ad4a78 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_adequacy.py::test_an_issue_in_under_the_witness_evaluates_to_a_value[minicourse/first_order_steps.fspy] *)
+(* expected-term: ;:thesis:Dr ?z.<;:alt1:Dr ?z.<!1.1||;:'b1:Dr ?z.<;:_:Dr ?z.<b1||alt1>||;:'_:Dr ?z.<b1||alt1>>>||thesis> *)
+(* expected-site: 1.1 delegation rhs Dr ?z *)
+(* sent-term (typecheck): μalt1:Dr ?z.<!1:Dr ?z||μ'b1:Dr ?z.<μ_:Dr ?z.<b1:Dr ?z||alt1:Dr ?z>||μ'_:Dr ?z.<b1:Dr ?z||alt1:Dr ?z>>> *)
+(* sent-term-explicit: μalt1:Dr ?z.<!1:Dr ?z|Dr ?z|μ'b1:Dr ?z.<μ_:Dr ?z.<b1:Dr ?z|Dr ?z|alt1:Dr ?z>|Dr ?z|μ'_:Dr ?z.<b1:Dr ?z|Dr ?z|alt1:Dr ?z>>> *)
+lk.
+full.
+declare Pub : type.
+declare c : Pub.
+declare Dr : Pub -> bool.
+theorem typecheck_issue_z_Pub_Dr_z : [?z:Pub] (Dr[?z]).
+cut (Dr[?z]) alt1.
+by default.
+next.
+cut (Dr[?z]) b1.
+cut (Dr[?z]) _.
+axiom b1.
+moxia alt1.
+cut (Dr[?z]) _.
+axiom b1.
+moxia alt1.
+(* discard theorem. *)

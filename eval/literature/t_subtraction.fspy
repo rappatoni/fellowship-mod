@@ -5,7 +5,7 @@ lk.
 declare A, B : bool.
 counterargument c1 : (A - A).
 elim h.
-axiom h.
+moxia h.
 dixi.
 # The skeptic's challenge: refute A - B; it leaves a refutation of A owed
 # under the continuation h for B.

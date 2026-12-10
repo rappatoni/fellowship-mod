@@ -1,0 +1,18 @@
+(* aida-certificate 0 *)
+(* id: eba136703d18500e *)
+(* outcome: proved *)
+(* side: refutation; logic: lk; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/rules/04-subtraction.fsp#lk *)
+(* expected-term: ;:'thesis:A-B.<thesis||\x:B.dA> *)
+lk.
+full.
+declare A, B : bool.
+declare axA : (A).
+declare axAB : (A - B).
+deny dA : (A).
+deny dB : (B).
+declare s1 : (A - B).
+antitheorem s2 : (A - B).
+elim x.
+moxia dA.
+qed.

@@ -1,0 +1,24 @@
+aida-certificate 1
+id bd7254da07a18bde
+logic lk full
+declare iota : type.
+declare Clumsy : iota.
+declare List_tweety_clumsy : iota.
+declare Tweety : iota.
+declare Bird : iota->bool.
+declare Bird_list : iota->bool.
+declare d__H_Bird_list_List_tweety_clumsy : bool.
+declare d__bird_clumsy : (Bird[Clumsy]).
+declare d__bird_tweety : (Bird[Tweety]).
+declare d__f_H_Bird_list_List_tweety_clumsy_Bird_list_List_tweety_clumsy : (d__H_Bird_list_List_tweety_clumsy -> Bird_list[List_tweety_clumsy]).
+deny d__h_H_Bird_list_List_tweety_clumsy_Bird_Clumsy : (d__H_Bird_list_List_tweety_clumsy-Bird[Clumsy]).
+deny d__h_H_Bird_list_List_tweety_clumsy_Bird_Tweety : (d__H_Bird_list_List_tweety_clumsy-Bird[Tweety]).
+statement antitheorem d__a2 : (d__H_Bird_list_List_tweety_clumsy).
+side refutation
+term-origin fellowship
+term ;:'thesis:d__H_Bird_list_List_tweety_clumsy.<thesis:d__H_Bird_list_List_tweety_clumsy:;:'x4:d__H_Bird_list_List_tweety_clumsy.<1.1.1!*x4:d__H_Bird_list_List_tweety_clumsy-Bird Clumsy:d__h_H_Bird_list_List_tweety_clumsy_Bird_Clumsy>>
+verdict accepted
+site 1.1.1 delegation left : hyps x4:d__H_Bird_list_List_tweety_clumsy ; ccls  ; vars  ; Bird Clumsy
+sent-term μ'x4:d__H_Bird_list_List_tweety_clumsy.<1:Bird Clumsy!*x4:d__H_Bird_list_List_tweety_clumsy||d__h_H_Bird_list_List_tweety_clumsy_Bird_Clumsy:d__H_Bird_list_List_tweety_clumsy-Bird Clumsy>
+sent-term-kernel ;:'x4:d__H_Bird_list_List_tweety_clumsy.<1!*x4:d__H_Bird_list_List_tweety_clumsy-Bird Clumsy:d__h_H_Bird_list_List_tweety_clumsy_Bird_Clumsy>
+sent-verdict accepted

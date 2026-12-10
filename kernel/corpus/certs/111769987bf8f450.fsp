@@ -1,0 +1,13 @@
+(* aida-certificate 0 *)
+(* id: 111769987bf8f450 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk minimal; fragment: first-order *)
+(* first recorded by: variant:2f3d19a6022e85c9#lk-minimal *)
+(* expected-term: ;:thesis:Q ?x->Q ?x.<?1||thesis> *)
+(* expected-site: 1 goal rhs Q ?x->Q ?x *)
+lk.
+minimal.
+declare S : type.
+declare Q : S -> bool.
+theorem referent_guard : (Q [?x] -> Q [?x]).
+(* discard theorem. *)

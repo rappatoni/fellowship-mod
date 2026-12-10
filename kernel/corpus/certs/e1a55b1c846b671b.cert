@@ -1,0 +1,14 @@
+aida-certificate 1
+id e1a55b1c846b671b
+logic lj minimal
+declare A, B : bool.
+statement theorem cases : ((A -> B) -> ((A -> false) -> B) -> B).
+side proof
+term-origin fellowship
+term ;:thesis:(A->B)->((A->false)->B)->B.<\f:A->B.\g:(A->false)->B.;:k:B.<g:(A->false)->B:\a:A.;:m:false.<f:A->B:a*1.1.1.2.1.1.2.2?>*1.1.1.2.2?>:(A->B)->((A->false)->B)->B:thesis>
+verdict accepted
+site 1.1.1.2.1.1.2.2 obligation left : hyps a:A, g:(A->false)->B, f:A->B ; ccls m:false ; vars  ; B
+site 1.1.1.2.2 obligation left : hyps g:(A->false)->B, f:A->B ; ccls k:B ; vars  ; B
+refused-step 11 Hyp_ccl_match `axiom k.` : k is neither in your hypothesis nor in your conclusion.
+refused-step 12 Hyp_ccl_match `axiom k.` : k is neither in your hypothesis nor in your conclusion.
+refused-step 13 Instr_misuse `qed.` : Tut tut tut. Finish the proof before issuing instructions!

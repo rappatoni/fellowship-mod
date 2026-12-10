@@ -1,0 +1,21 @@
+aida-certificate 1
+id e559437dd833a34b
+logic lj minimal
+declare iota : type.
+declare farmer, donkey : iota -> bool.
+declare has, beat, kick, bite : iota -> iota -> bool.
+declare a_farmer_has_a_donkey: (exists x:iota, exists y:iota, farmer[x]-donkey[y] -> false-has[x][y] -> false).
+deny no_farmer_bites_a_donkey : (exists x:iota, exists y:iota, farmer[x]-donkey[y] -> false-bite[x][y] -> false).
+statement antitheorem he_does_not_bite_him : (bite[?x][?y]).
+side refutation
+term-origin fellowship
+term ;:'thesis:bite ?x ?y.<thesis:bite ?x ?y:;:'sth:bite ?x ?y.<(?x,(?y,(sth*1.1.1.1.1.2!)*1.1.1.1.2.1!*?1.1.1.1.2.2)):exists x:iota,exists y:iota,farmer x-donkey y->false-bite x y->false:1.2?>>
+verdict accepted
+site 1.1.1.1.1.2 delegation left : hyps sth:bite ?x ?y ; ccls  ; vars ?x:iota, ?y:iota ; false
+site 1.1.1.1.2.1 delegation left : hyps sth:bite ?x ?y ; ccls  ; vars ?x:iota, ?y:iota ; donkey ?y->false
+site 1.1.1.1.2.2 obligation right : hyps sth:bite ?x ?y ; ccls  ; vars ?x:iota, ?y:iota ; farmer ?x
+site 1.2 obligation left : hyps sth:bite ?x ?y ; ccls  ; vars ?x:iota, ?y:iota ; exists x:iota,exists y:iota,farmer x-donkey y->false-bite x y->false
+refused-step 7 Minimal_undef `elim.` : Nothing to do in minimal logic.
+refused-step 10 Minimal_undef `elim.` : Nothing to do in minimal logic.
+refused-step 11 Minimal_undef `elim.` : Nothing to do in minimal logic.
+refused-step 19 Not_trivial `moxia no_farmer_bites_a_donkey.` : This is not trivial. Work some more.

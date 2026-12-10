@@ -1,0 +1,35 @@
+lk.
+declare iota : type.
+declare farmer, donkey : iota -> bool.
+declare has, bites : iota -> iota -> bool.
+declare refb_a : iota.
+declare refb_b : iota.
+declare site_1_1 : (farmer[refb_a]-donkey[refb_b]->false).
+declare site_1_2_2_1_1_1 : ((farmer[refb_a]-donkey[refb_b]->false)->donkey[refb_b]).
+declare site_1_2_2_1_2 : ((farmer[refb_a]-donkey[refb_b]->false)->farmer[refb_a]).
+theorem typecheck_issue_a_iota_b_iota_farmer_a_donkey_b_closed : (farmer[refb_a]-donkey[refb_b]->false).
+cut (farmer[refb_a]-donkey[refb_b]->false) alt1.
+cut (farmer[refb_a]-donkey[refb_b]->false) k_site_1_1.
+axiom site_1_1.
+moxia k_site_1_1.
+cut (farmer[refb_a]-donkey[refb_b]->false) b1.
+cut (farmer[refb_a]-donkey[refb_b]->false) _.
+axiom b1.
+moxia alt1.
+cut (farmer[refb_a]-donkey[refb_b]->false) _.
+elim.
+elim.
+cut ((farmer[refb_a]-donkey[refb_b]->false)->donkey[refb_b]) k_site_1_2_2_1_1_1.
+axiom site_1_2_2_1_1_1.
+elim.
+axiom b1.
+moxia k_site_1_2_2_1_1_1.
+elim.
+cut ((farmer[refb_a]-donkey[refb_b]->false)->farmer[refb_a]) k_site_1_2_2_1_2.
+axiom site_1_2_2_1_2.
+elim.
+axiom b1.
+moxia k_site_1_2_2_1_2.
+moxia alt1.
+qed.
+checkout proof term coq.

@@ -1,0 +1,342 @@
+#+title: Behaviour of the reference Fellowship that looks accidental (DIVERGENCES)
+#+startup: overview
+
+AI-written list (Claude Opus 5.5, 2026-12-06), milestone M1 of =kernel/PLAN.md=. Decision 5:
+version 1 of the kernel accepts and refuses exactly what the reference Fellowship does
+(=kernel/reference-fsp.sha256=); behaviour that looks accidental is copied and listed here for
+the author's later decision. Each entry says what Fellowship does, where, a recorded example,
+and what kernel version 1 does: *copied*, or *refused* where a decision of the plan (9, 10)
+already takes it out of the kernel's input. The options are written as questions; none is
+decided here, except D-15 and D-16, which the author decided on 2026-12-06 (amendment 7):
+there Fellowship accepts wrong proofs and the kernel is stricter; D-18 and D-19, decided
+the same day (plan items 13 and 14); and D-20 and D-21, decided on 2026-12-08 (plan item 32).
+
+Examples are cited as in =kernel/SPEC.org= (=SCRIPT:THEOREM= or =SCRIPT:LINE= of
+=kernel/corpus-src/=, or a certificate id of =kernel/corpus/=).
+
+* D-01 Identity of propositions is literal, bound names included
+- *Decided by the author 2026-12-09 (plan item 37)*: the kernel compares propositions up to renaming of bound names. Done before the merge (see plan item 37).
+- Fellowship: =axiom=, =moxia= and their name-less searches compare propositions with OCaml's
+  structural equality (=tactics.ml:264=, =:291=, =:305=, =:719=). =exists z:iota, smiles z= and
+  =exists x:iota, smiles x= are different propositions.
+- Example: certificate =6ab04fc0a3ae0e2f= (=tests/test_discourse_referents.py=): the wrapper sent
+  a term that Fellowship refused at =moxia alt2=, the denial being stated with =x= and the goal
+  with =z= (G0 review, section 3).
+- Version 1: copied (SPEC A.3, ===).
+- Question: should identity be up to renaming of bound names (=≡=, as the wrapper's type check
+  compares binder annotations)? It would accept the example.
+
+* D-02 A quantifier over several names is one node
+- *Decided by the author 2026-12-09 (plan item 37)*: the reader splits a quantifier over several names into nested ones, one name each; the printing still merges them. Done before the merge (see plan item 37).
+- Fellowship: =forall x,y:S, A= is one quantifier binding a list; it is not literally
+  =forall x:S, forall y:S, A= (D-01). =elim= without a name binds all names at once, putting
+  them into Ξ in their written order ahead of the older variables (=tactics.ml:516-529=,
+  =:588-603=); =elim z= takes the first name and rebuilds the quantifier over the rest
+  (=:530-541=, =:604-618=); =elim [u]= instantiates the first name only (=:544-583=).
+- Example: =rules/06-quantifiers.fsp:q3=, =:q4=, =:q6=, =:q8=.
+- Version 1: copied.
+- Question: should the reader split multi-name quantifiers, so that the two spellings are one
+  statement (as decision 9 does for =~A=)?
+- The instantiation of such a quantifier is no longer copied: D-16.
+
+* D-03 Annotations on variable leaves are not compared
+- *Decided by the author 2026-12-09 (plan item 37)*: a wrong leaf annotation is refused. Done: the wrapper's
+  type check compares every annotated variable leaf with what it names, up to bound names, before either
+  route (=core/dc/typecheck.py=, =leaf_annotation_mismatch=; =tests/test_leaf_annotations.py=); the
+  kernel's text syntax carries no leaf annotation (SPEC C.4).
+- The wrapper's type check compares the term it sent with the term Fellowship rebuilt up to
+  renaming of binders, site numbering and spelling of propositions, but ignores any proposition
+  attached to a variable leaf (=core/dc/typecheck.py:40-93=, =shape=: =DI= and =ID= compare only
+  the binder). Fellowship itself never sees such an annotation.
+- Version 1: the checker compares a leaf's annotation, if there is one, with the proposition of
+  its binder and reports a difference as a warning, not a refusal (PLAN section 5).
+- Question: should a wrong leaf annotation be refused?
+
+* D-04 A hypothesis may take the name of a theorem, and hides it
+- *Decided by the author 2026-12-09 (plan item 37)*: kept; the kernel warns when a binder takes the name of a theorem or a denial. Done before the merge (see plan item 37).
+- Fellowship: =check_variable= checks a new name against the visible hypotheses and
+  conclusions, the signature and the first-order variables, not against =thms= or =mox=
+  (=tactics.ml:171-183=). =axiom x= then finds the hypothesis first (=tactics.ml:258-264=).
+- Example: =rules/01-identity.fsp:s1= (refused: the hypothesis =ax : B= hides the axiom
+  =ax : A=), =:s2= (accepted through the hypothesis).
+- Version 1: copied.
+- Question: should a binder be refused when it takes the name of a theorem or a denial?
+
+* D-05 Sort expressions accept names that are not sorts
+- *Decided by the author 2026-12-09 (plan item 37)*: only names of sort =type=, and arrows between sorts, are sorts: only inhabitable kinds may be used as sorts (kernel: done before the merge; Fellowship: task aida-fellowship-sorts-are-types on main).
+- Fellowship: a sort expression is accepted if each of its names is in the signature and is not
+  of sort =bool= (=instructions.ml:140-163=), whatever it is: =declare z : c.= with =c : N= a
+  constant declares =z= of "sort" =c=.
+- Example: =census/07-sorts.fsp:44=.
+- Version 1: copied.
+- Question: should only names of sort =type= (and arrows between them) be sorts?
+
+* D-06 The affine name =_= can be declared
+- *Decided by the author 2026-12-09 (plan item 37)*: =declare= and =deny= refuse =_= (kernel: done before the merge; Fellowship: task aida-fellowship-refuse-declare-affine on main).
+- Fellowship: =declare _ : bool.= is accepted; an =axiom _= at a goal then fails with
+  "Internal bug: affine binder '_' leaked into the usable context." (=tactics.ml:164=), a message
+  meant to be unreachable.
+- Example: =census/12-affine.fsp=.
+- Version 1: copied, with the same message.
+- Question: should =declare= and =deny= refuse =_=? A constant =_= is what lets a first-order
+  variable =_= be taken for it in Fellowship (D-15, =divergences/02-underscore-declared-constant.fsp=);
+  in the kernel that variable is refused, so the constant itself is harmless.
+
+* D-07 Instantiating a predicate variable ends the process
+- Fellowship: =prop_subst= asserts that a propositional symbol is never the name substituted
+  (=core.ml:334=); =elim [A]= at =forall x:bool, x= on the left violates it and the process
+  ends.
+- Example: =census/11-crash.fsp= (recorded as an attempt whose last step ended the process).
+- Version 1: refused with a message (PLAN section 5); the only planned difference in what is
+  accepted. The wrapper today loses the session; with the kernel it keeps it.
+- Related, no crash (G1 review 2.3.6): propositional symbols do not count as free names
+  (=core.ml:308-314=), so on =forall p:bool, forall q:N, p= the step =elim x.= substitutes
+  nothing: the substitution stops at the inner quantifier, under which =p= is "not free". The
+  goal is then =forall q:N, p= with =p= no longer bound and =x:bool= among the variables; a later
+  =cut (p) k.= is refused with Undefined (=adversarial/steps/08-bool-quantifier.fsp=). Copied
+  (decision 5): the kernel's substitution counts free names as Fellowship's does, and its goal
+  there is not a well-sorted proposition; nothing but a site can close it. *Superseded for the
+  kernel by D-20* (2026-12-08): no quantifier rule applies to such a quantifier, so the kernel
+  never makes that goal.
+- Question: none for version 1. Quantification over =bool=: decided by D-20.
+
+* D-08 Declarations replace silently
+- *Decided by the author 2026-12-09 (plan item 37)*: a taken name is refused, not replaced (kernel: done before the merge; Fellowship: task aida-fellowship-refuse-taken-names on main).
+- Fellowship: =thms= and =mox= are maps; =declare a : (P).= over an existing axiom =a=, =deny=
+  over an existing denial, and =qed= of a statement whose name is taken all replace the old entry
+  without a message (=instructions.ml:133=, =:173=, =:257-259=). One name may be both a theorem
+  and a denial.
+- Example: =rules/01-identity.fsp:w1=, =:w2= (an axiom declared twice), the second =t1= (a
+  theorem proved again).
+- Version 1: copied (the kernel's environment is immutable; extending it returns a new one with
+  the entry replaced). The wrapper's own namespace checks stay in the wrapper.
+- Question: should a taken name be refused, or reported?
+
+* D-09 Conjunction, disjunction and negation have no steps in the kernel
+- Fellowship has steps and constructors for =/\=, =\/= and =~= (=tactics.ml:411-512=); AIDA's
+  fragment uses none of them (decision 9).
+- Conjunction and disjunction: the kernel refuses Fellowship's steps for them with a message;
+  they remain propositions that can be declared and closed by a variable
+  (=rules/08-outside.fsp:o1=-=o3=; Fellowship's steps: =:x1=, =:x2=).
+- Negation (G1 review 2.5): the kernel has no goal written with =~=, because the reader
+  replaces =~A= by =A -> false= and =-A= by =true - A= (SPEC F.3). This is a difference in what
+  is accepted, not a refused step: (a) Fellowship treats =~A= and =A -> false= as two
+  propositions, so =axiom= between them is refused (D-01), where the kernel sees one; (b) at a
+  goal written =~A=, =elim x.= is in the kernel the implication step (=λx:A.?m.1=, goal =false=),
+  in Fellowship its own negation step (another term, with new names =H1=, …). The wrapper has
+  replaced =~= before sending since =b43d5f4=, so nothing the wrapper sends changes; the
+  difference concerns direct input only.
+- Version 1: as described (decision 9).
+
+* D-10 Steps not ported
+- Fellowship has =focus=, =elim … in=, =contraction=, =weaken=, the =;= tacticals, =undo=,
+  =help=, =checkout=, =export= (decision 10). =focus= aborts on first-order goals; the tacticals
+  lose the proof term (PLAN section 5). M0 found no script or test that uses them.
+- Version 1: each is refused with a message (M7: =The instruction NAME is not part of AIDA's
+  kernel (DIVERGENCES D-10).=; a step of =/\=, =\/=, =~=: Outside_fragment, D-09). The messages
+  that only they can give
+  (=ContractionNotAllowed=, =Arg_count=, =Nothing_undo=, =Firing_prover=, =NL_written=) are
+  therefore unreachable (SPEC Part D).
+
+* D-11 =axiom= on the left does not look at denials
+- *Decided by the author 2026-12-09 (plan item 37)*: =axiom= and =moxia= behave exactly dually and stay distinct: =axiom= closes only a proof goal, with a hypothesis or a theorem; =moxia= only a refutation goal, with a conclusion or a denial; without a name, every hypothesis then theorem (conclusion then denial) of the goal's proposition is tried; the wrong side is refused naming the other step (kernel: done before the merge; Fellowship: task aida-fellowship-axiom-moxia-dual on main).
+- Fellowship: =axiom x= at a goal on the left looks only at the conclusions; =moxia x= looks at
+  the conclusions, then at the denials (=tactics.ml:261-262=, =:284-291=). On the right, =axiom=
+  looks at the hypotheses, then the theorems. Without a name, =axiom= searches neither theorems
+  nor denials (=:709-724=); =moxia= searches the denials in OCaml's string order of their names
+  (byte order, upper case before lower case; =:298-316=).
+- A conclusion named like a denial hides the denial (as D-04 for hypotheses and theorems), also
+  for =moxia= without a name: it picks the denial by its proposition, then looks it up by its
+  name again (=:309-315=), finds the conclusion of that name, and refuses with Not_trivial,
+  although a denial of the goal exists; a second denial of it under another name is not tried
+  (G1 review 2.3.5; =adversarial/steps/05-hidden-denial.fsp=).
+- Example: =rules/01-identity.fsp:r1=, =:r2=, =:t4=, =:u3=.
+- Version 1: copied.
+- Question: should one step close a goal from either side with any visible variable or
+  registered statement?
+
+* D-12 Error, note, or another error, depending on the state
+- *Decided by the author 2026-12-09 (plan item 37)*: kept as it is (explained to the author).
+- Fellowship: the same command is refused with different messages according to the state: at
+  the top level a missing argument is a note (the state stays idle), in a proof an error;
+  =qed t.= is refused with No_args after a successful step and with Instr_misuse after a
+  refused one (=instructions.ml:252-273=); =declare B, c : N= reports only the first name taken
+  (=instructions.ml:153=).
+- Example: =census/01-arguments.fsp=, =census/06-goals.fsp=, =census/02-names.fsp:12=.
+- Version 1: copied (the codes of SPEC Part D carry the state they need; the wrapper words them).
+
+* D-13 The subtraction rule on the right warns in minimal logic, outside the payload
+- Fellowship: =elim= at =A - B= on the right prints a warning on standard output in minimal
+  logic, not in the machine payload's warnings (=tactics.ml:386-394=).
+- Example: =rules/04-subtraction.fsp:s1= under =lk-minimal= and =lj-minimal=.
+- Version 1: the kernel returns the warning with the step's result; the wrapper decides whether
+  to show it. (The payloads it compares do not contain it, so nothing observable to the
+  wrapper changes.)
+
+* D-14 Fellowship starts in intuitionistic logic
+- Fellowship's initial logic is =lj=, full (=core.ml:29-30=); AIDA always sets =lk= first. The
+  kernel's environment takes the logic as an argument, with no default.
+- Version 1: no default; the wrapper passes the logic it sets today.
+
+* D-15 A first-order variable named =_= (decided: the kernel is stricter)
+- *Decided by the author 2026-12-09 (plan item 37)*: confirmed; Fellowship to be fixed too (task aida-fellowship-eigenvariable-unsound on main).
+- Fellowship: =check_variable= exempts =_= from the fresh-name test (=tactics.ml:171-183=), which
+  is right for a hypothesis or conclusion, never added to the goal; but right =forall= and left
+  =exists= add =(_, S)= to the goal's variables (=tactics.ml:530-541=, =:604-618=; =:516-527=,
+  =:588-601= when the quantifier binds =_=). Two variables that must differ share the name =_=,
+  and =_= can also be a declared constant (D-06). Fellowship accepts wrong proofs.
+- Examples (Fellowship: =qed.= accepted; kernel: refused at the step given):
+  =divergences/01-underscore-forall-twice.fsp:bad= (=forall x, forall y, R x y= from
+  =forall z, R z z=; step 1), =02-underscore-declared-constant.fsp:bad3= (=forall x, P x= from
+  =P _=; step 1), =03-underscore-exists-left.fsp:bad5= (=exists w, P w - (Q w -> false)= from
+  =exists x, P x= and =exists y, Q y=; step 3). Found by the reviewing session
+  (=kernel/reviews/G1-notice-fellowship-unsound.md=, scripts in =G1-notice-checks/=).
+- Version 1: *decided by the author 2026-12-06: the kernel is stricter.* A first-order binder
+  =_= is refused with =Affine_first_order_binder=, before any other test (SPEC A.3 =fresh₁=, A.4,
+  A.5, B); =_= stays exempt at the binders of propositions. Fellowship has no such message.
+- The Fellowship in use: task =aida-fellowship-eigenvariable-unsound= on =main=.
+
+* D-16 Instantiating a quantifier over several names captures (decided: the kernel is stricter)
+- *Decided by the author 2026-12-09 (plan item 37)*: confirmed; Fellowship to be fixed too (task aida-fellowship-eigenvariable-unsound on main).
+- Fellowship: on =forall a,x:N, B=, =elim x.= computes =B[a:=x]= and binds the remaining =x=
+  again (=tactics.ml:533-536=; left =exists=: =:607-614=): the new variable is captured, and
+  =check_variable [x]= does not look at the quantifier's own names. Fellowship accepts wrong
+  proofs. The witness forms (=elim [t]= at left =forall= and right =exists=, =:553-557=,
+  =:573-577=) capture in the same way; there the goal is a consequence of the right one, so the
+  verdict does not change, only the goal's text.
+- Examples: =divergences/04-several-names-capture.fsp:bad2= (=forall a,x, R a x= from
+  =forall z, R z z=; Fellowship accepts, the kernel refuses at step 6, =axiom k.=, with
+  Not_trivial: its goal there is =R x y=, not =R y y=); =05-several-names-witness.fsp:w= (goal
+  text differs from step 1: Fellowship =exists x:N, R x x=, the kernel =exists x2:N, R x x2=;
+  both accept the proof).
+- Version 1: *decided by the author 2026-12-06: the kernel is stricter.* All four quantifier
+  rules instantiate the quantifier that remains, =inst(Q n,ns:S, B; u) = (Q ns:S, B)[n:=u]=
+  (SPEC A.3), with Fellowship's substitution and its choice of fresh names. A quantifier over
+  several names then behaves as the nested quantifiers do in Fellowship.
+- Found while looking for further cases (amendment 8): Fellowship's substitution renames a
+  captured binder to the first variant not free in the body, which may be another name of the
+  same node when that name is unused (=forall a,a2:N, R a c= with =c:=a= gives
+  =forall a2,a2:N, R a2 a=; =core.ml:317-353=, =fresh_variant=). The formula is equivalent (the
+  outer binder is vacuous), so nothing wrong follows; but at the next instantiation Fellowship
+  gives =forall a2:N, R b a= and the kernel's rule =forall a2:N, R a2 a= (both consequences).
+  Example: =divergences/06-renamed-name-repeated.fsp:u= (goals differed from step 2; since D-21
+  they differ at step 1 only). Question:
+  should the fresh variant also avoid the node's own names? That would change the goal text of
+  both, not a verdict. (G3 review 2.2 found that it can change a verdict; decided as D-21.)
+- The Fellowship in use: task =aida-fellowship-eigenvariable-unsound= on =main=. The wrapper's
+  =PQuant.instantiate= (=core/ac/prop.py=) mirrors Fellowship on purpose and is not changed here.
+
+* D-17 A first-order variable may take the name of a theorem
+- *Decided by the author 2026-12-09 (plan item 37)*: kept; the kernel warns when a first-order binder takes the name of a theorem or a denial. Done before the merge (see plan item 37).
+- Fellowship: =check_variable= does not look at =thms= or =mox= (as D-04), also for first-order
+  variables: =elim ax.= on =forall z:N, A= with an axiom =ax : A= is accepted, and =axiom ax.= then
+  finds the axiom. The term prints as =\ax:N.ax=: the leaf is the axiom, although it reads as the
+  variable just bound. Sound in Fellowship (a proof leaf is never a first-order variable); a
+  trap for a reader that resolves names without their category, and for an export that prints
+  the binder and the leaf in one namespace (Rocq's =fun ax : N => ax=).
+- A name can be a theorem and a first-order symbol at once in another way too: =declare c : N.=
+  and =declare c : (A).= are both accepted (A.7 has no test between =sign= and =thms=).
+  Fellowship prints =c*e= for both readings, the first-order application =u*e= and the
+  propositional =t*e=, and both can occur in one term (G1 review 2.6.3).
+- Example: =rules/06-quantifiers.fsp:q13=.
+- Version 1: copied; the checker resolves a proof leaf among the hypotheses and theorems only
+  (SPEC A.4, row =x=), and the reader resolves =*= and =λ= against the proposition at hand when
+  it has one, by names only otherwise (SPEC F.2).
+- Question: should a first-order binder be refused when it takes the name of a theorem or a
+  denial?
+
+* D-18 A logic switch inside a proof abandons the proof (decided: the kernel keeps it)
+- Decided (see Version 1).
+- Fellowship: a logic switch after the first instruction is refused with the too-late note, and
+  =instructions.ml:120= answers with the idle state whatever the state was. While a theorem is
+  open, the theorem is thereby abandoned without a message: the next step finds no goal ("Where
+  is the goal ?"), =qed= answers "Quid erat demonstrandum?", and a new theorem can be opened and
+  registered (G1 review 2.3.1).
+- Example: =adversarial/steps/01-late-logic-switch.fsp= (theorem =t=, marked with a divergence
+  directive).
+- Version 1: *decided by the author 2026-12-06 (plan item 13): the kernel refuses the switch with
+  the same note and keeps the proof.* Its answers to the commands after the switch differ from
+  Fellowship's from that step on.
+
+* D-19 Steps at a delegated goal make obligations in the term (decided: obligations)
+- *Decided by the author 2026-12-09 (plan item 37)*: confirmed; Fellowship to be fixed too (task aida-delegation-children-obligations on main).
+- Decided (see Version 1).
+- Fellowship: the goals a step makes keep the mark of the goal they are made from, so below a
+  goal marked by =by default= every new goal is marked a delegation; but the fragment put into
+  the term has obligation sites (=\x:A.?1.1=, =tactics.ml:373-374= and the like). The payload
+  shows delegations, the term obligations (G1 review 2.3.3).
+- Example: =adversarial/steps/03-delegated-goal-children.fsp= (in =lk= and =lj=).
+- Version 1: *decided by the author 2026-12-06 (plan item 14): a goal made by a step at a
+  delegated goal is an obligation, as the term shows; only =by default= makes a delegation.* The
+  author's reason: goals made by working further on a delegation cannot in general be
+  delegations (a cut could prove the delegated statement from an unrelated contradiction, which
+  would then be delegated too). The checker and certificates' =site= lines report the term's
+  kind (amendment 10); the kernel's goal marks differ from Fellowship's below a delegated goal.
+
+* D-20 A quantifier over propositions, predicates or sorts (decided: the kernel refuses its rules)
+- *Decided by the author 2026-12-09 (plan item 37)*: the kernel stays first-order and refuses such quantifiers (Fellowship: task aida-fellowship-refuse-higher-order-quantifiers on main); higher order later: task aida-higher-order-quantification.
+- Decided (see Version 1).
+- Fellowship: propositional symbols and heads of applications do not count as free names
+  (=prop_free=, =core.ml:308-314=; SPEC A.3), so a bound variable of sort =bool= or =N -> bool=
+  that occurs only under an inner quantifier is never replaced, neither when the quantifier is
+  introduced nor when it is used; the name then refers to whatever declared symbol has that
+  name. Fellowship accepts a proof of =forall P:N->bool, forall y:N, P y= from the axiom
+  =forall y:N, P y= about the declared =P=, and of =forall p:bool, forall y:N, p= from =p=: a
+  statement that does not follow (=kernel/reviews/G2-notice-predicate-variables.md=,
+  =G2-review-checks/fellowship/h1.fsp=, =h2.fsp=). Where the variable occurs outside an inner
+  quantifier the process ends (D-07).
+- Examples: =kernel/tests/adversarial/terms/predicate-alias.cert=, =bool-alias.cert= (Fellowship
+  accepts; the kernel refuses with Predicate_variable).
+- Version 1: *decided by the author 2026-12-08 (plan items 21, 32 a): the kernel refuses.* None
+  of the four quantifier rules, and none of the quantifier steps, applies to a quantifier whose
+  sort's result is =bool= or which is =type=: Predicate_variable(its first name), as soon as the
+  quantifier is recognised (SPEC A.3, A.4, A.5, Part B). It is the test the kernel applies to
+  discourse referents (Referent_kind). Such a quantifier can still be written in a statement and
+  closed by a variable, a site or a cut. It supersedes the second half of D-07 for the kernel.
+  The audit's Rocq and Vampire checks no longer meet such a proof as accepted.
+- The Fellowship in use: task =aida-fellowship-eigenvariable-unsound= on =main= could take this
+  as a third case (not edited here).
+
+* D-21 A renamed binder may take another name of its quantifier (decided: the kernel avoids them)
+- *Decided by the author 2026-12-09 (plan item 37)*: confirmed; Fellowship to be fixed too (task aida-fellowship-renamed-binder-own-names on main).
+- Decided (see Version 1).
+- Fellowship: its substitution renames a captured binder to the first variant not free in the
+  body (=core.ml:343-353=, =fresh_variant=), which may be another, unused name of the same
+  quantifier: =forall a,a2:N, R a e= with =e:=a= gives =forall a2,a2:N, R a2 a=. Found at M1 as
+  the question of amendment 8 (D-16). G3 review 2.2 showed that a verdict depends on it: the
+  kernel, copying Fellowship, accepted a proof of =forall a:N, forall a2,a2:N, R a2 a= from
+  =forall e:N, forall a,a2:N, R a e=. The statement is equivalent to the instance (its outer
+  =a2= is vacuous) but is not it, and Rocq refuses the exported proof.
+- Examples: =kernel/tests/adversarial/terms/rename-own-unused-name.cert= (Fellowship accepts;
+  the kernel refuses with Not_trivial); =divergences/06-renamed-name-repeated.fsp:u= (goal text).
+- Version 1: *decided by the author 2026-12-08 (plan items 24, 32 c): the new name also avoids
+  the quantifier's own names* (SPEC A.3): the kernel gives =forall a3,a2:N, R a3 a=. Goals differ
+  from Fellowship's wherever Fellowship would have chosen an unused name of the quantifier;
+  verdicts differ where a proof depends on that choice.
+
+* D-22 The kernel's payload lists denials by name
+- Fellowship lists the declarations of its payload by kind; sorts and axioms by name, but its
+  denials in an order of its own (=deny m=, =deny z=, =deny c= gives =z, m, c=).
+- Version 1 (M7): the kernel lists each kind by name (byte order). Nothing reads the order:
+  the wrapper merges the payload by name, one denial per command, and under the kernel backend
+  derives its declarations from the environment; the shadow backend compares them as a set.
+
+* D-23 The kernel backend's text for people
+- Fellowship's human text (the =_ui= of a reply, the text of a refusal in the REPL) prints the
+  term in Unicode, a "Natural language" paragraph, the goals left and the focused sequent; an
+  error starts with =Line 1, character 1:=.
+- Version 1 (M7): =wrap/goal_display.py= prints the messages in Fellowship's words, the term in
+  Unicode, the number of goals and the focused sequent in Fellowship's layout; no "Natural
+  language" paragraph and no =Line 1, character 1:= line. The wrapper reads only the messages
+  (the logic note, a refusal); no test reads the rest.
+- Found at M9 (2026-12-09, =lib/division.fspy= on both routes): Fellowship's text also echoes a
+  declaration (='Int' : 'type'  declared.=), which a script run prints; the kernel backend's
+  text does not. The notes of the payload (=Int defined.=) are the same on both, and so is
+  everything the session holds after the script.
+
+* Defects of the reference outside the calculus
+Recorded here so they are not copied into the kernel's interface by accident.
+- A batch of two or more commands (=FSP_BATCH_REPLAY=) is not answered over pipes; the M0
+  recording runs with =FSP_BATCH_REPLAY=0 FSP_QUIET_REPLAY=0= (G0 packet).
+- =fsp < FILE= reads only the first command; compile mode (=fsp -c=) stops at the first refusal
+  and does not parse =discard theorem.= (SPEC C.2).

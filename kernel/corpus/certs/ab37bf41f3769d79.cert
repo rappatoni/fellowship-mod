@@ -1,0 +1,19 @@
+aida-certificate 1
+id ab37bf41f3769d79
+logic lj full
+declare A, B : bool.
+declare axA : (A).
+declare axAB : (A - B).
+deny dA : (A).
+deny dB : (B).
+declare s1 : (A - B).
+deny s2 : (A - B).
+deny s3 : (A - B).
+statement antitheorem s4 : (A - B).
+side refutation
+term-origin fellowship
+term ;:'thesis:A-B.<thesis:A-B:1?>
+verdict accepted
+site 1 obligation left : hyps  ; ccls  ; vars  ; A-B
+refused-step 1 Need_args `elim.` : You need to specify an identifier. 
+refused-step 2 Name_clash `elim A.` : A symbol named A is already defined. Be more imaginative !

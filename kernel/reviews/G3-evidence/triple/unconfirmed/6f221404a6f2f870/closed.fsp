@@ -1,0 +1,72 @@
+declare iota : type.
+declare farmer, donkey : iota -> bool.
+declare has, beat, kick, bite : iota -> iota -> bool.
+declare a_farmer_has_a_donkey: (exists x:iota, exists y:iota, farmer[x]-donkey[y] -> false-has[x][y] -> false).
+declare refq_u : iota.
+declare refq_v : iota.
+declare den_no_farmer_bites_a_donkey : ((exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-bite[x][y]->false)->false).
+declare site_1_1 : (exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false).
+declare site_1_2_1_2_1_1_1_1_1_1 : ((exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false)->bite[refq_u][refq_v]).
+declare site_1_2_1_2_1_1_1_1_2_1_1 : ((exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false)->has[refq_u][refq_v]).
+declare site_1_2_1_2_1_1_1_1_2_2_1_1 : ((exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false)->donkey[refq_v]).
+declare site_1_2_1_2_1_1_1_1_2_2_2 : ((exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false)->farmer[refq_u]).
+declare site_1_2_1_2_2 : ((exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false)->(exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false)->false).
+declare site_1_2_2 : ((exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false)->(exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false)->false).
+theorem typecheck_interpretation1_closed : (exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false).
+cut (exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false) alt1.
+cut (exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false) k_site_1_1.
+axiom site_1_1.
+moxia k_site_1_1.
+cut (exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false) b1.
+cut (exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false) _.
+axiom b1.
+cut (exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false) _.
+cut (exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false) interpretation1.
+elim [refq_u].
+elim [refq_v].
+elim.
+elim.
+cut ((exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false)->bite[refq_u][refq_v]) k_site_1_2_1_2_1_1_1_1_1_1.
+axiom site_1_2_1_2_1_1_1_1_1_1.
+elim.
+axiom b1.
+moxia k_site_1_2_1_2_1_1_1_1_1_1.
+elim.
+elim.
+elim.
+cut ((exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false)->has[refq_u][refq_v]) k_site_1_2_1_2_1_1_1_1_2_1_1.
+axiom site_1_2_1_2_1_1_1_1_2_1_1.
+elim.
+axiom b1.
+moxia k_site_1_2_1_2_1_1_1_1_2_1_1.
+elim.
+elim.
+elim.
+cut ((exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false)->donkey[refq_v]) k_site_1_2_1_2_1_1_1_1_2_2_1_1.
+axiom site_1_2_1_2_1_1_1_1_2_2_1_1.
+elim.
+axiom b1.
+moxia k_site_1_2_1_2_1_1_1_1_2_2_1_1.
+elim.
+cut ((exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false)->farmer[refq_u]) k_site_1_2_1_2_1_1_1_1_2_2_2.
+axiom site_1_2_1_2_1_1_1_1_2_2_2.
+elim.
+axiom b1.
+moxia k_site_1_2_1_2_1_1_1_1_2_2_2.
+moxia interpretation1.
+cut ((exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false)->(exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false)->false) x_site_1_2_1_2_2.
+axiom site_1_2_1_2_2.
+elim.
+axiom b1.
+elim.
+axiom x_site_1_2_1_2_2.
+elim.
+cut ((exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false)->(exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false)->false) x_site_1_2_2.
+axiom site_1_2_2.
+elim.
+axiom b1.
+elim.
+axiom x_site_1_2_2.
+elim.
+qed.
+checkout proof term coq.

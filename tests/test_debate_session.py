@@ -189,6 +189,7 @@ class TestIsolation:
         assert "only_here" not in prover.declarations
 
 
+@pytest.mark.fellowship   # tests Fellowship itself: runs on its backend (tests/conftest.py)
 class TestLifecycle:
     def test_close_stops_its_fellowship_and_the_spec_starts_it_again(self, prover):
         debate_session = DebateSession(prover, scope_spec(prover, ["tweety"]), name="d")
@@ -229,3 +230,92 @@ class TestLifecycle:
         child = DebateSession(prover, DebateSpec(), name="d").session
         assert child.doc.logic == "lk" and not child.doc.minimal
         assert child.subarguments == "share"
+
+
+class TestKernelDerivedEnv:
+    def test_debate_session_derives_env_without_replaying_declarations(self, monkeypatch):
+        pytest.importorskip("aida_kernel")
+        from wrap.backends.kernel import KernelBackend
+        monkeypatch.setenv("ACDC_BACKEND", "kernel")
+        parent = setup_prover()
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                execute_script(parent, "tests/debates.fspy", strict=True, isolate=False)
+            spec = scope_spec(parent, ["tweety", "penguin"])
+            commands = []
+            original = KernelBackend.request
+
+            def counted(self, command, **kwargs):
+                if self is not parent.backend:         # only the debate session's engine
+                    commands.append(command)
+                return original(self, command, **kwargs)
+
+            monkeypatch.setattr(KernelBackend, "request", counted)
+            debate_session = DebateSession(parent, spec, name="d")
+            # mutate parent after spec creation to verify snapshot isolation
+            parent.send_top_level("declare Extra : bool.")
+            child = debate_session.session
+            assert not any(c.startswith(("declare ", "deny ", "discard all", "lk", "full"))
+                           for c in commands), commands
+            assert list(child.declarations) == [
+                "Bird", "Flies", "Penguin", "bird", "penguins_dont_fly",
+            ]
+            assert "Sings" not in child.declarations and "Extra" not in child.declarations
+            assert child.declarations["penguins_dont_fly"] == parent.declarations["penguins_dont_fly"]
+            assert child.names["Bird"] == "declaration"
+            assert child.doc.logic == "lk" and not child.doc.minimal
+            assert set(child.arguments) == {"tweety", "penguin"}
+            Service.of(child).command("declare only_child : (Bird).")
+            assert "only_child" not in parent.declarations
+        finally:
+            parent.close()
+
+    def test_a_derived_session_keeps_the_parents_order(self, monkeypatch):
+        """The derived session lists its declarations in the parent's order, as replaying them
+        did, so that a sort comes before what is declared over it (the direct type check writes
+        its certificate in this order): not by name."""
+        pytest.importorskip("aida_kernel")
+        monkeypatch.setenv("ACDC_BACKEND", "kernel")
+        parent = setup_prover()
+        try:
+            run(parent, "declare iota : type.", "declare Bird : iota -> bool.", "declare Tweety : iota.",
+                "declare b : (Bird[Tweety]).")
+            outcomes = list(Interpreter(parent).run('register debate d : Bird[Tweety].\n'
+                                                    'term "μa:Bird Tweety.<b||a>".\ncedat tempus.\n'))
+            assert all(o.status in ("ok", "comment") for o in outcomes), [o.message for o in outcomes]
+            child = parent.debates["d"].debate_session.session
+            names = [n for n in child.declarations if n in parent.declarations]
+            assert names == [n for n in parent.declarations if n in names] == ["iota", "Bird", "Tweety", "b"]
+        finally:
+            parent.close()
+
+    def test_registered_debate_replays_only_local_declarations(self, monkeypatch):
+        pytest.importorskip("aida_kernel")
+        from wrap.backends.kernel import KernelBackend
+        monkeypatch.setenv("ACDC_BACKEND", "kernel")
+        parent = setup_prover()
+        try:
+            run(parent, "declare A, B : bool.", "declare shared_ax : (A).")
+            commands = []
+            original = KernelBackend.request
+
+            def counted(self, command, **kwargs):
+                commands.append(command)
+                return original(self, command, **kwargs)
+
+            monkeypatch.setattr(KernelBackend, "request", counted)
+            outcomes = list(Interpreter(parent).run(
+                "register debate d : A.\n"
+                "declare loc : (B).\n"
+                'term "μa:A.<shared_ax||a>".\n'
+                "cedat tempus.\n"
+            ))
+            assert all(o.status in ("ok", "comment") for o in outcomes), [o.message for o in outcomes]
+            replayed_decls = [c for c in commands if c.startswith(("declare ", "deny "))]
+            assert replayed_decls == ["declare d__loc : (B)."]
+            child = parent.debates["d"].debate_session.session
+            # B is derived from the parent (d__loc mentions it), not replayed
+            assert {"A", "B", "shared_ax", "d__loc"} <= set(child.declarations)
+        finally:
+            parent.close()

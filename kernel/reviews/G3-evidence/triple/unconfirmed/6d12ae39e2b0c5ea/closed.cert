@@ -1,0 +1,16 @@
+aida-certificate 1
+id 6d12ae39e2b0c5ea-closed
+logic lk full
+declare N, M : type.
+declare c : N.
+declare m : M.
+declare f : N -> N.
+declare P : N -> bool.
+declare A : bool.
+declare z : c.
+declare site_1 : (P[c]->false).
+statement theorem u_closed : (P[c]->false).
+side proof
+term-origin caller
+term \z_refuted:P c.;:k_refuted:false.<z_refuted:P c:;:'x_site_1:P c.<site_1:P c->false:x_site_1*_F_>>
+verdict accepted strict

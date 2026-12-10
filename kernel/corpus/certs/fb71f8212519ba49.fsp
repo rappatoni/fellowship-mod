@@ -1,0 +1,20 @@
+(* aida-certificate 0 *)
+(* id: fb71f8212519ba49 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk minimal; fragment: propositional *)
+(* first recorded by: variant:43fac33151f926b7#lk-minimal *)
+(* expected-term: ;:'thesis:A.<thesis||;:'alt7:A.<;:b7:A.<;:_:A.<alt7||b7>||;:'_:A.<alt7||b7>>||1.2?>> *)
+(* expected-site: 1.2 goal lhs A *)
+lk.
+minimal.
+declare A,B,C:bool.
+antitheorem typecheck_r1_6 : (A).
+cut (A) alt7.
+cut (A) b7.
+cut (A) _.
+axiom alt7.
+moxia b7.
+cut (A) _.
+axiom alt7.
+moxia b7.
+(* discard theorem. *)

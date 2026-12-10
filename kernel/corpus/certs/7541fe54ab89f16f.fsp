@@ -1,0 +1,28 @@
+(* aida-certificate 0 *)
+(* id: 7541fe54ab89f16f *)
+(* outcome: refused-step *)
+(* side: proof; logic: lj minimal; fragment: first-order *)
+(* first recorded by: variant:7acf5afc09ad4a78#lj-minimal *)
+(* expected-term: ;:thesis:Dr ?z.<;:alt1:Dr ?z.<!1.1||;:'b1:Dr ?z.<;:_:Dr ?z.<b1||;:'_:Dr ?z.<b1||1.2.1.2.2?>>||1.2.2?>>||thesis> *)
+(* expected-site: 1.1 delegation rhs Dr ?z *)
+(* expected-site: 1.2.1.2.2 goal lhs Dr ?z *)
+(* expected-site: 1.2.2 goal lhs Dr ?z *)
+(* refused: step 7 `moxia alt1.`: alt1 is neither in your hypothesis nor in your conclusion. *)
+(* refused: step 10 `moxia alt1.`: alt1 is neither in your hypothesis nor in your conclusion. *)
+lj.
+minimal.
+declare Pub : type.
+declare c : Pub.
+declare Dr : Pub -> bool.
+theorem typecheck_issue_z_Pub_Dr_z : [?z:Pub] (Dr[?z]).
+cut (Dr[?z]) alt1.
+by default.
+next.
+cut (Dr[?z]) b1.
+cut (Dr[?z]) _.
+axiom b1.
+moxia alt1.
+cut (Dr[?z]) _.
+axiom b1.
+moxia alt1.
+(* discard theorem. *)

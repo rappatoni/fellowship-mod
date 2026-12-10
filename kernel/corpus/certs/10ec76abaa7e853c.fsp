@@ -1,0 +1,25 @@
+(* aida-certificate 0 *)
+(* id: 10ec76abaa7e853c *)
+(* outcome: refused-step *)
+(* side: refutation; logic: lk minimal; fragment: propositional *)
+(* first recorded by: variant:741ffcc1f659a806#lk-minimal *)
+(* expected-term: ;:'thesis:false.<thesis||;:'alt9:false.<;:b9:false.<;:_:false.<alt9||;:'nofalse:false.<nofalse||;:'_:false.<alt9||b9>>>||1.1.2?>||1.2?>> *)
+(* expected-site: 1.1.2 goal lhs false *)
+(* expected-site: 1.2 goal lhs false *)
+(* refused: step 7 `elim.`: Nothing to do in minimal logic. *)
+lk.
+minimal.
+declare A : bool.
+deny nofalse : (false).
+antitheorem typecheck_p1_6 : (false).
+cut (false) alt9.
+cut (false) b9.
+cut (false) _.
+axiom alt9.
+cut (false) nofalse.
+axiom nofalse.
+elim.
+cut (false) _.
+axiom alt9.
+moxia b9.
+(* discard theorem. *)

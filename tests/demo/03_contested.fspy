@@ -12,7 +12,7 @@ by default.
 next.
 elim.
 axiom quaker.
-axiom quakers_pacifist.
+moxia quakers_pacifist.
 dixi.
 # nixonR: Nixon is NOT a pacifist - he is a Republican, and Republicans are not (by default).
 counterargument nixonR : (Pacifist).

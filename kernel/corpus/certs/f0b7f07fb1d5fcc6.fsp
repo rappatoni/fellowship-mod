@@ -1,0 +1,15 @@
+(* aida-certificate 0 *)
+(* id: f0b7f07fb1d5fcc6 *)
+(* outcome: proved *)
+(* side: proof; logic: lk minimal; fragment: first-order *)
+(* first recorded by: variant:145fb1b2f8df90b2#lk-minimal *)
+(* expected-term: ;:thesis:exists x:iota,true.<(pedro,_T_)||thesis> *)
+lk.
+minimal.
+declare iota : type.
+declare pedro : iota.
+declare farmer : iota -> bool.
+theorem inh : (exists x:iota, true).
+elim [pedro].
+elim.
+qed.

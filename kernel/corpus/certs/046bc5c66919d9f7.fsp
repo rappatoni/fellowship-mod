@@ -1,0 +1,15 @@
+(* aida-certificate 0 *)
+(* id: 046bc5c66919d9f7 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/census/12-affine.fsp *)
+(* expected-term: ;:thesis:A->A.<?1||thesis> *)
+(* expected-site: 1 goal rhs A->A *)
+(* refused: step 1 `axiom _.`: Internal bug: affine binder '_' leaked into the usable context. *)
+lk.
+full.
+declare A, B : bool.
+declare _ : bool.
+theorem t : (A -> A).
+axiom _.
+(* discard theorem. *)

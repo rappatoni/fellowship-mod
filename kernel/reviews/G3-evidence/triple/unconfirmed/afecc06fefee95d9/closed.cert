@@ -1,0 +1,14 @@
+aida-certificate 1
+id afecc06fefee95d9-closed
+logic lk full
+declare person : type.
+declare conrad : person.
+declare father : person -> person.
+declare rich, happy : person -> bool.
+declare site_1_1_1 : (happy[father conrad]).
+declare site_1_2 : (rich[father conrad]).
+statement theorem h_closed : (rich[father conrad]-happy[father conrad]->false).
+side proof
+term-origin caller
+term (;:k_site_1_1_1:happy (father conrad).<site_1_1_1:happy (father conrad):k_site_1_1_1>*_F_)*;:k_site_1_2:rich (father conrad).<site_1_2:rich (father conrad):k_site_1_2>
+verdict accepted strict

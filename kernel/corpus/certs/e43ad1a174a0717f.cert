@@ -1,0 +1,17 @@
+aida-certificate 1
+id e43ad1a174a0717f
+logic lk minimal
+declare Block : type.
+declare a, b : Block.
+declare Heavy, OnTable, Ab : Block -> bool.
+declare heavy_a : (Heavy [a]).
+declare rule : (forall x:Block, Heavy [x] -> (Ab [x] -> false) -> OnTable [x]).
+deny not_on_a : (OnTable [a]).
+deny a_abnormal : (Ab[a] -> false).
+statement antitheorem not_all_normal : (forall x:Block, Ab[x] -> false).
+side refutation
+term-origin fellowship
+term ;:'thesis:forall x:Block,Ab x->false.<thesis:forall x:Block,Ab x->false:a*1.1?>
+verdict accepted
+site 1.1 obligation left : hyps  ; ccls  ; vars  ; Ab a->false
+refused-step 2 No_switch `next.` : There is only one goal, impossible to switch.

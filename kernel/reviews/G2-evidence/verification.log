@@ -1,0 +1,94 @@
+MacBook: make kernel-check kernel-reader
+kernel SHA-256 2da8f95c1ac6f126b4025b817b297933c3e05b81dd46359b5ee430d69126d112
+Fellowship SHA-256 fd2f50b4113d93661c4e84deb5b9be303c869e234523d54eb24c746db8bd03e1
+kernel/tests/adversarial/terms/annotation-mismatch.cert: refused AnnotationMismatch at 1
+kernel/tests/adversarial/terms/bound-names-instantiated.cert: accepted strict
+kernel/tests/adversarial/terms/bound-names-literal.cert: refused Not_trivial at 1
+kernel/tests/adversarial/terms/denial-as-term.cert: refused Hyp_ccl_match at 1
+kernel/tests/adversarial/terms/ex-falso-full.cert: accepted strict
+kernel/tests/adversarial/terms/ex-falso-minimal.cert: refused Minimal_undef at 2
+kernel/tests/adversarial/terms/formula-agrees.cert: accepted strict
+kernel/tests/adversarial/terms/formula-is-a-sort.cert: refused Prop_kind at 1
+kernel/tests/adversarial/terms/formula-left-out.cert: accepted strict
+kernel/tests/adversarial/terms/formula-undeclared.cert: refused Undefined at 1
+kernel/tests/adversarial/terms/formula-wrong-sides-agree.cert: refused Not_trivial at 1.1
+kernel/tests/adversarial/terms/peirce-lj.cert: refused Hyp_ccl_match at 1.1.2.1.1.2
+kernel/tests/adversarial/terms/peirce-lk.cert: accepted strict
+kernel/tests/adversarial/terms/rebinding-lj.cert: accepted strict
+kernel/tests/adversarial/terms/rebinding-lk.cert: refused Name_clash at 1.1
+kernel/tests/adversarial/terms/sites-lj.cert: accepted
+kernel/tests/adversarial/terms/sites-lk.cert: accepted
+kernel/tests/adversarial/terms/theorem-as-context.cert: refused Hyp_ccl_match at 2
+708 certificates: {'agreement': 689, 'listed divergence': 11, 'outside fragment': 8}
+15 proofs and their independently constructed dual refutations accepted strict
+0 failure(s)
+0 failure(s)
+0 failure(s)
+0 failure(s)
+
+MacBook: focused recorder, trace and source tests
+........................................................................ [ 40%]
+........................................................................ [ 80%]
+..................................                                       [100%]
+178 passed in 0.19s
+
+MacBook: perf suite
+.venv/bin/pytest -q -m perf tests
+..................                                                       [100%]
+18 passed, 5583 deselected in 3.70s
+
+MacBook: root fixtures
+fsp /Users/maxrapp/Work/Uni/fellowship-mod-kernel/wrap/fellowship/fsp SHA-256 fd2f50b4113d93661c4e84deb5b9be303c869e234523d54eb24c746db8bd03e1 (pinned: reference of gate G0: built on the MacBook (Apple A18 Pro, macOS 27), OCaml 5.5.2)
+2 run(s) of 2 script(s); 4 expectation(s), 0 unmet; fsp /Users/maxrapp/Work/Uni/fellowship-mod-kernel/wrap/fellowship/fsp SHA-256 fd2f50b4113d93661c4e84deb5b9be303c869e234523d54eb24c746db8bd03e1 (pinned: reference of gate G0: built on the MacBook (Apple A18 Pro, macOS 27), OCaml 5.5.2)
+
+Mac Mini: full recorded corpus
+kernel SHA-256 b4e2c28de47ff23bf395e5809f6797f86fffe71c00cb160a939e8c609e4daaf9
+18067 certificates: {'agreement': 18048, 'listed divergence': 11, 'outside fragment': 8}
+
+Mac Mini: generated propositional terms
+fsp /private/tmp/aida-kernel-m3.loVQjtfo/wrap/fellowship/fsp SHA-256 0e4c7aa2e034d58f18a049ee63c5eae2f05eab08be59d512c3698a51d55b7d6f (pinned: Mac Mini build (Apple M4, macOS 26.1, which cannot run the macOS 27 build), OCaml 5.5.2, the same sources; pinned 2026-12-06 after 1,596 attempts recorded with the reference (the G0 subset; M1's census, rules, divergence and ILTP recordings) replayed on it without a difference (kernel/reviews/G1-mini-equivalence/))
+kernel /private/tmp/aida-kernel-m3.loVQjtfo/kernel/target/release/aida-kernel SHA-256 b4e2c28de47ff23bf395e5809f6797f86fffe71c00cb160a939e8c609e4daaf9
+128 completed
+1152 completed
+2176 completed
+3200 completed
+4224 completed
+5248 completed
+6272 completed
+7296 completed
+8320 completed
+9344 completed
+10368 completed
+11392 completed
+12416 completed
+13440 completed
+14464 completed
+15488 completed
+16512 completed
+17536 completed
+18560 completed
+19584 completed
+{'accepted strict': 10148, 'refused Hyp_ccl_match': 4946, 'refused Name_clash': 2356, 'refused Not_trivial': 2550}
+
+Mac Mini: boundary cases
+fsp /private/tmp/aida-kernel-m3.loVQjtfo/wrap/fellowship/fsp SHA-256 0e4c7aa2e034d58f18a049ee63c5eae2f05eab08be59d512c3698a51d55b7d6f (pinned: Mac Mini build (Apple M4, macOS 26.1, which cannot run the macOS 27 build), OCaml 5.5.2, the same sources; pinned 2026-12-06 after 1,596 attempts recorded with the reference (the G0 subset; M1's census, rules, divergence and ILTP recordings) replayed on it without a difference (kernel/reviews/G1-mini-equivalence/))
+kernel /private/tmp/aida-kernel-m3.loVQjtfo/kernel/target/release/aida-kernel SHA-256 b4e2c28de47ff23bf395e5809f6797f86fffe71c00cb160a939e8c609e4daaf9
+128 completed
+{'D-15 refused Affine_first_order_binder': 64, 'D-16 refused AnnotationMismatch': 64, 'accepted strict': 30, 'refused Minimal_undef': 34, 'refused Type_mismatch': 64}
+
+Mac Mini: cargo mutants --test-workspace true
+Found 228 mutants to test
+ok       Unmutated baseline in 0s build + 0s test
+TIMEOUT  crates/aida-kernel/src/infer.rs:41:31: replace > with == in Sigma::reset in 0s build + 20s test
+TIMEOUT  crates/aida-kernel/src/infer.rs:41:31: replace > with >= in Sigma::reset in 0s build + 20s test
+TIMEOUT  crates/aida-kernel/src/subst.rs:31:12: delete ! in fresh_variant in 0s build + 20s test
+228 mutants tested in 2m: 121 caught, 104 unviable, 3 timeouts
+
+Mac Mini: cargo mutants -p aida-kernel -j 4 --timeout 20 (workspace configuration)
+Found 228 mutants to test
+ok       Unmutated baseline in 0s build + 0s test
+TIMEOUT  crates/aida-kernel/src/infer.rs:41:31: replace > with == in Sigma::reset in 0s build + 20s test
+TIMEOUT  crates/aida-kernel/src/infer.rs:41:31: replace > with >= in Sigma::reset in 0s build + 20s test
+TIMEOUT  crates/aida-kernel/src/subst.rs:31:12: delete ! in fresh_variant in 0s build + 20s test
+228 mutants tested in 2m: 121 caught, 104 unviable, 3 timeouts
+Exit 3 (timeouts)

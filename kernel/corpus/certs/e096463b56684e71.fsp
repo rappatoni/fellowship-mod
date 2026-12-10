@@ -1,0 +1,26 @@
+(* aida-certificate 0 *)
+(* id: e096463b56684e71 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_debate_generic_mover.py::test_the_generic_moves_are_taken *)
+(* expected-term: ;:'thesis:M ?e.<thesis||;:'th:M ?e.<(?e,1.1.1.1?*th)||dn>> *)
+(* expected-site: 1.1.1.1 goal lhs InForce *)
+lk.
+full.
+declare Ev, Fact : type.
+declare e1 : Ev.
+declare f1 : Fact.
+declare M, D : Ev -> bool.
+declare Correct : Fact -> bool.
+declare InForce, Passed : bool.
+declare bridge : (forall e:Ev, M [e] -> D [e]).
+deny dn : (exists e:Ev, M [e] - InForce).
+deny n_cor : (exists f:Fact, Passed - Correct [f]).
+antitheorem gen : (M[?e]).
+cut (exists e:Ev, M [e] - InForce) th.
+elim [?e].
+elim.
+next.
+axiom th.
+moxia dn.
+(* discard theorem. *)

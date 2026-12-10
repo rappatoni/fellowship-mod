@@ -1,0 +1,15 @@
+✏️ Setting installed package as editable
+🛠 Installed aida-kernel-0.1.0
+/var/folders/7y/zy594x8x38n_7fqn_t_n3m0r0000gn/T/tmpeekcqf1n/refutation-9.cert: accepted strict
+/var/folders/7y/zy594x8x38n_7fqn_t_n3m0r0000gn/T/tmpeekcqf1n/proof-10.cert: accepted strict
+/var/folders/7y/zy594x8x38n_7fqn_t_n3m0r0000gn/T/tmpeekcqf1n/refutation-10.cert: accepted strict
+/var/folders/7y/zy594x8x38n_7fqn_t_n3m0r0000gn/T/tmpeekcqf1n/proof-11.cert: accepted strict
+/var/folders/7y/zy594x8x38n_7fqn_t_n3m0r0000gn/T/tmpeekcqf1n/refutation-11.cert: accepted strict
+/var/folders/7y/zy594x8x38n_7fqn_t_n3m0r0000gn/T/tmpeekcqf1n/proof-12.cert: accepted strict
+/var/folders/7y/zy594x8x38n_7fqn_t_n3m0r0000gn/T/tmpeekcqf1n/refutation-12.cert: accepted strict
+/var/folders/7y/zy594x8x38n_7fqn_t_n3m0r0000gn/T/tmpeekcqf1n/proof-13.cert: accepted strict
+/var/folders/7y/zy594x8x38n_7fqn_t_n3m0r0000gn/T/tmpeekcqf1n/refutation-13.cert: accepted strict
+/var/folders/7y/zy594x8x38n_7fqn_t_n3m0r0000gn/T/tmpeekcqf1n/proof-14.cert: accepted strict
+/var/folders/7y/zy594x8x38n_7fqn_t_n3m0r0000gn/T/tmpeekcqf1n/refutation-14.cert: accepted strict
+15 proofs and their independently constructed dual refutations accepted strict
+kernel-check exit 0

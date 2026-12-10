@@ -1,0 +1,17 @@
+aida-certificate 1
+id exists-several-names-swapped
+logic lj minimal
+declare N, M : type.
+declare P, Q : N -> bool.
+declare R : N -> N -> bool.
+declare T : N -> N -> N -> bool.
+declare c, d : N.
+declare f : N -> N.
+declare g : N -> N -> N.
+declare A, B : bool.
+declare ax : (R [c] [d]).
+statement theorem t : (exists x,y:N, R [x] [y]).
+side proof
+term-origin caller
+term (d,(c,ax))
+verdict refused Not_trivial

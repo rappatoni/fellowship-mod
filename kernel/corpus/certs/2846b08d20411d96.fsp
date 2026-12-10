@@ -1,0 +1,30 @@
+(* aida-certificate 0 *)
+(* id: 2846b08d20411d96 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lj; fragment: first-order *)
+(* first recorded by: variant:a9cf7421c8dade98#lj *)
+(* expected-term: ;:thesis:Pr c.<;:alt1:Pr c.<?1.1||;:'b1:Pr c.<;:_:Pr c.<b1||;:'_:Pr c.<pr_c||1.2.1.2.2?>>||1.2.2?>>||thesis> *)
+(* expected-site: 1.1 goal rhs Pr c *)
+(* expected-site: 1.2.1.2.2 goal lhs Pr c *)
+(* expected-site: 1.2.2 goal lhs Pr c *)
+(* refused: step 6 `moxia alt1.`: alt1 is neither in your hypothesis nor in your conclusion. *)
+(* refused: step 9 `moxia alt1.`: alt1 is neither in your hypothesis nor in your conclusion. *)
+lj.
+full.
+declare D : type.
+declare c : D.
+declare Pr, Q : D -> bool.
+declare pr_c : (Pr [c]).
+declare pq : (forall x:D, Pr [x] -> Q [x]).
+declare exp : (exists x:D, Pr[x]).
+theorem typecheck_issue_Pr_c_1 : (Pr[c]).
+cut (Pr[c]) alt1.
+next.
+cut (Pr[c]) b1.
+cut (Pr[c]) _.
+axiom b1.
+moxia alt1.
+cut (Pr[c]) _.
+axiom pr_c.
+moxia alt1.
+(* discard theorem. *)

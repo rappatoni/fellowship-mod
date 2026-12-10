@@ -1,0 +1,10 @@
+aida-certificate 1
+id 3517caf4fe64959b
+logic lk minimal
+declare A : bool.
+deny mA : (A).
+statement antitheorem notA2 : (A).
+side refutation
+term-origin fellowship
+term ;:'thesis:A.<thesis:A:mA>
+verdict accepted strict

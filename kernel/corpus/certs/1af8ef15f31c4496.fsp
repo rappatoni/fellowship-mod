@@ -1,0 +1,24 @@
+(* aida-certificate 0 *)
+(* id: 1af8ef15f31c4496 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk minimal; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/rules/09-classical.fsp#lk-minimal *)
+(* expected-term: ;:thesis:((A->false)->false)->A.<\h:(A->false)->false.;:k:A.<h||\a:A.;:y:false.<a||k>*1.1.2.2?>||thesis> *)
+(* expected-site: 1.1.2.2 goal lhs false *)
+(* refused: step 9 `elim.`: Nothing to do in minimal logic. *)
+(* refused: step 10 `qed.`: Tut tut tut. Finish the proof before issuing instructions! *)
+lk.
+minimal.
+declare A, B : bool.
+theorem dne : (((A -> false) -> false) -> A).
+elim h.
+cut ((A -> false) -> false) k.
+axiom h.
+elim.
+elim a.
+cut (A) y.
+axiom a.
+axiom k.
+elim.
+qed.
+(* discard theorem. *)

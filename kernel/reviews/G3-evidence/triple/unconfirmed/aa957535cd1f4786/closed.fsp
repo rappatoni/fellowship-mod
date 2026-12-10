@@ -1,0 +1,52 @@
+lk.
+declare Pub : type.
+declare c : Pub.
+declare x0 : Pub.
+declare Dr : Pub -> bool.
+declare site_1_1 : (exists x:Pub,Dr[x]->(forall y:Pub,Dr[y])).
+declare site_1_2_2_1_2_2_1_1_1_1_2 : ((exists x:Pub,Dr[x]->(forall y:Pub,Dr[y]))->(exists x:Pub,Dr[x]->(forall y:Pub,Dr[y]))->Dr[x0]->Dr[x0]->false).
+theorem typecheck_issue_exists_x_Pub_Dr_x_forall_y_Pub_Dr_y_closed : (exists x:Pub,Dr[x]->(forall y:Pub,Dr[y])).
+cut (exists x:Pub,Dr[x]->(forall y:Pub,Dr[y])) alt1.
+cut (exists x:Pub,Dr[x]->(forall y:Pub,Dr[y])) k_site_1_1.
+axiom site_1_1.
+moxia k_site_1_1.
+cut (exists x:Pub,Dr[x]->(forall y:Pub,Dr[y])) b1.
+cut (exists x:Pub,Dr[x]->(forall y:Pub,Dr[y])) _.
+axiom b1.
+moxia alt1.
+cut (exists x:Pub,Dr[x]->(forall y:Pub,Dr[y])) _.
+cut (exists x:Pub,Dr[x]->(forall y:Pub,Dr[y])) alt2.
+cut (exists x:Pub,Dr[x]->(forall y:Pub,Dr[y])) a.
+elim [c].
+elim h.
+elim y.
+cut (exists x:Pub,Dr[x]->(forall y:Pub,Dr[y])) k.
+axiom b1.
+moxia a.
+moxia a.
+cut (exists x:Pub,Dr[x]->(forall y:Pub,Dr[y])) b2.
+cut (exists x:Pub,Dr[x]->(forall y:Pub,Dr[y])) _.
+axiom b2.
+moxia alt2.
+cut (exists x:Pub,Dr[x]->(forall y:Pub,Dr[y])) _.
+cut (exists x:Pub,Dr[x]->(forall y:Pub,Dr[y])) b.
+elim [x0].
+elim d.
+cut (Dr[x0]) m.
+axiom d.
+cut ((exists x:Pub,Dr[x]->(forall y:Pub,Dr[y]))->(exists x:Pub,Dr[x]->(forall y:Pub,Dr[y]))->Dr[x0]->Dr[x0]->false) x_site_1_2_2_1_2_2_1_1_1_1_2.
+axiom site_1_2_2_1_2_2_1_1_1_1_2.
+elim.
+axiom b1.
+elim.
+axiom b2.
+elim.
+axiom d.
+elim.
+axiom x_site_1_2_2_1_2_2_1_1_1_1_2.
+elim.
+moxia b.
+moxia alt2.
+moxia alt1.
+qed.
+checkout proof term coq.

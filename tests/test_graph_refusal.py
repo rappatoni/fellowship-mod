@@ -51,8 +51,8 @@ HEADER = "lk.\ndeclare A, B : bool.\ndeclare ab : (A -> B).\ndeclare a : (A).\n"
 
 
 @pytest.mark.parametrize("steps", [
-    "cut (A -> B) r.\naxiom ab.\nelim.\nby default.\nnext.\naxiom r.\n",            # defeasible
-    "cut (A -> B) r.\naxiom ab.\nelim.\naxiom a.\naxiom r.\n",               # strict
+    "cut (A -> B) r.\naxiom ab.\nelim.\nby default.\nnext.\nmoxia r.\n",            # defeasible
+    "cut (A -> B) r.\naxiom ab.\nelim.\naxiom a.\nmoxia r.\n",               # strict
 ])
 def test_the_refused_argument_is_not_registered(prover, tmp_path, steps):
     with pytest.raises(ProverError, match="cannot be added to the document graph"):
@@ -67,8 +67,8 @@ def test_the_prover_is_left_clean(prover, tmp_path):
     """After the refusal the next argument records as usual, and the
     refused name is free again."""
     _run(prover, tmp_path, HEADER
-         + f"argument {REFUSED} : (B).\ncut (A -> B) r.\naxiom ab.\nelim.\naxiom a.\naxiom r.\ndixi.\n"
-         + "argument fine : (B).\ncut (A -> B) r.\naxiom ab.\nelim.\nby default.\nnext.\naxiom r.\ndixi.\n",
+         + f"argument {REFUSED} : (B).\ncut (A -> B) r.\naxiom ab.\nelim.\naxiom a.\nmoxia r.\ndixi.\n"
+         + "argument fine : (B).\ncut (A -> B) r.\naxiom ab.\nelim.\nby default.\nnext.\nmoxia r.\ndixi.\n",
          strict=False)
     assert "fine" in prover.arguments
     assert "fine" in {e.name for e in prover.graph.edges}
@@ -78,7 +78,7 @@ def test_the_prover_is_left_clean(prover, tmp_path):
 def test_register_argument_refuses_too(prover, tmp_path):
     """The backstop for paths without the accept hook."""
     _run(prover, tmp_path, HEADER
-         + "argument other : (B).\ncut (A -> B) r.\naxiom ab.\nelim.\nby default.\nnext.\naxiom r.\ndixi.\n")
+         + "argument other : (B).\ncut (A -> B) r.\naxiom ab.\nelim.\nby default.\nnext.\nmoxia r.\ndixi.\n")
     argument = prover.arguments["other"]
     argument.name = REFUSED
     with pytest.raises(GraphRefused):

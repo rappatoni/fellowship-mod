@@ -1,0 +1,12 @@
+08:45:19 start
+08:45:32 kernel-check
+08:49:49 bench
+08:49:57 audit
+08:50:27 three
+08:51:40 engine-random
+08:52:50 suite-default
+08:56:35 suite-fellowship
+09:02:08 suite-compare
+09:05:59 suite-engine
+09:06:17 sweep
+09:08:16 done

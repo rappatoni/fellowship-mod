@@ -1,0 +1,15 @@
+(* aida-certificate 0 *)
+(* id: fdf074f52654cd2a *)
+(* outcome: proved *)
+(* side: proof; logic: lk minimal; fragment: propositional *)
+(* first recorded by: variant:f0cbba6f75da99f0#lk-minimal *)
+(* expected-term: ;:thesis:Z.<z||thesis> *)
+lk.
+minimal.
+declare Bird, Flies, Z : bool.
+declare bird : (Bird).
+declare z : (Z).
+deny not_z : (Z).
+theorem zpro : (Z).
+axiom z.
+qed.

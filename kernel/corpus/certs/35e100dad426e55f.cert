@@ -1,0 +1,18 @@
+aida-certificate 1
+id 35e100dad426e55f
+logic lj minimal
+declare iota : type.
+declare farmer, donkey : iota -> bool.
+declare has, bites : iota -> iota -> bool.
+statement theorem a_farmer_has_a_donkey : [!a:iota, !b:iota] (exists x:iota, exists y:iota, farmer[x]-donkey[y] -> false-has[x][y] -> false).
+side proof
+term-origin fellowship
+term ;:thesis:exists x:iota,exists y:iota,farmer x-donkey y->false-has x y->false.<(!a,(!b,(!1.1.1.1.1*1.1.1.1.2!)*!1.1.1.2)):exists x:iota,exists y:iota,farmer x-donkey y->false-has x y->false:thesis>
+verdict accepted
+site 1.1.1.1.1 delegation right : hyps  ; ccls  ; vars !a:iota, !b:iota ; has !a !b
+site 1.1.1.1.2 delegation left : hyps  ; ccls  ; vars !a:iota, !b:iota ; false
+site 1.1.1.2 delegation right : hyps  ; ccls  ; vars !a:iota, !b:iota ; farmer !a-donkey !b->false
+refused-step 6 Minimal_undef `elim.` : Nothing to do in minimal logic.
+refused-step 10 No_elim `elim.` : Nothing to elim.
+refused-step 11 No_elim `elim.` : Nothing to elim.
+refused-step 13 Minimal_undef `elim.` : Nothing to do in minimal logic.

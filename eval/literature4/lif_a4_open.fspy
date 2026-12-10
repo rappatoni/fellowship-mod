@@ -29,8 +29,8 @@ elim.
 cut (forall x:Block, Ab [x] -> false) m.
 next.
 elim [x].
-axiom m.
-axiom r.
+moxia m.
+moxia r.
 dixi.
 # A is abnormal: the instance ~Ab a is refuted - assuming it, the rule
 # puts A on the table, against the denial.

@@ -524,7 +524,7 @@ class TestWiringNamesDoNotClash:
         script = tmp_path / "wiring.fspy"
         script.write_text("\n".join([
             "lk.", "declare P, Q : bool.", "declare r : (Q -> P).",
-            "argument p : (P).", "cut (Q -> P) alt1.", "axiom r.", "elim.", "next.", "axiom.",
+            "argument p : (P).", "cut (Q -> P) alt1.", "axiom r.", "elim.", "next.", "moxia.",
             "dixi.", ""]))
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")

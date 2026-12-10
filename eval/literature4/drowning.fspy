@@ -23,8 +23,8 @@ axiom penguins_birds.
 elim [opus].
 elim.
 axiom penguin_opus.
-axiom s.
-axiom r.
+moxia s.
+moxia r.
 dixi.
 argument fly : (Fly [opus]).
 cut (forall x:Thing, Bird [x] -> (Ab1 [x] -> false) -> Fly [x]) r.
@@ -36,14 +36,14 @@ axiom penguins_birds.
 elim [opus].
 elim.
 axiom penguin_opus.
-axiom s.
+moxia s.
 elim.
 elim h.
 cut (Ab1 [opus]) k.
 axiom h.
 by default.
 next.
-axiom r.
+moxia r.
 dixi.
 argument ab1 : (Ab1 [opus]).
 cut (forall x:Thing, Penguin [x] -> Ab1 [x]) r.
@@ -51,5 +51,5 @@ axiom penguins_ab1.
 elim [opus].
 elim.
 axiom penguin_opus.
-axiom r.
+moxia r.
 dixi.

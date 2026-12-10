@@ -1,0 +1,10 @@
+aida-certificate 1
+id 63bb3e4d77c7b122
+logic lj full
+declare A, B, C : bool.
+statement theorem g3 : (A).
+side proof
+term-origin fellowship
+term ;:thesis:A.<!1:A:thesis>
+verdict accepted
+site 1 delegation right : hyps  ; ccls  ; vars  ; A

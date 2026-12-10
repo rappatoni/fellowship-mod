@@ -1,0 +1,6 @@
+244 scripts; 1659 statements; 46008 changed terms
+unchanged and accepted by both; the site comparison: {'agree': 1616}
+replay refuses, kernel accepts: 4150 {'a site without a proposition': 3054, 'a site with another proposition': 1095, 'agree': 1}
+accepted by both: 13046 {'agree': 13046}
+  AGREE BUT REPLAY REFUSES: binder-name tests/discourse/beat_lattice.fspy ~beat conrad conrad | ent term for 'mut' than the one unfolded; the instructions do not encode the term. The shapes first differ at mutilde/2/mu/2/mu/3/cons/1/mu/2/deleg/2.
+notes: [{'script': 'eval/tweety/aspic_random_02.fspy', 'note': 'timeout 900 s'}]

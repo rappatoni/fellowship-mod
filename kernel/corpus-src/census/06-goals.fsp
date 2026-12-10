@@ -1,0 +1,58 @@
+(* Census: steps and instructions out of place (Goal_exists false, No_switch, Instr_misuse, What_qed). *)
+lk.
+declare A, B : bool.
+(* no theorem open *)
+(* expect: refused @tactics.ml:227 | Where is the goal ? *)
+elim.
+(* expect: refused @tactics.ml:227 | Where is the goal ? *)
+axiom x.
+(* expect: refused @tactics.ml:227 | Where is the goal ? *)
+by default.
+(* expect: refused @tactics.ml:227 | Where is the goal ? *)
+idtac.
+(* expect: refused @instructions.ml:235 | Where is the goal ? *)
+next.
+(* expect: refused @instructions.ml:250 | Where is the goal ? *)
+prev.
+(* expect: refused @instructions.ml:272 | Quid erat demonstrandum? *)
+qed.
+(* expect: refused @instructions.ml:333 | Where is the goal ? *)
+discard theorem.
+(* one goal only *)
+(* expect: accepted *)
+theorem t : (A -> A).
+(* expect: refused @instructions.ml:226 | There is only one goal, impossible to switch. *)
+next.
+(* expect: refused @instructions.ml:241 | There is only one goal, impossible to switch. *)
+prev.
+(* instructions while a theorem is open *)
+(* expect: refused @instructions.ml:166 | Tut tut tut. Finish the proof before issuing instructions! *)
+declare C : bool.
+(* expect: refused @instructions.ml:180 | Tut tut tut. Finish the proof before issuing instructions! *)
+deny d : (A).
+(* expect: refused @instructions.ml:216 | Tut tut tut. Finish the proof before issuing instructions! *)
+theorem t2 : (A).
+(* expect: refused @instructions.ml:216 | Tut tut tut. Finish the proof before issuing instructions! *)
+antitheorem t3 : (A).
+(* qed with a goal left *)
+(* expect: refused @instructions.ml:273 | Tut tut tut. Finish the proof before issuing instructions! *)
+qed.
+(* expect: accepted *)
+elim a.
+(* expect: accepted *)
+axiom a.
+(* qed with an argument right after the last step *)
+(* expect: refused @instructions.ml:271 | You don't need to specify any argument *)
+qed t.
+(* no goal left: a step has nothing to apply to *)
+(* expect: refused @tactics.ml:244 | Where is the goal ? *)
+elim.
+(* expect: refused @instructions.ml:225 | Where is the goal ? *)
+next.
+(* expect: refused @instructions.ml:240 | Where is the goal ? *)
+prev.
+(* the same after a refusal: the state is an exception, and qed with an argument falls through *)
+(* expect: refused @instructions.ml:273 | Tut tut tut. Finish the proof before issuing instructions! *)
+qed t.
+(* expect: accepted *)
+qed.

@@ -19,7 +19,7 @@ cut (B -> A) f.
 axiom r.
 elim.
 axiom b.
-axiom f.
+moxia f.
 dixi.
 register st : B := "μ{binder}:B.<beleg:B||{binder}:B>".
 debate pro closed d : A.

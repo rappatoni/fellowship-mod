@@ -14,7 +14,7 @@ cut (Q) k.
 axiom h.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.
 argument arg_q : (Q).
 cut ((P -> false) -> Q) th.
@@ -25,7 +25,7 @@ cut (P) k.
 axiom h.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.
 counterargument kill_p : (P).
 moxia constraint_p.

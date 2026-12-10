@@ -1,0 +1,14 @@
+aida-certificate 1
+id ad399f6d1c8d13c7
+logic lk minimal
+declare A, B, C : bool.
+declare mp : (A -> (A -> B) -> B).
+declare tr : ((A -> B) -> (B -> C) -> A -> C).
+declare af : (A -> B -> A).
+statement theorem af2 : (A -> A).
+side proof
+term-origin fellowship
+term ;:thesis:A->A.<\_:A.?1.1:A->A:thesis>
+verdict accepted
+site 1.1 obligation right : hyps  ; ccls  ; vars  ; A
+refused-step 2 Hyp_ccl_match `axiom _.` : _ is neither in your hypothesis nor in your conclusion.

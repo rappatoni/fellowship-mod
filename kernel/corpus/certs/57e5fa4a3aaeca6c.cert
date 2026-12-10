@@ -1,0 +1,17 @@
+aida-certificate 1
+id 57e5fa4a3aaeca6c
+logic lk full
+declare A, B, C : bool.
+declare axC : (C).
+deny d : (B).
+deny dAB : (A -> B).
+declare c1 : ((A -> B) -> A -> B).
+deny c2 : (B).
+declare c3 : (B -> A).
+statement antitheorem c4 : (A).
+side refutation
+term-origin fellowship
+term ;:'thesis:A.<thesis:A:;:'_:A.<axC:C:1.2?>>
+verdict accepted
+site 1.2 obligation left : hyps  ; ccls  ; vars  ; C
+refused-step 3 Not_trivial `moxia.` : This is not trivial. Work some more.

@@ -1,0 +1,9 @@
+aida-certificate 1
+id affine-keeps-theorem
+logic lk full
+declare A, B : bool.
+declare ax : (A).
+statement theorem t : (B -> A).
+side proof
+term \_:B.ax
+verdict accepted strict

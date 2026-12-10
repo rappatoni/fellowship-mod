@@ -1,0 +1,9 @@
+declare A, B : bool.
+theorem c1_closed : ((A-A)->false).
+elim z_refuted.
+cut (A-A) k_refuted.
+axiom z_refuted.
+elim h.
+moxia h.
+qed.
+checkout proof term coq.

@@ -1,0 +1,12 @@
+aida-certificate 1
+id 402c87621a1b519a
+logic lj minimal
+declare Bird, Flies, Z : bool.
+declare bird : (Bird).
+declare z : (Z).
+deny not_z : (Z).
+statement theorem zpro : (Z).
+side proof
+term-origin fellowship
+term ;:thesis:Z.<z:Z:thesis>
+verdict accepted strict

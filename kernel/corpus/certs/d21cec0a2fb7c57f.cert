@@ -1,0 +1,22 @@
+aida-certificate 1
+id d21cec0a2fb7c57f
+logic lj minimal
+declare A, B : bool.
+declare ax : (A).
+deny d : (B).
+declare t1 : (A -> A).
+declare t2 : (A -> A).
+declare t3 : (A).
+declare t4 : (B -> B).
+declare t5 : (A -> A).
+deny u1 : (B).
+deny u2 : (B).
+deny u3 : (B).
+statement antitheorem r2 : (A).
+side refutation
+term-origin fellowship
+term ;:'thesis:A.<thesis:A:1?>
+verdict accepted
+site 1 obligation left : hyps  ; ccls  ; vars  ; A
+refused-step 1 Hyp_ccl_match `moxia ax.` : ax is neither in your hypothesis nor in your conclusion.
+refused-step 2 Hyp_ccl_match `axiom ax.` : ax is neither in your hypothesis nor in your conclusion.

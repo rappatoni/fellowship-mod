@@ -1,0 +1,16 @@
+lk.
+declare A : bool.
+declare site_1_1_2 : ((forall x:bool,x)->(forall x:bool,x)->false).
+theorem t_closed : ((forall x:bool,x)->A).
+elim h.
+cut (forall x:bool,x) k.
+axiom h.
+cut ((forall x:bool,x)->(forall x:bool,x)->false) x_site_1_1_2.
+axiom site_1_1_2.
+elim.
+axiom h.
+elim.
+axiom x_site_1_1_2.
+elim.
+qed.
+checkout proof term coq.

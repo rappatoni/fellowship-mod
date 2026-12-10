@@ -8,7 +8,7 @@ cut ((P -> false) -> P) g.
 axiom f.
 elim.
 next.
-axiom g.
+moxia g.
 dixi.
 argument b : (P -> false).
 elim p.

@@ -28,5 +28,5 @@ elim [alice].
 elim [crypto].
 elim.
 axiom t1.
-axiom r.
+moxia r.
 dixi.

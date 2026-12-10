@@ -1,0 +1,18 @@
+(* aida-certificate 0 *)
+(* id: 4533c7e769874acb *)
+(* outcome: proved *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: variant:eef459596dd00cb1#lk *)
+(* expected-term: ;:thesis:P O.<;:th:P O.<ax||O*th>||thesis> *)
+lk.
+full.
+declare N: type.
+declare O: N.
+declare P: N -> bool.
+declare ax: (forall n:N, P [n]).
+theorem t: (P[O]).
+cut (forall n:N, P[n]) th.
+axiom ax.
+elim [O].
+moxia th.
+qed.

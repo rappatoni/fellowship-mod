@@ -1,0 +1,11 @@
+aida-certificate 1
+id 6122448794357cb6
+logic lj minimal
+declare S : type.
+declare c : S.
+declare P, Q : S -> bool.
+statement antitheorem typecheck_dual : ((forall x:S, P[x])-P[c]).
+side refutation
+term-origin fellowship
+term ;:'thesis:(forall x:S,P x)-P c.<thesis:(forall x:S,P x)-P c:\h:P c.(c*h)>
+verdict accepted

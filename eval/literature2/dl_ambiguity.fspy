@@ -17,7 +17,7 @@ by default.
 next.
 elim.
 axiom quaker.
-axiom r.
+moxia r.
 dixi.
 counterargument r2 : (Pacifist).
 cut (Republican -> ~Pacifist) r.
@@ -43,5 +43,5 @@ by default.
 next.
 elim.
 axiom chicago.
-axiom r.
+moxia r.
 dixi.

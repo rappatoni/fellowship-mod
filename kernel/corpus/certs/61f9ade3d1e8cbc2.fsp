@@ -1,0 +1,13 @@
+(* aida-certificate 0 *)
+(* id: 61f9ade3d1e8cbc2 *)
+(* outcome: proved *)
+(* side: refutation; logic: lj minimal; fragment: propositional *)
+(* first recorded by: variant:601a502c766d0f3f#lj-minimal *)
+(* expected-term: ;:'thesis:P-P.<thesis||\k:P.k> *)
+lj.
+minimal.
+declare P : bool.
+antitheorem c1 : (P-P).
+elim k.
+axiom k.
+qed.

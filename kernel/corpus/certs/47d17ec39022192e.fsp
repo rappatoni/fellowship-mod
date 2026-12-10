@@ -1,0 +1,26 @@
+(* aida-certificate 0 *)
+(* id: 47d17ec39022192e *)
+(* outcome: accepted *)
+(* side: proof; logic: lk minimal; fragment: first-order *)
+(* first recorded by: variant:a9cf7421c8dade98#lk-minimal *)
+(* expected-term: ;:thesis:Pr c.<;:alt1:Pr c.<?1.1||;:'b1:Pr c.<;:_:Pr c.<b1||alt1>||;:'_:Pr c.<pr_c||alt1>>>||thesis> *)
+(* expected-site: 1.1 goal rhs Pr c *)
+lk.
+minimal.
+declare D : type.
+declare c : D.
+declare Pr, Q : D -> bool.
+declare pr_c : (Pr [c]).
+declare pq : (forall x:D, Pr [x] -> Q [x]).
+declare exp : (exists x:D, Pr[x]).
+theorem typecheck_issue_Pr_c_1 : (Pr[c]).
+cut (Pr[c]) alt1.
+next.
+cut (Pr[c]) b1.
+cut (Pr[c]) _.
+axiom b1.
+moxia alt1.
+cut (Pr[c]) _.
+axiom pr_c.
+moxia alt1.
+(* discard theorem. *)

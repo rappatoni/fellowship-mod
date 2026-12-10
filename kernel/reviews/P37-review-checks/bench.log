@@ -1,0 +1,12 @@
+{"measure": "doubled-chain", "binding_s": 0.028652292006881908, "report": "accepted, sent accepted", "cli": "/tmp/m5-doubled-chain-k9.cert: accepted, sent accepted (us: 26883)", "cli_s": 0.026883, "ru
+{"measure": "declarations", "declarations": 3200, "kernel_s": 0.002418708027107641, "verdict": "accepted strict", "run": 1}
+{"measure": "typecheck", "route": "direct", "k": 9, "nodes": 44969, "verdict": "accepted", "sites": 2045, "certificate_bytes": 388912, "total_s": 0.4222493330016732, "certificate_s": 0.386166415992192
+{"measure": "typecheck", "route": "replay", "k": 9, "nodes": 44969, "total_s": 71.18799579198821, "run": 1}
+{"measure": "doubled-chain", "binding_s": 0.029816374997608364, "report": "accepted, sent accepted", "cli": "/tmp/m5-doubled-chain-k9.cert: accepted, sent accepted (us: 27661)", "cli_s": 0.027661, "ru
+{"measure": "declarations", "declarations": 3200, "kernel_s": 0.0024850830086506903, "verdict": "accepted strict", "run": 2}
+{"measure": "typecheck", "route": "direct", "k": 9, "nodes": 44969, "verdict": "accepted", "sites": 2045, "certificate_bytes": 388912, "total_s": 0.4271352909854613, "certificate_s": 0.388738875015405
+{"measure": "typecheck", "route": "replay", "k": 9, "nodes": 44969, "total_s": 71.54459095801576, "run": 2}
+{"measure": "doubled-chain", "binding_s": 0.029738832992734388, "report": "accepted, sent accepted", "cli": "/tmp/m5-doubled-chain-k9.cert: accepted, sent accepted (us: 28169)", "cli_s": 0.028169, "ru
+{"measure": "declarations", "declarations": 3200, "kernel_s": 0.0025297499960288405, "verdict": "accepted strict", "run": 3}
+{"measure": "typecheck", "route": "direct", "k": 9, "nodes": 44969, "verdict": "accepted", "sites": 2045, "certificate_bytes": 388912, "total_s": 0.4232051660073921, "certificate_s": 0.385136042023077
+{"measure": "typecheck", "route": "replay", "k": 9, "nodes": 44969, "total_s": 71.81569854100235, "run": 3}

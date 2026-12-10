@@ -13,7 +13,7 @@ by default.
 next.
 elim.
 axiom parked0.
-axiom r.
+moxia r.
 dixi.
 argument p2 : (P2).
 cut (P1 -> P2) r.
@@ -21,7 +21,7 @@ by default.
 next.
 elim.
 next.
-axiom r.
+moxia r.
 dixi.
 argument p3 : (P3).
 cut (P2 -> P3) r.
@@ -29,7 +29,7 @@ by default.
 next.
 elim.
 next.
-axiom r.
+moxia r.
 dixi.
 counterargument gone : (P3).
 moxia gone3.

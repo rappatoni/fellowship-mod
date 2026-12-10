@@ -1,0 +1,9 @@
+lk.
+declare N : type.
+declare _ : N.
+declare P : N -> bool.
+declare ax : (P [_]).
+theorem bad3 : (forall x:N, P [x]).
+elim _.
+axiom ax.
+qed.

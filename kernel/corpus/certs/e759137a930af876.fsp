@@ -1,0 +1,24 @@
+(* aida-certificate 0 *)
+(* id: e759137a930af876 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lj minimal; fragment: propositional *)
+(* first recorded by: variant:61452bcab023d78c#lj-minimal *)
+(* expected-term: ;:'thesis:B.<thesis||;:'alt1:B.<;:b1:B.<;:_:B.<alt1||;:'x:B.<x||nb__nob>>||;:'_:B.<alt1||b1>>||1.2?>> *)
+(* expected-site: 1.2 goal lhs B *)
+lj.
+minimal.
+declare B : bool.
+deny nb__nob : (B).
+deny nb__a1 : (B).
+antitheorem typecheck_nb : (B).
+cut (B) alt1.
+cut (B) b1.
+cut (B) _.
+axiom alt1.
+cut (B) x.
+axiom x.
+moxia nb__nob.
+cut (B) _.
+axiom alt1.
+moxia b1.
+(* discard theorem. *)

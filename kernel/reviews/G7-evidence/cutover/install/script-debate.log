@@ -1,0 +1,110 @@
+Running script debate.fspy (strict=False, stop_on_error=True, echo_notes=False)
+Started recording argument 'argA' with conclusion 'A'.
+Enriching argument 'argA'.
+Argument 'argA' enriched.
+Starting proof term generation for enriched argument 'argA'
+Finished proof term generation for enriched argument 'argA'
+
+Enriched proof term: 'μargA:A.<μr:A.<qa:Q->A||!1.2.1:Q*r:A>||argA:A>'.
+
+Argument 'argA' executed.
+
+Argument term: 'μthesis:A.<μr:A.<qa||!1.2.1*r>||thesis>'.
+
+Argument 'argA' executed and registered with conclusion 'A'.
+Started recording argument 'argB' with conclusion 'B'.
+Enriching argument 'argB'.
+Argument 'argB' enriched.
+Starting proof term generation for enriched argument 'argB'
+Finished proof term generation for enriched argument 'argB'
+
+Enriched proof term: 'μargB:B.<μr:B.<rb:R->B||!1.2.1:R*r:B>||argB:B>'.
+
+Argument 'argB' executed.
+
+Argument term: 'μthesis:B.<μr:B.<rb||!1.2.1*r>||thesis>'.
+
+Argument 'argB' executed and registered with conclusion 'B'.
+Started recording counterargument 'cQ' with conclusion 'Q'.
+Enriching argument 'cQ'.
+Argument 'cQ' enriched.
+Starting proof term generation for enriched argument 'cQ'
+Finished proof term generation for enriched argument 'cQ'
+
+Enriched proof term: 'μ'cQ:Q.<cQ:Q||μ'th:Q.<bnq:B->~Q||?1.2.1:B*th:Q*_F_>>'.
+
+Argument 'cQ' executed.
+
+Argument term: 'μ'thesis:Q.<thesis||μ'th:Q.<bnq||?1.2.1*th*_F_>>'.
+
+Argument 'cQ' executed and registered with conclusion 'Q'.
+Started recording counterargument 'cR' with conclusion 'R'.
+Enriching argument 'cR'.
+Argument 'cR' enriched.
+Starting proof term generation for enriched argument 'cR'
+Finished proof term generation for enriched argument 'cR'
+
+Enriched proof term: 'μ'cR:R.<cR:R||μ'th:R.<anr:A->~R||!1.2.1:A*th:R*_F_>>'.
+
+Argument 'cR' executed.
+
+Argument term: 'μ'thesis:R.<thesis||μ'th:R.<anr||!1.2.1*th*_F_>>'.
+
+Argument 'cR' executed and registered with conclusion 'R'.
+Recording debate 'aB' (pro, open scope) about :B.
+Debate 'aB', move 1: argB.
+Debate 'aB', move 2: attack cR argB.
+Debate 'aB' recorded: 2 move(s).
+Recording debate 'cQs' (con, open scope) about Q:.
+Debate 'cQs', move 1: cQ.
+Debate 'cQs', move 2: support argB cQ.
+Debate 'cQs', move 3: attack cR argB.
+Debate 'cQs' recorded: 3 move(s).
+Recording debate 'd' (pro, open scope) about :A.
+Debate 'd', move 1: argA.
+Debate 'd', move 2: attack cQ argA.
+Debate 'd', move 3: support argB cQ.
+Debate 'd', move 4: attack cR argB.
+Debate 'd' recorded: 4 move(s).
+Debate graph for debate 'd' (issue A[t], open scope, 4 move(s)): 8 nodes, 8 edges
+  qa (subargument, strict): Q->A[t] <- -
+  argA (supporter, defeasible): A[t] <- Q->A[t:suba], Q[t:pres]
+  rb (subargument, strict): R->B[t] <- -
+  argB (supporter, defeasible): B[t] <- R->B[t:suba], R[t:pres]
+  bnq (subargument, strict): B->~Q[t] <- -
+  cQ (attacker, defeasible): Q[c] <- B->~Q[t:suba], B[t:obli]
+  anr (subargument, strict): A->~R[t] <- -
+  cR (attacker, defeasible): R[c] <- A->~R[t:suba], A[t:pres]
+  default Q[t]: presumption
+  default R[t]: presumption
+  default B[t]: obligation
+  default A[t]: presumption
+  fragment: cyclic (derivation cycle; labelled like any other)
+  labels: grounded labelling
+Grounded labelling for 'd':
+  Q->A                                     term     IN
+  R                                        context  IN
+  A                                        term     IN
+  Q                                        term     IN
+  R->B                                     term     IN
+  B                                        term     OUT
+  R                                        term     OUT
+  B->~Q                                    term     IN
+  Q                                        context  OUT
+  A->~R                                    term     IN
+Preferred labelling for 'd':
+  Q->A                                     term     IN
+  R                                        context  IN
+  A                                        term     IN
+  Q                                        term     IN
+  R->B                                     term     IN
+  B                                        term     OUT
+  R                                        term     OUT
+  B->~Q                                    term     IN
+  Q                                        context  OUT
+  A->~R                                    term     IN
+Evaluated 'd' (credulous, stable, base cbn): VALUE
+  normal form: μargA:A.<qa:Q->A||!IN:Q*argA:A>
+Evaluated 'd' (skeptical, stable, base cbn): VALUE
+  normal form: μargA:A.<qa:Q->A||!IN:Q*argA:A>
+Finished script debate.fspy

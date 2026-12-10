@@ -1,0 +1,22 @@
+(* aida-certificate 0 *)
+(* id: 474f3f1aeaa1cb3b *)
+(* outcome: accepted *)
+(* side: proof; logic: lk minimal; fragment: propositional *)
+(* first recorded by: variant:ac9136c433a6738a#lk-minimal *)
+(* expected-term: ;:thesis:B.<;:alt6:B.<!1.1||;:'b6:B.<;:_:B.<b6||alt6>||;:'_:B.<b6||alt6>>>||thesis> *)
+(* expected-site: 1.1 delegation rhs B *)
+lk.
+minimal.
+declare B:bool.
+theorem typecheck_attacked_3 : (B).
+cut (B) alt6.
+by default.
+next.
+cut (B) b6.
+cut (B) _.
+axiom b6.
+moxia alt6.
+cut (B) _.
+axiom b6.
+moxia alt6.
+(* discard theorem. *)

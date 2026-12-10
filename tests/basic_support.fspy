@@ -13,7 +13,7 @@ cut (A -> B) th.
 axiom r1.
 elim.
 next.
-axiom.
+moxia.
 dixi.
 #
 # Supporter
@@ -23,7 +23,7 @@ cut (C -> A) th.
 axiom r2.
 elim.
 next.
-axiom.
+moxia.
 dixi.
 #
 # Construct support, reduce, color.
@@ -44,7 +44,7 @@ cut (D -> ~C) th.
 axiom r3.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.

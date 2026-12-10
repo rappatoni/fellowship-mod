@@ -1,0 +1,27 @@
+(* aida-certificate 0 *)
+(* id: 423087d7e5666e0e *)
+(* outcome: refused-step *)
+(* side: refutation; logic: lj; fragment: first-order *)
+(* first recorded by: variant:0dd0649789ed6826#lj *)
+(* expected-term: ;:'thesis:beat conrad peter.<thesis||;:'alt1:beat conrad peter.<;:b1:beat conrad peter.<;:_:beat conrad peter.<alt1||;:'_:beat conrad peter.<alt1||1.1.1.2.2!>>||1.1.2?>||1.2?>> *)
+(* expected-site: 1.1.1.2.2 delegation lhs beat conrad peter *)
+(* expected-site: 1.1.2 goal lhs beat conrad peter *)
+(* expected-site: 1.2 goal lhs beat conrad peter *)
+(* refused: step 5 `moxia b1.`: b1 is neither in your hypothesis nor in your conclusion. *)
+(* refused: step 8 `moxia b1.`: b1 is neither in your hypothesis nor in your conclusion. *)
+lj.
+full.
+declare iota : type.
+declare conrad, peter : iota.
+declare beat : iota -> iota -> bool.
+antitheorem typecheck_issue_beat_conrad_peter_1 : (beat[conrad][peter]).
+cut (beat[conrad][peter]) alt1.
+cut (beat[conrad][peter]) b1.
+cut (beat[conrad][peter]) _.
+axiom alt1.
+moxia b1.
+cut (beat[conrad][peter]) _.
+axiom alt1.
+moxia b1.
+by default.
+(* discard theorem. *)

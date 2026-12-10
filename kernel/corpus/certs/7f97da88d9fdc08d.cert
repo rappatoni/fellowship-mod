@@ -1,0 +1,13 @@
+aida-certificate 1
+id 7f97da88d9fdc08d
+logic lk full
+declare N : type.
+declare _ : N.
+declare P : N -> bool.
+declare ax : (P [_]).
+statement theorem bad3 : (forall x:N, P [x]).
+side proof
+term-origin fellowship
+term ;:thesis:forall x:N,P x.<\_:N.ax:forall x:N,P x:thesis>
+verdict refused Affine_first_order_binder at step 1
+divergence D-15 fellowship accepted strict

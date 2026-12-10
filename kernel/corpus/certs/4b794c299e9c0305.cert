@@ -1,0 +1,14 @@
+aida-certificate 1
+id 4b794c299e9c0305
+logic lk full
+declare A, B : bool.
+deny d : (A).
+deny e : (A).
+statement theorem h1 : (B).
+side proof
+term-origin fellowship
+term ;:thesis:B.<;:d:B.<?1.1:A:e>:B:thesis>
+verdict accepted
+site 1.1 obligation right : hyps  ; ccls d:B ; vars  ; A
+refused-step 3 Not_trivial `moxia d.` : This is not trivial. Work some more.
+refused-step 4 Not_trivial `moxia.` : This is not trivial. Work some more.

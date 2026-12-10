@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: abfc4e000e8f2609 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lj minimal; fragment: first-order *)
+(* first recorded by: variant:4ce0895d63663b8d#lj-minimal *)
+(* expected-term: ;:'thesis:Dr ?x->false.<thesis||!1.1*1.2?> *)
+(* expected-site: 1.1 delegation rhs Dr ?x *)
+(* expected-site: 1.2 goal lhs false *)
+lj.
+minimal.
+declare Pub : type.
+declare Dr : Pub -> bool.
+antitheorem c : (Dr[?x] -> false).
+elim.
+by default.
+(* discard theorem. *)

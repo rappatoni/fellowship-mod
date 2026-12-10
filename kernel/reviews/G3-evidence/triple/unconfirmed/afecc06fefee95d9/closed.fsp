@@ -1,0 +1,19 @@
+lk.
+declare person : type.
+declare conrad : person.
+declare father : person -> person.
+declare rich, happy : person -> bool.
+declare site_1_1_1 : (happy[father conrad]).
+declare site_1_2 : (rich[father conrad]).
+theorem h_closed : (rich[father conrad]-happy[father conrad]->false).
+elim.
+elim.
+cut (happy[father conrad]) k_site_1_1_1.
+axiom site_1_1_1.
+moxia k_site_1_1_1.
+elim.
+cut (rich[father conrad]) k_site_1_2.
+axiom site_1_2.
+moxia k_site_1_2.
+qed.
+checkout proof term coq.

@@ -1,0 +1,9 @@
+aida-certificate 1
+id b35b4717da055683-closed
+logic lj full
+declare A, B, C, P, Q : bool.
+statement theorem typecheck_dual_closed : ((true-B->B)->false).
+side proof
+term-origin caller
+term \z_refuted:true-B->B.;:k_refuted:false.<z_refuted:true-B->B:\p:B->B.;:'a:true.<\b:B.;:y:B.<b:B:y>:B->B:p>>
+verdict accepted strict

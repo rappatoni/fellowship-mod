@@ -1,0 +1,13 @@
+minimal.
+declare A, B, C, P, Q : bool.
+theorem typecheck_original_closed : ((true-A)->A->false).
+elim p.
+elim x.
+cut (true-A) z.
+axiom p.
+elim b.
+cut (A) w.
+axiom x.
+moxia b.
+qed.
+checkout proof term coq.

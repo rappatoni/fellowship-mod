@@ -19,7 +19,7 @@ cut (B -> ~M) th.
 axiom bm.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -29,7 +29,7 @@ cut (M -> ~B) th.
 axiom mb.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.

@@ -1,0 +1,19 @@
+(* aida-certificate 0 *)
+(* id: 4c4b0eb7d374d6b9 *)
+(* outcome: refused-step *)
+(* side: refutation; logic: lj; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/rules/05-constants.fsp#lj *)
+(* expected-term: ;:'thesis:true.<thesis||1?> *)
+(* expected-site: 1 goal lhs true *)
+(* refused: step 1 `elim.`: Cowardly refusing to do something complex to obtain back the same goal. *)
+lj.
+full.
+declare A : bool.
+declare k1 : (true).
+declare k2 : (A -> true).
+declare k3 : (false -> A).
+deny k4 : (false).
+declare k5 : (false -> false).
+antitheorem k7 : (true).
+elim.
+(* discard theorem. *)

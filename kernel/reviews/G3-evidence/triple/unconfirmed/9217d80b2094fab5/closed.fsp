@@ -1,0 +1,35 @@
+lk.
+declare iota : type.
+declare conrad, peter : iota.
+declare beat : iota -> iota -> bool.
+declare site_1_1 : (beat[conrad][peter]-beat[peter][conrad]->false).
+declare site_1_2_2_1_1_1_1 : ((beat[conrad][peter]-beat[peter][conrad]->false)->beat[peter][conrad]).
+declare site_1_2_2_1_1_2 : ((beat[conrad][peter]-beat[peter][conrad]->false)->beat[conrad][peter]).
+theorem typecheck_brawl_1_closed : (beat[conrad][peter]-beat[peter][conrad]->false).
+cut (beat[conrad][peter]-beat[peter][conrad]->false) alt1.
+cut (beat[conrad][peter]-beat[peter][conrad]->false) k_site_1_1.
+axiom site_1_1.
+moxia k_site_1_1.
+cut (beat[conrad][peter]-beat[peter][conrad]->false) b1.
+cut (beat[conrad][peter]-beat[peter][conrad]->false) _.
+axiom b1.
+moxia alt1.
+cut (beat[conrad][peter]-beat[peter][conrad]->false) _.
+cut (beat[conrad][peter]-beat[peter][conrad]->false) brawl.
+elim.
+elim.
+cut ((beat[conrad][peter]-beat[peter][conrad]->false)->beat[peter][conrad]) k_site_1_2_2_1_1_1_1.
+axiom site_1_2_2_1_1_1_1.
+elim.
+axiom b1.
+moxia k_site_1_2_2_1_1_1_1.
+elim.
+cut ((beat[conrad][peter]-beat[peter][conrad]->false)->beat[conrad][peter]) k_site_1_2_2_1_1_2.
+axiom site_1_2_2_1_1_2.
+elim.
+axiom b1.
+moxia k_site_1_2_2_1_1_2.
+moxia brawl.
+moxia alt1.
+qed.
+checkout proof term coq.

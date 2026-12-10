@@ -1,0 +1,12 @@
+aida-certificate 1
+id c2e4b6ea64b65a07
+logic lk full
+declare A : bool.
+declare k1 : (true).
+declare k2 : (A -> true).
+declare k3 : (false -> A).
+statement antitheorem k4 : (false).
+side refutation
+term-origin fellowship
+term ;:'thesis:false.<thesis:false:_F_>
+verdict accepted strict

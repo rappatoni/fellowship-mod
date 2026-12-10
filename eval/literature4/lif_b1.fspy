@@ -42,7 +42,7 @@ cut (Ab1 [ann]) k.
 axiom h.
 by default.
 next.
-axiom r.
+moxia r.
 elim.
 axiom.
 elim.
@@ -59,14 +59,14 @@ axiom birds_animals.
 elim [tweety].
 elim.
 axiom bird_tweety.
-axiom s.
+moxia s.
 elim.
 elim h.
 cut (Ab1 [tweety]) k.
 axiom h.
 by default.
 next.
-axiom r.
+moxia r.
 elim.
 axiom.
 elim.
@@ -84,7 +84,7 @@ cut (Ab2 [tweety]) k.
 axiom h.
 by default.
 next.
-axiom r.
+moxia r.
 dixi.
 # bruce by the animal rule
 counterargument f_animal_bruce : (Fly [bruce]).
@@ -98,14 +98,14 @@ axiom bats_animals.
 elim [bruce].
 elim.
 axiom bat_bruce.
-axiom s.
+moxia s.
 elim.
 elim h.
 cut (Ab1 [bruce]) k.
 axiom h.
 by default.
 next.
-axiom r.
+moxia r.
 elim.
 axiom.
 elim.
@@ -123,7 +123,7 @@ cut (Ab3 [bruce]) k.
 axiom h.
 by default.
 next.
-axiom r.
+moxia r.
 dixi.
 # ozzy by the animal rule
 counterargument f_animal_ozzy : (Fly [ozzy]).
@@ -141,15 +141,15 @@ axiom ostriches_birds.
 elim [ozzy].
 elim.
 axiom ostrich_ozzy.
-axiom s2.
-axiom s.
+moxia s2.
+moxia s.
 elim.
 elim h.
 cut (Ab1 [ozzy]) k.
 axiom h.
 by default.
 next.
-axiom r.
+moxia r.
 elim.
 axiom.
 elim.
@@ -165,14 +165,14 @@ axiom ostriches_birds.
 elim [ozzy].
 elim.
 axiom ostrich_ozzy.
-axiom s.
+moxia s.
 elim.
 elim h.
 cut (Ab2 [ozzy]) k.
 axiom h.
 by default.
 next.
-axiom r.
+moxia r.
 dixi.
 # ozzy by the ostrich rule
 counterargument f_ostrich_ozzy : (Fly [ozzy]).
@@ -188,7 +188,7 @@ cut (Ab4 [ozzy]) k.
 axiom h.
 by default.
 next.
-axiom r.
+moxia r.
 elim.
 axiom.
 elim.
@@ -199,7 +199,7 @@ axiom bird_ab1.
 elim [tweety].
 elim.
 axiom bird_tweety.
-axiom r.
+moxia r.
 dixi.
 argument ab1_bruce : (Ab1 [bruce]).
 cut (forall x:Thing, Bat [x] -> Ab1 [x]) r.
@@ -207,7 +207,7 @@ axiom bat_ab1.
 elim [bruce].
 elim.
 axiom bat_bruce.
-axiom r.
+moxia r.
 dixi.
 argument ab1_ozzy : (Ab1 [ozzy]).
 cut (forall x:Thing, Bird [x] -> Ab1 [x]) r.
@@ -219,8 +219,8 @@ axiom ostriches_birds.
 elim [ozzy].
 elim.
 axiom ostrich_ozzy.
-axiom s.
-axiom r.
+moxia s.
+moxia r.
 dixi.
 argument ab2_ozzy : (Ab2 [ozzy]).
 cut (forall x:Thing, Ostrich [x] -> Ab2 [x]) r.
@@ -228,5 +228,5 @@ axiom ostrich_ab2.
 elim [ozzy].
 elim.
 axiom ostrich_ozzy.
-axiom r.
+moxia r.
 dixi.

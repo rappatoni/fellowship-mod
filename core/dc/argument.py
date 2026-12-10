@@ -33,6 +33,10 @@ from core.dc.cite import (
 
 logger = logging.getLogger(__name__)
 
+#: Set by tests/conftest.py: under the kernel backend, reading a reply's printed term on the path
+#: of a step fails (kernel/PLAN.md 4.4, plan item 34 c).
+PRINTED_TERM_GUARD = False
+
 
 def _is_elim(instr: str) -> bool:
     """Whether a step is Fellowship's ``elim`` (with or without arguments)."""
@@ -389,6 +393,11 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
                 logger.debug("Generated instructions for argument '%s': %s", self.name, self.instructions)
 
         preserved_input_body = copy.deepcopy(self.body) if preserve_input_body and self.body is not None else None
+        if not getattr(self, "steps_from_term", False) and generated and self.body is not None:
+            # a term given to be registered: the golden-corpus recorder, when
+            # on, keeps it with the attempt (wrap/backends/record.py)
+            from wrap.backends.record import note_sent_term
+            note_sent_term(self.prover, self.body, "register")
 
         # Decide whether to start a theorem or an antitheorem.
         if (self.body and isinstance(self.body, Mutilde)) or getattr(self, "is_anti", False):
@@ -517,10 +526,14 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
             except ProverError:
                 pass
             raise
-        # Capture the assumptions (open goals) using the last successful state
-        if last_output is None:
-            last_output = start_payload
-        output = last_output
+        self.finish_proof(last_output, declare, accept, preserved_input_body=preserved_input_body)
+
+    def finish_proof(self, output, declare, accept, *, preserved_input_body=None, recording=None):
+        """Register the body shown by the last step. A kernel recording owns its open proof."""
+        def discard():
+            if recording is None:
+                self.prover.send_command("discard theorem.")
+
         self._parse_proof_state(output)
         if preserved_input_body is not None:
             self.body = preserved_input_body
@@ -532,23 +545,15 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
             # read, close it, or the next command is refused ("Finish the
             # proof before issuing instructions!").
             try:
-                grammar = Grammar()
-                parsed = grammar.parser.parse(self.proof_term)
-                transformer = ProofTermTransformer()
-                self.body = transformer.transform(parsed)
-                # The parser reads the two ambiguous constructors propositionally;
-                # the declarations decide which are first-order (\x:N. a
-                # LamdaFO, x*K2 a ConsFO; tasks.org, aida-fo-resolve-unwired).
-                from core.ac.resolve import resolve
-                self.body = resolve(self.body, getattr(self.prover, "declarations", None))
+                self.body = self._state_body(output, self.proof_term)
             except Exception:
                 try:
-                    self.prover.send_command('discard theorem.')
+                    discard()
                 except ProverError:
                     pass
                 raise
-            if self._uses_derived(instr_list):
-                self._fold_spelling(instr_list)
+            if self._uses_derived(self.instructions):
+                self._fold_spelling(self.instructions)
             if isinstance(self.body, (Mu, Mutilde)) and getattr(self.body, "prop", None):
                 self.conclusion = self._as_written(self.body.prop)
                 self._rename_outer_binder(self.body, self.name)
@@ -558,7 +563,7 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
             try:
                 self.body = cite_at_site(self.body, site, cited_name, prop)
             except CitationError as e:
-                self.prover.send_command('discard theorem.')
+                discard()
                 raise CitationRefused(str(e)) from e
             logger.info("Argument '%s' cites '%s' at site %s.", self.name, cited_name, site)
         strict_cited = {name for _, name, strict, _ in self.citations if strict}
@@ -592,7 +597,7 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
             try:
                 accept(self)
             except Exception:
-                self.prover.send_command('discard theorem.')
+                discard()
                 raise
         # A referent makes the proof one about a pseudo-constant: Fellowship
         # refuses `qed` on it, so `dixi` discards it.  A referent the
@@ -603,12 +608,12 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
         if unlisted:
             # Fellowship refuses a referent missing from the environment;
             # this would be a payload the wrapper misread
-            self.prover.send_command('discard theorem.')
+            discard()
             raise ReferentRefused(
                 f"'{self.name}' uses the discourse referent {', '.join(sorted(unlisted))}, which "
                 f"its referent environment does not list")
         if declare is True and open_sites:
-            self.prover.send_command('discard theorem.')
+            discard()
             raise StrictnessRefused(
                 f"'{self.name}' is not strict, so it cannot be a theorem: "
                 + "; ".join(open_sites)
@@ -616,17 +621,20 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
             )
         if declare is True or (declare == "auto" and not open_sites and not held):
             try:
-                self.prover.send_command('qed.')
+                if recording is None:
+                    self.prover.send_command("qed.")
+                else:
+                    self.prover.finish_recorded_proof(recording)
             except Exception:
                 try:
-                    self.prover.send_command('discard theorem.')
+                    discard()
                 except Exception:
                     pass
                 raise
             self.citable = True
             logger.info("'%s' is strict; Fellowship now holds it as a theorem.", self.name)
         else:
-            self.prover.send_command('discard theorem.')
+            discard()
         logger.info("Argument '%s' executed.", self.name)
         logger.info("")  # spacer before proof term artifact
         logger.info("Argument term: '%s'.", self.proof_term)
@@ -689,10 +697,9 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
         if "false" not in reported and "true" not in reported:
             return                              # no derived connective, elaborated, at the goal
         try:
-            from core.ac.resolve import resolve
-            body = ProofTermTransformer().transform(
-                Grammar().parser.parse(self._normalize_pt_to_unicode(self._unquote(text))))
-            body = resolve(body, getattr(self.prover, "declarations", None))
+            body = self._state_body(state, self._normalize_pt_to_unicode(self._unquote(text)))
+        except AssertionError:
+            raise
         except Exception:
             return                              # an unreadable term decides nothing here
         spelled = spelled_goals(body, self.conclusion, getattr(self.prover, "declarations", {}),
@@ -704,6 +711,26 @@ Currently, a normalization of an argumentation Arg about issue A returns a non-a
             raise RuleRefused(
                 f"`{instr}`: the goal is {spelled}, {what}, and `tactic {tactic}` {side} it; "
                 f"`elim` applies to Fellowship's connectives only")
+
+    def _state_body(self, state, text: str):
+        """The term of a reply as the wrapper's objects, resolved against the declarations: the
+        kernel backend's tree when the reply carries one (kernel/PLAN.md 4.4,
+        ``proof-term-tree``), else ``text``, the printed term, read.  The parser reads the two
+        ambiguous constructors propositionally, and so does the tree; the declarations decide
+        which are first-order (\\x:N. a LamdaFO, x*K2 a ConsFO; aida-fo-resolve-unwired)."""
+        from core.ac.resolve import resolve
+        handle = state.get("proof-term-tree") if isinstance(state, dict) else None
+        if handle is not None:
+            from core.ac.kernel_tree import from_tree
+            body = from_tree(handle.tuples())
+        else:
+            if PRINTED_TERM_GUARD:
+                from wrap.backends.kernel import KernelBackend
+                if isinstance(getattr(self.prover, "backend", None), KernelBackend):
+                    raise AssertionError("the printed term of a reply was read on the path of a "
+                                         "step under the kernel backend (plan item 34 c)")
+            body = ProofTermTransformer().transform(Grammar().parser.parse(text))
+        return resolve(body, getattr(self.prover, "declarations", None))
 
     def _as_written(self, reported: str) -> str:
         """The conclusion Fellowship reports, or the conclusion as written

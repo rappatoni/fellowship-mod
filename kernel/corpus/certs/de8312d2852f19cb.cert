@@ -1,0 +1,17 @@
+aida-certificate 1
+id de8312d2852f19cb
+logic lj full
+declare A, B, C : bool.
+declare mp : (A -> (A -> B) -> B).
+declare tr : ((A -> B) -> (B -> C) -> A -> C).
+declare af : (A -> B -> A).
+statement theorem peirce : (((A -> B) -> A) -> A).
+side proof
+term-origin fellowship
+term ;:thesis:((A->B)->A)->A.<\h:(A->B)->A.;:x:A.<h:(A->B)->A:\a:A.;:y:B.<a:A:1.1.2.1.1.2?>*1.1.2.2?>:((A->B)->A)->A:thesis>
+verdict accepted
+site 1.1.2.1.1.2 obligation left : hyps a:A, h:(A->B)->A ; ccls y:B ; vars  ; A
+site 1.1.2.2 obligation left : hyps h:(A->B)->A ; ccls x:A ; vars  ; A
+refused-step 8 Hyp_ccl_match `axiom x.` : x is neither in your hypothesis nor in your conclusion.
+refused-step 9 Hyp_ccl_match `axiom x.` : x is neither in your hypothesis nor in your conclusion.
+refused-step 10 Instr_misuse `qed.` : Tut tut tut. Finish the proof before issuing instructions!

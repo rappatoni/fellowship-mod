@@ -21,7 +21,7 @@ cut (C1 -> ~C2) th.
 axiom att_c1_c2_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -32,7 +32,7 @@ cut (C2 -> ~C1) th.
 axiom att_c2_c1_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.

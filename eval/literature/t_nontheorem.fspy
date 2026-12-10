@@ -18,5 +18,5 @@ cut (B->A) y.
 next.
 elim.
 next.
-axiom y.
+moxia y.
 dixi.

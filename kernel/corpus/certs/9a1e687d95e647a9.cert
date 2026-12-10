@@ -1,0 +1,13 @@
+aida-certificate 1
+id 9a1e687d95e647a9
+logic lk full
+declare Go, OGo, OTell, ONotTell, Violated : bool.
+deny not_go : (Go).
+declare tell_if_go : (Go -> OTell).
+declare excl : (ONotTell -> OTell -> false).
+statement theorem o_go : (OGo).
+side proof
+term-origin fellowship
+term ;:thesis:OGo.<!1:OGo:thesis>
+verdict accepted
+site 1 delegation right : hyps  ; ccls  ; vars  ; OGo

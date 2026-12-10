@@ -13,7 +13,7 @@ by default.
 next.
 elim.
 axiom looks_red.
-axiom r.
+moxia r.
 dixi.
 # undercut: under red light, looking red is no reason for being red.
 counterargument undercut : (LooksRed -> Red).
@@ -23,7 +23,7 @@ axiom red_light_undercuts.
 elim.
 by default.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -35,7 +35,7 @@ axiom testimony_says_white.
 elim.
 by default.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.

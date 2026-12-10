@@ -1,0 +1,5 @@
+  1000 arguments: ill-sorted predicate 0.009 s (Not_a_pred (); well-sorted predicate 0.012 s (accepted); function 0.001 s (accepted); 1000 subtractions 0.001 s (accepted)
+  2000 arguments: ill-sorted predicate 0.033 s (Not_a_pred (); well-sorted predicate 0.050 s (accepted); function 0.002 s (accepted); 2000 subtractions 0.001 s (accepted)
+  4000 arguments: ill-sorted predicate 0.130 s (Not_a_pred (); well-sorted predicate 0.177 s (accepted); function 0.005 s (accepted); 4000 subtractions 0.001 s (accepted)
+  8000 arguments: ill-sorted predicate 0.557 s (Not_a_pred (); well-sorted predicate 0.743 s (accepted); function 0.011 s (accepted); 8000 subtractions 0.003 s (accepted)
+ 16000 arguments: ill-sorted predicate 2.181 s (Not_a_pred (); well-sorted predicate 2.997 s (accepted); function 0.019 s (accepted); 16000 subtractions 0.007 s (accepted)

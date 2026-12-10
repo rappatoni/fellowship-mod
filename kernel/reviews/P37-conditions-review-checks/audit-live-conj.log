@@ -1,0 +1,13 @@
+lk.                                                                                    accepted
+declare NPriv : type.                                                                  accepted
+declare PPriv : NPriv -> bool.                                                         accepted
+declare RPriv : NPriv -> NPriv -> bool.                                                accepted
+declare APriv : bool.                                                                  accepted
+declare axPriv : ((forall x:NPriv, PPriv [x]) /\ APriv).                               accepted
+theorem tPriv : ((forall y:NPriv, PPriv [y]) /\ APriv).                                accepted
+axiom axPriv.                                                                          accepted
+qed.                                                                                   accepted
+tPriv stored: True
+audit: inconclusive | not checked by Fellowship: bound names (D-01) differ below a conjunction, disjunction or subtraction | {'original': 'not checked by Fellowship: bound names (D-01) differ below a conjunction, disjunction or subtraction', 'closing': 'ok', 'fellowship': 'not checked by Fellowship: bound names (D-01) differ below a conjunction, disjunction or subtraction', 'rocq': 'not run (the Fellowship check writes its file)', 'vampire': 'confirmed (a necessary condition only)'}
+alarm files: 0
+a new session's look for alarms: 0

@@ -1,0 +1,27 @@
+declare Pub : type.
+declare c : Pub.
+declare x0 : Pub.
+declare Dr : Pub -> bool.
+declare site_1_1_1_1_1 : (forall y:Pub,Dr[c]->(exists x:Pub,Dr[x]->(forall y:Pub,Dr[y]))).
+declare site_1_1_1_1_2 : (forall y:Pub,Dr[c]->(exists x:Pub,Dr[x]->(forall y:Pub,Dr[y]))->false).
+theorem a_closed : (exists x:Pub,Dr[x]->(forall y:Pub,Dr[y])).
+elim [c].
+elim h.
+elim y.
+cut (exists x:Pub,Dr[x]->(forall y:Pub,Dr[y])) k.
+cut (forall y:Pub,Dr[c]->(exists x:Pub,Dr[x]->(forall y:Pub,Dr[y]))) k_site_1_1_1_1_1.
+axiom site_1_1_1_1_1.
+elim [y].
+elim.
+axiom h.
+moxia k_site_1_1_1_1_1.
+cut (forall y:Pub,Dr[c]->(exists x:Pub,Dr[x]->(forall y:Pub,Dr[y]))->false) x_site_1_1_1_1_2.
+axiom site_1_1_1_1_2.
+elim [y].
+elim.
+axiom h.
+elim.
+axiom x_site_1_1_1_1_2.
+elim.
+qed.
+checkout proof term coq.

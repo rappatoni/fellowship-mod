@@ -1,0 +1,26 @@
+module: /Users/maxrapp/Work/Uni/fellowship-mod-kernel/bench-out/m9/controls/logs/g6-three/modules/equal/site/aida_kernel/__init__.py kernel: accepted strict
+Fellowship refusal: Fellowship rejected the unfolded term for 'conclusionPrivate': This is not trivial. Work some more.
+shadow mismatches: 1
+{
+  "time": "2026-12-09T00:05:23",
+  "id": "kernel-f2bae0eb76e2cb38",
+  "kind": "kernel",
+  "verdict": "diverge",
+  "summary": "Fellowship refuses the original term; Fellowship refuses the closed term; Vampire finds a counter-model",
+  "seconds": 0.114,
+  "details": {
+    "parts": {
+      "original": "refused",
+      "closing": "ok",
+      "fellowship": "refuses the closed term",
+      "rocq": "not run",
+      "vampire": "counter-model"
+    },
+    "versions": {
+      "kernel": "4aa783e3aece531161e2e5ad31b5ae647b97a54cfb01ad9eb35fdf56a3328ed7",
+      "fellowship": "24d0a5aeb61d97c88fe2a558271981bd2a839de12b7dbfda1f7d04bc88d9404f",
+      "rocq": "The Rocq Prover, version 9.3.0",
+      "vampire": "Vampire 5.1.2 (Release build, commit )"
+    }
+  }
+}

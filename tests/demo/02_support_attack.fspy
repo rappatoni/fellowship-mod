@@ -14,7 +14,7 @@ by default.
 next.
 elim.
 axiom bird.
-axiom birds_fly.
+moxia birds_fly.
 dixi.
 # wings: Tweety flies because it has wings - if it has wings, which is owed.
 argument wings : (Flies).
@@ -22,7 +22,7 @@ cut (Wings -> Flies) rule.
 axiom winged_things_fly.
 elim.
 next.
-axiom rule.
+moxia rule.
 dixi.
 # penguin: Tweety does not fly - it is a penguin.  Presumed.
 counterargument penguin : (Flies).

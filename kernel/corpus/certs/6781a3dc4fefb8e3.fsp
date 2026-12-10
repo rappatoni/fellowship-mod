@@ -1,0 +1,13 @@
+(* aida-certificate 0 *)
+(* id: 6781a3dc4fefb8e3 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lj; fragment: propositional *)
+(* first recorded by: variant:28e662563d8fdfc7#lj *)
+(* expected-term: ;:'thesis:B.<thesis||nb__nob> *)
+lj.
+full.
+declare B : bool.
+deny nb__nob : (B).
+antitheorem nb__term : (B).
+moxia nb__nob.
+(* discard theorem. *)

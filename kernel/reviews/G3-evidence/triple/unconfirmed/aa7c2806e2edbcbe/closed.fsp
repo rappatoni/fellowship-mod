@@ -1,0 +1,26 @@
+lk.
+declare A,B,C:bool.
+declare rule1 : (B -> A).
+declare rule3 : (A -> C).
+declare rule4: (A -> C -> false).
+declare den_elur1 : ((true-A-B)->false).
+declare den_rule2 : ((B-C)->false).
+declare site_1_1_1 : (B->false).
+theorem tester_closed : (A).
+cut (true-A-B) elur.
+elim.
+cut (B->false) x_site_1_1_1.
+axiom site_1_1_1.
+elim.
+axiom x_site_1_1_1.
+elim.
+elim.
+moxia elur.
+elim.
+cut ((true-A-B)->false) y_denial.
+axiom den_elur1.
+elim.
+axiom y_denial.
+elim.
+qed.
+checkout proof term coq.

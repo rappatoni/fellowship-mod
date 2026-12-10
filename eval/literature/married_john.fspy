@@ -17,7 +17,7 @@ by default.
 next.
 elim.
 axiom ring.
-axiom r.
+moxia r.
 dixi.
 argument bachelor : (Bachelor).
 cut (Party -> Bachelor) r.
@@ -25,14 +25,14 @@ by default.
 next.
 elim.
 axiom party.
-axiom r.
+moxia r.
 dixi.
 argument haswife : (HasWife).
 cut (Married -> HasWife) th.
 axiom married_wife.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 counterargument nowife : (HasWife).
 cut (~HasWife) x.
@@ -40,7 +40,7 @@ cut (Bachelor -> ~HasWife) th.
 axiom bachelor_nowife.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.

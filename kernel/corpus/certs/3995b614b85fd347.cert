@@ -1,0 +1,21 @@
+aida-certificate 1
+id 3995b614b85fd347
+logic lj minimal
+declare A, B : bool.
+declare ax : (A).
+deny d : (B).
+declare t1 : (A -> A).
+declare t2 : (A -> A).
+declare t3 : (A).
+declare t4 : (B -> B).
+declare t5 : (A -> A).
+deny u1 : (B).
+deny u2 : (B).
+deny u3 : (B).
+statement theorem r1 : (B).
+side proof
+term-origin fellowship
+term ;:thesis:B.<?1:B:thesis>
+verdict accepted
+site 1 obligation right : hyps  ; ccls  ; vars  ; B
+refused-step 1 Hyp_ccl_match `axiom d.` : d is neither in your hypothesis nor in your conclusion.

@@ -1,0 +1,10 @@
+aida-certificate 1
+id sub-denial-axiom
+logic lj full
+declare A, B : bool.
+declare a : (A).
+deny d : (B).
+statement theorem t : (A - B).
+side proof
+term d*a
+verdict accepted strict

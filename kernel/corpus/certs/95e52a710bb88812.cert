@@ -1,0 +1,16 @@
+aida-certificate 1
+id 95e52a710bb88812
+logic lk minimal
+declare EfficientMetro, StrikeMetro, UseMetro: bool.
+declare r1: (EfficientMetro -> UseMetro).
+declare r2: (StrikeMetro -> EfficientMetro -> false).
+declare a2: (StrikeMetro).
+declare metro_down : (EfficientMetro -> false).
+statement theorem clash : (false).
+side proof
+term-origin fellowship
+term ;:thesis:false.<;:th:false.<metro_down:EfficientMetro->false:?1.2.1*1.2.2!>:false:thesis>
+verdict accepted
+site 1.2.1 obligation right : hyps  ; ccls th:false ; vars  ; EfficientMetro
+site 1.2.2 delegation left : hyps  ; ccls th:false ; vars  ; false
+refused-step 5 Minimal_undef `elim.` : Nothing to do in minimal logic.

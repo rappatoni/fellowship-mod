@@ -1,0 +1,25 @@
+aida-certificate 1
+id 295309eb1137e9e8
+logic lj minimal
+declare N, M : type.
+declare c, y : N.
+declare m : M.
+declare f : N -> N.
+declare P, Q : N -> bool.
+declare R : N -> N -> bool.
+declare q1 : (forall x:N, P[x] -> P[x]).
+declare q2 : (forall x:N, P[x] -> P[x]).
+declare q3 : (forall x,z:N, R[x][z] -> R[x][z]).
+declare q4 : (forall x,z:N, R[x][z] -> R[x][z]).
+declare q5 : ((forall x:N, P[x]) -> exists z:N, P[z]).
+declare q6 : ((forall x:N, R[x][x]) -> exists x,z:N, R[x][z]).
+declare q7 : ((exists x:N, P[x]) -> exists z:N, P[z]).
+declare q8 : ((exists x,z:N, R[x][z]) -> exists u:N, exists v:N, R[u][v]).
+declare q9 : ((forall x:N, exists y:N, R[x][y]) -> exists z:N, R[y][z]).
+declare q10 : ((forall z:N, R[y][z]) -> exists x:N, forall y:N, R[x][y]).
+statement theorem q12 : (exists x:N, P[x] -> P[x]).
+side proof
+term-origin fellowship
+term ;:thesis:exists x:N,P x->P x.<(c,\p:P c.p):exists x:N,P x->P x:thesis>
+verdict accepted strict
+refused-step 1 Type_mismatch `elim [m].` : Term m of type M does not match the type N.

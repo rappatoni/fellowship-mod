@@ -12,7 +12,7 @@ axiom rule1.
 elim.
 by default.
 next.
-axiom.
+moxia.
 dixi.
 
 counterargument second : (B).
@@ -30,7 +30,7 @@ axiom rule3.
 elim.
 by default.
 next.
-axiom.
+moxia.
 dixi.
 
 # This is an example of a positive loop: A can defend itself against C by counter attacking.
@@ -71,7 +71,7 @@ elim.
 by default.
 next.
 elim.
-axiom.
+moxia.
 elim.
 moxia elur1.
 dixi.

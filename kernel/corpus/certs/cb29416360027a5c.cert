@@ -1,0 +1,16 @@
+aida-certificate 1
+id cb29416360027a5c
+logic lk full
+declare Pub : type.
+declare c : Pub.
+declare Dr : Pub -> bool.
+declare b : (forall z:Pub, (Dr[z] -> false) -> (exists x:Pub, Dr[x] -> (forall y:Pub, Dr[y]))).
+statement theorem typecheck_peirce : (forall z:Pub, ((Dr[z] -> false) -> Dr[z]) -> Dr[z]).
+side proof
+term-origin fellowship
+term ;:thesis:forall z:Pub,((Dr z->false)->Dr z)->Dr z.<?1:forall z:Pub,((Dr z->false)->Dr z)->Dr z:thesis>
+verdict accepted
+site 1 obligation right : hyps  ; ccls  ; vars  ; forall z:Pub,((Dr z->false)->Dr z)->Dr z
+sent-term μx2:forall z:Pub,((Dr z->false)->Dr z)->Dr z.<?1:forall z:Pub,((Dr z->false)->Dr z)->Dr z||x2:forall z:Pub,((Dr z->false)->Dr z)->Dr z>
+sent-term-kernel ;:x2:forall z:Pub,((Dr z->false)->Dr z)->Dr z.<?1:forall z:Pub,((Dr z->false)->Dr z)->Dr z:x2>
+sent-verdict accepted

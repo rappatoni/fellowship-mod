@@ -1,0 +1,15 @@
+aida-certificate 1
+id bacc25c831b1bb9b
+logic lk full
+declare Pub : type.
+declare c : Pub.
+declare Dr : Pub -> bool.
+statement antitheorem typecheck_issue_z_Pub_Dr_z : [?z:Pub] (Dr[?z]).
+side refutation
+term-origin fellowship
+term ;:'thesis:Dr ?z.<thesis:Dr ?z:;:'alt1:Dr ?z.<;:b1:Dr ?z.<;:_:Dr ?z.<alt1:Dr ?z:b1>:Dr ?z:;:'_:Dr ?z.<alt1:Dr ?z:b1>>:Dr ?z:1.2?>>
+verdict accepted
+site 1.2 obligation left : hyps alt1:Dr ?z ; ccls  ; vars ?z:Pub ; Dr ?z
+sent-term μ'alt1:Dr ?z.<μb1:Dr ?z.<μ_:Dr ?z.<alt1:Dr ?z||b1:Dr ?z>||μ'_:Dr ?z.<alt1:Dr ?z||b1:Dr ?z>>||1:Dr ?z?>
+sent-term-kernel ;:'alt1:Dr ?z.<;:b1:Dr ?z.<;:_:Dr ?z.<alt1:Dr ?z:b1>:Dr ?z:;:'_:Dr ?z.<alt1:Dr ?z:b1>>:Dr ?z:1?>
+sent-verdict accepted

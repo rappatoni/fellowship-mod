@@ -19,7 +19,7 @@ cut (R) k0.
 axiom h0.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.
 # r1 (strict): ~Q -> (B -> false) -> R
 argument r1 : (R).
@@ -33,7 +33,7 @@ cut (B) k1.
 axiom h1.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.
 # r2 (strict): B -> ~Q
 counterargument r2 : (Q).
@@ -42,7 +42,7 @@ cut (B -> ~Q) th.
 axiom r2_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.

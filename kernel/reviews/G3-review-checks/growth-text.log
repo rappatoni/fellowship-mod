@@ -1,0 +1,21 @@
+lam  n=  5000 nodes=   5001 median     3.12 ms (min 3.09, max 3.17)   623.7 ns/node
+lam  n= 10000 nodes=  10001 median     6.34 ms (min 6.28, max 6.43)   634.4 ns/node
+lam  n= 20000 nodes=  20001 median    13.64 ms (min 13.59, max 13.79)   681.9 ns/node
+lam  n= 40000 nodes=  40001 median    29.25 ms (min 29.08, max 29.49)   731.1 ns/node
+lam  median of medians 658.2 ns/node; largest deviation 11.1 %: within ±25 %
+cut  n=  5000 nodes=  10002 median     3.15 ms (min 3.10, max 3.17)   315.1 ns/node
+cut  n= 10000 nodes=  20002 median     6.38 ms (min 6.34, max 6.48)   318.9 ns/node
+cut  n= 20000 nodes=  40002 median    13.50 ms (min 13.30, max 13.59)   337.4 ns/node
+cut  n= 40000 nodes=  80002 median    28.81 ms (min 28.43, max 29.17)   360.1 ns/node
+cut  median of medians 328.1 ns/node; largest deviation 9.7 %: within ±25 %
+fo   n=  5000 nodes=   5004 median     6.93 ms (min 6.92, max 7.08)  1385.1 ns/node
+fo   n= 10000 nodes=  10004 median    14.58 ms (min 14.55, max 14.65)  1457.6 ns/node
+fo   n= 20000 nodes=  20004 median    30.71 ms (min 30.51, max 30.73)  1535.2 ns/node
+fo   n= 40000 nodes=  40004 median    66.12 ms (min 65.60, max 66.45)  1652.9 ns/node
+fo   median of medians 1496.4 ns/node; largest deviation 10.5 %: within ±25 %
+app  n=  5000 nodes=  10004 median     3.78 ms (min 3.74, max 3.80)   377.6 ns/node
+app  n= 10000 nodes=  20004 median     7.45 ms (min 7.41, max 7.48)   372.2 ns/node
+app  n= 20000 nodes=  40004 median    15.98 ms (min 15.86, max 16.05)   399.4 ns/node
+app  n= 40000 nodes=  80004 median    33.66 ms (min 33.47, max 33.76)   420.7 ns/node
+app  median of medians 388.5 ns/node; largest deviation 8.3 %: within ±25 %
+growth: linear

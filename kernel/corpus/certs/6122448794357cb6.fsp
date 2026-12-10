@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: 6122448794357cb6 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lj minimal; fragment: first-order *)
+(* first recorded by: variant:5456d491950a58ab#lj-minimal *)
+(* expected-term: ;:'thesis:(forall x:S,P x)-P c.<thesis||\h:P c.(c*h)> *)
+lj.
+minimal.
+declare S : type.
+declare c : S.
+declare P, Q : S -> bool.
+antitheorem typecheck_dual : ((forall x:S, P[x])-P[c]).
+elim h.
+elim [c].
+moxia h.
+(* discard theorem. *)

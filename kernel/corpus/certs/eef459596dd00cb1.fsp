@@ -1,0 +1,18 @@
+(* aida-certificate 0 *)
+(* id: eef459596dd00cb1 *)
+(* outcome: proved *)
+(* side: proof; logic: lj minimal; fragment: first-order *)
+(* first recorded by: tests/test_fo_instructions.py::test_generated_instructions_replay_to_qed[forall] *)
+(* expected-term: ;:thesis:P O.<;:th:P O.<ax||O*th>||thesis> *)
+lj.
+minimal.
+declare N: type.
+declare O: N.
+declare P: N -> bool.
+declare ax: (forall n:N, P [n]).
+theorem t: (P[O]).
+cut (forall n:N, P[n]) th.
+axiom ax.
+elim [O].
+moxia th.
+qed.

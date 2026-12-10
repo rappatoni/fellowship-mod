@@ -16,7 +16,7 @@ cut (B -> A) t.
 axiom b_a.
 elim.
 next.
-axiom t.
+moxia t.
 dixi.
 argument pb : (B).
 cut (Q -> B) t.
@@ -24,7 +24,7 @@ axiom q_b.
 elim.
 by default.
 next.
-axiom t.
+moxia t.
 dixi.
 counterargument nb : (B).
 cut (~B) x.
@@ -33,7 +33,7 @@ axiom r_nb.
 elim.
 by default.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.

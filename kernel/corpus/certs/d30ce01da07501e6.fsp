@@ -1,0 +1,15 @@
+(* aida-certificate 0 *)
+(* id: d30ce01da07501e6 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk minimal; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/rules/07-sites.fsp#lk-minimal *)
+(* expected-term: ;:thesis:A.<!1||thesis> *)
+(* expected-site: 1 delegation rhs A *)
+lk.
+minimal.
+declare A, B, C : bool.
+theorem g3 : (A).
+by default.
+by default.
+idtac.
+(* discard theorem. *)

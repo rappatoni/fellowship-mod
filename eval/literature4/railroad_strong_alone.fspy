@@ -15,5 +15,5 @@ elim h.
 cut (Train) k.
 axiom h.
 next.
-axiom r.
+moxia r.
 dixi.

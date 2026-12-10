@@ -1,0 +1,3 @@
+10000 parse prop (command syntax) 31 ms | print prop 3 ms | parse proof term 326 ms | print proof term 295 ms
+20000 parse prop (command syntax) 87 ms | print prop 5 ms | parse proof term 1255 ms | print proof term 1144 ms
+40000 parse prop (command syntax) 249 ms | print prop 9 ms | parse proof term 4747 ms | print proof term 4444 ms

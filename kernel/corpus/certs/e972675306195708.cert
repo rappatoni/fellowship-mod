@@ -1,0 +1,10 @@
+aida-certificate 1
+id e972675306195708
+logic lk full
+declare P,Q:bool.
+statement antitheorem atomic_context : (P).
+side refutation
+term-origin fellowship
+term ;:'thesis:P.<thesis:P:1?>
+verdict accepted
+site 1 obligation left : hyps  ; ccls  ; vars  ; P

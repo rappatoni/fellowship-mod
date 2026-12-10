@@ -1,0 +1,13 @@
+(* Census: instantiating a quantifier over propositions crashes Fellowship (core.ml:334, assert). *)
+lk.
+declare A : bool.
+(* expect: accepted *)
+theorem t : ((forall x:bool, x) -> A).
+(* expect: accepted *)
+elim h.
+(* expect: accepted *)
+cut (forall x:bool, x) k.
+(* expect: accepted *)
+axiom h.
+(* expect: crash @core.ml:334 *)
+elim [A].

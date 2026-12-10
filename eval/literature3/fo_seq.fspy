@@ -16,7 +16,7 @@ axiom src_all.
 elim.
 by default.
 next.
-axiom t.
+moxia t.
 dixi.
 counterargument npa : (P [a]).
 cut (S2 -> P [a] -> false) t.
@@ -34,14 +34,14 @@ axiom src_pb.
 elim.
 by default.
 next.
-axiom t.
+moxia t.
 dixi.
 # {forall x P x} => P a, attacking ~P a.
 argument pa : (P [a]).
 cut (forall x:D, P [x]) r.
 next.
 elim [a].
-axiom r.
+moxia r.
 dixi.
 # {~P a} => ~forall x P x, a counter-instance.
 counterargument not_all : (forall x:D, P [x]).

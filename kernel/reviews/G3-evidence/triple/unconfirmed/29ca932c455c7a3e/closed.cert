@@ -1,0 +1,18 @@
+aida-certificate 1
+id 29ca932c455c7a3e-closed
+logic lj full
+declare iota : type.
+declare farmer, donkey : iota -> bool.
+declare has, beat, kick, bite : iota -> iota -> bool.
+declare a_farmer_has_a_donkey: (exists x:iota, exists y:iota, farmer[x]-donkey[y] -> false-has[x][y] -> false).
+declare refq_u : iota.
+declare refq_v : iota.
+declare site_1_1_1_1_1 : (bite[refq_u][refq_v]).
+declare site_1_1_1_2_1_1 : (has[refq_u][refq_v]).
+declare site_1_1_1_2_2_1_1 : (donkey[refq_v]).
+declare site_1_1_1_2_2_2 : (farmer[refq_u]).
+statement theorem interpretation1_closed : (exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-has[x][y]->false-bite[x][y]->false).
+side proof
+term-origin caller
+term (refq_u,(refq_v,(;:k_site_1_1_1_1_1:bite refq_u refq_v.<site_1_1_1_1_1:bite refq_u refq_v:k_site_1_1_1_1_1>*_F_)*(;:k_site_1_1_1_2_1_1:has refq_u refq_v.<site_1_1_1_2_1_1:has refq_u refq_v:k_site_1_1_1_2_1_1>*_F_)*(;:k_site_1_1_1_2_2_1_1:donkey refq_v.<site_1_1_1_2_2_1_1:donkey refq_v:k_site_1_1_1_2_2_1_1>*_F_)*;:k_site_1_1_1_2_2_2:farmer refq_u.<site_1_1_1_2_2_2:farmer refq_u:k_site_1_1_1_2_2_2>))
+verdict accepted strict

@@ -43,6 +43,6 @@ elim [y].
 cut (forall x:N, P [x] [y]) K2.
 axiom K.
 elim [x].
-axiom.
-axiom th.
+moxia.
+moxia th.
 qed.

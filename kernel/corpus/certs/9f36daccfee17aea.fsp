@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: 9f36daccfee17aea *)
+(* outcome: accepted *)
+(* side: proof; logic: lj; fragment: first-order *)
+(* first recorded by: variant:bccd91ee2cd98894#lj *)
+(* expected-term: ;:thesis:upd c B.<?1||thesis> *)
+(* expected-site: 1 goal rhs upd c B *)
+lj.
+full.
+declare i : type.
+declare P, Q : i -> bool.
+declare upd : i -> bool -> bool.
+declare c : i.
+declare B : bool.
+theorem u : (upd[c][B]).
+(* discard theorem. *)

@@ -18,7 +18,7 @@ next.
 elim.
 by default.
 next.
-axiom.
+moxia.
 dixi.
 
 argument aArg : (A).
@@ -27,7 +27,7 @@ axiom rc.
 elim.
 by default.
 next.
-axiom.
+moxia.
 dixi.
 
 evaluate two.

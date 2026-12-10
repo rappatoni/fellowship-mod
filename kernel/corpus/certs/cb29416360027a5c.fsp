@@ -1,0 +1,17 @@
+(* aida-certificate 0 *)
+(* id: cb29416360027a5c *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_first_order.py::test_every_debate_replays_and_is_closed[hypothesis_horn-expanded] *)
+(* expected-term: ;:thesis:forall z:Pub,((Dr z->false)->Dr z)->Dr z.<?1||thesis> *)
+(* expected-site: 1 goal rhs forall z:Pub,((Dr z->false)->Dr z)->Dr z *)
+(* sent-term (typecheck): μx2:forall z:Pub,((Dr z->false)->Dr z)->Dr z.<?1:forall z:Pub,((Dr z->false)->Dr z)->Dr z||x2:forall z:Pub,((Dr z->false)->Dr z)->Dr z> *)
+(* sent-term-explicit: μx2:forall z:Pub,((Dr z->false)->Dr z)->Dr z.<?1:forall z:Pub,((Dr z->false)->Dr z)->Dr z|forall z:Pub,((Dr z->false)->Dr z)->Dr z|x2:forall z:Pub,((Dr z->false)->Dr z)->Dr z> *)
+lk.
+full.
+declare Pub : type.
+declare c : Pub.
+declare Dr : Pub -> bool.
+declare b : (forall z:Pub, (Dr[z] -> false) -> (exists x:Pub, Dr[x] -> (forall y:Pub, Dr[y]))).
+theorem typecheck_peirce : (forall z:Pub, ((Dr[z] -> false) -> Dr[z]) -> Dr[z]).
+(* discard theorem. *)

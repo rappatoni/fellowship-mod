@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/maxrapp/Work/Uni/fellowship-mod-kernel/bench/kernel-2026-12/m7_bench.py", line 157, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Users/maxrapp/Work/Uni/fellowship-mod-kernel/bench/kernel-2026-12/m7_bench.py", line 137, in main
+    fixtures = args.out.parent / "m7-fixtures"
+               ^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'parent'

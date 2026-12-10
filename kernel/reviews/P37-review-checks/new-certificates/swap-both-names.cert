@@ -1,0 +1,14 @@
+aida-certificate 1
+id swap-both-names
+logic lk full
+declare N, M : type.
+declare P, Q : N -> bool.
+declare R : N -> N -> bool.
+declare c : N.
+declare A, B : bool.
+declare ax : (forall x:N, forall y:N, R [x] [y]).
+statement theorem t : (forall y:N, forall x:N, R [y] [x]).
+side proof
+term-origin caller
+term ax
+verdict accepted strict

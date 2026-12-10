@@ -1,0 +1,10 @@
+aida-certificate 1
+id predicate-alias
+logic lk full
+declare N : type.
+declare P : N -> bool.
+declare ax : (forall y:N, P [y]).
+statement theorem bad : (forall P:N->bool, forall y:N, P [y]).
+side proof
+term \Q:N->bool.ax
+verdict refused Predicate_variable

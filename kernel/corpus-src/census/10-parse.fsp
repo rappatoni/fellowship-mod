@@ -1,0 +1,21 @@
+(* Census: what the parser and the lexer refuse (main.ml:75-106). *)
+lk.
+declare A : bool.
+(* expect: refused @main.ml:102 | Parse error: syntactical analysis. *)
+frobnicate.
+(* a sort where a proposition belongs parses, and is refused for its arguments *)
+(* expect: refused @instructions.ml:215 | You need to specify the theorem's name and its body *)
+theorem t : A.
+(* expect: refused @main.ml:102 | Parse error: syntactical analysis. *)
+theorem t : (A.
+(* expect: refused @main.ml:85 | Parse error: @ *)
+declare B @ bool.
+(* expect: accepted *)
+theorem t : (A -> A).
+(* expect: refused @main.ml:102 | Parse error: syntactical analysis. *)
+elim [.
+(* expect: refused @tactics.ml:359 | You need to specify a proposition *)
+cut A x.
+(* the steps of decision 10 still parse; they are not part of the kernel's input *)
+(* expect: accepted *)
+discard theorem.

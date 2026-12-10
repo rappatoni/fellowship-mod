@@ -47,7 +47,7 @@ elim.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r4_b_d_c (strict): MPrefers_b_c_d -> Pair_b_c -> ContraryPair_b_d
 argument r4_b_d_c : (ContraryPair_b_d).
@@ -57,7 +57,7 @@ elim.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r5_a_d_b (strict): WPrefers_d_b_a -> Pair_b_d -> ContraryPair_a_d
 argument r5_a_d_b : (ContraryPair_a_d).
@@ -67,7 +67,7 @@ elim.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r5_b_c_a (strict): WPrefers_c_a_b -> Pair_a_c -> ContraryPair_b_c
 argument r5_b_c_a : (ContraryPair_b_c).
@@ -77,7 +77,7 @@ elim.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r6 (strict): MPrefers_a_d_c
 argument r6 : (MPrefers_a_d_c).
@@ -102,7 +102,7 @@ cut (ContraryPair_a_c -> ~Pair_a_c) th.
 axiom contrary_pairab_a_c_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -113,7 +113,7 @@ cut (ContraryPair_a_d -> ~Pair_a_d) th.
 axiom contrary_pairab_a_d_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -124,7 +124,7 @@ cut (ContraryPair_b_c -> ~Pair_b_c) th.
 axiom contrary_pairab_b_c_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -135,7 +135,7 @@ cut (ContraryPair_b_d -> ~Pair_b_d) th.
 axiom contrary_pairab_b_d_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.

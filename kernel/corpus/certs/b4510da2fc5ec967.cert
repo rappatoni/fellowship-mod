@@ -1,0 +1,17 @@
+aida-certificate 1
+id b4510da2fc5ec967
+logic lk full
+declare A, B : bool.
+declare ax : (A).
+deny d : (B).
+statement theorem t : (B -> A).
+side proof
+term-origin fellowship
+term ;:thesis:B->A.<\b:B.;:x:A.<b:B:1.1.2?>:B->A:thesis>
+verdict accepted
+site 1.1.2 obligation left : hyps b:B ; ccls x:A ; vars  ; B
+refused-step 2 Hyp_ccl_match `axiom nosuch.` : nosuch is neither in your hypothesis nor in your conclusion.
+refused-step 3 Not_trivial `axiom b.` : This is not trivial. Work some more.
+refused-step 4 Hyp_ccl_match `axiom d.` : d is neither in your hypothesis nor in your conclusion.
+refused-step 7 Hyp_ccl_match `axiom b.` : b is neither in your hypothesis nor in your conclusion.
+refused-step 8 Not_trivial `axiom x.` : This is not trivial. Work some more.

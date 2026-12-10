@@ -1,0 +1,49 @@
+| Case | Statement | Expected | Got |
+|---|---|---|---|
+| instance | `theorem (forall x:N, P [x]) -> P [c]` | Theorem | Theorem |
+| generalise-a-constant | `theorem P [c] -> forall x:N, P [x]` | CounterSatisfiable | CounterSatisfiable |
+| drinker | `theorem exists x:N, (P [x] -> forall y:N, P [y])` | Theorem | Theorem |
+| exists-forall-swap | `theorem (forall x:N, exists y:N, R [x] [y]) -> exists y:N, forall x:N, R [x] [y]` | CounterSatisfiable | CounterSatisfiable |
+| forall-exists-swap | `theorem (exists y:N, forall x:N, R [x] [y]) -> forall x:N, exists y:N, R [x] [y]` | Theorem | Theorem |
+| bound-name-hides-a-constant | `theorem forall c:N, P [c]` with ax : (P [c]) | CounterSatisfiable | CounterSatisfiable |
+| constant-under-another-binder | `theorem forall x:N, P [c]` with ax : (P [c]) | Theorem | Theorem |
+| several-names-symmetric | `theorem forall x,y:N, (R [x] [y] -> R [y] [x])` | CounterSatisfiable | CounterSatisfiable |
+| several-names-identity | `theorem forall x,y:N, (R [x] [y] -> R [x] [y])` | Theorem | Theorem |
+| repeated-name-inner-binds | `theorem forall x,x:N, R [x] [x]` with ax : (forall z:N, R [z] [z]) | Theorem | Theorem |
+| repeated-name-not-the-outer | `theorem forall x:N, forall x:N, R [x] [x]` with ax : (forall z:N, R [c] [z]) | CounterSatisfiable | CounterSatisfiable |
+| nested-same-name | `theorem forall x:N, (P [x] -> forall x:N, R [x] [x])` with ax : (forall z:N, R [z] [z]) | Theorem | Theorem |
+| function-nested | `theorem P [f (f c)]` with ax : (forall x:N, P [x]) | Theorem | Theorem |
+| function-two-arguments-order | `theorem R [g d c] [d]` with ax : (forall x:N, R [g x c] [x]) | Theorem | Theorem |
+| function-two-arguments-swapped | `theorem R [g c d] [d]` with ax : (forall x:N, R [g x c] [x]) | CounterSatisfiable | CounterSatisfiable |
+| predicate-arguments-order | `theorem R [d] [c]` with ax : (R [c] [d]) | CounterSatisfiable | CounterSatisfiable |
+| two-sorts | `theorem forall x:N, exists y:M, S [x] [y]` with ax : (forall x:N, forall y:M, S [x] [y]) | Theorem | Theorem |
+| two-sorts-not-from-one-instance | `theorem forall x:N, exists y:M, S [x] [y]` with ax : (S [c] [m]) | CounterSatisfiable | CounterSatisfiable |
+| subtraction-intro | `theorem A -> (A - false)` | Theorem | Theorem |
+| subtraction-is-not-its-right-part | `theorem (A - B) -> B` | CounterSatisfiable | CounterSatisfiable |
+| subtraction-gives-left | `theorem (A - B) -> A` | Theorem | Theorem |
+| subtraction-refuted | `antitheorem A - A` | Theorem | Theorem |
+| subtraction-not-refutable | `antitheorem A - B` | CounterSatisfiable | CounterSatisfiable |
+| subtraction-under-quantifier | `antitheorem Q [c]` with ax : (forall x:N, (P [x] - Q [x])) | Theorem | Theorem |
+| denial-refutes | `antitheorem A` with : (A) | Theorem | Theorem |
+| denial-does-not-prove | `theorem A` with : (A) | CounterSatisfiable | CounterSatisfiable |
+| denial-proves-negation | `theorem A -> false` with : (A) | Theorem | Theorem |
+| denial-of-instance-refutes-forall | `antitheorem forall x:N, P [x]` with : (P [c]) | Theorem | Theorem |
+| denial-of-instance-does-not-refute-exists | `antitheorem exists x:N, P [x]` with : (P [c]) | CounterSatisfiable | CounterSatisfiable |
+| antitheorem-of-a-provable | `antitheorem A -> A` with ax : (A) | CounterSatisfiable | CounterSatisfiable |
+| exists-left | `theorem (exists x:N, P [x]) -> ((forall y:N, (P [y] -> A)) -> A)` | Theorem | Theorem |
+| true | `theorem true` | Theorem | Theorem |
+| false-not-provable | `theorem false` | CounterSatisfiable | CounterSatisfiable |
+| false-refuted | `antitheorem false` | Theorem | Theorem |
+| true-not-refutable | `antitheorem true` | CounterSatisfiable | CounterSatisfiable |
+| peirce | `theorem ((A -> B) -> A) -> A` | Theorem | Theorem |
+| empty-sort-exists | `theorem exists x:E, true` with E : type | Theorem | Theorem |
+| quantifier-over-bool | `theorem forall p:bool, (p -> p)` | refused | refused: not first-order: a quantifier over a proposition, a function or a sort |
+| quantifier-over-a-predicate | `theorem forall p:N->bool, forall y:N, (p [y] -> p [y])` | refused | refused: not first-order: a quantifier over a proposition, a function or a sort |
+| quantifier-over-a-function | `theorem forall h:N->N, (P [h c] -> P [h c])` | refused | refused: not first-order: a quantifier over a proposition, a function or a sort |
+| quantifier-over-a-sort | `theorem forall T:type, A` | refused | refused: not first-order: a quantifier over a proposition, a function or a sort |
+| constant-used-as-a-sort | `theorem A -> A` with e : c | refused | refused: not first-order: e has a sort that is no declared sort |
+| axiom-declared-twice | `theorem A` with ax : (A); ax : (B) | CounterSatisfiable | CounterSatisfiable |
+| axiom-declared-twice-in-force | `theorem B` with ax : (A); ax : (B) | Theorem | Theorem |
+| constant-declared-twice | `theorem A -> A` with k : N; k : M | refused | refused: Name_clash (NameClash([Name(13)])) |
+
+45 cases, 0 unexpected

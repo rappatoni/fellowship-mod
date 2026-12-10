@@ -43,8 +43,8 @@ elim [P].
 elim [c].
 elim.
 axiom H.
-axiom th2.
-axiom th.
+moxia th2.
+moxia th.
 qed.
 
 theorem all_all : (truef [forallf P] -> truef [forallf P]).
@@ -61,8 +61,8 @@ elim [P].
 elim [x].
 elim.
 axiom H.
-axiom th2.
-axiom th.
+moxia th2.
+moxia th.
 qed.
 
 theorem ex_elim : (truef [existsf P] -> (forall x:termf, truef [P x] -> truef [botf]) -> truef [botf]).
@@ -77,7 +77,7 @@ elim.
 axiom H.
 elim.
 axiom K.
-axiom th.
+moxia th.
 qed.
 
 % Excluded middle for the object logic, truef [orf Q (implf Q botf)], is refused here:

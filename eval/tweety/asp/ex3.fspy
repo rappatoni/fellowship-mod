@@ -37,7 +37,7 @@ cut (Broken_l) k1.
 axiom h1.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.
 # r3 (strict): Obj_r -> (Broken_r -> false) -> Usable_r
 argument r3 : (Usable_r).
@@ -51,7 +51,7 @@ cut (Broken_r) k1.
 axiom h1.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.
 # r4 (strict): Broken_l -> ~Usable_l
 counterargument r4 : (Usable_l).
@@ -60,7 +60,7 @@ cut (Broken_l -> ~Usable_l) th.
 axiom r4_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -71,7 +71,7 @@ cut (Broken_r -> ~Usable_r) th.
 axiom r5_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -85,7 +85,7 @@ cut (Broken_l) k0.
 axiom h0.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.
 # r7 (strict): (Broken_r -> false) -> Broken_l
 argument r7 : (Broken_l).
@@ -97,5 +97,5 @@ cut (Broken_r) k0.
 axiom h0.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.

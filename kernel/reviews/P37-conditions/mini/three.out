@@ -1,0 +1,6 @@
+delta-baseline.log: module: /Users/maxrapp/Work/Uni/fellowship-mod-kernel/.venv/lib/python3.12/site-packages/aida_kernel/__init__.py kernel: refused Hyp_ccl_match at 1.1.2.1.1.2;shadow mismatches: 0;
+equal-baseline.log: module: /Users/maxrapp/Work/Uni/fellowship-mod-kernel/.venv/lib/python3.12/site-packages/aida_kernel/__init__.py kernel: refused Not_trivial at root;shadow mismatches: 0;
+fresh-baseline.log: module: /Users/maxrapp/Work/Uni/fellowship-mod-kernel/.venv/lib/python3.12/site-packages/aida_kernel/__init__.py kernel: refused Name_clash at 1.1;shadow mismatches: 0;
+delta-mutant.log: module: /Users/maxrapp/Work/Uni/fellowship-mod-kernel/bench-out/p37c/three/modules/delta/site/aida_kernel/__init__.py kernel: accepted strict;shadow mismatches: 1;  "verdict": "diverge",;
+equal-mutant.log: module: /Users/maxrapp/Work/Uni/fellowship-mod-kernel/bench-out/p37c/three/modules/equal/site/aida_kernel/__init__.py kernel: accepted strict;shadow mismatches: 1;  "verdict": "diverge",;
+fresh-mutant.log: module: /Users/maxrapp/Work/Uni/fellowship-mod-kernel/bench-out/p37c/three/modules/fresh/site/aida_kernel/__init__.py kernel: accepted strict;shadow mismatches: 1;  "verdict": "diverge",;

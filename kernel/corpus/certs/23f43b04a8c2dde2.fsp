@@ -1,0 +1,24 @@
+(* aida-certificate 0 *)
+(* id: 23f43b04a8c2dde2 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_adequacy.py::test_an_issue_in_under_the_witness_evaluates_to_a_value[minicourse/first_order_steps.fspy] *)
+(* expected-term: ;:'thesis:Dr c.<thesis||;:'alt1:Dr c.<;:b1:Dr c.<;:_:Dr c.<alt1||b1>||;:'_:Dr c.<alt1||b1>>||1.2?>> *)
+(* expected-site: 1.2 goal lhs Dr c *)
+(* sent-term (typecheck): μ'alt1:Dr c.<μb1:Dr c.<μ_:Dr c.<alt1:Dr c||b1:Dr c>||μ'_:Dr c.<alt1:Dr c||b1:Dr c>>||1:Dr c?> *)
+(* sent-term-explicit: μ'alt1:Dr c.<μb1:Dr c.<μ_:Dr c.<alt1:Dr c|Dr c|b1:Dr c>|Dr c|μ'_:Dr c.<alt1:Dr c|Dr c|b1:Dr c>>|Dr c|1:Dr c?> *)
+lk.
+full.
+declare Pub : type.
+declare c : Pub.
+declare Dr : Pub -> bool.
+antitheorem typecheck_issue_Dr_c_1 : (Dr[c]).
+cut (Dr[c]) alt1.
+cut (Dr[c]) b1.
+cut (Dr[c]) _.
+axiom alt1.
+moxia b1.
+cut (Dr[c]) _.
+axiom alt1.
+moxia b1.
+(* discard theorem. *)

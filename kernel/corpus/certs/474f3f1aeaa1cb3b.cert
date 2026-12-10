@@ -1,0 +1,10 @@
+aida-certificate 1
+id 474f3f1aeaa1cb3b
+logic lk minimal
+declare B:bool.
+statement theorem typecheck_attacked_3 : (B).
+side proof
+term-origin fellowship
+term ;:thesis:B.<;:alt6:B.<!1.1:B:;:'b6:B.<;:_:B.<b6:B:alt6>:B:;:'_:B.<b6:B:alt6>>>:B:thesis>
+verdict accepted
+site 1.1 delegation right : hyps  ; ccls alt6:B ; vars  ; B

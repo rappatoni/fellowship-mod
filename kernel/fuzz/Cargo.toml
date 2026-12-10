@@ -1,0 +1,26 @@
+# cargo fuzz targets for the kernel's reader (kernel/PLAN.md, M2: ten minutes without a panic).
+# Run on the Mac Mini: cargo +nightly fuzz run read_print -- -max_total_time=600
+[package]
+name = "aida-kernel-fuzz"
+version = "0.0.0"
+edition = "2021"
+license = "GPL-3.0-only"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+aida-kernel = { path = "../crates/aida-kernel" }
+aida-elab = { path = "../crates/aida-elab" }
+
+[[bin]]
+name = "read_print"
+path = "fuzz_targets/read_print.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
+members = ["."]

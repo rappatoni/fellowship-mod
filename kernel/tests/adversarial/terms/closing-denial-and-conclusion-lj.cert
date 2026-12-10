@@ -1,0 +1,18 @@
+aida-certificate 1
+id closing-denial-and-conclusion-lj
+# the inner dn is the denial (lj drops the conclusion), the outer the conclusion
+logic lj full
+declare N, M : type.
+declare P, Q : N -> bool.
+declare R : N -> N -> bool.
+declare T : N -> N -> N -> bool.
+declare c, d : N.
+declare f : N -> N.
+declare g : N -> N -> N.
+declare A, B : bool.
+deny dn : (A).
+statement theorem t : (A -> B).
+side proof
+term-origin caller
+term \h:A.;:dn:B.<;:j:B.<h:A:dn>:B:dn>
+verdict accepted strict

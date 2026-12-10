@@ -1,0 +1,34 @@
+/tmp/p37-fable/logs/new/arrow-into-a-constant.cert: refused Not_a_sort at the environment
+/tmp/p37-fable/logs/new/axiom-declared-twice.cert: refused Name_clash at the environment
+/tmp/p37-fable/logs/new/axiom-named-as-symbol.cert: refused Name_clash at the environment
+/tmp/p37-fable/logs/new/bound-name-free-on-one-side.cert: refused Not_trivial at root
+/tmp/p37-fable/logs/new/denial-other-predicate.cert: refused Not_trivial at root
+/tmp/p37-fable/logs/new/denial-over-axiom.cert: refused Name_clash at the environment
+/tmp/p37-fable/logs/new/denial-renamed.cert: accepted strict
+/tmp/p37-fable/logs/new/free-name-bound-on-one-side.cert: refused Not_trivial at root
+/tmp/p37-fable/logs/new/hypothesis-hides-theorem-kept.cert: accepted strict
+/tmp/p37-fable/logs/new/hypothesis-other-predicate.cert: refused Not_trivial at 1
+/tmp/p37-fable/logs/new/hypothesis-renamed.cert: accepted strict
+/tmp/p37-fable/logs/new/inner-shadows-right.cert: accepted strict
+/tmp/p37-fable/logs/new/inner-shadows-wrong.cert: refused Not_trivial at root
+/tmp/p37-fable/logs/new/one-name-twice.cert: refused Name_clash at the environment
+/tmp/p37-fable/logs/new/other-predicate.cert: refused Not_trivial at root
+/tmp/p37-fable/logs/new/other-quantifier.cert: refused Not_trivial at root
+/tmp/p37-fable/logs/new/other-sort.cert: refused Not_trivial at root
+/tmp/p37-fable/logs/new/quantifier-over-a-constant.cert: refused Not_a_sort at the environment
+/tmp/p37-fable/logs/new/quantifier-over-bool-declared.cert: refused Predicate_variable at the environment
+/tmp/p37-fable/logs/new/quantifier-over-predicates-stated.cert: refused Predicate_variable at the environment
+/tmp/p37-fable/logs/new/repeated-name-first.cert: refused Not_trivial at root
+/tmp/p37-fable/logs/new/repeated-name-last.cert: accepted strict
+/tmp/p37-fable/logs/new/several-names-against-nested-swapped.cert: refused Not_trivial at root
+/tmp/p37-fable/logs/new/several-names-against-nested.cert: accepted strict
+/tmp/p37-fable/logs/new/sort-is-a-constant.cert: refused Not_a_sort at the environment
+/tmp/p37-fable/logs/new/statement-over-a-constant.cert: refused Not_a_sort at the environment
+/tmp/p37-fable/logs/new/swap-arguments.cert: refused Not_trivial at root
+/tmp/p37-fable/logs/new/swap-both-names.cert: accepted strict
+/tmp/p37-fable/logs/new/under-implication-swapped.cert: refused Not_trivial at root
+/tmp/p37-fable/logs/new/underscore-among-names.cert: refused Affine_declared at the environment
+/tmp/p37-fable/logs/new/underscore-denied.cert: refused Affine_declared at the environment
+logs/new2/quantifier-over-families-of-sorts-declared.cert: FAIL expected refused Predicate_variable, got accepted strict
+aida-kernel: 1 certificate(s) failed
+logs/new2/quantifier-over-families-of-sorts-stated.cert: refused Predicate_variable at root

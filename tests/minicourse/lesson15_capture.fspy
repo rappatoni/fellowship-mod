@@ -22,7 +22,7 @@ cut (Q) alpha.
 axiom h.
 by default.
 next.
-axiom.
+moxia.
 dixi.
 
 argument p2 : (P).
@@ -34,7 +34,7 @@ cut (Q) alpha.
 axiom h.
 by default.
 next.
-axiom.
+moxia.
 dixi.
 
 argument q : (Q).
@@ -46,7 +46,7 @@ cut (P) alpha.
 axiom h.
 by default.
 next.
-axiom.
+moxia.
 dixi.
 
 share p1.

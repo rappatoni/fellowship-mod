@@ -1250,7 +1250,7 @@ elim y.
 cut (exists x:iota, farmer [x]) g.
 elim [?w].
 next.
-axiom.
+moxia.
 dixi.
 argument foo : farmer [?x].
 by default.
@@ -1373,9 +1373,16 @@ def test_labels_do_not_depend_on_the_order_of_arguments(parts):
     assert all(labels == seen[0] for labels in seen)
 
 
-@pytest.mark.xfail(strict=True, reason="found 2026-11-27, before this round's changes too: an argument "
-                   "placed under binders whose own bound variable has a binder's name is refused by "
-                   "Fellowship (tasks.org aida-referents-review-findings)")
+def _on_fellowship():
+    from wrap import kernel_env
+    return kernel_env.setting("backend") != "kernel"        # Fellowship answers (fellowship, shadow)
+
+
+@pytest.mark.xfail(_on_fellowship(), strict=True,
+                   reason="found 2026-11-27: an argument placed under binders whose own bound variable "
+                   "has a binder's name is refused by Fellowship (tasks.org aida-referents-review-findings); "
+                   "the kernel accepts it since its propositions are the same up to bound names (D-01, "
+                   "kernel/PLAN.md item 37)")
 def test_a_placed_argument_binding_a_taken_name_replays():
     """he binds x, the name of greeting's own binder, and is placed under
     it; the unfolded term should replay (the binder renamed)."""

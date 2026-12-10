@@ -28,7 +28,7 @@ cut (Q) alpha.
 axiom h.
 by default.
 next.
-axiom.
+moxia.
 dixi.
 
 # argument Qdefault derives Q from geled P
@@ -41,7 +41,7 @@ cut (P) alpha.
 axiom h.
 by default.
 next.
-axiom.
+moxia.
 dixi.
 
 graph Pdefault.

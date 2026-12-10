@@ -1,0 +1,17 @@
+aida-certificate 1
+id 0a36230ddbc096e7
+logic lk full
+declare Alive0, Alive1, Alive2, Loaded1, Shoot1, Clipped1 : bool.
+declare alive0 : (Alive0).
+declare shoot1 : (Shoot1).
+deny dead2 : (Alive2).
+declare persist01 : (Alive0 -> Alive1).
+declare persist12 : (Alive1 -> (Clipped1 -> false) -> Alive2).
+declare clip : (Shoot1 -> Loaded1 -> Clipped1).
+deny dead : (Alive2).
+statement theorem loaded : (Loaded1).
+side proof
+term-origin fellowship
+term ;:thesis:Loaded1.<?1:Loaded1:thesis>
+verdict accepted
+site 1 obligation right : hyps  ; ccls  ; vars  ; Loaded1

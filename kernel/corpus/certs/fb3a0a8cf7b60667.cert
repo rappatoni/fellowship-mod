@@ -1,0 +1,19 @@
+aida-certificate 1
+id fb3a0a8cf7b60667
+logic lk full
+declare A,B,C:bool.
+declare r1: (A -> B).
+declare r2: (C -> A -> false).
+declare nc: (C -> false).
+deny killC : (C).
+declare D : bool.
+declare r3 : (D -> (A -> B) -> false).
+statement theorem typecheck_x : (D).
+side proof
+term-origin fellowship
+term ;:thesis:D.<!1:D:thesis>
+verdict accepted
+site 1 delegation right : hyps  ; ccls  ; vars  ; D
+sent-term μx2:D.<!1:D||x2:D>
+sent-term-kernel ;:x2:D.<!1:D:x2>
+sent-verdict accepted

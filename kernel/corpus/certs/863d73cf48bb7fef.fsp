@@ -1,0 +1,12 @@
+(* aida-certificate 0 *)
+(* id: 863d73cf48bb7fef *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: eval/literature/t_nontheorem.fspy *)
+(* expected-term: ;:thesis:A.<?1||thesis> *)
+(* expected-site: 1 goal rhs A *)
+lk.
+full.
+declare A, B : bool.
+theorem p2 : (A).
+(* discard theorem. *)

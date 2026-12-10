@@ -1,0 +1,21 @@
+(* aida-certificate 0 *)
+(* id: afa2ab7cb426b0ef *)
+(* outcome: proved *)
+(* side: refutation; logic: lj; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/rules/01-identity.fsp#lj *)
+(* expected-term: ;:'thesis:B.<thesis||d> *)
+lj.
+full.
+declare A, B : bool.
+declare ax : (A).
+deny d : (B).
+declare t1 : (A -> A).
+declare t2 : (A -> A).
+declare t3 : (A).
+declare t4 : (B -> B).
+declare t5 : (A -> A).
+deny u1 : (B).
+deny u2 : (B).
+antitheorem u3 : (B).
+moxia.
+qed.

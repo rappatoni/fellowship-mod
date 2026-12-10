@@ -1,0 +1,22 @@
+(* Census: what minimal logic refuses (Minimal_undef, tactics.ml:627). *)
+lk.
+minimal.
+declare A : bool.
+(* expect: accepted *)
+antitheorem f : (false).
+(* expect: refused @tactics.ml:627 | Nothing to do in minimal logic. *)
+elim.
+(* expect: accepted *)
+discard theorem.
+(* expect: accepted *)
+theorem efq : (false -> A).
+(* expect: accepted *)
+elim f.
+(* expect: accepted *)
+cut (false) y.
+(* expect: accepted *)
+axiom f.
+(* expect: refused @tactics.ml:627 | Nothing to do in minimal logic. *)
+elim.
+(* expect: accepted *)
+discard theorem.

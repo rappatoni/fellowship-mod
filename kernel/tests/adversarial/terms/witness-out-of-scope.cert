@@ -1,0 +1,9 @@
+aida-certificate 1
+id witness-out-of-scope
+logic lk full
+declare N : type.
+declare R : N -> N -> bool.
+statement theorem t : (exists x:N, forall y:N, R [x] [y] -> R [x] [y]).
+side proof
+term (y,\y:N.\h:R y y.h)
+verdict refused Undefined

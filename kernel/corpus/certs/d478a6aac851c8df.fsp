@@ -1,0 +1,19 @@
+(* aida-certificate 0 *)
+(* id: d478a6aac851c8df *)
+(* outcome: accepted *)
+(* side: refutation; logic: lj minimal; fragment: first-order *)
+(* first recorded by: variant:69b884ad2cef9db7#lj-minimal *)
+(* expected-term: ;:'thesis:exists x:iota,farmer x.<thesis||(x:iota).;:'s:farmer x.<(x,_T_)||1.1.2!>> *)
+(* expected-site: 1.1.2 delegation lhs exists x:iota,true *)
+lj.
+minimal.
+declare iota : type.
+declare farmer : iota -> bool.
+deny none : (exists x:iota, true).
+antitheorem no_farmer : (exists x:iota, farmer[x]).
+elim x.
+cut (exists x:iota, true) s.
+elim [x].
+elim.
+by default.
+(* discard theorem. *)

@@ -1,0 +1,26 @@
+(* Adversarial (G1 review): a name bound again where intuitionistic logic has dropped it.  In lk
+   the conclusion k is in the first goal of the cut, so a binder k clashes; in lj that goal has
+   no conclusion and k may be bound again.  The same term is refused in lk and accepted in lj
+   (terms/rebinding-*.cert).  With a first-order binder likewise. *)
+(* logics: lk lj *)
+declare A : bool.
+declare N : type.
+declare P : N -> bool.
+(* expect: accepted *)
+theorem r1 : (A -> A).
+(* expect: accepted *)
+cut (A -> A) k.
+(* expect[lk]: refused @tactics.ml:369 | A symbol named k is already defined *)
+(* expect[lj]: accepted *)
+elim k.
+(* expect: accepted *)
+discard theorem.
+(* expect: accepted *)
+theorem r2 : (forall x:N, P [x] -> P [x]).
+(* expect: accepted *)
+cut (forall x:N, P [x] -> P [x]) k.
+(* expect[lk]: refused @tactics.ml:541 | A symbol named k is already defined *)
+(* expect[lj]: accepted *)
+elim k.
+(* expect: accepted *)
+discard theorem.

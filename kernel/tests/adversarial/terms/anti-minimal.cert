@@ -1,0 +1,9 @@
+aida-certificate 1
+id anti-minimal
+logic lj minimal
+declare A, B : bool.
+declare a : (A).
+statement antitheorem t : (A -> false).
+side refutation
+term a*_F_
+verdict refused Minimal_undef at 2

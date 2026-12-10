@@ -1,0 +1,5 @@
+module: /tmp/g7-fable/site/aida_kernel/__init__.py
+backend kernel parser kernel typecheck direct KernelBackend
+tests/debates.fspy: 40 commands, statuses ['comment', 'ok']
+loaded: {'lark': True, 'pexpect': True, 'wrap.backends.fellowship': True}
+child processes of this session: 0

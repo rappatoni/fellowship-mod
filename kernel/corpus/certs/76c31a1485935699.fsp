@@ -1,0 +1,19 @@
+(* aida-certificate 0 *)
+(* id: 76c31a1485935699 *)
+(* outcome: accepted *)
+(* side: proof; logic: lj; fragment: first-order *)
+(* first recorded by: variant:c68c82a2731f38a1#lj *)
+(* expected-term: ;:thesis:P1 ?x.<;:h:P1 ?x.<!1.1||1.2?>||thesis> *)
+(* expected-site: 1.1 delegation rhs Q ?x *)
+(* expected-site: 1.2 goal lhs Q ?x *)
+lj.
+full.
+declare person : type.
+declare c0, c1, c2, c3 : person.
+declare P0, P1 : person -> bool.
+declare Q : person -> bool.
+theorem g1 : (P1[?x]).
+cut (Q [?x]) h.
+by default.
+next.
+(* discard theorem. *)

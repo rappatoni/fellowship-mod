@@ -1,0 +1,16 @@
+aida-certificate 1
+id b2c2da2551fb3202
+logic lk full
+declare form : type.
+declare botf : form.
+declare orf, implf : form -> form -> form.
+declare truef : form -> bool.
+declare orfi1 : (forall p:form, forall q:form, truef [p] -> truef [orf p q]).
+declare orfi2 : (forall p:form, forall q:form, truef [q] -> truef [orf p q]).
+declare implfi : (forall p:form, forall q:form, (truef [p] -> truef [q]) -> truef [implf p q]).
+declare Q : form.
+statement theorem em : (truef[orf Q (implf Q botf)]).
+side proof
+term-origin fellowship
+term ;:thesis:truef (orf Q (implf Q botf)).<;:th:truef (orf Q (implf Q botf)).<orfi2:forall p:form,forall q:form,truef q->truef (orf p q):Q*implf Q botf*;:b:truef (implf Q botf).<implfi:forall p:form,forall q:form,(truef p->truef q)->truef (implf p q):Q*botf*\HQ:truef Q.;:d:truef botf.<orfi1:forall p:form,forall q:form,truef p->truef (orf p q):Q*implf Q botf*HQ*th>*b>*th>:truef (orf Q (implf Q botf)):thesis>
+verdict accepted

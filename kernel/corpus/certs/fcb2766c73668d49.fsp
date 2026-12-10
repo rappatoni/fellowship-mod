@@ -1,0 +1,21 @@
+(* aida-certificate 0 *)
+(* id: fcb2766c73668d49 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_root_wrapper.py::test_a_registered_debate_with_a_thesis_binder_extends *)
+(* expected-term: ;:thesis:A.<;:f:A.<r||b*f>||thesis> *)
+(* sent-term (register): μthesis:A.<μf:A.<r:B->A||b:B*f:A>||thesis:A> *)
+(* sent-term-explicit: μthesis:A.<μf:A.<r:B->A|B->A|b:B*f:A>|A|thesis:A> *)
+lk.
+full.
+declare A : bool.
+declare B : bool.
+declare b : (B).
+declare r : (B -> A).
+theorem reg__term : (A).
+cut (B -> A) f.
+axiom r.
+elim.
+axiom b.
+moxia f.
+(* discard theorem. *)

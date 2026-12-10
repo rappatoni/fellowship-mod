@@ -1,0 +1,28 @@
+(* aida-certificate 0 *)
+(* id: b963fafc1ee81a75 *)
+(* outcome: refused-step *)
+(* side: refutation; logic: lk minimal; fragment: first-order *)
+(* first recorded by: variant:8ebc834530f8a576#lk-minimal *)
+(* expected-term: ;:'thesis:P a.<thesis||;:'t:P a.<src_npa||!1.2.1*t*1.2.2.2?>> *)
+(* expected-site: 1.2.1 delegation rhs S2 *)
+(* expected-site: 1.2.2.2 goal lhs false *)
+(* refused: step 8 `elim.`: Nothing to do in minimal logic. *)
+lk.
+minimal.
+declare D : type.
+declare a, b : D.
+declare P : D -> bool.
+declare S1, S2, S3 : bool.
+declare src_all : (S1 -> (forall x:D, P [x])).
+declare src_npa : (S2 -> P [a] -> false).
+declare src_pb : (S3 -> P [b]).
+antitheorem npa : (P[a]).
+cut (S2 -> P [a] -> false) t.
+axiom src_npa.
+elim.
+by default.
+next.
+elim.
+axiom.
+elim.
+(* discard theorem. *)

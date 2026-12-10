@@ -1,0 +1,22 @@
+(* aida-certificate 0 *)
+(* id: 6d12ae39e2b0c5ea *)
+(* outcome: refused-step *)
+(* side: refutation; logic: lk; fragment: first-order *)
+(* first recorded by: kernel/corpus-src/census/07-sorts.fsp *)
+(* expected-term: ;:'thesis:P c.<thesis||1?> *)
+(* expected-site: 1 goal lhs P c *)
+(* refused: step 1 `cut (c) k.`: Proposition c of type N is not a boolean. *)
+(* refused: step 2 `cut (Q) k.`: Symbol Q undefined *)
+lk.
+full.
+declare N, M : type.
+declare c : N.
+declare m : M.
+declare f : N -> N.
+declare P : N -> bool.
+declare A : bool.
+declare z : c.
+antitheorem u : (P[c]).
+cut (c) k.
+cut (Q) k.
+(* discard theorem. *)

@@ -1,0 +1,15 @@
+aida-certificate 1
+id 93c6deb050e660de
+logic lk full
+declare A, B : bool.
+declare ab : (A -> B).
+statement theorem typecheck_usesA_2 : (A).
+side proof
+term-origin fellowship
+term ;:thesis:A.<;:alt3:A.<?1.1:A:;:'b3:A.<;:_:A.<b3:A:alt3>:A:;:'_:A.<!1.2.2.1:A:alt3>>>:A:thesis>
+verdict accepted
+site 1.1 obligation right : hyps  ; ccls alt3:A ; vars  ; A
+site 1.2.2.1 delegation right : hyps b3:A ; ccls alt3:A ; vars  ; A
+sent-term μalt3:A.<?1:A||μ'b3:A.<μ_:A.<b3:A||alt3:A>||μ'_:A.<!2:A||alt3:A>>>
+sent-term-kernel ;:alt3:A.<?1:A:;:'b3:A.<;:_:A.<b3:A:alt3>:A:;:'_:A.<!2:A:alt3>>>
+sent-verdict accepted

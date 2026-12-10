@@ -16,7 +16,7 @@ next.
 elim [tweety].
 elim.
 axiom bird_tweety.
-axiom r.
+moxia r.
 dixi.
 counterargument penguin : (forall x:Animal, Bird [x] -> Flies [x]).
 elim [pingu].

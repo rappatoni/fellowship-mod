@@ -1,0 +1,31 @@
+declare A, B, C, D : bool.
+declare a : (A).
+declare na : (A -> false).
+declare site_1_1_1 : (D).
+declare site_1_2_1_1 : (C).
+declare site_1_2_2_1_1 : (B).
+declare site_1_2_2_2 : (A).
+theorem d_closed : (A-B->false-C->false-D->false).
+elim.
+elim.
+cut (D) k_site_1_1_1.
+axiom site_1_1_1.
+moxia k_site_1_1_1.
+elim.
+elim.
+elim.
+cut (C) k_site_1_2_1_1.
+axiom site_1_2_1_1.
+moxia k_site_1_2_1_1.
+elim.
+elim.
+elim.
+cut (B) k_site_1_2_2_1_1.
+axiom site_1_2_2_1_1.
+moxia k_site_1_2_2_1_1.
+elim.
+cut (A) k_site_1_2_2_2.
+axiom site_1_2_2_2.
+moxia k_site_1_2_2_2.
+qed.
+checkout proof term coq.

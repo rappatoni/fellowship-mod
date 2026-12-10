@@ -1,0 +1,9 @@
+aida-certificate 1
+id dd7ff6aae2bbb090
+logic lj full
+declare A, B, C : bool.
+statement theorem mp : (A -> (A -> B) -> B).
+side proof
+term-origin fellowship
+term ;:thesis:A->(A->B)->B.<\a:A.\f:A->B.;:k:B.<f:A->B:a*k>:A->(A->B)->B:thesis>
+verdict accepted strict

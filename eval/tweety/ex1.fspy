@@ -24,7 +24,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # d2 (defeasible): S -> T
 argument d2 : (T).
@@ -33,7 +33,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # d3 (defeasible): T -> ~(P -> Q)
 counterargument d3 : ((P -> Q)).
@@ -43,7 +43,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -54,7 +54,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # d5 (defeasible): V -> X -> ~T
 counterargument d5 : (T).
@@ -66,7 +66,7 @@ elim.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -78,7 +78,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -90,7 +90,7 @@ elim.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # s2 (strict): V -> ~S
 counterargument s2 : (S).
@@ -99,7 +99,7 @@ cut (V -> ~S) th.
 axiom s2_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.

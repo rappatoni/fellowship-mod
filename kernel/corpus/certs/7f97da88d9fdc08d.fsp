@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: 7f97da88d9fdc08d *)
+(* outcome: proved *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: kernel/corpus-src/divergences/02-underscore-declared-constant.fsp *)
+(* expected-term: ;:thesis:forall x:N,P x.<\_:N.ax||thesis> *)
+lk.
+full.
+declare N : type.
+declare _ : N.
+declare P : N -> bool.
+declare ax : (P [_]).
+theorem bad3 : (forall x:N, P [x]).
+elim _.
+axiom ax.
+qed.

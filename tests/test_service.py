@@ -218,7 +218,7 @@ def test_a_thread_collects_only_its_own_warnings(svc):
 
 def test_record_state_prove(svc):
     done = svc.record_argument("wing", "Flies", ["cut (Bird -> Flies) r", "by default", "next",
-                                                  "elim", "axiom bird", "axiom r"])
+                                                  "elim", "axiom bird", "moxia r"])
     assert isinstance(done, Done) and "wing" in svc.session.arguments
     with pytest.raises(ContentRefused) as e:
         svc.record_argument("wing", "Flies", ["by default"])
@@ -407,6 +407,7 @@ def test_long_commands_reach_fellowship(svc):
     s.send_command("discard theorem.")
 
 
+@pytest.mark.fellowship   # tests Fellowship itself: runs on its backend (tests/conftest.py)
 def test_a_command_reaches_fellowship_in_one_write(monkeypatch):
     """Fellowship prompts for each newline it reads, so a newline written
     apart from its command can put that prompt into the reply."""
@@ -418,6 +419,7 @@ def test_a_command_reaches_fellowship_in_one_write(monkeypatch):
     assert written == ["lk.\n", "quit.\n"]
 
 
+@pytest.mark.fellowship   # tests Fellowship itself: runs on its backend (tests/conftest.py)
 def test_closing_a_prover_whose_fellowship_has_gone():
     s = setup_prover()
     s.prover.proc.kill()

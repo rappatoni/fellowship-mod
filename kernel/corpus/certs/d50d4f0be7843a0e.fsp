@@ -1,0 +1,12 @@
+(* aida-certificate 0 *)
+(* id: d50d4f0be7843a0e *)
+(* outcome: proved *)
+(* side: proof; logic: lj minimal; fragment: propositional *)
+(* first recorded by: variant:eaeb0e618d7239fe#lj-minimal *)
+(* expected-term: ;:thesis:true.<_T_||thesis> *)
+lj.
+minimal.
+declare A, B : bool.
+theorem a3 : (true).
+elim foo.
+qed.

@@ -1,0 +1,15 @@
+aida-certificate 1
+id d276722201ca1ce4-closed
+# closed in full logic: _F_ closes a site on the left or a denial (a weaker check)
+logic lk full
+declare Pub : type.
+declare c : Pub.
+declare x0 : Pub.
+declare Dr : Pub -> bool.
+declare site_1_1_1_1_1 : (forall y:Pub,Dr[c]->(exists x:Pub,Dr[x]->(forall y:Pub,Dr[y]))).
+declare site_1_1_1_1_2 : (forall y:Pub,Dr[c]->(exists x:Pub,Dr[x]->(forall y:Pub,Dr[y]))->false).
+statement theorem a_closed : (exists x:Pub,Dr[x]->(forall y:Pub,Dr[y])).
+side proof
+term-origin caller
+term (c,\h:Dr c.\y:Pub.;:k:Dr y.<;:k_site_1_1_1_1_1:exists x:Pub,Dr x->(forall y:Pub,Dr y).<site_1_1_1_1_1:forall y:Pub,Dr c->(exists x:Pub,Dr x->(forall y:Pub,Dr y)):y*h*k_site_1_1_1_1_1>:exists x:Pub,Dr x->(forall y:Pub,Dr y):;:'x_site_1_1_1_1_2:exists x:Pub,Dr x->(forall y:Pub,Dr y).<site_1_1_1_1_2:forall y:Pub,Dr c->(exists x:Pub,Dr x->(forall y:Pub,Dr y))->false:y*h*x_site_1_1_1_1_2*_F_>>)
+verdict accepted strict

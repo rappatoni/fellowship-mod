@@ -1,0 +1,13 @@
+(* aida-certificate 0 *)
+(* id: 610a6c0a2dd6165a *)
+(* outcome: proved *)
+(* side: refutation; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_parser_moxia_utils.py::test_fspy_moxia_smart_batch *)
+(* expected-term: ;:'thesis:A.<thesis||mA> *)
+lk.
+full.
+declare A : bool.
+deny mA : (A).
+antitheorem notA2 : (A).
+moxia.
+qed.

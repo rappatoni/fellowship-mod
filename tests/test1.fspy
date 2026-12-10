@@ -14,7 +14,7 @@ cut (EfficientMetro -> UseMetro) th.
 axiom r1.
 elim.
 axiom a1.
-axiom.
+moxia.
 qed.
 
 theorem arg2: (~EfficientMetro).
@@ -23,7 +23,7 @@ cut (StrikeMetro -> ~EfficientMetro) th.
 axiom r2.
 elim.
 axiom a2.
-axiom.
+moxia.
 qed.
 
 theorem inconsistency: (false).

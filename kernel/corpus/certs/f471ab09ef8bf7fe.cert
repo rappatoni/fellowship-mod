@@ -1,0 +1,12 @@
+aida-certificate 1
+id f471ab09ef8bf7fe
+logic lk full
+declare Pub : type.
+declare Dr : Pub -> bool.
+declare c : Pub.
+statement theorem r2 : [?x, !y:Pub] (Dr [?x] -> Dr [!y] -> Dr [?x]).
+side proof
+term-origin fellowship
+term ;:thesis:Dr ?x->Dr !y->Dr ?x.<\p:Dr ?x.\q:Dr !y.p:Dr ?x->Dr !y->Dr ?x:thesis>
+verdict accepted
+refused-step 4 Referent_qed `qed.` : This proof is about the discourse referents ?x, !y, a pseudo-constant: it cannot be registered. Discard it (discard theorem).

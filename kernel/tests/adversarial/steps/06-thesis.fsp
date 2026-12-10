@@ -1,0 +1,29 @@
+(* Adversarial (G1 review): the name thesis.  It is the binder of the root wrapper but not in
+   the goal, so a binder may take it (the term then binds thesis twice) and a leaf may not refer
+   to the wrapper's.  For the reader's peeling of the root wrapper (SPEC F.5). *)
+lk.
+declare A : bool.
+(* expect: accepted *)
+theorem th1 : (A -> A).
+(* expect: accepted *)
+elim thesis.
+(* expect: accepted *)
+axiom thesis.
+(* expect: accepted *)
+qed.
+(* expect: accepted *)
+theorem th2 : (A).
+(* expect: accepted *)
+cut (A) thesis.
+(* expect: accepted *)
+next.
+(* expect: accepted *)
+axiom thesis.
+(* expect: accepted *)
+discard theorem.
+(* expect: accepted *)
+antitheorem th3 : (A).
+(* expect: refused @tactics.ml:272 | thesis is neither in your hypothesis nor in your conclusion. *)
+axiom thesis.
+(* expect: accepted *)
+discard theorem.

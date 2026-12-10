@@ -1,0 +1,14 @@
+aida-certificate 1
+id c6dc811e0c8fd930
+logic lk full
+declare person : type.
+declare c0, c1, c2, c3 : person.
+declare P0, P1 : person -> bool.
+declare Q : person -> bool.
+statement theorem f0_0 : (P0[c0]).
+side proof
+term-origin fellowship
+term ;:thesis:P0 c0.<?1:P0 c0:thesis>
+verdict accepted
+site 1 obligation right : hyps  ; ccls  ; vars  ; P0 c0
+refused-step 1 No_switch `next.` : There is only one goal, impossible to switch.

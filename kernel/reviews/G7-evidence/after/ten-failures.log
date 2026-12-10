@@ -1,0 +1,24 @@
+FFFFFFFFFF                                                               [100%]
+=================================== FAILURES ===================================
+/Users/maxrapp/Work/Uni/fellowship-mod-kernel/tests/minicourse/test_evaluation_course.py:307: AssertionError: assert 'μalt4:C.<μ_:...3:C||alt4:C>>' == 'μalt4:C.<μ_:...3:C||alt4:C>>'
+/Users/maxrapp/Work/Uni/fellowship-mod-kernel/tests/minicourse/test_evaluation_course.py:275: AssertionError: assert 'μalt4:C.<!3:...|x_2:C*_F_>>>' == 'μalt4:C.<!3:...x_2:C*_F_>>>>'
+/Users/maxrapp/Work/Uni/fellowship-mod-kernel/tests/minicourse/test_evaluation_course.py:340: AssertionError: assert 'μalt1:B{IN}....B>||alt1:B>>>' == 'μalt1:B{IN}....B>||alt1:B>>>'
+/Users/maxrapp/Work/Uni/fellowship-mod-kernel/tests/minicourse/test_evaluation_course.py:163: AssertionError: assert 'SUP[alt1,b1]...))*th>||pro>)' == 'SUP[alt1,b1]...))*th>||pro>)'
+/Users/maxrapp/Work/Uni/fellowship-mod-kernel/tests/minicourse/test_evaluation_course.py:202: AssertionError: assert 'μalt1:B.<?1:...B>||alt1:B>>>' == 'μalt1:B.<?1:...B>||alt1:B>>>'
+/Users/maxrapp/Work/Uni/fellowship-mod-kernel/tests/minicourse/test_evaluation_course.py:244: AssertionError: assert 'μalt1:B.<?1:...B>||alt1:B>>>' == 'μalt1:B.<?1:...B>||alt1:B>>>'
+/Users/maxrapp/Work/Uni/fellowship-mod-kernel/tests/minicourse/test_sharing_course.py:364: AssertionError: assert 'a0[!:P0] := ...||alt12:P0>>>' == 'a0[!:P0] := ...||alt12:P0>>>'
+/Users/maxrapp/Work/Uni/fellowship-mod-kernel/tests/test_unfold_exposure.py:172: AssertionError: assert 'SUP[alt1,b1]...*th>||argP>))' == 'SUP[alt1,b1]...*th>||argP>))'
+/Users/maxrapp/Work/Uni/fellowship-mod-kernel/tests/test_unfold_exposure.py:149: AssertionError: assert 'SUP[alt1,b1]...F_>>))*th2>))' == 'SUP[alt1,b1]..._>>>))*th2>))'
+/Users/maxrapp/Work/Uni/fellowship-mod-kernel/tests/test_unfold_exposure.py:108: assert False
+=========================== short test summary info ============================
+FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_substitution_renames_every_binder
+FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_two_decisions_in_the_debate_about_c
+FAILED tests/minicourse/test_evaluation_course.py::TestLesson11Sigma::test_the_labelled_term
+FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_an_axiom_is_exposed
+FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_trace_and_term
+FAILED tests/minicourse/test_evaluation_course.py::TestLesson9Input::test_unfolded_term
+FAILED tests/minicourse/test_sharing_course.py::TestLesson17Instances::test_the_debate_names_three
+FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_bound_where_it_stands_the_lemma_is_captured
+FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_the_lemma_is_a_stack_element_of_its_statement
+FAILED tests/test_unfold_exposure.py::TestAnAxiomIsExposed::test_the_debate_about_the_axiom_stands_where_the_axiom_stood
+10 failed in 0.18s

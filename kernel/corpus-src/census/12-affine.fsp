@@ -1,0 +1,12 @@
+(* Census: the affine name _ (tactics.ml:157-165). *)
+lk.
+declare A, B : bool.
+(* _ is a name of the signature only if declared so *)
+(* expect: accepted *)
+declare _ : bool.
+(* expect: accepted *)
+theorem t : (A -> A).
+(* expect: refused @tactics.ml:164 | Internal bug: affine binder '_' leaked into the usable context. *)
+axiom _.
+(* expect: accepted *)
+discard theorem.

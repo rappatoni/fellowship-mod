@@ -1,0 +1,10 @@
+{"backend": "fellowship", "run": 1, "seconds": 78.17, "result": "10 failed, 5449 passed, 62 skipped, 4 xfailed, 503 warnings in 77.95s (0:01:17)"}
+{"backend": "kernel", "run": 1, "seconds": 66.87, "result": "10 failed, 5449 passed, 62 skipped, 4 xfailed, 503 warnings in 66.59s (0:01:06)"}
+{"backend": "fellowship", "run": 2, "seconds": 88.95, "result": "10 failed, 5449 passed, 62 skipped, 4 xfailed, 503 warnings in 88.65s (0:01:28)"}
+{"backend": "kernel", "run": 2, "seconds": 69.6, "result": "10 failed, 5449 passed, 62 skipped, 4 xfailed, 503 warnings in 69.38s (0:01:09)"}
+{"backend": "fellowship", "run": 3, "seconds": 86.76, "result": "10 failed, 5449 passed, 62 skipped, 4 xfailed, 503 warnings in 86.49s (0:01:26)"}
+{"backend": "kernel", "run": 3, "seconds": 69.84, "result": "10 failed, 5449 passed, 62 skipped, 4 xfailed, 503 warnings in 69.62s (0:01:09)"}
+{"backend": "fellowship", "run": 4, "seconds": 78.88, "result": "10 failed, 5449 passed, 62 skipped, 4 xfailed, 503 warnings in 78.67s (0:01:18)"}
+{"backend": "kernel", "run": 4, "seconds": 66.02, "result": "10 failed, 5449 passed, 62 skipped, 4 xfailed, 503 warnings in 65.82s (0:01:05)"}
+{"backend": "fellowship", "run": 5, "seconds": 78.69, "result": "10 failed, 5449 passed, 62 skipped, 4 xfailed, 503 warnings in 78.49s (0:01:18)"}
+{"backend": "kernel", "run": 5, "seconds": 65.42, "result": "10 failed, 5449 passed, 62 skipped, 4 xfailed, 503 warnings in 65.22s (0:01:05)"}

@@ -1,0 +1,2 @@
+seeds 31000:31300, right engine -> wrong engine, by how the seed ended: {('same', 'same'): 78, ('D-11', 'D-11'): 174, ('differ', 'differ'): 26, ('D-11', 'D-01'): 4, ('D-16/D-21', 'D-16/D-21'): 2, ('D-15', 'D-15'): 2, ('D-02', 'D-02'): 7, ('D-01', 'D-01'): 2, ('same', 'D-01'): 5}
+right engine, the 30 seeds that differ, by command and fields: {('antitheorem', ('proof-term-hash',)): 17, ('theorem', ('proof-term-hash',)): 12, ('deny', ('decls', 'notes')): 1}

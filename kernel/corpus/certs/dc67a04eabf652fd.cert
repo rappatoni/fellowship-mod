@@ -1,0 +1,15 @@
+aida-certificate 1
+id dc67a04eabf652fd
+logic lk full
+declare A, B : bool.
+declare ax : (A).
+deny d : (B).
+statement antitheorem u : (A).
+side refutation
+term-origin fellowship
+term ;:'thesis:A.<thesis:A:1?>
+verdict accepted
+site 1 obligation left : hyps  ; ccls  ; vars  ; A
+refused-step 1 Not_trivial `moxia d.` : This is not trivial. Work some more.
+refused-step 2 Hyp_ccl_match `moxia ax.` : ax is neither in your hypothesis nor in your conclusion.
+refused-step 3 Not_trivial `moxia.` : This is not trivial. Work some more.

@@ -1,0 +1,6 @@
+== all3
+{'backend: same': 577830, 'environment: same': 8696, 'parser: both read alike': 900275, 'typecheck: both accept': 15021, 'parser: both refuse': 32, 'typecheck: both refuse: Fellowship Not_trivial, kernel Not_trivial': 4}
+== kernel2
+{'parser: both read alike': 878303, 'typecheck: both accept': 15071, 'parser: both refuse': 32, 'backend: same': 33, 'environment: same': 12, 'typecheck: both refuse: Fellowship Not_trivial, kernel Not_trivial': 4}
+== shadow
+{'backend: same': 579805, 'environment: same': 8715}

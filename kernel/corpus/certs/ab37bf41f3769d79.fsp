@@ -1,0 +1,23 @@
+(* aida-certificate 0 *)
+(* id: ab37bf41f3769d79 *)
+(* outcome: refused-step *)
+(* side: refutation; logic: lj; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/rules/04-subtraction.fsp#lj *)
+(* expected-term: ;:'thesis:A-B.<thesis||1?> *)
+(* expected-site: 1 goal lhs A-B *)
+(* refused: step 1 `elim.`: You need to specify an identifier. *)
+(* refused: step 2 `elim A.`: A symbol named A is already defined. Be more imaginative ! *)
+lj.
+full.
+declare A, B : bool.
+declare axA : (A).
+declare axAB : (A - B).
+deny dA : (A).
+deny dB : (B).
+declare s1 : (A - B).
+deny s2 : (A - B).
+deny s3 : (A - B).
+antitheorem s4 : (A - B).
+elim.
+elim A.
+(* discard theorem. *)

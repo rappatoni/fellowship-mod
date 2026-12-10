@@ -1,0 +1,15 @@
+(* aida-certificate 0 *)
+(* id: 28e662563d8fdfc7 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_registered_debate.py::TestRegistration::test_a_refutation_is_a_con_debate *)
+(* expected-term: ;:'thesis:B.<thesis||nb__nob> *)
+(* sent-term (register): μ'x:B.<x:B||nb__nob:B> *)
+(* sent-term-explicit: μ'x:B.<x:B|B|nb__nob:B> *)
+lk.
+full.
+declare B : bool.
+deny nb__nob : (B).
+antitheorem nb__term : (B).
+moxia nb__nob.
+(* discard theorem. *)

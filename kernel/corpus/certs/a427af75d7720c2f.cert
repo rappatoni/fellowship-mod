@@ -1,0 +1,14 @@
+aida-certificate 1
+id a427af75d7720c2f
+logic lj full
+declare A, B : bool.
+statement theorem dne : (((A -> false) -> false) -> A).
+side proof
+term-origin fellowship
+term ;:thesis:((A->false)->false)->A.<\h:(A->false)->false.;:k:A.<h:(A->false)->false:\a:A.;:y:false.<a:A:1.1.2.1.1.2?>*1.1.2.2?>:((A->false)->false)->A:thesis>
+verdict accepted
+site 1.1.2.1.1.2 obligation left : hyps a:A, h:(A->false)->false ; ccls y:false ; vars  ; A
+site 1.1.2.2 obligation left : hyps h:(A->false)->false ; ccls k:A ; vars  ; false
+refused-step 8 Hyp_ccl_match `axiom k.` : k is neither in your hypothesis nor in your conclusion.
+refused-step 9 No_elim `elim.` : Nothing to elim.
+refused-step 10 Instr_misuse `qed.` : Tut tut tut. Finish the proof before issuing instructions!

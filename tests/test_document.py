@@ -50,7 +50,7 @@ def test_a_verb_refuses_a_target_without_the_node(prover):
     from wrap.cli import debate_line
     prover.send_command("declare P,Q,R:bool.")
     prover.send_command("declare pRule : (Q->P).")
-    pArg = Argument(prover, "pArg", "P", ["cut (Q->P) rule", "axiom pRule", "elim", "by default", "next", "axiom rule"])
+    pArg = Argument(prover, "pArg", "P", ["cut (Q->P) rule", "axiom pRule", "elim", "by default", "next", "moxia rule"])
     pArg.execute(); prover.register_argument(pArg)
     rArg = Argument(prover, "rArg", "R", ["by default"])
     rArg.execute(); prover.register_argument(rArg)

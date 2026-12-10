@@ -16,7 +16,7 @@ axiom b_a.
 elim.
 by default.
 next.
-axiom t.
+moxia t.
 dixi.
 counterargument nb : (B).
 by default.

@@ -1,0 +1,23 @@
+lk.
+declare N, M : type.
+declare c : N.
+declare m : M.
+declare f : N -> N.
+declare P : N -> bool.
+declare A : bool.
+declare z : c.
+declare site_1_1_2_1 : ((forall x:N,P[x])->P[f c]->false).
+theorem t_closed : ((forall x:N,P[x])->(exists y:N,P[y])).
+elim h.
+cut (forall x:N,P[x]) k.
+axiom h.
+elim [f c].
+cut ((forall x:N,P[x])->P[f c]->false) x_site_1_1_2_1.
+axiom site_1_1_2_1.
+elim.
+axiom h.
+elim.
+axiom x_site_1_1_2_1.
+elim.
+qed.
+checkout proof term coq.

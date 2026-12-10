@@ -1,0 +1,18 @@
+(* aida-certificate 0 *)
+(* id: 2f8cc5d62329ffb1 *)
+(* outcome: refused-step *)
+(* side: refutation; logic: lj; fragment: propositional *)
+(* first recorded by: variant:7b09199ca0727f26#lj *)
+(* expected-term: ;:'thesis:A-B-A.<thesis||\x:A.\y:B.;:'a:A.<a||1.1.1.2?>> *)
+(* expected-site: 1.1.1.2 goal lhs A *)
+(* refused: step 5 `moxia x.`: x is neither in your hypothesis nor in your conclusion. *)
+lj.
+full.
+declare A, B, C, P, Q : bool.
+antitheorem typecheck_dual : (A-B-A).
+elim x.
+elim y.
+cut (A) a.
+axiom a.
+moxia x.
+(* discard theorem. *)

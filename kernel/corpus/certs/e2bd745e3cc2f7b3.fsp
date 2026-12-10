@@ -1,0 +1,28 @@
+(* aida-certificate 0 *)
+(* id: e2bd745e3cc2f7b3 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_adequacy.py::test_an_issue_in_under_the_witness_evaluates_to_a_value[discourse/beat_lattice.fspy] *)
+(* expected-term: ;:'thesis:beat peter pedro->false.<thesis||;:'alt1:beat peter pedro->false.<;:b1:beat peter pedro->false.<;:_:beat peter pedro->false.<alt1||!1.1.1.2.1*_F_>||;:'_:beat peter pedro->false.<alt1||b1>>||1.2?>> *)
+(* expected-site: 1.1.1.2.1 delegation rhs beat peter pedro *)
+(* expected-site: 1.2 goal lhs beat peter pedro->false *)
+(* sent-term (typecheck): μ'alt1:~beat peter pedro.<μb1:~beat peter pedro.<μ_:~beat peter pedro.<alt1:~beat peter pedro||!1:beat peter pedro*_F_>||μ'_:~beat peter pedro.<alt1:~beat peter pedro||b1:~beat peter pedro>>||2:~beat peter pedro?> *)
+(* sent-term-explicit: μ'alt1:~beat peter pedro.<μb1:~beat peter pedro.<μ_:~beat peter pedro.<alt1:~beat peter pedro|~beat peter pedro|!1:beat peter pedro*_F_>|~beat peter pedro|μ'_:~beat peter pedro.<alt1:~beat peter pedro|~beat peter pedro|b1:~beat peter pedro>>|~beat peter pedro|2:~beat peter pedro?> *)
+lk.
+full.
+declare iota : type.
+declare conrad, peter, pedro : iota.
+declare beat : iota -> iota -> bool.
+antitheorem typecheck_issue_beat_peter_pedro_1 : (beat[peter][pedro] -> false).
+cut (beat[peter][pedro] -> false) alt1.
+cut (beat[peter][pedro] -> false) b1.
+cut (beat[peter][pedro] -> false) _.
+axiom alt1.
+elim.
+by default.
+next.
+elim.
+cut (beat[peter][pedro] -> false) _.
+axiom alt1.
+moxia b1.
+(* discard theorem. *)

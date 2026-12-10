@@ -1,0 +1,2 @@
+acdc: the kernel's module aida_kernel is not installed: build it with `make kernel` (it needs Rust: https://rustup.rs), or use the Fellowship route: acdc --backend fellowship (with fsp and the extra `fellowship`)
+exit 1

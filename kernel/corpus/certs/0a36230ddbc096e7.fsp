@@ -1,0 +1,19 @@
+(* aida-certificate 0 *)
+(* id: 0a36230ddbc096e7 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: eval/literature4/murder_mystery.fspy *)
+(* expected-term: ;:thesis:Loaded1.<?1||thesis> *)
+(* expected-site: 1 goal rhs Loaded1 *)
+lk.
+full.
+declare Alive0, Alive1, Alive2, Loaded1, Shoot1, Clipped1 : bool.
+declare alive0 : (Alive0).
+declare shoot1 : (Shoot1).
+deny dead2 : (Alive2).
+declare persist01 : (Alive0 -> Alive1).
+declare persist12 : (Alive1 -> (Clipped1 -> false) -> Alive2).
+declare clip : (Shoot1 -> Loaded1 -> Clipped1).
+deny dead : (Alive2).
+theorem loaded : (Loaded1).
+(* discard theorem. *)

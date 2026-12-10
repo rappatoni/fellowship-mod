@@ -261,7 +261,7 @@ def execute_script(prover: ProverWrapper, script_path: str, *, strict: bool = Fa
         script_path, strict, stop_on_error, echo_notes
     )
     if isolate:
-        prover = setup_prover()
+        prover = setup_prover(**session_settings(prover))
     elif new_document:
         prover.new_document()
     prev_echo = getattr(prover, "echo_notes", False)
@@ -710,16 +710,36 @@ def resolve_fsp_path() -> Path:
     if exe:
         return Path(exe)
     raise FileNotFoundError(
-        "Fellowship binary 'fsp' not found.\n"
-        "Build it (make -C wrap/fellowship) or set ACDC_FSP=/absolute/path/to/fsp.\n"
+        "Fellowship binary 'fsp' not found; the Fellowship route (--backend fellowship or shadow) "
+        "needs it, the kernel (the default) does not.\n"
+        "Build it (make fsp) or set ACDC_FSP=/absolute/path/to/fsp.\n"
         "Searched: ACDC_FSP/FSP_PATH, package path, repo path, and PATH."
     )
 
-def setup_prover() -> ProverWrapper:
+def session_settings(prover) -> dict:
+    """A session's switches, to start another session like it."""
+    return {"backend": getattr(prover, "backend_mode", None), "parser": getattr(prover, "parser_route", None),
+            "typecheck_route": getattr(prover, "typecheck_route", None)}
+
+
+def setup_prover(*, backend: Optional[str] = None, parser: Optional[str] = None,
+                 typecheck_route: Optional[str] = None) -> ProverWrapper:
+    """A new session.  ``backend``, ``parser``, ``typecheck_route``: its switches (kernel/PLAN.md
+    4.4, plan item 34 d); left out, ACDC_BACKEND, ACDC_PARSER, ACDC_TYPECHECK_ROUTE or the
+    defaults."""
+    from wrap import kernel_env
     env = os.environ.copy()
     env.setdefault("FSP_MACHINE", "1")
-    fsp_path = resolve_fsp_path()
-    prover = ProverWrapper(str(fsp_path), env=env)
+    if kernel_env.setting("backend", backend) == "kernel":
+        # no Fellowship is started: fsp is optional (kernel/PLAN.md M9)
+        try:
+            fsp_path = resolve_fsp_path()
+        except FileNotFoundError:
+            fsp_path = "fsp"
+    else:
+        fsp_path = resolve_fsp_path()        # the Fellowship route: refused, naming what to build
+    prover = ProverWrapper(str(fsp_path), env=env, backend_mode=backend, parser=parser,
+                           typecheck_route=typecheck_route)
     # Fellowship starts a session in LJ; a session starts with a classical
     # document, the default of `new document`.  A script may still choose
     # its logic with `lk.`/`lj.`/`minimal.` at its head.
@@ -1399,7 +1419,8 @@ def _show_evaluation(name: str, result, mode: str, base: str, semantics: str, wi
     logger.info("  normal form: %s", pretty)
 
 
-def _handle_import_command(ap: argparse.ArgumentParser, import_args: list[str]) -> None:
+def _handle_import_command(ap: argparse.ArgumentParser, import_args: list[str], *,
+                           settings: Optional[dict] = None) -> None:
     """Handle `--import SOURCE_LANGUAGE SOURCE_JSON MODE [TARGET_FILE_NAME]`."""
     if len(import_args) not in (3, 4):
         ap.error("--import expects: SOURCE_LANGUAGE SOURCE_JSON MODE [TARGET_FILE_NAME]")
@@ -1431,7 +1452,7 @@ def _handle_import_command(ap: argparse.ArgumentParser, import_args: list[str]) 
         logger.info("Imported %s JSON written to %s", source_language, target_path)
         return
 
-    prover = setup_prover()
+    prover = setup_prover(**(settings or {}))
     with tempfile.TemporaryDirectory(prefix=f"{source_language}_import_cli_") as tmpdir:
         script_path = Path(tmpdir) / f"{script_name}.fspy"
         result.write_fspy(script_path, name=script_name)
@@ -1466,7 +1487,21 @@ def main() -> None:
                          'where it stopped instead of exiting')
     g.add_argument('--import', dest='import_args', nargs='+', metavar='IMPORT_ARG',
                    help='import SOURCE_LANGUAGE SOURCE_JSON MODE [TARGET_FILE_NAME]; MODE is file or interactive')
+    ap.add_argument('--typecheck-route', dest='typecheck_route', choices=('replay', 'direct', 'shadow'),
+                    help='how a debate term is type-checked: by the kernel (the default), replayed '
+                         'through Fellowship, or both (kernel/PLAN.md 4.4); wins over ACDC_TYPECHECK_ROUTE')
+    ap.add_argument('--backend', dest='backend', choices=('fellowship', 'kernel', 'shadow'),
+                    help="who executes the commands: the kernel (the default), Fellowship (the old "
+                         "route whole: needs fsp and the extra `fellowship`), or both compared "
+                         "(kernel/PLAN.md 4.4); wins over ACDC_BACKEND")
+    ap.add_argument('--parser', dest='parser_route', choices=('lark', 'kernel', 'shadow'),
+                    help="who reads the wrapper's syntax: the kernel (the default), Lark (the "
+                         "extra `fellowship`), or both (kernel/PLAN.md, M5); wins over ACDC_PARSER")
     args = ap.parse_args()
+    # the session's switches (kernel/PLAN.md 4.4, plan item 34 d): an option wins over its
+    # environment variable, for the sessions this command makes
+    settings = {"backend": args.backend, "parser": args.parser_route,
+                "typecheck_route": args.typecheck_route}
 
     # Configure CLI logging (explicit --log-level wins; else env FSP_LOGLEVEL; default INFO)
     configure_logging_cli(args.log_level, args.log_file)
@@ -1483,11 +1518,14 @@ def main() -> None:
         ap.error('--prompt-on-error can only be used together with --load')
 
     if args.import_args is not None:
-        _handle_import_command(ap, args.import_args)
+        _handle_import_command(ap, args.import_args, settings=settings)
         return
 
-    prover = setup_prover()             # ⇐ creates the ProverWrapper,
-                                        #    registers pop, declares A,B,C,D …
+    try:
+        prover = setup_prover(**settings)   # ⇐ creates the ProverWrapper
+    except (FileNotFoundError, ModuleNotFoundError) as e:
+        # the Fellowship route without fsp or the extra `fellowship` (kernel/PLAN.md M9)
+        sys.exit(f"acdc: {e}")
 
     if args.interactive:                # --- REPL -----------------
         if args.load:

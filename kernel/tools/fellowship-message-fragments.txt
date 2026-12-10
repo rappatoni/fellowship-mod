@@ -1,0 +1,102 @@
+!!! The proof is classical; converted to the following LJ + EM proof:@
+%% Pvs script %% @.
+(* Coq script *) @.
+(* Isabelle script *)
+, a pseudo-constant: it cannot be registered. Discard it (discard theorem).
+./fsp: no input file.@.
+./fsp: the input file does not have the .fsp extension@.
+: a referent stands for an individual or a function, not a proposition or a sort.
+; echo Press enter to close this window
+<file> Keep the external proof traces into <file>.<prover extension>
+A symbol named
+Closed a branch. @
+Closed the last branch: @
+Contraction of a conclusion not allowed in intuitionistic logic.
+Cowardly refusing to do something complex to obtain back the same goal.
+Current logic:
+External prover failure
+Internal bug: affine binder '_' leaked into the usable context.
+Launch the compiler
+Launch the toplevel
+Natural language:@
+Not the right number of tactics.
+Nothing to do in minimal logic.
+Nothing to elim.
+Only the first instructions can be used to specify a logical setting. Current logic:
+Output symbols using plain ascii (default is unicode)
+Parse error:
+Parse error: syntactical analysis.
+Parse error: syntactical analysis.@.
+Parse error@
+Proof completed!@
+Proof term: @
+Pulling out. Prover reset.
+Pulling out: trashing the current proof.
+Quid erat demonstrandum?
+Require Import Classical. @.Implicit Arguments classic [P]. @.
+Standing by. @
+Symbols named
+Syntax error:
+The referent
+The sort of the referent
+There is only one goal, impossible to switch.
+This is NOT supposed to happen. You get to spank the programmer.@.
+This is not trivial. Work some more.
+This proof is about the discourse referent
+Tut tut tut. Finish the proof before issuing instructions!
+Warning: in minimal logic (A - B) is no longer equivalent to (A /\\ ~B). You will probably get stuck.
+Welcome! This is FSP version 0.1.0.@
+Where is the goal ?
+You cannot issue this command while a goal is being proved.
+You don't need to specify any argument.
+You have not even started! What do you want to undo?
+You need to specify
+a proposition
+an axiom name and its body
+an identifier
+and with the sort
+are already defined. Be more imaginative !
+at most one identifier
+be the element of type
+by case hypothesis
+by default
+by definition of
+cannot be applied to
+cannot be inferred: give it, as in [
+checkout proof term
+consider an arbitrary but fixed
+discard all
+discard theorem
+does not match the type
+either a type and some variables ranging over it, or an axiom and its name
+export natural natural
+first case:
+for confirmation.
+has the sort
+is a proposition, not a sort.
+is already defined. Be more imaginative !
+is missing from the theorem's referent environment.
+is neither a proved theorem nor an axiom.
+is neither in your hypothesis nor in your conclusion.
+is not a boolean.
+is not a function, it cannot be applied.
+is not a predicate, it cannot be applied.
+is not in your list of hypothesis.
+is used with the sort
+isatool usedir -b HOL
+machine quiet off
+machine quiet on
+machine snapshot
+one identifier
+second case:
+sequent calculus.
+subgoals generated. @
+that satisfies the property
+the theorem's name and its body
+two identifers and a proposition
+two identifiers: the name of the target formula and a new name for the current formula
+usage: fsp [ -t | [-c file.fsp] ] [option]
+we need to prove
+written. Enjoy the reading.
+yet to prove!@
+|| touch .error) && echo \"Press ENTER to exit.\" && read'

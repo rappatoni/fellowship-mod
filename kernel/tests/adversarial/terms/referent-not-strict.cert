@@ -1,0 +1,9 @@
+aida-certificate 1
+id referent-not-strict
+logic lk full
+declare N : type.
+declare P : N -> bool.
+statement theorem t : [?x:N] (P [?x] -> P [?x]).
+side proof
+term \h:P ?x.h
+verdict accepted

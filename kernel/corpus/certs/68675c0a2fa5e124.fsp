@@ -1,0 +1,18 @@
+(* aida-certificate 0 *)
+(* id: 68675c0a2fa5e124 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: kernel/corpus-src/census/02-names.fsp *)
+(* expected-term: ;:thesis:forall x,x:N,R x x.<?1||thesis> *)
+(* expected-site: 1 goal rhs forall x,x:N,R x x *)
+(* refused: step 1 `elim.`: Symbols named x,x are already defined. Be more imaginative ! *)
+lk.
+full.
+declare A, B : bool.
+declare N : type.
+declare c : N.
+declare P : N -> bool.
+declare R : N -> N -> bool.
+theorem f4 : (forall x,x:N, R[x][x]).
+elim.
+(* discard theorem. *)

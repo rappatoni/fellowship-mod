@@ -1,0 +1,9 @@
+lk.
+declare A, B, C, P, Q : bool.
+theorem typecheck_original_closed : (A->(A-false)).
+elim x.
+elim.
+elim.
+axiom x.
+qed.
+checkout proof term coq.

@@ -1,0 +1,7 @@
+     4432  subst (a): a propositional symbol of that name, the kernel refuses or it is not reached
+    15568  subst (a): as prop.py
+        1  subst (b): D-07, Fellowship's process ends, the kernel refuses
+        2  subst (b): D-16, Fellowship captures, the kernel follows amendment 7
+     2021  subst (b): Fellowship's instance at elim [t]
+0 failure(s)
+$PY kernel/tools/m2_checks.py $B subst kernel/corpus-full/traces  22.21s user 0.59s system 100% cpu 22.808 total

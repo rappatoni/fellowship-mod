@@ -1,0 +1,16 @@
+aida-certificate 1
+id 455a32dd8cdfb834
+logic lk full
+declare iota : type.
+declare conrad, peter, pedro : iota.
+declare beat : iota -> iota -> bool.
+statement theorem typecheck_fights_2 : (beat[peter][pedro]).
+side proof
+term-origin fellowship
+term ;:thesis:beat peter pedro.<;:alt6:beat peter pedro.<?1.1:beat peter pedro:;:'b6:beat peter pedro.<;:_:beat peter pedro.<b6:beat peter pedro:alt6>:beat peter pedro:;:'_:beat peter pedro.<!1.2.2.1:beat peter pedro:alt6>>>:beat peter pedro:thesis>
+verdict accepted
+site 1.1 obligation right : hyps  ; ccls alt6:beat peter pedro ; vars  ; beat peter pedro
+site 1.2.2.1 delegation right : hyps b6:beat peter pedro ; ccls alt6:beat peter pedro ; vars  ; beat peter pedro
+sent-term μalt6:beat peter pedro.<?1:beat peter pedro||μ'b6:beat peter pedro.<μ_:beat peter pedro.<b6:beat peter pedro||alt6:beat peter pedro>||μ'_:beat peter pedro.<!2:beat peter pedro||alt6:beat peter pedro>>>
+sent-term-kernel ;:alt6:beat peter pedro.<?1:beat peter pedro:;:'b6:beat peter pedro.<;:_:beat peter pedro.<b6:beat peter pedro:alt6>:beat peter pedro:;:'_:beat peter pedro.<!2:beat peter pedro:alt6>>>
+sent-verdict accepted

@@ -1,0 +1,16 @@
+aida-certificate 1
+id variable-named-as-conclusion
+logic lk full
+declare N, M : type.
+declare P, Q : N -> bool.
+declare R : N -> N -> bool.
+declare T : N -> N -> N -> bool.
+declare c, d : N.
+declare f : N -> N.
+declare g : N -> N -> N.
+declare A, B : bool.
+statement theorem t : (A -> forall x:N, (P [x] -> P [x])).
+side proof
+term-origin caller
+term \h:A.;:k:forall x:N,(P x->P x).<\k:N.\p:P k.p:forall x:N,(P x->P x):k>
+verdict refused Name_clash

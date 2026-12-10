@@ -1,0 +1,9 @@
+aida-certificate 1
+id anti-full
+logic lj full
+declare A, B : bool.
+declare a : (A).
+statement antitheorem t : (A -> false).
+side refutation
+term a*_F_
+verdict accepted strict

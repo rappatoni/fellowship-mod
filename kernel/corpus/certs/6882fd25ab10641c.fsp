@@ -1,0 +1,27 @@
+(* aida-certificate 0 *)
+(* id: 6882fd25ab10641c *)
+(* outcome: accepted *)
+(* side: proof; logic: lk minimal; fragment: first-order *)
+(* first recorded by: variant:26132b7534ee0065#lk-minimal *)
+(* expected-term: ;:thesis:exists x:iota,farmer x.<;:alt1:exists x:iota,farmer x.<?1.1||;:'b1:exists x:iota,farmer x.<;:_:exists x:iota,farmer x.<b1||alt1>||;:'_:exists x:iota,farmer x.<;:some_farmer_owed:exists x:iota,farmer x.<(?x,!1.2.2.1.1.1)||some_farmer_owed>||alt1>>>||thesis> *)
+(* expected-site: 1.1 goal rhs exists x:iota,farmer x *)
+(* expected-site: 1.2.2.1.1.1 delegation rhs farmer ?x *)
+lk.
+minimal.
+declare iota : type.
+declare farmer : iota -> bool.
+theorem typecheck_some_farmer_owed : [?x:iota] (exists x:iota, farmer[x]).
+cut (exists x:iota, farmer[x]) alt1.
+next.
+cut (exists x:iota, farmer[x]) b1.
+cut (exists x:iota, farmer[x]) _.
+axiom b1.
+moxia alt1.
+cut (exists x:iota, farmer[x]) _.
+cut (exists x:iota, farmer[x]) some_farmer_owed.
+elim [?x].
+by default.
+next.
+moxia some_farmer_owed.
+moxia alt1.
+(* discard theorem. *)

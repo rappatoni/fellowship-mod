@@ -1,0 +1,19 @@
+aida-certificate 1
+id cc672f733663f555
+logic lj minimal
+declare A : bool.
+declare B : bool.
+declare Q : bool.
+declare R : bool.
+declare qa : (Q -> A).
+declare rb : (R -> B).
+declare bnq : (B -> Q -> false).
+declare anr : (A -> R -> false).
+statement antitheorem cR : (R).
+side refutation
+term-origin fellowship
+term ;:'thesis:R.<thesis:R:;:'th:R.<anr:A->R->false:!1.2.1*th*1.2.2.2?>>
+verdict accepted
+site 1.2.1 delegation right : hyps th:R ; ccls  ; vars  ; A
+site 1.2.2.2 obligation left : hyps th:R ; ccls  ; vars  ; false
+refused-step 8 Minimal_undef `elim.` : Nothing to do in minimal logic.

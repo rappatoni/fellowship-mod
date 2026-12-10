@@ -1,0 +1,26 @@
+(* aida-certificate 0 *)
+(* id: 2f667157ce130274 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lj minimal; fragment: propositional *)
+(* first recorded by: variant:ac9136c433a6738a#lj-minimal *)
+(* expected-term: ;:thesis:B.<;:alt6:B.<!1.1||;:'b6:B.<;:_:B.<b6||;:'_:B.<b6||1.2.1.2.2?>>||1.2.2?>>||thesis> *)
+(* expected-site: 1.1 delegation rhs B *)
+(* expected-site: 1.2.1.2.2 goal lhs B *)
+(* expected-site: 1.2.2 goal lhs B *)
+(* refused: step 7 `moxia alt6.`: alt6 is neither in your hypothesis nor in your conclusion. *)
+(* refused: step 10 `moxia alt6.`: alt6 is neither in your hypothesis nor in your conclusion. *)
+lj.
+minimal.
+declare B:bool.
+theorem typecheck_attacked_3 : (B).
+cut (B) alt6.
+by default.
+next.
+cut (B) b6.
+cut (B) _.
+axiom b6.
+moxia alt6.
+cut (B) _.
+axiom b6.
+moxia alt6.
+(* discard theorem. *)

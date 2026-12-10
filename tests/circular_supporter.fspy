@@ -20,7 +20,7 @@ cut (A -> B) th.
 axiom r1.
 elim.
 next.
-axiom.
+moxia.
 dixi.
 
 argument other : (A).
@@ -29,7 +29,7 @@ axiom rd.
 elim.
 by default.
 next.
-axiom.
+moxia.
 dixi.
 
 argument back : (A).
@@ -37,5 +37,5 @@ cut (B -> A) th.
 axiom r3.
 elim.
 next.
-axiom.
+moxia.
 dixi.

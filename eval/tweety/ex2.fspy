@@ -26,7 +26,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # d2 (defeasible): Misbehaves -> AccessDenied
 argument d2 : (AccessDenied).
@@ -35,7 +35,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # d3 (defeasible): Professor -> ~AccessDenied
 counterargument d3 : (AccessDenied).
@@ -45,7 +45,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.

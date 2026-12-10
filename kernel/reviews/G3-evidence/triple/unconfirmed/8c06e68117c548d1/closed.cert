@@ -1,0 +1,21 @@
+aida-certificate 1
+id 8c06e68117c548d1-closed
+logic lj full
+declare iota : type.
+declare farmer, donkey : iota -> bool.
+declare has, beat, kick, bite : iota -> iota -> bool.
+declare a_farmer_has_a_donkey: (exists x:iota, exists y:iota, farmer[x]-donkey[y] -> false-has[x][y] -> false).
+declare refq_u : iota.
+declare refq_v : iota.
+declare den_no_farmer_bites_a_donkey : ((exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-bite[x][y]->false)->false).
+declare site_1_1 : (farmer[refq_u]-donkey[refq_v]->false-has[refq_u][refq_v]->false).
+declare site_1_2_1_2_1_1_1 : ((farmer[refq_u]-donkey[refq_v]->false-has[refq_u][refq_v]->false)->has[refq_u][refq_v]).
+declare site_1_2_1_2_1_2_1_1 : ((farmer[refq_u]-donkey[refq_v]->false-has[refq_u][refq_v]->false)->donkey[refq_v]).
+declare site_1_2_1_2_1_2_2 : ((farmer[refq_u]-donkey[refq_v]->false-has[refq_u][refq_v]->false)->farmer[refq_u]).
+declare site_1_2_1_2_2 : ((farmer[refq_u]-donkey[refq_v]->false-has[refq_u][refq_v]->false)->(farmer[refq_u]-donkey[refq_v]->false-has[refq_u][refq_v]->false)->false).
+declare site_1_2_2 : ((farmer[refq_u]-donkey[refq_v]->false-has[refq_u][refq_v]->false)->(farmer[refq_u]-donkey[refq_v]->false-has[refq_u][refq_v]->false)->false).
+statement theorem typecheck_issue_u_iota_v_iota_farmer_u_donkey_v_has_u_v_closed : (farmer[refq_u]-donkey[refq_v]->false-has[refq_u][refq_v]->false).
+side proof
+term-origin caller
+term ;:alt1:farmer refq_u-donkey refq_v->false-has refq_u refq_v->false.<;:k_site_1_1:farmer refq_u-donkey refq_v->false-has refq_u refq_v->false.<site_1_1:farmer refq_u-donkey refq_v->false-has refq_u refq_v->false:k_site_1_1>:farmer refq_u-donkey refq_v->false-has refq_u refq_v->false:;:'b1:farmer refq_u-donkey refq_v->false-has refq_u refq_v->false.<;:_:farmer refq_u-donkey refq_v->false-has refq_u refq_v->false.<b1:farmer refq_u-donkey refq_v->false-has refq_u refq_v->false:;:'_:farmer refq_u-donkey refq_v->false-has refq_u refq_v->false.<(;:k_site_1_2_1_2_1_1_1:has refq_u refq_v.<site_1_2_1_2_1_1_1:(farmer refq_u-donkey refq_v->false-has refq_u refq_v->false)->has refq_u refq_v:b1*k_site_1_2_1_2_1_1_1>*_F_)*(;:k_site_1_2_1_2_1_2_1_1:donkey refq_v.<site_1_2_1_2_1_2_1_1:(farmer refq_u-donkey refq_v->false-has refq_u refq_v->false)->donkey refq_v:b1*k_site_1_2_1_2_1_2_1_1>*_F_)*;:k_site_1_2_1_2_1_2_2:farmer refq_u.<site_1_2_1_2_1_2_2:(farmer refq_u-donkey refq_v->false-has refq_u refq_v->false)->farmer refq_u:b1*k_site_1_2_1_2_1_2_2>:farmer refq_u-donkey refq_v->false-has refq_u refq_v->false:;:'x_site_1_2_1_2_2:farmer refq_u-donkey refq_v->false-has refq_u refq_v->false.<site_1_2_1_2_2:(farmer refq_u-donkey refq_v->false-has refq_u refq_v->false)->(farmer refq_u-donkey refq_v->false-has refq_u refq_v->false)->false:b1*x_site_1_2_1_2_2*_F_>>>:farmer refq_u-donkey refq_v->false-has refq_u refq_v->false:;:'x_site_1_2_2:farmer refq_u-donkey refq_v->false-has refq_u refq_v->false.<site_1_2_2:(farmer refq_u-donkey refq_v->false-has refq_u refq_v->false)->(farmer refq_u-donkey refq_v->false-has refq_u refq_v->false)->false:b1*x_site_1_2_2*_F_>>>
+verdict accepted strict

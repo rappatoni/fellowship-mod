@@ -1,0 +1,18 @@
+(* aida-certificate 0 *)
+(* id: 252cc1c7800899d9 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk minimal; fragment: first-order *)
+(* first recorded by: variant:84b7e202748b44a3#lk-minimal *)
+(* expected-term: ;:thesis:(forall x:S,P x)->P c.<\h:forall x:S,P x.;:a:P c.<h||c*a>||thesis> *)
+lk.
+minimal.
+declare S : type.
+declare c : S.
+declare P, Q : S -> bool.
+theorem typecheck_original : ((forall x:S, P[x]) -> P[c]).
+elim h.
+cut (forall x:S, P[x]) a.
+axiom h.
+elim [c].
+moxia a.
+(* discard theorem. *)

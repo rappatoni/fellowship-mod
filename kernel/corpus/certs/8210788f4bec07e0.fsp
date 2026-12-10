@@ -1,0 +1,35 @@
+(* aida-certificate 0 *)
+(* id: 8210788f4bec07e0 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk minimal; fragment: first-order *)
+(* first recorded by: variant:e027f6a0f8368c2a#lk-minimal *)
+(* expected-term: ;:thesis:beat peter conrad-beat conrad conrad->false.<;:alt1:beat peter conrad-beat conrad conrad->false.<?1.1||;:'b1:beat peter conrad-beat conrad conrad->false.<;:_:beat peter conrad-beat conrad conrad->false.<b1||alt1>||;:'_:beat peter conrad-beat conrad conrad->false.<(!1.2.2.1.1.1*1.2.2.1.1.2!)*?1.2.2.1.2||1.2.2.2?>>>||thesis> *)
+(* expected-site: 1.1 goal rhs beat peter conrad-beat conrad conrad->false *)
+(* expected-site: 1.2.2.1.1.1 delegation rhs beat conrad conrad *)
+(* expected-site: 1.2.2.1.1.2 delegation lhs false *)
+(* expected-site: 1.2.2.1.2 goal rhs beat peter conrad *)
+(* expected-site: 1.2.2.2 goal lhs beat peter conrad-beat conrad conrad->false *)
+(* refused: step 12 `elim.`: Nothing to do in minimal logic. *)
+(* refused: step 15 `moxia alt1.`: This is not trivial. Work some more. *)
+lk.
+minimal.
+declare iota : type.
+declare conrad, peter, pedro : iota.
+declare beat : iota -> iota -> bool.
+theorem typecheck_issue_beat_peter_conrad_beat_conrad_conrad_1 : (beat[peter][conrad]-beat[conrad][conrad] -> false).
+cut (beat[peter][conrad]-beat[conrad][conrad] -> false) alt1.
+next.
+cut (beat[peter][conrad]-beat[conrad][conrad] -> false) b1.
+cut (beat[peter][conrad]-beat[conrad][conrad] -> false) _.
+axiom b1.
+moxia alt1.
+cut (beat[peter][conrad]-beat[conrad][conrad] -> false) _.
+elim.
+elim.
+by default.
+next.
+elim.
+by default.
+next.
+moxia alt1.
+(* discard theorem. *)

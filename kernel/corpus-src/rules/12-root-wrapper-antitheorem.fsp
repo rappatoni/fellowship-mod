@@ -1,0 +1,11 @@
+(* The antitheorem wrapper does not capture the global axiom in its body. *)
+lk.
+declare A : bool.
+declare thesis : (A).
+antitheorem from_axiom : (A -> false).
+elim.
+(* expect: accepted *)
+axiom thesis.
+elim.
+(* expect: accepted *)
+qed.

@@ -1,0 +1,25 @@
+(* aida-certificate 0 *)
+(* id: 20e1df3efc548c80 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lj minimal; fragment: propositional *)
+(* first recorded by: variant:20349efe9db1e93f#lj-minimal *)
+(* expected-term: ;:thesis:B.<;:alt8:B.<?1.1||;:'b8:B.<;:_:B.<b8||;:'_:B.<b8||1.2.1.2.2?>>||1.2.2?>>||thesis> *)
+(* expected-site: 1.1 goal rhs B *)
+(* expected-site: 1.2.1.2.2 goal lhs B *)
+(* expected-site: 1.2.2 goal lhs B *)
+(* refused: step 6 `moxia alt8.`: alt8 is neither in your hypothesis nor in your conclusion. *)
+(* refused: step 9 `moxia alt8.`: alt8 is neither in your hypothesis nor in your conclusion. *)
+lj.
+minimal.
+declare A,B,C:bool.
+theorem typecheck_r1_7 : (B).
+cut (B) alt8.
+next.
+cut (B) b8.
+cut (B) _.
+axiom b8.
+moxia alt8.
+cut (B) _.
+axiom b8.
+moxia alt8.
+(* discard theorem. *)

@@ -74,7 +74,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # inertia_Alive_t2_0 (defeasible): Alive_t2_0 -> Alive_t2_1
 argument inertia_alive_t2_0 : (Alive_t2_1).
@@ -83,7 +83,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # inertia_not_Loaded_0 (defeasible): ~Loaded_0 -> ~Loaded_1
 counterargument inertia_not_loaded_0 : (Loaded_1).
@@ -93,7 +93,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -105,7 +105,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -117,7 +117,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -128,7 +128,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # inertia_Alive_t2_1 (defeasible): Alive_t2_1 -> Alive_t2_2
 argument inertia_alive_t2_1 : (Alive_t2_2).
@@ -137,7 +137,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # inertia_Loaded_1 (defeasible): Loaded_1 -> Loaded_2
 argument inertia_loaded_1 : (Loaded_2).
@@ -146,7 +146,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # inertia_not_Loaded_1 (defeasible): ~Loaded_1 -> ~Loaded_2
 counterargument inertia_not_loaded_1 : (Loaded_2).
@@ -156,7 +156,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -168,7 +168,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -180,7 +180,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -191,7 +191,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # inertia_Alive_t2_2 (defeasible): Alive_t2_2 -> Alive_t2_3
 argument inertia_alive_t2_2 : (Alive_t2_3).
@@ -200,7 +200,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # inertia_Loaded_2 (defeasible): Loaded_2 -> Loaded_3
 argument inertia_loaded_2 : (Loaded_3).
@@ -209,7 +209,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # inertia_not_Loaded_2 (defeasible): ~Loaded_2 -> ~Loaded_3
 counterargument inertia_not_loaded_2 : (Loaded_3).
@@ -219,7 +219,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -230,7 +230,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # inertia_not_Target_t1_2 (defeasible): ~Target_t1_2 -> ~Target_t1_3
 counterargument inertia_not_target_t1_2 : (Target_t1_3).
@@ -240,7 +240,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -252,7 +252,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -263,7 +263,7 @@ cut (Target_t1_2 -> ~Target_t2_2) th.
 axiom one_target_2_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -274,7 +274,7 @@ cut (Target_t1_3 -> ~Target_t2_3) th.
 axiom one_target_3_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -284,7 +284,7 @@ cut (Load_0 -> Loaded_1) th.
 axiom load_loads_rule.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # load_untargets_t1 (strict): Load_0 -> ~Target_t1_1
 counterargument load_untargets_t1 : (Target_t1_1).
@@ -293,7 +293,7 @@ cut (Load_0 -> ~Target_t1_1) th.
 axiom load_untargets_t1_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -304,7 +304,7 @@ cut (Load_0 -> ~Target_t2_1) th.
 axiom load_untargets_t2_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -314,7 +314,7 @@ cut (Aim_t1_1 -> Target_t1_2) th.
 axiom aim_targets_rule.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # shoot_kills_t1 (strict): Shoot_2 -> Target_t1_2 -> ~Alive_t1_3
 counterargument shoot_kills_t1 : (Alive_t1_3).
@@ -325,7 +325,7 @@ elim.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -336,7 +336,7 @@ cut (Shoot_2 -> ~Loaded_3) th.
 axiom shoot_unloads_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.

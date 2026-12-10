@@ -1,0 +1,46 @@
+(* aida-certificate 0 *)
+(* id: dd5b02d7b98c1e2f *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: kernel/corpus-src/census/01-arguments.fsp *)
+(* expected-term: ;:thesis:A->(forall x:N,P x)->(exists y:N,P y).<\a:A.\h:forall x:N,P x.;:k:exists y:N,P y.<h||c*1.1.1.2.1?>||thesis> *)
+(* expected-site: 1.1.1.2.1 goal lhs P c *)
+(* refused: step 1 `elim.`: You need to specify an identifier. *)
+(* refused: step 2 `elim a b.`: You need to specify an identifier. *)
+(* refused: step 3 `axiom a b.`: You need to specify at most one identifier. *)
+(* refused: step 4 `cut x.`: You need to specify a proposition. *)
+(* refused: step 5 `cut (A).`: You need to specify a proposition. *)
+(* refused: step 6 `by default x.`: You don't need to specify any argument. *)
+(* refused: step 7 `idtac x.`: You don't need to specify any argument. *)
+(* refused: step 8 `moxia a b.`: You need to specify at most one identifier. *)
+(* refused: step 9 `next x.`: You don't need to specify any argument. *)
+(* refused: step 10 `prev x.`: You don't need to specify any argument. *)
+(* refused: step 15 `elim.`: You need to specify a term. *)
+(* refused: step 16 `elim x.`: You need to specify a term. *)
+(* refused: step 18 `qed.`: Tut tut tut. Finish the proof before issuing instructions! *)
+lk.
+full.
+declare A, B : bool.
+declare N : type.
+declare c : N.
+declare P : N -> bool.
+theorem t : (A -> (forall x:N, P[x]) -> exists y:N, P[y]).
+elim.
+elim a b.
+axiom a b.
+cut x.
+cut (A).
+by default x.
+idtac x.
+moxia a b.
+next x.
+prev x.
+elim a.
+elim h.
+cut (forall x:N, P[x]) k.
+axiom h.
+elim.
+elim x.
+elim [c].
+qed.
+(* discard theorem. *)

@@ -1,0 +1,18 @@
+[package]
+name = "aida-kernel-cli"
+description = "Command-line access to AIDA's kernel, for tests, benchmarks and the audit"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "aida-kernel"
+path = "src/main.rs"
+
+[dependencies]
+aida-kernel = { path = "../aida-kernel" }
+aida-elab = { path = "../aida-elab" }
+
+[lints]
+workspace = true

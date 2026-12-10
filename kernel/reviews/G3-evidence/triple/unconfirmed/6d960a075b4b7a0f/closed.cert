@@ -1,0 +1,17 @@
+aida-certificate 1
+id 6d960a075b4b7a0f-closed
+logic lj full
+declare iota : type.
+declare conrad, peter, pedro : iota.
+declare beat : iota -> iota -> bool.
+declare site_1_1 : (beat[peter][conrad]-beat[conrad][conrad]->false-beat[peter][pedro]->false).
+declare site_1_2_1_2_1_1_1_1 : ((beat[peter][conrad]-beat[conrad][conrad]->false-beat[peter][pedro]->false)->beat[peter][pedro]).
+declare site_1_2_1_2_1_1_2_1_1 : ((beat[peter][conrad]-beat[conrad][conrad]->false-beat[peter][pedro]->false)->beat[conrad][conrad]).
+declare site_1_2_1_2_1_1_2_2 : ((beat[peter][conrad]-beat[conrad][conrad]->false-beat[peter][pedro]->false)->beat[peter][conrad]).
+declare site_1_2_1_2_2 : ((beat[peter][conrad]-beat[conrad][conrad]->false-beat[peter][pedro]->false)->(beat[peter][conrad]-beat[conrad][conrad]->false-beat[peter][pedro]->false)->false).
+declare site_1_2_2 : ((beat[peter][conrad]-beat[conrad][conrad]->false-beat[peter][pedro]->false)->(beat[peter][conrad]-beat[conrad][conrad]->false-beat[peter][pedro]->false)->false).
+statement theorem typecheck_fights_1_closed : (beat[peter][conrad]-beat[conrad][conrad]->false-beat[peter][pedro]->false).
+side proof
+term-origin caller
+term ;:alt1:beat peter conrad-beat conrad conrad->false-beat peter pedro->false.<;:k_site_1_1:beat peter conrad-beat conrad conrad->false-beat peter pedro->false.<site_1_1:beat peter conrad-beat conrad conrad->false-beat peter pedro->false:k_site_1_1>:beat peter conrad-beat conrad conrad->false-beat peter pedro->false:;:'b1:beat peter conrad-beat conrad conrad->false-beat peter pedro->false.<;:_:beat peter conrad-beat conrad conrad->false-beat peter pedro->false.<b1:beat peter conrad-beat conrad conrad->false-beat peter pedro->false:;:'_:beat peter conrad-beat conrad conrad->false-beat peter pedro->false.<;:fights:beat peter conrad-beat conrad conrad->false-beat peter pedro->false.<(;:k_site_1_2_1_2_1_1_1_1:beat peter pedro.<site_1_2_1_2_1_1_1_1:(beat peter conrad-beat conrad conrad->false-beat peter pedro->false)->beat peter pedro:b1*k_site_1_2_1_2_1_1_1_1>*_F_)*(;:k_site_1_2_1_2_1_1_2_1_1:beat conrad conrad.<site_1_2_1_2_1_1_2_1_1:(beat peter conrad-beat conrad conrad->false-beat peter pedro->false)->beat conrad conrad:b1*k_site_1_2_1_2_1_1_2_1_1>*_F_)*;:k_site_1_2_1_2_1_1_2_2:beat peter conrad.<site_1_2_1_2_1_1_2_2:(beat peter conrad-beat conrad conrad->false-beat peter pedro->false)->beat peter conrad:b1*k_site_1_2_1_2_1_1_2_2>:beat peter conrad-beat conrad conrad->false-beat peter pedro->false:fights>:beat peter conrad-beat conrad conrad->false-beat peter pedro->false:;:'x_site_1_2_1_2_2:beat peter conrad-beat conrad conrad->false-beat peter pedro->false.<site_1_2_1_2_2:(beat peter conrad-beat conrad conrad->false-beat peter pedro->false)->(beat peter conrad-beat conrad conrad->false-beat peter pedro->false)->false:b1*x_site_1_2_1_2_2*_F_>>>:beat peter conrad-beat conrad conrad->false-beat peter pedro->false:;:'x_site_1_2_2:beat peter conrad-beat conrad conrad->false-beat peter pedro->false.<site_1_2_2:(beat peter conrad-beat conrad conrad->false-beat peter pedro->false)->(beat peter conrad-beat conrad conrad->false-beat peter pedro->false)->false:b1*x_site_1_2_2*_F_>>>
+verdict accepted strict

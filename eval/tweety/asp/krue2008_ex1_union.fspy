@@ -24,5 +24,5 @@ cut (B -> A) th.
 axiom r2_rule.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.

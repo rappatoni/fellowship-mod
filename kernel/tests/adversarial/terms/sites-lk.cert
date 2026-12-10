@@ -1,0 +1,10 @@
+aida-certificate 1
+id sites-lk
+logic lk full
+declare A, B : bool.
+statement theorem s1 : (A -> B).
+side proof
+term ;:thesis:A->B.<\x:A.;:k:B.<?1.1.1:A:1.1.2?>:A->B:thesis>
+verdict accepted
+site 1.1.1 obligation right : hyps x:A ; ccls k:B ; vars  ; A
+site 1.1.2 obligation left : hyps x:A ; ccls k:B ; vars  ; A

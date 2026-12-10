@@ -1,0 +1,14 @@
+aida-certificate 1
+id de367c328f4d2c15
+logic lj minimal
+declare Pub : type.
+declare Dr : Pub -> bool.
+declare c : Pub.
+deny not_dc : (Dr [c] -> false).
+deny not_c : (Dr[c] -> false).
+statement antitheorem typecheck_issue_x_Pub_Dr_x : [?x:Pub] (Dr[?x]).
+side refutation
+term-origin fellowship
+term ;:'thesis:Dr ?x.<thesis:Dr ?x:1!>
+verdict accepted
+site 1 delegation left : hyps  ; ccls  ; vars ?x:Pub ; Dr ?x

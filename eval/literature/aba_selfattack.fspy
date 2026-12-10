@@ -14,7 +14,7 @@ axiom rule_x.
 elim.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.
 counterargument att_a : (A).
 cut (~A) x.
@@ -22,7 +22,7 @@ cut (X -> ~A) th.
 axiom contrary_a.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -32,5 +32,5 @@ axiom rule_g.
 elim.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.

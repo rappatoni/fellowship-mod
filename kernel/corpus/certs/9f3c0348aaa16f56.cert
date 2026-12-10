@@ -1,0 +1,18 @@
+aida-certificate 1
+id 9f3c0348aaa16f56
+logic lk minimal
+declare iota : type.
+declare farmer, donkey : iota -> bool.
+declare has, bites : iota -> iota -> bool.
+statement theorem typecheck_issue_c_iota_d_iota_farmer_c_donkey_d : [?c:iota, ?d:iota] (farmer[?c]-donkey[?d] -> false).
+side proof
+term-origin fellowship
+term ;:thesis:farmer ?c-donkey ?d->false.<;:alt1:farmer ?c-donkey ?d->false.<?1.1:farmer ?c-donkey ?d->false:;:'b1:farmer ?c-donkey ?d->false.<;:_:farmer ?c-donkey ?d->false.<b1:farmer ?c-donkey ?d->false:alt1>:farmer ?c-donkey ?d->false:;:'_:farmer ?c-donkey ?d->false.<(?1.2.2.1.1.1*1.2.2.1.1.2?)*?1.2.2.1.2:farmer ?c-donkey ?d->false:1.2.2.2?>>>:farmer ?c-donkey ?d->false:thesis>
+verdict accepted
+site 1.1 obligation right : hyps  ; ccls alt1:farmer ?c-donkey ?d->false ; vars ?c:iota, ?d:iota ; farmer ?c-donkey ?d->false
+site 1.2.2.1.1.1 obligation right : hyps b1:farmer ?c-donkey ?d->false ; ccls alt1:farmer ?c-donkey ?d->false ; vars ?c:iota, ?d:iota ; donkey ?d
+site 1.2.2.1.1.2 obligation left : hyps b1:farmer ?c-donkey ?d->false ; ccls alt1:farmer ?c-donkey ?d->false ; vars ?c:iota, ?d:iota ; false
+site 1.2.2.1.2 obligation right : hyps b1:farmer ?c-donkey ?d->false ; ccls alt1:farmer ?c-donkey ?d->false ; vars ?c:iota, ?d:iota ; farmer ?c
+site 1.2.2.2 obligation left : hyps b1:farmer ?c-donkey ?d->false ; ccls alt1:farmer ?c-donkey ?d->false ; vars ?c:iota, ?d:iota ; farmer ?c-donkey ?d->false
+refused-step 11 Minimal_undef `elim.` : Nothing to do in minimal logic.
+refused-step 13 Not_trivial `moxia alt1.` : This is not trivial. Work some more.

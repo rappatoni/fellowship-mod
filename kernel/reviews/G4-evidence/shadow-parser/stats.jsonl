@@ -1,0 +1,15 @@
+{"pid": 53276, "parser: both read": 43}
+{"pid": 53288, "parser: both read": 344}
+{"pid": 53308, "parser: both read": 54}
+{"pid": 53318, "parser: both read": 139}
+{"pid": 53328, "parser: both read": 139}
+{"pid": 52494, "parser: both read": 40572}
+{"pid": 52496, "parser: both read": 51940}
+{"pid": 52507, "parser: both read": 53795, "parser: both refuse": 1}
+{"pid": 52502, "parser: both read": 71728, "parser: both refuse": 1}
+{"pid": 52511, "parser: both read": 47571, "parser: both refuse": 25}
+{"pid": 52497, "parser: both read": 51940}
+{"pid": 52498, "parser: both read": 45567, "parser: both refuse": 3}
+{"pid": 52514, "parser: both read": 43749, "parser: both refuse": 3}
+{"pid": 52518, "parser: both read": 34622}
+{"pid": 52495, "parser: both read": 60454}

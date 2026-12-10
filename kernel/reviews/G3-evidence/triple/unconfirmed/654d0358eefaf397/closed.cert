@@ -1,0 +1,16 @@
+aida-certificate 1
+id 654d0358eefaf397-closed
+logic lj full
+declare iota : type.
+declare farmer, donkey : iota -> bool.
+declare has, bites : iota -> iota -> bool.
+declare refq_c : iota.
+declare refq_d : iota.
+declare site_1_1_1_1_1 : (bites[refq_c][refq_d]).
+declare site_1_1_1_2_1_1 : (donkey[refq_d]).
+declare site_1_1_1_2_2 : (farmer[refq_c]).
+statement theorem he_bites_it_closed : (exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-bites[x][y]->false).
+side proof
+term-origin caller
+term (refq_c,(refq_d,(;:k_site_1_1_1_1_1:bites refq_c refq_d.<site_1_1_1_1_1:bites refq_c refq_d:k_site_1_1_1_1_1>*_F_)*(;:k_site_1_1_1_2_1_1:donkey refq_d.<site_1_1_1_2_1_1:donkey refq_d:k_site_1_1_1_2_1_1>*_F_)*;:k_site_1_1_1_2_2:farmer refq_c.<site_1_1_1_2_2:farmer refq_c:k_site_1_1_1_2_2>))
+verdict accepted strict

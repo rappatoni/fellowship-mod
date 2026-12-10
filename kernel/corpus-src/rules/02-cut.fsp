@@ -1,0 +1,125 @@
+(* Rules: the cut on either side (Part A rows mu and mu'), affine binders, and the lj restriction of the term premise. *)
+(* logics: lk lj lk-minimal lj-minimal *)
+declare A, B, C : bool.
+declare axC : (C).
+deny d : (B).
+deny dAB : (A -> B).
+(* a cut on the right: the term premise is closed by a hypothesis, the context by a conclusion *)
+(* expect: accepted *)
+theorem c1 : ((A -> B) -> A -> B).
+(* expect: accepted *)
+elim f.
+(* expect: accepted *)
+elim a.
+(* expect: accepted *)
+cut (A -> B) x.
+(* expect: accepted *)
+axiom f.
+(* expect: accepted *)
+elim.
+(* expect: accepted *)
+axiom a.
+(* expect: accepted *)
+axiom x.
+(* expect: accepted *)
+qed.
+(* a cut on the left *)
+(* expect: accepted *)
+antitheorem c2 : (B).
+(* expect: accepted *)
+cut (B) x.
+(* expect: accepted *)
+axiom x.
+(* expect: accepted *)
+moxia d.
+(* expect: accepted *)
+qed.
+(* affine cuts: the binder _ is not added *)
+(* expect: accepted *)
+theorem c3 : (B -> A).
+(* expect: accepted *)
+elim b.
+(* expect: accepted *)
+cut (B) _.
+(* expect: accepted *)
+axiom b.
+(* expect: accepted *)
+moxia d.
+(* expect: accepted *)
+qed.
+(* expect: accepted *)
+antitheorem c4 : (A).
+(* expect: accepted *)
+cut (C) _.
+(* expect: accepted *)
+axiom axC.
+(* expect: refused @tactics.ml:316 | This is not trivial. Work some more. *)
+moxia.
+(* expect: accepted *)
+discard theorem.
+(* rejections: a taken name, a formula that is not a proposition *)
+(* expect: accepted *)
+theorem c5 : (A -> A).
+(* expect: accepted *)
+elim a.
+(* expect: refused @tactics.ml:331 | A symbol named a is already defined *)
+cut (A) a.
+(* expect: refused @tactics.ml:343 | Proposition A of type bool is not a predicate *)
+cut (A[a]) y.
+(* expect: accepted *)
+discard theorem.
+(* lj empties the conclusions of the term premise of a cut on the right: the conclusion x is gone *)
+(* expect: accepted *)
+theorem cutr : (((A -> B) -> A) -> A).
+(* expect: accepted *)
+elim h.
+(* expect: accepted *)
+cut (A -> B) x.
+(* expect: accepted *)
+elim a.
+(* expect: accepted *)
+cut (A) y.
+(* expect: accepted *)
+axiom a.
+(* expect[lk lk-minimal]: accepted *)
+(* expect[lj lj-minimal]: refused @tactics.ml:272 | x is neither in your hypothesis nor in your conclusion *)
+axiom x.
+(* expect[lk lk-minimal]: accepted *)
+cut ((A -> B) -> A) z.
+(* expect[lk lk-minimal]: accepted *)
+axiom h.
+(* expect[lk lk-minimal]: accepted *)
+elim.
+(* expect[lk lk-minimal]: accepted *)
+axiom z.
+(* expect[lk lk-minimal]: accepted *)
+axiom x.
+(* expect[lk lk-minimal]: accepted *)
+(* expect[lj lj-minimal]: refused @instructions.ml:273 | Tut tut tut *)
+qed.
+(* expect[lj lj-minimal]: accepted *)
+discard theorem.
+(* lj empties the conclusions of the term premise of a cut on the left too *)
+(* expect: accepted *)
+theorem cutl : (A).
+(* expect: accepted *)
+cut (C) c.
+(* expect: accepted *)
+axiom axC.
+(* expect: accepted *)
+cut (A -> B) h.
+(* expect: accepted *)
+elim q.
+(* expect: accepted *)
+cut (A) z.
+(* expect: accepted *)
+axiom q.
+(* expect[lk lk-minimal]: accepted *)
+(* expect[lj lj-minimal]: refused @tactics.ml:272 | c is neither in your hypothesis nor in your conclusion *)
+axiom c.
+(* expect[lk lk-minimal]: accepted *)
+moxia dAB.
+(* expect[lk lk-minimal]: accepted *)
+qed.
+(* expect[lj lj-minimal]: accepted *)
+discard theorem.

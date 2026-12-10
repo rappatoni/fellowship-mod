@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: 5cc8758cb00cebbb *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: kernel/tests/adversarial/steps/06-thesis.fsp *)
+(* expected-term: ;:thesis:A.<;:thesis:A.<?1.1||thesis>||thesis> *)
+(* expected-site: 1.1 goal rhs A *)
+lk.
+full.
+declare A : bool.
+declare th1 : (A -> A).
+theorem th2 : (A).
+cut (A) thesis.
+next.
+axiom thesis.
+(* discard theorem. *)

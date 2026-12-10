@@ -1,0 +1,11 @@
+# Reviewers' certificates (kernel/tests/adversarial/terms) whose expected verdict a later
+# decision of the author supersedes.  The certificates themselves are never changed
+# (kernel/tests/adversarial/README.md); the checks (crates/aida-elab/tests/checker.rs,
+# tools/check_adversarial.py, run by make kernel-check) hold each listed one to the verdict
+# given here instead, and every other one to its own.  Reported in the next packet.
+#
+# certificate                decision  new verdict           why
+underscore-declared.cert     D-06      refused Affine_declared   plan item 37 (2026-12-09): declare and deny refuse _ ; it expected Affine_in_context_bug at the leaf
+underscore-theorem.cert      D-06      refused Affine_declared   plan item 37 (2026-12-09): declare and deny refuse _ ; it expected accepted strict through the theorem _
+bound-names-literal.cert     D-01      accepted strict           plan item 37 (2026-12-09): propositions are the same up to the names of bound variables; it expected Not_trivial
+rename-not-another-variant.cert D-01   accepted strict           plan item 37 (2026-12-09): the instance forall x2 and the statement's forall x3 are the same up to bound names; it expected Not_trivial

@@ -1,0 +1,16 @@
+aida-certificate 1
+id cdfb98d05ae5e569
+logic lj minimal
+declare Pub : type.
+declare c : Pub.
+declare Dr : Pub -> bool.
+statement antitheorem typecheck_issue_z_Pub_Dr_z : [?z:Pub] (Dr[?z]).
+side refutation
+term-origin fellowship
+term ;:'thesis:Dr ?z.<thesis:Dr ?z:;:'alt1:Dr ?z.<;:b1:Dr ?z.<;:_:Dr ?z.<alt1:Dr ?z:;:'_:Dr ?z.<alt1:Dr ?z:1.1.1.2.2?>>:Dr ?z:1.1.2?>:Dr ?z:1.2?>>
+verdict accepted
+site 1.1.1.2.2 obligation left : hyps alt1:Dr ?z ; ccls  ; vars ?z:Pub ; Dr ?z
+site 1.1.2 obligation left : hyps alt1:Dr ?z ; ccls b1:Dr ?z ; vars ?z:Pub ; Dr ?z
+site 1.2 obligation left : hyps alt1:Dr ?z ; ccls  ; vars ?z:Pub ; Dr ?z
+refused-step 5 Hyp_ccl_match `moxia b1.` : b1 is neither in your hypothesis nor in your conclusion.
+refused-step 8 Hyp_ccl_match `moxia b1.` : b1 is neither in your hypothesis nor in your conclusion.

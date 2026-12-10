@@ -1,0 +1,15 @@
+(* aida-certificate 0 *)
+(* id: cf1f19422ea95276 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_debate_session.py::TestSameResults::test_fixture_debates[tests/simple_tautology.fspy-d1] *)
+(* expected-term: ;:'thesis:B->A.<thesis||1?> *)
+(* expected-site: 1 goal lhs B->A *)
+(* sent-term (register): μ's2alt:B->A.<s2alt:B->A||1:B->A?> *)
+(* sent-term-explicit: μ's2alt:B->A.<s2alt:B->A|B->A|1:B->A?> *)
+lk.
+full.
+declare A : bool.
+declare B : bool.
+antitheorem s2alt : (B -> A).
+(* discard theorem. *)

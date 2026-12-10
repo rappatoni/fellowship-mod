@@ -1,0 +1,19 @@
+aida-certificate 1
+id 7b65bc3012a522e9
+logic lj full
+declare N, M : type.
+declare c, y : N.
+declare m : M.
+declare f : N -> N.
+declare P, Q : N -> bool.
+declare R : N -> N -> bool.
+declare q1 : (forall x:N, P[x] -> P[x]).
+declare q2 : (forall x:N, P[x] -> P[x]).
+declare q3 : (forall x,z:N, R[x][z] -> R[x][z]).
+declare q4 : (forall x,z:N, R[x][z] -> R[x][z]).
+declare q5 : ((forall x:N, P[x]) -> exists z:N, P[z]).
+statement theorem q6 : ((forall x:N, R[x][x]) -> exists x,z:N, R[x][z]).
+side proof
+term-origin fellowship
+term ;:thesis:(forall x:N,R x x)->(exists x,z:N,R x z).<\h:forall x:N,R x x.(c,(c,;:k:R c c.<h:forall x:N,R x x:c*k>)):(forall x:N,R x x)->(exists x,z:N,R x z):thesis>
+verdict accepted strict

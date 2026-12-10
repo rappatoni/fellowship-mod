@@ -1,0 +1,24 @@
+(* aida-certificate 0 *)
+(* id: a0380b55d827a9a9 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk minimal; fragment: propositional *)
+(* first recorded by: variant:6c55b760cff86e10#lk-minimal *)
+(* expected-term: ;:thesis:Q.<;:alt4:Q.<?1.1||;:'b4:Q.<;:_:Q.<b4||alt4>||;:'_:Q.<!1.2.2.1||alt4>>>||thesis> *)
+(* expected-site: 1.1 goal rhs Q *)
+(* expected-site: 1.2.2.1 delegation rhs Q *)
+lk.
+minimal.
+declare P,Q:bool.
+declare pRule : (Q->P).
+theorem typecheck_pOpen_2 : (Q).
+cut (Q) alt4.
+next.
+cut (Q) b4.
+cut (Q) _.
+axiom b4.
+moxia alt4.
+cut (Q) _.
+by default.
+next.
+moxia alt4.
+(* discard theorem. *)

@@ -1,0 +1,13 @@
+(* aida-certificate 0 *)
+(* id: 821e5a1ff45698c3 *)
+(* outcome: proved *)
+(* side: refutation; logic: lj; fragment: propositional *)
+(* first recorded by: variant:610a6c0a2dd6165a#lj *)
+(* expected-term: ;:'thesis:A.<thesis||mA> *)
+lj.
+full.
+declare A : bool.
+deny mA : (A).
+antitheorem notA2 : (A).
+moxia.
+qed.

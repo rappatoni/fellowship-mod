@@ -21,7 +21,7 @@ elim [e1].
 elim.
 by default.
 next.
-axiom r.
+moxia r.
 dixi.
 
 counterargument gen : (M [?e]).

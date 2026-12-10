@@ -20,7 +20,7 @@ cut ((forall x:D, Pr [x]) -> Pr [c]) t.
 axiom inst_c.
 elim.
 next.
-axiom t.
+moxia t.
 dixi.
 counterargument refuted : (forall x:D, Pr [x]).
 cut (~(forall x:D, Pr [x])) x.
@@ -28,7 +28,7 @@ cut ((Pr [d] -> false) -> ~(forall x:D, Pr [x])) th.
 axiom counter_d.
 elim.
 axiom not_pd.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.

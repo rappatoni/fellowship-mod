@@ -1,0 +1,14 @@
+(* aida-certificate 0 *)
+(* id: 074ad2b33b86e4ff *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_discourse_referents.py::test_a_generic_statement_is_not_placed_at_an_unanswered_choice *)
+(* expected-term: ;:thesis:farmer ?a.<!1||thesis> *)
+(* expected-site: 1 delegation rhs farmer ?a *)
+lk.
+full.
+declare iota : type.
+declare farmer : iota -> bool.
+theorem foo : (farmer[?a]).
+by default.
+(* discard theorem. *)

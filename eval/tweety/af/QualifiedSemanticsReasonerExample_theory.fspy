@@ -27,7 +27,7 @@ cut (H -> ~J) th.
 axiom att_h_j.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -37,7 +37,7 @@ cut (I -> ~H) th.
 axiom att_i_h.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -47,7 +47,7 @@ cut (J -> ~I) th.
 axiom att_j_i.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -57,7 +57,7 @@ cut (J -> ~K) th.
 axiom att_j_k.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -67,7 +67,7 @@ cut (K -> ~L) th.
 axiom att_k_l.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.

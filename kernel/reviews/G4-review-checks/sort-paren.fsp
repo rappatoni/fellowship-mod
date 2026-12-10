@@ -1,0 +1,15 @@
+lj.
+declare form : type.
+declare termf : type.
+declare existsf : (termf->form)->form.
+declare forallf : [termf->form]->form.
+declare truef : form->bool.
+declare P : termf->form.
+theorem t : (truef[forallf P] -> truef[forallf P]).
+elim H.
+axiom H.
+qed.
+theorem u : (truef[existsf P] -> truef[existsf P]).
+elim H.
+axiom H.
+qed.

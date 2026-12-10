@@ -1,0 +1,15 @@
+aida-certificate 1
+id 7e1cb462cadebda1
+logic lk minimal
+declare iota : type.
+declare farmer, donkey : iota -> bool.
+declare has, bites : iota -> iota -> bool.
+statement antitheorem typecheck_issue_d_iota_donkey_d : [?c:iota, ?d:iota] (donkey[?d] -> false).
+side refutation
+term-origin fellowship
+term ;:'thesis:donkey ?d->false.<thesis:donkey ?d->false:;:'alt1:donkey ?d->false.<;:b1:donkey ?d->false.<;:_:donkey ?d->false.<alt1:donkey ?d->false:?1.1.1.2.1*;:'_:false.<alt1:donkey ?d->false:b1>>:donkey ?d->false:1.1.2?>:donkey ?d->false:1.2?>>
+verdict accepted
+site 1.1.1.2.1 obligation right : hyps alt1:donkey ?d->false ; ccls b1:donkey ?d->false ; vars ?c:iota, ?d:iota ; donkey ?d
+site 1.1.2 obligation left : hyps alt1:donkey ?d->false ; ccls b1:donkey ?d->false ; vars ?c:iota, ?d:iota ; donkey ?d->false
+site 1.2 obligation left : hyps alt1:donkey ?d->false ; ccls  ; vars ?c:iota, ?d:iota ; donkey ?d->false
+refused-step 7 Minimal_undef `elim.` : Nothing to do in minimal logic.

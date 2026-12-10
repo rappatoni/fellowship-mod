@@ -26,7 +26,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # d2 (defeasible): PartyAnimal -> Bachelor
 argument d2 : (Bachelor).
@@ -35,7 +35,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # s1 (strict): Married -> ~Bachelor
 counterargument s1 : (Bachelor).
@@ -44,7 +44,7 @@ cut (Married -> ~Bachelor) th.
 axiom s1_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -55,7 +55,7 @@ cut (Bachelor -> ~Married) th.
 axiom s2_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.

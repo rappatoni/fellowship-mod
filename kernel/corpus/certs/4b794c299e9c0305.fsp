@@ -1,0 +1,21 @@
+(* aida-certificate 0 *)
+(* id: 4b794c299e9c0305 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: kernel/tests/adversarial/steps/05-hidden-denial.fsp *)
+(* expected-term: ;:thesis:B.<;:d:B.<?1.1||e>||thesis> *)
+(* expected-site: 1.1 goal rhs A *)
+(* refused: step 3 `moxia d.`: This is not trivial. Work some more. *)
+(* refused: step 4 `moxia.`: This is not trivial. Work some more. *)
+lk.
+full.
+declare A, B : bool.
+deny d : (A).
+deny e : (A).
+theorem h1 : (B).
+cut (A) d.
+next.
+moxia d.
+moxia.
+moxia e.
+(* discard theorem. *)

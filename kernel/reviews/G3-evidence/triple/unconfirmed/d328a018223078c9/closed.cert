@@ -1,0 +1,16 @@
+aida-certificate 1
+id d328a018223078c9-closed
+# closed in full logic: _F_ closes a site on the left or a denial (a weaker check)
+logic lk full
+declare Pub : type.
+declare c : Pub.
+declare x0 : Pub.
+declare Dr : Pub -> bool.
+declare refq_y : Pub.
+declare site_1_1_2_1_2_2_1_2_2_1_1_1_1_2 : ((exists x:Pub,Dr[x]->(forall y:Pub,Dr[y]))->(exists x:Pub,Dr[x]->(forall y:Pub,Dr[y]))->(exists x:Pub,Dr[x]->(forall y:Pub,Dr[y]))->Dr[x0]->Dr[x0]->false).
+declare site_1_2 : ((exists x:Pub,Dr[x]->(forall y:Pub,Dr[y]))->(exists x:Pub,Dr[x]->(forall y:Pub,Dr[y]))->false).
+statement theorem typecheck_issue_y_Pub_exists_x_Pub_Dr_x_forall_y_Pub_Dr_y_closed : ((exists x:Pub,Dr[x]->(forall y:Pub,Dr[y]))->false).
+side proof
+term-origin caller
+term \z_refuted:exists x:Pub,Dr x->(forall y:Pub,Dr y).;:k_refuted:false.<z_refuted:exists x:Pub,Dr x->(forall y:Pub,Dr y):;:'alt1:exists x:Pub,Dr x->(forall y:Pub,Dr y).<;:b1:exists x:Pub,Dr x->(forall y:Pub,Dr y).<;:_:exists x:Pub,Dr x->(forall y:Pub,Dr y).<alt1:exists x:Pub,Dr x->(forall y:Pub,Dr y):b1>:exists x:Pub,Dr x->(forall y:Pub,Dr y):;:'_:exists x:Pub,Dr x->(forall y:Pub,Dr y).<;:alt2:exists x:Pub,Dr x->(forall y:Pub,Dr y).<alt1:exists x:Pub,Dr x->(forall y:Pub,Dr y):;:'b2:exists x:Pub,Dr x->(forall y:Pub,Dr y).<;:_:exists x:Pub,Dr x->(forall y:Pub,Dr y).<b2:exists x:Pub,Dr x->(forall y:Pub,Dr y):alt2>:exists x:Pub,Dr x->(forall y:Pub,Dr y):;:'_:exists x:Pub,Dr x->(forall y:Pub,Dr y).<;:alt3:exists x:Pub,Dr x->(forall y:Pub,Dr y).<;:a:exists x:Pub,Dr x->(forall y:Pub,Dr y).<(c,\h:Dr c.\y:Pub.;:k:Dr y.<b2:exists x:Pub,Dr x->(forall y:Pub,Dr y):a>):exists x:Pub,Dr x->(forall y:Pub,Dr y):a>:exists x:Pub,Dr x->(forall y:Pub,Dr y):;:'b3:exists x:Pub,Dr x->(forall y:Pub,Dr y).<;:_:exists x:Pub,Dr x->(forall y:Pub,Dr y).<b3:exists x:Pub,Dr x->(forall y:Pub,Dr y):alt3>:exists x:Pub,Dr x->(forall y:Pub,Dr y):;:'_:exists x:Pub,Dr x->(forall y:Pub,Dr y).<;:b:exists x:Pub,Dr x->(forall y:Pub,Dr y).<(x0,\d:Dr x0.;:m:forall y:Pub,Dr y.<d:Dr x0:;:'x_site_1_1_2_1_2_2_1_2_2_1_1_1_1_2:Dr x0.<site_1_1_2_1_2_2_1_2_2_1_1_1_1_2:(exists x:Pub,Dr x->(forall y:Pub,Dr y))->(exists x:Pub,Dr x->(forall y:Pub,Dr y))->(exists x:Pub,Dr x->(forall y:Pub,Dr y))->Dr x0->Dr x0->false:alt1*b2*b3*d*x_site_1_1_2_1_2_2_1_2_2_1_1_1_1_2*_F_>>):exists x:Pub,Dr x->(forall y:Pub,Dr y):b>:exists x:Pub,Dr x->(forall y:Pub,Dr y):alt3>>>:exists x:Pub,Dr x->(forall y:Pub,Dr y):alt2>>>:exists x:Pub,Dr x->(forall y:Pub,Dr y):b1>>:exists x:Pub,Dr x->(forall y:Pub,Dr y):;:'x_site_1_2:exists x:Pub,Dr x->(forall y:Pub,Dr y).<site_1_2:(exists x:Pub,Dr x->(forall y:Pub,Dr y))->(exists x:Pub,Dr x->(forall y:Pub,Dr y))->false:alt1*x_site_1_2*_F_>>>
+verdict accepted strict

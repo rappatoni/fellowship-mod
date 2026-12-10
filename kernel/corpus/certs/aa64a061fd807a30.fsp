@@ -1,0 +1,22 @@
+(* aida-certificate 0 *)
+(* id: aa64a061fd807a30 *)
+(* outcome: proved *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_extract.py::test_an_import_is_rebuilt_from_its_arguments[simple-5] *)
+(* expected-term: ;:thesis:C.<d__c||thesis> *)
+(* sent-term (register): μalpha2:C.<d__c:C||alpha2:C> *)
+(* sent-term-explicit: μalpha2:C.<d__c:C|C|alpha2:C> *)
+lk.
+full.
+declare A : bool.
+declare B : bool.
+declare C : bool.
+declare d__H_A : bool.
+declare d__b : (B).
+declare d__c : (C).
+declare d__f_H_A_A : (d__H_A -> A).
+deny d__h_H_A_B : (d__H_A-B).
+deny d__h_H_A_C : (d__H_A-C).
+theorem d__a3 : (C).
+axiom d__c.
+qed.

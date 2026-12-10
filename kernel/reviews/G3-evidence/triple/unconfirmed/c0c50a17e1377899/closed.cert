@@ -1,0 +1,9 @@
+aida-certificate 1
+id c0c50a17e1377899-closed
+logic lk full
+declare A, B, C, P, Q : bool.
+statement theorem typecheck_dual_closed : ((P-(P-(Q-P)))->false).
+side proof
+term-origin caller
+term \z_refuted:P-(P-(Q-P)).;:k_refuted:false.<z_refuted:P-(P-(Q-P)):\f:P-(Q-P).;:'a:P.<\x:P.;:'b:Q.<a:P:x>*a:P-(Q-P):f>>
+verdict accepted strict

@@ -1,0 +1,13 @@
+aida-certificate 1
+id 45af60ed03123ecf
+logic lk full
+declare N : type.
+declare P,Q : N -> bool.
+declare h1 : (exists x:N, P [x]).
+declare h2 : (exists y:N, Q [y]).
+statement theorem bad5 : (exists w:N, (P [w] - (Q [w] -> false))).
+side proof
+term-origin fellowship
+term ;:thesis:exists w:N,P w-Q w->false.<;:a:exists w:N,P w-Q w->false.<h1:exists x:N,P x:(_:N).;:'hp:P _.<hp:P _:;:'b:P _.<h2:exists y:N,Q y:(_:N).;:'hq:Q _.<hq:Q _:;:'fin:Q _.<(_,(hq*_F_)*hp):exists w:N,P w-Q w->false:a>>>>>:exists w:N,P w-Q w->false:thesis>
+verdict refused Affine_first_order_binder at step 3
+divergence D-15 fellowship accepted strict

@@ -36,7 +36,7 @@ elim.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r4 (strict): Q
 argument r4 : (Q).
@@ -50,7 +50,7 @@ elim.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # contrary_a (strict): R -> ~A
 counterargument contrary_a : (A).
@@ -59,7 +59,7 @@ cut (R -> ~A) th.
 axiom contrary_a_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -70,7 +70,7 @@ cut (Q -> ~B) th.
 axiom contrary_b_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -81,7 +81,7 @@ cut (P -> ~C) th.
 axiom contrary_c_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.

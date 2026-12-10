@@ -14,7 +14,7 @@ cut (forall x:D, Pr [x]) r.
 by default.
 next.
 elim [c].
-axiom r.
+moxia r.
 dixi.
 counterargument refuted : (forall x:D, Pr [x]).
 elim [d].

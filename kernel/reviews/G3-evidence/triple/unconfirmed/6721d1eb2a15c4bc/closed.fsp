@@ -1,0 +1,17 @@
+lk.
+declare A, B, C, P, Q : bool.
+theorem typecheck_dual_closed : ((B->A-A-(true-B))->false).
+elim z_refuted.
+cut (B->A-A-(true-B)) k_refuted.
+axiom z_refuted.
+elim n.
+elim x.
+elim.
+cut (true-B) y.
+elim.
+moxia y.
+elim.
+moxia n.
+moxia x.
+qed.
+checkout proof term coq.

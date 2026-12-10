@@ -1,0 +1,7 @@
+build: exit 0
+fresh baseline: exit 0; module: /tmp/p37-fable/site/aida_kernel/__init__.py kernel: refused Name_clash at 1.1;shadow mismatches: 0;
+fresh mutant: exit 0; module: /tmp/p37-fable/logs/three/modules/fresh/site/aida_kernel/__init__.py kernel: accepted strict;shadow mismatches: 1;
+delta baseline: exit 0; module: /tmp/p37-fable/site/aida_kernel/__init__.py kernel: refused Hyp_ccl_match at 1.1.2.1.1.2;shadow mismatches: 0;
+delta mutant: exit 0; module: /tmp/p37-fable/logs/three/modules/delta/site/aida_kernel/__init__.py kernel: accepted strict;shadow mismatches: 1;
+equal baseline: exit 0; module: /tmp/p37-fable/site/aida_kernel/__init__.py kernel: refused Not_trivial at root;shadow mismatches: 0;
+equal mutant: exit 1; module: /tmp/p37-fable/logs/three/modules/equal/site/aida_kernel/__init__.py kernel: accepted strict;shadow mismatches: 0;AssertionError;

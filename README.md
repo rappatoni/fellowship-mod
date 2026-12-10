@@ -1,15 +1,20 @@
 # AIDA - Interactive Debate Assistant
 
-`AIDA` is an implementation of `AC/DC` (`Argument Calculus/Debate Calculus`), a calculus for the construction, compilation and evaluation of arguments and debates. Its present manifestation is a Python wrapper and experimentation environment around the
-[Fellowship prover](https://github.com/theoremprover-museum/fellowship).
+`AIDA` is an implementation of `AC/DC` (`Argument Calculus/Debate Calculus`), a calculus for the construction, compilation and evaluation of arguments and debates. Its present manifestation is a Python experimentation environment with its own type-checking kernel (`kernel/`, in Rust), which has taken over the role of the
+[Fellowship prover](https://github.com/theoremprover-museum/fellowship);
+Fellowship stays available as an optional route (see *The kernel and the
+Fellowship route*).
 It provides a workflow for constructing, composing, evaluating, and rendering
 arguments and debates as proof terms over a classical control-operator calculus.
 
 The repository combines:
-- the native Fellowship prover under `wrap/fellowship/`
-- a Python wrapper (`wrap/`): the session that talks to Fellowship in
-  machine mode, the document it holds, the command syntax and its
-  interpreter, the CLI, and a service layer with JSON output for programs
+- the kernel (`kernel/`): the checker, the reader of the command language,
+  the proof-state engine and the Python module `aida_kernel`
+- the native Fellowship prover under `wrap/fellowship/` (optional)
+- a Python wrapper (`wrap/`): the session that executes commands (on the
+  kernel's proof-state engine, or on Fellowship in machine mode), the
+  document it holds, the command syntax and its interpreter, the CLI, and a
+  service layer with JSON output for programs
 - the argument calculus and the debate compiler (`core/`)
 - presentation layers (`pres/`) for proof terms and natural language
 
@@ -81,9 +86,11 @@ there), and `glossary.org` explains their terminology. They are drafted by an AI
 
 - Python 3.11+
 - `make`
-- an OCaml toolchain to build the native Fellowship binary
-- a Rust toolchain (`cargo`) to build the two ADF solvers the debate
-  labeller uses, `adf-bdd` and `BAss`
+- a Rust toolchain (`cargo`) to build the kernel's module `aida_kernel` and
+  the two ADF solvers the debate labeller uses, `adf-bdd` and `BAss`
+- for the Fellowship route only (optional): an OCaml toolchain to build the
+  native Fellowship binary, and the Python packages `pexpect` and `lark`
+  (the extra `fellowship`)
 
 ## Installation
 
@@ -93,20 +100,33 @@ From the repository root:
 
 ```bash
 make install
-make -C wrap/fellowship
 ```
 
 This creates a local virtual environment in `.venv/`, installs the Python
-package in editable mode, and builds the native prover binary at:
+package in editable mode with the extra `fellowship`, builds the kernel's
+module (`make kernel` builds it alone) and the Fellowship binary (`make
+fsp` builds it alone) at:
 
 ```text
 wrap/fellowship/fsp
 ```
 
+The build is native code (`ocamlopt`) wherever a native compiler is found;
+without one it falls back to OCaml bytecode, with a message, which runs
+several times slower (bench/perf-2026-11/REPORT.org). `head -c 2
+wrap/fellowship/fsp` prints `#!` for a bytecode build.
+
 You can then run:
 
 ```bash
 .venv/bin/acdc --help
+```
+
+`make install` installs everything the suite tests, the Fellowship route
+included. The kernel alone needs neither `fsp` nor `pexpect` nor `lark`:
+
+```bash
+make install-kernel
 ```
 
 ### Optional global install
@@ -117,8 +137,39 @@ You can also install the Python package globally with `pipx`:
 pipx install .
 ```
 
-If you do that, make sure `acdc` can still find the native `fsp` binary
-via one of the mechanisms below.
+The kernel's module is not on PyPI: build it into the same environment
+(`maturin develop --release` in `kernel/crates/aida-kernel-py`, as `make
+kernel` does). For the Fellowship route, install the extra (`pipx install
+'.[fellowship]'`) and make sure `acdc` can find the native `fsp` binary via
+one of the mechanisms below.
+
+## The kernel and the Fellowship route
+
+AIDA checks proofs with its own kernel (`kernel/`, kernel/PLAN.md): the
+commands of a session run on the kernel's proof-state engine, in process,
+the wrapper's syntax is read by the kernel's reader, and a debate term is
+type-checked by the kernel directly. Three switches choose, per session
+(`setup_prover(backend=…, parser=…, typecheck_route=…)` for a program;
+for the CLI an option, which wins over its environment variable):
+
+| switch | values (the default first) | CLI option |
+|---|---|---|
+| `ACDC_BACKEND` | `kernel`, `fellowship`, `shadow` | `--backend` |
+| `ACDC_PARSER` | `kernel`, `lark`, `shadow` | `--parser` |
+| `ACDC_TYPECHECK_ROUTE` | `direct`, `replay`, `shadow` | `--typecheck-route` |
+
+`acdc --backend fellowship` keeps the old route whole: the commands go to a
+Fellowship process, and unless set otherwise the wrapper's syntax is read by
+Lark and a debate term is type-checked by replaying it through Fellowship.
+It needs the native `fsp` (*Locating the Fellowship binary*) and the extra
+`fellowship` (`pip install -e '.[fellowship]'`); without them the session is
+refused with a message naming what to install. `shadow` runs both and
+compares them (kernel/README.md). `make test-fellowship` runs the suite on
+the Fellowship route, so it stays tested.
+
+The background audit (*The background audit*) checks a sample of the
+kernel's verdicts with Fellowship, Rocq and Vampire, where they are
+installed.
 
 ## Locating the ADF solvers
 
@@ -152,8 +203,7 @@ not retried with adf-bdd, which is slower on exactly those graphs.
 ## The background audit
 
 Results of untrusted components are re-checked now and then by an
-independent checker, in the background (`wrap/audit/`). Today that is the
-two ADF solvers: a sample of labellings is recomputed by the other solver
+independent checker, in the background (`wrap/audit/`). For the two ADF solvers, a sample of labellings is recomputed by the other solver
 (stable from BAss by adf-bdd and vice versa; grounded, complete and
 preferred from adf-bdd by BAss) and the model sets are compared exactly.
 
@@ -184,9 +234,51 @@ issue carries only the anonymised ADF, both model sets and the versions,
 never statement text. One-time steps: enable issues on the repository,
 create the label, authenticate `gh`, set the variable.
 
+### Kernel certificates
+
+The kernel submits certificates from the direct type check, theorem registration and completed proofs checked by
+`qed.` to the same worker. By default it selects one in 50 acceptances
+(`ACDC_AUDIT_RATE_KERNEL`) and one in 200 refusals (`ACDC_AUDIT_RATE_KERNEL_REFUSED`).
+The worker starts a fresh, pinned Fellowship, replays the original term, and compares
+the reconstructed shape and open sites. A difference in acceptance raises an alarm.
+What Fellowship reads is the certificate written for it: every quantifier over one
+name (D-02), and a leaf whose proposition is the goal's only up to bound names
+(D-01, where Fellowship compares literally) spelled out by the quantifier and
+implication rules. Where such a difference lies below a conjunction, disjunction
+or subtraction it cannot be spelled out; the Fellowship and Rocq checks are then
+logged as not done, and the closing and Vampire still run.
+
+For an acceptance, the worker also closes the proof by turning open sites into axioms.
+It checks the closed term with the kernel and Fellowship, compiles Fellowship’s export
+with Rocq, and asks Vampire for a countermodel. The Rocq rule excludes an axiom
+or denial whose name collides with a symbol or first-order binder (D-17), and a
+declared affine name `_` (D-06) or a constant used as a sort (D-05), which the
+kernel itself now refuses to declare, so only certificates written before reach
+the audit with them. It decides from the certificate before export. Every other Rocq refusal raises an alarm. Fellowship must accept
+the closed term before it can write a file for Rocq. Rocq can therefore catch a
+mistake shared by Fellowship and the kernel. If an invalid intuitionistic or
+minimal proof claims a classically valid statement, only Fellowship can contradict
+the kernel when it refuses that proof. The log identifies minimal
+certificates whose closing required full logic. Vampire uses classical logic and
+nonempty sorts, so confirmation is only a necessary condition. When the axioms
+contradict, the worker retries with the axioms named in the closed term and records
+whether they still contradict. Missing tools and incomplete checks are logged.
+
+The audit's cost is bounded. Each tool it starts runs for at most `ACDC_AUDIT_TIMEOUT`
+seconds (300) and in at most `ACDC_AUDIT_MEMORY_MB` of resident memory for its whole
+process group (a tenth of the machine's memory by default), and the Fellowship check
+takes on certificates of at most `ACDC_AUDIT_MAX_NODES` nodes (30,000, as the kernel's
+reader counts a term; the k = 9 benchmark term, 30,663 by this count, is past it). Past a bound the part is logged as inconclusive
+("timeout", "not checked: too large"), never as an alarm.
+
+A divergence keeps the certificate, proof and tool transcripts in the local report.
+The optional GitHub issue contains the audit identifier, logic, check verdicts, tool
+versions and hashes. The issue hook defaults to off.
+
 ## Locating the Fellowship binary
 
-The wrapper resolves `fsp` in this order:
+Only the Fellowship route (`--backend fellowship` or `shadow`) and the
+background audit run `fsp`. The wrapper resolves it in this order:
 1. `ACDC_FSP`
 2. `FSP_PATH`
 3. packaged path: `wrap/fellowship/fsp`
@@ -539,6 +631,10 @@ environment variable for the whole session so a run leaves no files behind.
 
 - `FSP_ECHO_NOTES` (default `1`, i.e. on) — set to `0`/`false`/`no` to
   suppress echoing Fellowship's informational notes.
+The variables below that name Fellowship (`ACDC_TIMEOUT`, `ACDC_GRACE`,
+`ACDC_TRANSPORT`, `FSP_BATCH_REPLAY`, `FSP_QUIET_REPLAY`) apply to the
+Fellowship route only; the kernel's engine runs in process.
+
 - `ACDC_TIMEOUT` (default `5`) — seconds one Fellowship command may take
   before AIDA warns and waits `ACDC_GRACE` (default `300`) seconds more; a
   command still unanswered then stops the prover, and the session refuses
@@ -568,20 +664,23 @@ A typical wrapper workflow is:
 
 ### Sessions and documents
 
-A *session* is one running Fellowship with its settings (`typecheck`,
-`pipeline`, file output); the CLI holds one, and a server can hold several,
-each with a process of its own (`wrap/prover.py`, `ProverWrapper`). A
-session holds one *document* at a time (`wrap/document.py`): the
-declarations, names, arguments, document graph, debates and caches.
+A *session* is one proof-state engine with its settings (the backend,
+parser and type-check route, `typecheck`, `pipeline`, file output); the CLI
+holds one, and a server can hold several (`wrap/prover.py`,
+`ProverWrapper`). On the kernel a session is an object in the process; on
+the Fellowship route each has a Fellowship process of its own. A session
+holds one *document* at a time (`wrap/document.py`): the declarations,
+names, arguments, document graph, debates and caches.
 
-- `new document [minimal] [lk|lj].` starts a new document: Fellowship is
+- `new document [minimal] [lk|lj].` starts a new document: the engine is
   reset (`discard all.`) and the logic chosen - classical (`lk`, the
   default), intuitionistic (`lj`), or either without ex falso (`minimal`).
   Session settings survive.
 - `lk.`, `lj.`, `minimal.` and `full.` choose the logic at the *head* of a
   document, before its first instruction (a script's first line, say).
-  Later a change is refused - Fellowship fixes the logic at the first
-  instruction - and asking for the logic in force does nothing.
+  Later a change is refused - the logic is fixed at the first
+  instruction, as Fellowship fixes it - and asking for the logic in force
+  does nothing.
 - A session starts with a classical document, and `load FILE` replaces the
   document with the file's.
 - Debates are classical: in an `lj` or a `minimal` document the debate
@@ -1171,6 +1270,16 @@ deny r5 : (LowballOffer - BadNegotiations).
 `moxia NAME.` invokes a denied declaration inside a proof / counterproof.
 This is part of the current counterargument workflow.
 
+**`axiom` closes proof goals, `moxia` refutation goals.** `axiom x.` closes a
+proof goal with a hypothesis or a theorem `x` stating the goal's proposition;
+`moxia x.` closes a refutation goal with a conclusion or a denial `x`. Without
+a name, each looks for one among them. Each is refused at the other kind of
+goal, and the message names the other step (decided 2026-12-09, D-11 in
+`kernel/DIVERGENCES.org`). The two stay distinct, so that the duality of
+proofs and refutations is visible in every script. Fellowship let `axiom`
+close either kind; `kernel/tools/axiom_moxia.py` rewrites a script written
+that way (`--write` to change the files).
+
 Minimal example:
 
 ```text
@@ -1297,7 +1406,7 @@ theorem fo_forall : (P [O]).
 cut (forall n:N, P [n]) th.
 axiom ax.
 elim [O].
-axiom.
+moxia.
 qed.
 ```
 
@@ -1504,7 +1613,7 @@ by default.
 next.
 elim.
 axiom bird.
-axiom birds_fly.
+moxia birds_fly.
 dixi.
 ...
 debate pro closed d : Flies.
@@ -1581,6 +1690,15 @@ their own before stating a performance claim.
 make test-perf          # or: pytest -q -m perf tests
 ```
 
+`make test` runs on the defaults (the kernel); `make test-fellowship` runs
+the same tests on the Fellowship route whole (`ACDC_BACKEND=fellowship`),
+and `make test-compare` compares the two routes in full: every test, the
+slow ones included, with the commands, the reading of the wrapper's syntax
+and the type check each done both ways (all three switches on `shadow`); a
+difference fails the test (kernel/README.md). `ACDC_BACKEND=shadow` alone
+compares the commands only, reading with Lark and replaying the type check. Tests of Fellowship itself are marked `fellowship` and
+run on it whatever the backend.
+
 `make test` runs on every core and leaves out the slow tests, listed in
 `tests/slow_tests.txt`: the costlier fixture sweeps and most random-document
 seeds. Run them with `make test-all` before a commit that touches sharing,
@@ -1605,12 +1723,15 @@ make binlink
 
 ## Repository layout
 
+- `kernel/` — the type-checking kernel (Rust crates, its specification,
+  plan, divergences from Fellowship, corpus, tools and gate reviews)
 - `core/` — the argument calculus (`ac/`), transformations, labelling and
   evaluation (`comp/`), arguments, debates and the debate compiler (`dc/`)
 - `pres/` — presentation layers (proof terms, NL)
 - `wrap/` — the session, document, syntax, interpreter, service, JSON
   and CLI, and the native Fellowship subtree
 - `wrap/fellowship/` — native prover sources and `fsp` binary build target
+  (the optional Fellowship route)
 - `docs/` — the integration guide for the document UI and the minicourses
 - `examples/` — a reference HTTP server over the service layer
 - `tools/` — migration scripts for the command syntax
@@ -1624,7 +1745,10 @@ make binlink
 
 The native prover bundled here is Fellowship, written by Florent Kirchner and
 Claudio Sacerdoti Coen, implementing the
-$\bar{\lambda}\mu\tilde{\mu}$-calculus.
+$\bar{\lambda}\mu\tilde{\mu}$-calculus. AIDA's kernel checks the same
+calculus; its specification (`kernel/SPEC.org`) was read off Fellowship, and
+where it departs from Fellowship's behaviour is listed in
+`kernel/DIVERGENCES.org`.
 
 Useful background references:
 - Curien and Herbelin on the calculus:

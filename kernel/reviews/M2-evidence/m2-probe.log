@@ -1,0 +1,6 @@
+fsp /Users/maxrapp/Work/Uni/fellowship-mod-kernel/wrap/fellowship/fsp SHA-256 0e4c7aa2e034d58f18a049ee63c5eae2f05eab08be59d512c3698a51d55b7d6f (pinned: Mac Mini build (Apple M4, macOS 26.1, which cannot run the macOS 27 build), OCaml 5.5.2, the same sources; pinned 2026-12-06 after 1,596 attempts recorded with the reference (the G0 subset; M1's census, rules, divergence and ILTP recordings) replayed on it without a difference (kernel/reviews/G1-mini-equivalence/))
+     7876  probe: ... of which a binder renamed (a fresh name)
+      526  probe: D-16, Fellowship captures, the kernel follows amendment 7
+    19474  probe: Fellowship's instance, names included
+0 failure(s)
+$PY kernel/tools/m2_checks.py $B probe --generated 20000  7.80s user 0.75s system 34% cpu 24.773 total

@@ -17,5 +17,5 @@ dixi.
 # P: P - P is refuted: from P, P.
 counterargument c1 : (P - P).
 elim k.
-axiom k.
+moxia k.
 dixi.

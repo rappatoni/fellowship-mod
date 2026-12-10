@@ -22,7 +22,7 @@ axiom qp.
 elim.
 by default.
 next.
-axiom.
+moxia.
 dixi.
 
 argument argQ : (Q).
@@ -30,7 +30,7 @@ cut (P->Q) th.
 axiom pq.
 elim.
 next.
-axiom.
+moxia.
 dixi.
 
 argument argP2 : (P).
@@ -39,7 +39,7 @@ axiom rp.
 elim.
 by default.
 next.
-axiom.
+moxia.
 dixi.
 
 counterargument killR : (R).

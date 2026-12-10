@@ -1,0 +1,26 @@
+(* aida-certificate 0 *)
+(* id: fd92d09e04274b22 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/census/02-names.fsp *)
+(* expected-term: ;:thesis:A->A->A.<\a:A.\b:A.?1.1.1||thesis> *)
+(* expected-site: 1.1.1 goal rhs A *)
+(* refused: step 2 `elim a.`: A symbol named a is already defined. Be more imaginative ! *)
+(* refused: step 3 `elim c.`: A symbol named c is already defined. Be more imaginative ! *)
+(* refused: step 5 `cut (A) b.`: A symbol named b is already defined. Be more imaginative ! *)
+(* refused: step 6 `cut (A) N.`: A symbol named N is already defined. Be more imaginative ! *)
+lk.
+full.
+declare A, B : bool.
+declare N : type.
+declare c : N.
+declare P : N -> bool.
+declare R : N -> N -> bool.
+theorem t : (A -> A -> A).
+elim a.
+elim a.
+elim c.
+elim b.
+cut (A) b.
+cut (A) N.
+(* discard theorem. *)

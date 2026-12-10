@@ -1,0 +1,17 @@
+aida-certificate 1
+id 326b3f92f785da31-closed
+logic lj full
+declare iota : type.
+declare farmer, donkey : iota -> bool.
+declare has, beat, kick, bite : iota -> iota -> bool.
+declare a_farmer_has_a_donkey: (exists x:iota, exists y:iota, farmer[x]-donkey[y] -> false-has[x][y] -> false).
+declare refq_x : iota.
+declare refq_y : iota.
+declare den_no_farmer_bites_a_donkey : ((exists x:iota,exists y:iota,farmer[x]-donkey[y]->false-bite[x][y]->false)->false).
+declare site_1_1_1_1_2_1_1 : (bite[refq_x][refq_y]->donkey[refq_y]).
+declare site_1_1_1_1_2_2 : (bite[refq_x][refq_y]->farmer[refq_x]).
+statement theorem he_does_not_bite_him_closed : (bite[refq_x][refq_y]->false).
+side proof
+term-origin caller
+term \z_refuted:bite refq_x refq_y.;:k_refuted:false.<z_refuted:bite refq_x refq_y:;:'sth:bite refq_x refq_y.<(refq_x,(refq_y,(sth*_F_)*(;:k_site_1_1_1_1_2_1_1:donkey refq_y.<site_1_1_1_1_2_1_1:bite refq_x refq_y->donkey refq_y:sth*k_site_1_1_1_1_2_1_1>*_F_)*;:k_site_1_1_1_1_2_2:farmer refq_x.<site_1_1_1_1_2_2:bite refq_x refq_y->farmer refq_x:sth*k_site_1_1_1_1_2_2>)):exists x:iota,exists y:iota,farmer x-donkey y->false-bite x y->false:;:'y_denial:exists x:iota,exists y:iota,farmer x-donkey y->false-bite x y->false.<den_no_farmer_bites_a_donkey:(exists x:iota,exists y:iota,farmer x-donkey y->false-bite x y->false)->false:y_denial*_F_>>>
+verdict accepted strict

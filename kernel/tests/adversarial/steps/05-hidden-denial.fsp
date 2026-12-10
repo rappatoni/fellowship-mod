@@ -1,0 +1,25 @@
+(* Adversarial (G1 review): a conclusion that takes the name of a denial hides it, also for
+   `moxia` without a name.  With the conclusion d:B in the goal and the denial d:A, `moxia d.`
+   at A on the left finds the conclusion (tactics.ml:286) and refuses (:294).  `moxia.` finds no
+   conclusion stating A, picks the denial d by its proposition (:309-313), calls `moxia d`
+   (:315), which finds the conclusion again: refused, although a denial of A exists.  A second
+   denial of A under another name is not tried.  SPEC Part B's row for `moxia` does not have
+   this. *)
+lk.
+declare A, B : bool.
+deny d : (A).
+deny e : (A).
+(* expect: accepted *)
+theorem h1 : (B).
+(* expect: accepted *)
+cut (A) d.
+(* expect: accepted *)
+next.
+(* expect: refused @tactics.ml:294 | This is not trivial. *)
+moxia d.
+(* expect: refused @tactics.ml:294 | This is not trivial. *)
+moxia.
+(* expect: accepted *)
+moxia e.
+(* expect: accepted *)
+discard theorem.

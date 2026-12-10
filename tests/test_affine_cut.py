@@ -14,7 +14,7 @@ def test_affine_cut_script_roundtrip(prover, tmp_path):
                 "elim h.",
                 "cut (P) _.",
                 "axiom h.",
-                "axiom _.",
+                "moxia _.",
                 "",
             ]
         )
@@ -25,7 +25,7 @@ def test_affine_cut_script_roundtrip(prover, tmp_path):
         try:
             state = prover.send_command(line, silent=1)
         except ProverError as exc:
-            assert line == "axiom _."
+            assert line == "moxia _."
             msg = str(exc)
             assert "_" in msg
             assert (
@@ -34,7 +34,7 @@ def test_affine_cut_script_roundtrip(prover, tmp_path):
             )
             break
     else:
-        raise AssertionError("expected axiom _. to fail because '_' must not enter the context")
+        raise AssertionError("expected moxia _. to fail because '_' must not enter the context")
 
     assert state is not None
 

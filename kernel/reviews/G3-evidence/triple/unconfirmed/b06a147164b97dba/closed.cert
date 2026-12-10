@@ -1,0 +1,11 @@
+aida-certificate 1
+id b06a147164b97dba-closed
+logic lj full
+declare S : type.
+declare c : S.
+declare P, Q : S -> bool.
+statement theorem typecheck_dual_closed : (((forall x:S,P[x])-P[c])->false).
+side proof
+term-origin caller
+term \z_refuted:(forall x:S,P x)-P c.;:k_refuted:false.<z_refuted:(forall x:S,P x)-P c:\h:P c.(c*h)>
+verdict accepted strict

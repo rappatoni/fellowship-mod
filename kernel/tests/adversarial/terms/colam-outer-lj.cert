@@ -1,0 +1,8 @@
+aida-certificate 1
+id colam-outer-lj
+logic lj full
+declare A, B : bool.
+statement theorem t : ((A - B) -> A).
+side proof
+term \h:A-B.;:k:A.<h:A-B:\x:B.k>
+verdict refused Hyp_ccl_match

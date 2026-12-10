@@ -1,0 +1,8 @@
+aida-certificate 1
+id peirce-lj
+logic lj full
+declare A, B : bool.
+statement theorem peirce : (((A -> B) -> A) -> A).
+side proof
+term ;:thesis:((A->B)->A)->A.<\h:(A->B)->A.;:k:A.<h:(A->B)->A:\a:A.;:_:B.<a:A:k>*k>:((A->B)->A)->A:thesis>
+verdict refused Hyp_ccl_match

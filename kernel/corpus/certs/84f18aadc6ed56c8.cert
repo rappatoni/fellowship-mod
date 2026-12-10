@@ -1,0 +1,18 @@
+aida-certificate 1
+id 84f18aadc6ed56c8
+logic lj minimal
+declare D : type.
+declare a, b : D.
+declare P : D -> bool.
+declare S1, S2, S3 : bool.
+declare src_all : (S1 -> (forall x:D, P [x])).
+declare src_npa : (S2 -> P [a] -> false).
+declare src_pb : (S3 -> P [b]).
+statement antitheorem npa : (P[a]).
+side refutation
+term-origin fellowship
+term ;:'thesis:P a.<thesis:P a:;:'t:P a.<src_npa:S2->P a->false:!1.2.1*t*1.2.2.2?>>
+verdict accepted
+site 1.2.1 delegation right : hyps t:P a ; ccls  ; vars  ; S2
+site 1.2.2.2 obligation left : hyps t:P a ; ccls  ; vars  ; false
+refused-step 8 Minimal_undef `elim.` : Nothing to do in minimal logic.

@@ -1,0 +1,21 @@
+aida-certificate 1
+id a0eacb237b667755
+logic lk full
+declare A : bool.
+declare B : bool.
+declare C : bool.
+declare d__H_A : bool.
+declare d__b : (B).
+declare d__c : (C).
+declare d__f_H_A_A : (d__H_A -> A).
+deny d__h_H_A_B : (d__H_A-B).
+deny d__h_H_A_C : (d__H_A-C).
+statement antitheorem d__a2 : (d__H_A).
+side refutation
+term-origin fellowship
+term ;:'thesis:d__H_A.<thesis:d__H_A:;:'x4:d__H_A.<1.1.1!*x4:d__H_A-C:d__h_H_A_C>>
+verdict accepted
+site 1.1.1 delegation left : hyps x4:d__H_A ; ccls  ; vars  ; C
+sent-term μ'x4:d__H_A.<1:C!*x4:d__H_A||d__h_H_A_C:d__H_A-C>
+sent-term-kernel ;:'x4:d__H_A.<1!*x4:d__H_A-C:d__h_H_A_C>
+sent-verdict accepted

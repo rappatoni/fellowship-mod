@@ -1,0 +1,12 @@
+(* aida-certificate 0 *)
+(* id: 29ef619601ad5770 *)
+(* outcome: proved *)
+(* side: refutation; logic: lk; fragment: propositional *)
+(* first recorded by: eval/literature/t_dne.fspy *)
+(* expected-term: ;:'thesis:false.<thesis||_F_> *)
+lk.
+full.
+declare A : bool.
+antitheorem nofalse : (false).
+elim.
+qed.

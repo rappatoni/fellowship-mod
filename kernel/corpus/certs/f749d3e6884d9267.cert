@@ -1,0 +1,12 @@
+aida-certificate 1
+id f749d3e6884d9267
+logic lk full
+declare A : bool.
+deny nofalse : (false).
+statement theorem p3 : (A -> false).
+side proof
+term-origin fellowship
+term ;:thesis:A->false.<\h:A.;:k:false.<h:A:1.1.2?>:A->false:thesis>
+verdict accepted
+site 1.1.2 obligation left : hyps h:A ; ccls k:false ; vars  ; A
+refused-step 4 No_switch `next.` : There is only one goal, impossible to switch.

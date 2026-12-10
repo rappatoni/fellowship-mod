@@ -1,0 +1,11 @@
+aida-certificate 1
+id 1c67330561c09d59
+logic lk minimal
+declare A : bool.
+statement theorem efq : (false -> A).
+side proof
+term-origin fellowship
+term ;:thesis:false->A.<\f:false.;:y:A.<f:false:1.1.2?>:false->A:thesis>
+verdict accepted
+site 1.1.2 obligation left : hyps f:false ; ccls y:A ; vars  ; false
+refused-step 4 Minimal_undef `elim.` : Nothing to do in minimal logic.

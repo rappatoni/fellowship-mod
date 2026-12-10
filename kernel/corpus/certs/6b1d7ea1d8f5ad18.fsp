@@ -1,0 +1,21 @@
+(* aida-certificate 0 *)
+(* id: 6b1d7ea1d8f5ad18 *)
+(* outcome: refused-step *)
+(* side: refutation; logic: lk; fragment: first-order *)
+(* first recorded by: eval/literature4/lif_a4_open.fspy *)
+(* expected-term: ;:'thesis:forall x:Block,Ab x->false.<thesis||a*1.1?> *)
+(* expected-site: 1.1 goal lhs Ab a->false *)
+(* refused: step 2 `next.`: There is only one goal, impossible to switch. *)
+lk.
+full.
+declare Block : type.
+declare a, b : Block.
+declare Heavy, OnTable, Ab : Block -> bool.
+declare heavy_a : (Heavy [a]).
+declare rule : (forall x:Block, Heavy [x] -> (Ab [x] -> false) -> OnTable [x]).
+deny not_on_a : (OnTable [a]).
+deny a_abnormal : (Ab[a] -> false).
+antitheorem not_all_normal : (forall x:Block, Ab[x] -> false).
+elim [a].
+next.
+(* discard theorem. *)

@@ -1,0 +1,99 @@
+kernel/tests/adversarial/terms/affine-keeps-theorem.cert: accepted strict
+kernel/tests/adversarial/terms/affine-variable.cert: refused Affine_first_order_binder at root
+kernel/tests/adversarial/terms/annotation-mismatch.cert: refused AnnotationMismatch at 1
+kernel/tests/adversarial/terms/anti-full.cert: accepted strict
+kernel/tests/adversarial/terms/anti-minimal.cert: refused Minimal_undef at 2
+kernel/tests/adversarial/terms/binder-named-as-sort.cert: refused Name_clash at root
+kernel/tests/adversarial/terms/binder-sort.cert: refused AnnotationMismatch at root
+kernel/tests/adversarial/terms/bool-alias.cert: refused Predicate_variable at root
+kernel/tests/adversarial/terms/bound-names-instantiated.cert: accepted strict
+kernel/tests/adversarial/terms/bound-names-literal.cert: refused Not_trivial at 1
+kernel/tests/adversarial/terms/closing-denial-and-conclusion-lj.cert: accepted strict
+kernel/tests/adversarial/terms/closing-denial-and-conclusion-lk.cert: refused Not_trivial at 1.1.2
+kernel/tests/adversarial/terms/closing-names-taken.cert: accepted
+kernel/tests/adversarial/terms/closing-site-under-variables.cert: accepted
+kernel/tests/adversarial/terms/colam-outer-lj.cert: refused Hyp_ccl_match at 1.2.1
+kernel/tests/adversarial/terms/colam-outer-lk.cert: accepted strict
+kernel/tests/adversarial/terms/colam-own.cert: accepted strict
+kernel/tests/adversarial/terms/denial-as-term.cert: refused Hyp_ccl_match at 1
+kernel/tests/adversarial/terms/drinker-lj.cert: refused Hyp_ccl_match at 1.1.1.1.1.1.1.1.2
+kernel/tests/adversarial/terms/drinker-lk.cert: accepted strict
+kernel/tests/adversarial/terms/eigen-clash.cert: refused Name_clash at 1.1.2
+kernel/tests/adversarial/terms/eigen-escape.cert: refused Not_trivial at 1.1.2.1
+kernel/tests/adversarial/terms/ex-falso-full.cert: accepted strict
+kernel/tests/adversarial/terms/ex-falso-minimal.cert: refused Minimal_undef at 2
+kernel/tests/adversarial/terms/exists-several-names-swapped.cert: refused Not_trivial at 1.1
+kernel/tests/adversarial/terms/exists-several-names.cert: accepted strict
+kernel/tests/adversarial/terms/false-against-true.cert: refused ConstructorMismatch at root
+kernel/tests/adversarial/terms/formula-agrees.cert: accepted strict
+kernel/tests/adversarial/terms/formula-is-a-sort.cert: refused Prop_kind at 1
+kernel/tests/adversarial/terms/formula-left-out.cert: accepted strict
+kernel/tests/adversarial/terms/formula-out-of-scope.cert: refused Undefined at 1
+kernel/tests/adversarial/terms/formula-undeclared.cert: refused Undefined at 1
+kernel/tests/adversarial/terms/formula-wrong-sides-agree.cert: refused Not_trivial at 1.1
+kernel/tests/adversarial/terms/function-witness-captured-claim.cert: refused Not_trivial at 1.2.1
+kernel/tests/adversarial/terms/function-witness-renames.cert: accepted strict
+kernel/tests/adversarial/terms/hidden-theorem.cert: refused Not_trivial at 1
+kernel/tests/adversarial/terms/hypothesis-named-as-variable.cert: refused Name_clash at 1
+kernel/tests/adversarial/terms/inner-binder-of-same-name.cert: accepted strict
+kernel/tests/adversarial/terms/inner-binder-substituted-claim.cert: refused Not_trivial at 2.1.2
+kernel/tests/adversarial/terms/mutilde-term-outer-lj.cert: refused Hyp_ccl_match at 1.2.1.2
+kernel/tests/adversarial/terms/mutilde-term-outer-lk.cert: accepted strict
+kernel/tests/adversarial/terms/negation-annotation.cert: accepted strict
+kernel/tests/adversarial/terms/negation-spellings.cert: accepted strict
+kernel/tests/adversarial/terms/nested-same-name-instances.cert: accepted strict
+kernel/tests/adversarial/terms/nested-same-name-wrong.cert: refused Not_trivial at 2.1.1
+kernel/tests/adversarial/terms/pair-against-forall.cert: refused ConstructorMismatch at root
+kernel/tests/adversarial/terms/peirce-lj.cert: refused Hyp_ccl_match at 1.1.2.1.1.2
+kernel/tests/adversarial/terms/peirce-lk.cert: accepted strict
+kernel/tests/adversarial/terms/predicate-alias.cert: refused Predicate_variable at root
+kernel/tests/adversarial/terms/predicate-variable-instance.cert: refused Predicate_variable at 2
+kernel/tests/adversarial/terms/rebinding-lj.cert: accepted strict
+kernel/tests/adversarial/terms/rebinding-lk.cert: refused Name_clash at 1.1
+kernel/tests/adversarial/terms/referent-not-strict.cert: accepted
+kernel/tests/adversarial/terms/rename-first-variant.cert: accepted strict
+kernel/tests/adversarial/terms/rename-not-another-variant.cert: refused Not_trivial at 1.2.1
+kernel/tests/adversarial/terms/rename-own-unused-name.cert: refused Not_trivial at 1.2.1
+kernel/tests/adversarial/terms/rename-variant-in-the-witness-captured.cert: refused Not_trivial at 1.1.2.1
+kernel/tests/adversarial/terms/rename-variant-in-the-witness.cert: accepted strict
+kernel/tests/adversarial/terms/rename-variant-taken.cert: accepted strict
+kernel/tests/adversarial/terms/renaming-capture-claim.cert: refused Not_trivial at 1.2.1.1
+kernel/tests/adversarial/terms/renaming-lj.cert: accepted strict
+kernel/tests/adversarial/terms/renaming-lk.cert: accepted strict
+kernel/tests/adversarial/terms/renaming-wrong-annotation.cert: refused AnnotationMismatch at 1.2.1.1
+kernel/tests/adversarial/terms/repeated-name.cert: accepted strict
+kernel/tests/adversarial/terms/scope-ok.cert: accepted strict
+kernel/tests/adversarial/terms/self-witness.cert: accepted strict
+kernel/tests/adversarial/terms/several-names-capture-same-variable.cert: refused Name_clash at 1
+kernel/tests/adversarial/terms/several-names-capture.cert: refused Not_trivial at 1.1.2.1
+kernel/tests/adversarial/terms/several-names-order-swapped.cert: refused Not_trivial at 2.1.1
+kernel/tests/adversarial/terms/several-names-order.cert: accepted strict
+kernel/tests/adversarial/terms/sites-lj.cert: accepted
+kernel/tests/adversarial/terms/sites-lk.cert: accepted
+kernel/tests/adversarial/terms/sub-denial-axiom.cert: accepted strict
+kernel/tests/adversarial/terms/sub-swapped.cert: refused Hyp_ccl_match at 1
+kernel/tests/adversarial/terms/theorem-as-context.cert: refused Hyp_ccl_match at 2
+kernel/tests/adversarial/terms/true-against-false.cert: refused ConstructorMismatch at root
+kernel/tests/adversarial/terms/two-variables-in-scope.cert: accepted strict
+kernel/tests/adversarial/terms/two-witnesses-one-variable.cert: refused Name_clash at 1.1.2.1.2
+kernel/tests/adversarial/terms/two-witnesses-two-variables.cert: refused Not_trivial at 1.1.2.1.2.1.2.1
+kernel/tests/adversarial/terms/underscore-declared.cert: refused Affine_in_context_bug at root
+kernel/tests/adversarial/terms/underscore-theorem.cert: accepted strict
+kernel/tests/adversarial/terms/variable-in-a-hypothesis-renamed.cert: refused Not_trivial at 1.1.1
+kernel/tests/adversarial/terms/variable-in-a-hypothesis.cert: refused Name_clash at 1.1
+kernel/tests/adversarial/terms/variable-named-as-conclusion.cert: refused Name_clash at 1.1
+kernel/tests/adversarial/terms/variable-named-as-constant.cert: refused Name_clash at root
+kernel/tests/adversarial/terms/variable-named-as-hypothesis.cert: refused Name_clash at 1
+kernel/tests/adversarial/terms/variable-named-as-root-wrapper.cert: accepted strict
+kernel/tests/adversarial/terms/variable-named-as-theorem.cert: accepted strict
+kernel/tests/adversarial/terms/variable-reused-in-a-sibling-scope.cert: accepted strict
+kernel/tests/adversarial/terms/variable-used-after-its-scope.cert: refused Undefined at 1.2
+kernel/tests/adversarial/terms/witness-applied.cert: accepted
+kernel/tests/adversarial/terms/witness-captured-annotation.cert: refused AnnotationMismatch at 1.1.1
+kernel/tests/adversarial/terms/witness-captured-claim.cert: refused Not_trivial at 1.1.1.2.1
+kernel/tests/adversarial/terms/witness-function.cert: refused Type_mismatch at root
+kernel/tests/adversarial/terms/witness-not-a-function.cert: refused Not_a_fun at root
+kernel/tests/adversarial/terms/witness-other-sort.cert: refused Type_mismatch at root
+kernel/tests/adversarial/terms/witness-out-of-scope.cert: refused Undefined at root
+kernel/tests/adversarial/terms/witness-renames-inner-binder.cert: accepted strict
+exit 0

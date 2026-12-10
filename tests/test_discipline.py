@@ -58,8 +58,8 @@ elim.
 elim h.
 cut (P) z.
 axiom h.
-axiom a.
-axiom a.
+moxia a.
+moxia a.
 dixi.
 """
 
@@ -75,7 +75,7 @@ def test_peirces_law_is_refused_as_an_argument():
 
 def test_a_lambda_bar_body_using_the_continuation_is_refused():
     text = ("lk.\ndeclare A,D:bool.\ndeclare r7: (A - D).\n"
-            "argument admaltest : (A).\ncut (A-D) th.\naxiom r7.\nelim alpha.\naxiom th.\ndixi.\n")
+            "argument admaltest : (A).\ncut (A-D) th.\naxiom r7.\nelim alpha.\nmoxia th.\ndixi.\n")
     found, registered = refusals(text)
     assert "admaltest" not in registered
     assert len(found) == 1 and found[0][0] == 9

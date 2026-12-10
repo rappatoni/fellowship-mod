@@ -1,0 +1,14 @@
+aida-certificate 1
+id 84b7e202748b44a3
+logic lk full
+declare S : type.
+declare c : S.
+declare P, Q : S -> bool.
+statement theorem typecheck_original : ((forall x:S, P[x]) -> P[c]).
+side proof
+term-origin fellowship
+term ;:thesis:(forall x:S,P x)->P c.<\h:forall x:S,P x.;:a:P c.<h:forall x:S,P x:c*a>:(forall x:S,P x)->P c:thesis>
+verdict accepted
+sent-term μthesis:(forall x:S,P x)->P c.<λh:forall x:S,P x.μa:P c.<h:forall x:S,P x||c*a:P c>||thesis:(forall x:S,P x)->P c>
+sent-term-kernel ;:thesis:(forall x:S,P x)->P c.<\h:forall x:S,P x.;:a:P c.<h:forall x:S,P x:c*a>:(forall x:S,P x)->P c:thesis>
+sent-verdict accepted

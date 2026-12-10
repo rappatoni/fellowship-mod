@@ -1,0 +1,6 @@
+        6  sorts: a cut's label already taken (the proof-state engine's test, M4)
+   275090  sorts: accepted by both
+        6  sorts: not checked by the script mode
+       49  sorts: refused by both
+0 failure(s)
+$PY kernel/tools/m2_checks.py $B sorts kernel/corpus-full/traces   16.85s user 0.52s system 100% cpu 17.333 total

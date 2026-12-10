@@ -1,0 +1,4 @@
+# M8 reference, MacBook (macOS 27). M4 sources plus PLAN 32(d) Rocq exporter repairs; 703/703 recorded sessions, 2,084/2,084 script expectations. See reviews/G6-evidence/reference/.
+dcd3b491d03dbe21a76c845798ebd4d9446263c7fd1930af99a16812fa1e5024  wrap/fellowship/fsp
+# M8 Mac Mini build (macOS 26.1), same sources. 18,067/18,067 sessions; compile 13,488 OK, 4,579 session-only, zero failures; 2,084/2,084 script expectations.
+24d0a5aeb61d97c88fe2a558271981bd2a839de12b7dbfda1f7d04bc88d9404f  wrap/fellowship/fsp

@@ -1,0 +1,14 @@
+aida-certificate 1
+id bccd91ee2cd98894-closed
+logic lk full
+declare i : type.
+declare P, Q : i -> bool.
+declare upd : i -> bool -> bool.
+declare c : i.
+declare B : bool.
+declare site_1 : (upd[c][B]).
+statement theorem u_closed : (upd[c][B]).
+side proof
+term-origin caller
+term ;:k_site_1:upd c B.<site_1:upd c B:k_site_1>
+verdict accepted strict

@@ -1,0 +1,16 @@
+  lk.                                      {'notes': ['Current logic: classic sequent calculus.']}
+  declare A, B : bool.                     {'notes': ['A,B defined.']}
+  declare N : type.                        {'notes': ['N defined.']}
+  declare c : N.                           {'notes': ['c defined.']}
+  declare a : (A).                         {'notes': ['a defined.']}
+  deny d : (B).                            {'notes': ['d defined.']}
+  declare a : (B).                         {'notes': ['A symbol named a is already defined. Be more imaginative !']}
+  deny a : (B).                            {'notes': ['A symbol named a is already defined. Be more imaginative !']}
+  declare d : (A).                         {'notes': ['A symbol named d is already defined. Be more imaginative !']}
+  declare A : N.                           {'notes': ['A symbol named A is already defined. Be more imaginative !']}
+  declare z : c.                           {'notes': ['c is not a sort: only a name declared of type type is a sort.']}
+  declare _ : bool.                        {'notes': ['_ cannot be declared: it is the name for an unused binder.']}
+  deny _ : (A).                            {'notes': ['_ cannot be declared: it is the name for an unused binder.']}
+  declare q : (forall p:bool, p).          {'notes': ['The propositional variable p (over propositions, predicates or sorts) is neither instantiated nor introduced by the kernel (DIVERGENCES D-07, D-20).']}
+  theorem a : (A).                         {}
+declared: {'a': '', 'd': ''}

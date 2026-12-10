@@ -1,0 +1,14 @@
+aida-certificate 1
+id a7d3b3733aec5bd4
+logic lk full
+declare iota : type.
+declare rich : iota -> bool.
+statement theorem typecheck_issue_a_iota_rich_a : [?a:iota] (rich[?a]).
+side proof
+term-origin fellowship
+term ;:thesis:rich ?a.<!1:rich ?a:thesis>
+verdict accepted
+site 1 delegation right : hyps  ; ccls  ; vars ?a:iota ; rich ?a
+sent-term μx2:rich ?a.<!1:rich ?a||x2:rich ?a>
+sent-term-kernel ;:x2:rich ?a.<!1:rich ?a:x2>
+sent-verdict accepted

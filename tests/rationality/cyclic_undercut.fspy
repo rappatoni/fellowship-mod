@@ -37,7 +37,7 @@ axiom qa.
 elim.
 by default.
 next.
-axiom r.
+moxia r.
 dixi.
 
 argument argB : (B).
@@ -46,7 +46,7 @@ axiom rb.
 elim.
 by default.
 next.
-axiom r.
+moxia r.
 dixi.
 
 % Refute Q from B, B left as an obligation.

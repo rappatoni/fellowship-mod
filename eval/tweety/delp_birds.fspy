@@ -24,7 +24,7 @@ cut (Chicken_tina -> Bird_tina) th.
 axiom r0_tina_rule.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r1_tweety (strict): Penguin_tweety -> Bird_tweety
 argument r1_tweety : (Bird_tweety).
@@ -32,7 +32,7 @@ cut (Penguin_tweety -> Bird_tweety) th.
 axiom r1_tweety_rule.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r2_tweety (strict): Penguin_tweety -> ~Flies_tweety
 counterargument r2_tweety : (Flies_tweety).
@@ -41,7 +41,7 @@ cut (Penguin_tweety -> ~Flies_tweety) th.
 axiom r2_tweety_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -64,7 +64,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r6_tweety (defeasible): Bird_tweety -> Flies_tweety
 argument r6_tweety : (Flies_tweety).
@@ -73,7 +73,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r7_tina (defeasible): Chicken_tina -> ~Flies_tina
 counterargument r7_tina : (Flies_tina).
@@ -83,7 +83,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -96,7 +96,7 @@ elim.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r9_tina (defeasible): Flies_tina -> Nests_in_trees_tina
 argument r9_tina : (Nests_in_trees_tina).
@@ -105,7 +105,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # r9_tweety (defeasible): Flies_tweety -> Nests_in_trees_tweety
 argument r9_tweety : (Nests_in_trees_tweety).
@@ -114,5 +114,5 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.

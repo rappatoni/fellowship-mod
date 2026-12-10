@@ -1,0 +1,1 @@
+10 failed, 5660 passed, 143 skipped, 4 xfailed, 574 warnings in 144.34s (0:02:24)

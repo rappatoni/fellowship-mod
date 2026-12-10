@@ -1,0 +1,11 @@
+aida-certificate 1
+id 1e9def454ebd0e36
+logic lk minimal
+declare A, B : bool.
+declare cj : (A /\ B).
+declare dj : (A \/ B).
+statement theorem o1 : (A /\ B).
+side proof
+term-origin fellowship
+term ;:thesis:A/\B.<cj:A/\B:thesis>
+verdict accepted strict

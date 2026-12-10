@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: 25f6312565254626 *)
+(* outcome: accepted *)
+(* side: proof; logic: lj minimal; fragment: first-order *)
+(* first recorded by: variant:52331181e8c71dd1#lj-minimal *)
+(* expected-term: ;:thesis:donkey ?v.<?1||thesis> *)
+(* expected-site: 1 goal rhs donkey ?v *)
+lj.
+minimal.
+declare iota : type.
+declare farmer, donkey : iota -> bool.
+declare has, beat, kick, bite : iota -> iota -> bool.
+declare a_farmer_has_a_donkey: (exists x:iota, exists y:iota, farmer[x]-donkey[y] -> false-has[x][y] -> false).
+deny no_farmer_bites_a_donkey : (exists x:iota, exists y:iota, farmer[x]-donkey[y] -> false-bite[x][y] -> false).
+theorem typecheck_issue_v_iota_donkey_v : [?v:iota] (donkey[?v]).
+(* discard theorem. *)

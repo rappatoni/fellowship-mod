@@ -1,0 +1,18 @@
+aida-certificate 1
+id 8210788f4bec07e0
+logic lk minimal
+declare iota : type.
+declare conrad, peter, pedro : iota.
+declare beat : iota -> iota -> bool.
+statement theorem typecheck_issue_beat_peter_conrad_beat_conrad_conrad_1 : (beat[peter][conrad]-beat[conrad][conrad] -> false).
+side proof
+term-origin fellowship
+term ;:thesis:beat peter conrad-beat conrad conrad->false.<;:alt1:beat peter conrad-beat conrad conrad->false.<?1.1:beat peter conrad-beat conrad conrad->false:;:'b1:beat peter conrad-beat conrad conrad->false.<;:_:beat peter conrad-beat conrad conrad->false.<b1:beat peter conrad-beat conrad conrad->false:alt1>:beat peter conrad-beat conrad conrad->false:;:'_:beat peter conrad-beat conrad conrad->false.<(!1.2.2.1.1.1*1.2.2.1.1.2!)*?1.2.2.1.2:beat peter conrad-beat conrad conrad->false:1.2.2.2?>>>:beat peter conrad-beat conrad conrad->false:thesis>
+verdict accepted
+site 1.1 obligation right : hyps  ; ccls alt1:beat peter conrad-beat conrad conrad->false ; vars  ; beat peter conrad-beat conrad conrad->false
+site 1.2.2.1.1.1 delegation right : hyps b1:beat peter conrad-beat conrad conrad->false ; ccls alt1:beat peter conrad-beat conrad conrad->false ; vars  ; beat conrad conrad
+site 1.2.2.1.1.2 delegation left : hyps b1:beat peter conrad-beat conrad conrad->false ; ccls alt1:beat peter conrad-beat conrad conrad->false ; vars  ; false
+site 1.2.2.1.2 obligation right : hyps b1:beat peter conrad-beat conrad conrad->false ; ccls alt1:beat peter conrad-beat conrad conrad->false ; vars  ; beat peter conrad
+site 1.2.2.2 obligation left : hyps b1:beat peter conrad-beat conrad conrad->false ; ccls alt1:beat peter conrad-beat conrad conrad->false ; vars  ; beat peter conrad-beat conrad conrad->false
+refused-step 12 Minimal_undef `elim.` : Nothing to do in minimal logic.
+refused-step 15 Not_trivial `moxia alt1.` : This is not trivial. Work some more.

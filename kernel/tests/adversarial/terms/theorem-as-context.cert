@@ -1,0 +1,9 @@
+aida-certificate 1
+id theorem-as-context
+logic lk full
+declare A : bool.
+declare ax : (A).
+statement antitheorem w2 : (A).
+side refutation
+term ;:'thesis:A.<thesis:A:ax>
+verdict refused Hyp_ccl_match

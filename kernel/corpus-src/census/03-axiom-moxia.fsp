@@ -1,0 +1,52 @@
+(* Census: axiom and moxia that do not close the goal (Hyp_ccl_match, Not_trivial). *)
+lk.
+declare A, B : bool.
+declare ax : (A).
+deny d : (B).
+(* expect: accepted *)
+theorem t : (B -> A).
+(* expect: accepted *)
+elim b.
+(* expect: refused @tactics.ml:272 | nosuch is neither in your hypothesis nor in your conclusion *)
+axiom nosuch.
+(* a hypothesis that does not match the goal *)
+(* expect: refused @tactics.ml:271 | This is not trivial. Work some more. *)
+axiom b.
+(* a denial is not looked up on the right *)
+(* expect: refused @tactics.ml:272 | d is neither in your hypothesis nor in your conclusion *)
+axiom d.
+(* axiom without a name, no hypothesis matches *)
+(* expect: accepted *)
+cut (B) x.
+(* expect: accepted *)
+axiom.
+(* on the left: a conclusion, not a hypothesis *)
+(* expect: refused @tactics.ml:272 | b is neither in your hypothesis nor in your conclusion *)
+axiom b.
+(* expect: refused @tactics.ml:271 | This is not trivial. Work some more. *)
+axiom x.
+(* expect: accepted *)
+discard theorem.
+(* expect: accepted *)
+theorem t2 : (B).
+(* expect: refused @tactics.ml:722 | This is not trivial. Work some more. *)
+axiom.
+(* moxia needs the goal on the left *)
+(* expect: refused @tactics.ml:280 | This is not trivial. Work some more. *)
+moxia d.
+(* expect: refused @tactics.ml:300 | This is not trivial. Work some more. *)
+moxia.
+(* expect: accepted *)
+discard theorem.
+(* expect: accepted *)
+antitheorem u : (A).
+(* a denial of another statement *)
+(* expect: refused @tactics.ml:294 | This is not trivial. Work some more. *)
+moxia d.
+(* a theorem is not looked up on the left *)
+(* expect: refused @tactics.ml:296 | ax is neither in your hypothesis nor in your conclusion *)
+moxia ax.
+(* expect: refused @tactics.ml:316 | This is not trivial. Work some more. *)
+moxia.
+(* expect: accepted *)
+discard theorem.

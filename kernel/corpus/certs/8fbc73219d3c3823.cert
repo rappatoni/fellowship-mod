@@ -1,0 +1,13 @@
+aida-certificate 1
+id 8fbc73219d3c3823
+logic lk full
+declare N : type.
+declare R : N -> N -> bool.
+declare a, b : N.
+statement antitheorem u : (forall c:N, forall a,a2:N, R [a] [c]).
+side refutation
+term-origin fellowship
+term ;:'thesis:forall c:N,forall a,a2:N,R a c.<thesis:forall c:N,forall a,a2:N,R a c:a*b*1.1.1?>
+verdict accepted
+divergence D-21 goals differ from step 1
+site 1.1.1 obligation left : hyps  ; ccls  ; vars  ; forall a2:N,R b a

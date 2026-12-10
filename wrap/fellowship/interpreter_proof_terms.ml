@@ -26,7 +26,8 @@ let fresh_name bound =
  in
   aux 1
 
-let rec coq_of_term bound =
+(* Conclusions introduced by subtraction denote functions into False in the Rocq term. *)
+let rec coq_of_term negations bound =
  function
   | TermMeta _
   | DelegationTermMeta _ -> assert false
@@ -34,59 +35,62 @@ let rec coq_of_term bound =
   | Hyp id -> id
   | Lambda (id,p,t') ->
      sprintf "(fun (%s:%s) => %s)" 
-     id (gen_prop_rec Coq p)  (coq_of_term (id::bound) t')
+     id (gen_prop_rec Coq p)  (coq_of_term negations (id::bound) t')
   | LambdaFO (id,p,t') ->
      sprintf "(fun (%s:%s) => %s)" 
-     id (gen_sort_rec Coq p)  (coq_of_term (id::bound) t')
+     id (gen_sort_rec Coq p)  (coq_of_term negations (id::bound) t')
   | Cons'(c,t') ->
      let fresh = fresh_name bound in
       sprintf "(conj %s (fun %s => %s))"
-      (coq_of_term bound t') fresh (coq_of_context (fresh::bound) fresh c)
+      (coq_of_term negations bound t') fresh (coq_of_context negations (fresh::bound) fresh c)
   | TermsPair (t',t'') ->
      sprintf "(conj %s %s)"
-     (coq_of_term bound t') (coq_of_term bound t'')
-  | TermsPairFO ((id,p),t',t'') ->
-     sprintf "(ex_intro (fun %s => %s) %s %s)"
-      id (gen_prop_rec Coq p) (gen_term_rec Coq t') (coq_of_term bound t'')
-  | Left t' -> sprintf "(or_introl _ %s)" (coq_of_term bound t')
-  | Right t' -> sprintf "(or_intror _ %s)" (coq_of_term bound t')
+     (coq_of_term negations bound t') (coq_of_term negations bound t'')
+  | TermsPairFO (_,t',t'') ->
+     (* the stored predicate is the instance (the witness already substituted):
+        Rocq takes the predicate from the expected type (kernel/PLAN.md, item 12) *)
+     sprintf "(ex_intro _ %s %s)"
+      (gen_term_rec Coq t') (coq_of_term negations bound t'')
+  | Left t' -> sprintf "(or_introl _ %s)" (coq_of_term negations bound t')
+  | Right t' -> sprintf "(or_intror _ %s)" (coq_of_term negations bound t')
   | Mu (id,p,cmd) ->
      (* we assume to be intuitionistic *)
-     coq_of_command bound cmd
-and coq_of_context bound t =
+     coq_of_command (List.filter ((<>) id) negations) (id::bound) cmd
+and coq_of_context negations bound t =
  function
     ContextMeta _
   | DelegationContextMeta _ -> assert false
-  | False_eliminator -> sprintf "(match %s with end)" t
-  | Concl id -> t (* we assume to be intuitionistic *)
+  | False_eliminator -> sprintf "(False_rect _ %s)" t
+  | Concl id -> if List.mem id negations then sprintf "(False_rect _ (%s %s))" id t else t
   | Cons (t',c) ->
-     coq_of_context bound (sprintf "(%s %s)" t (coq_of_term bound t')) c
+     coq_of_context negations bound (sprintf "(%s %s)" t (coq_of_term negations bound t')) c
   | ConsFO (t',c) ->
-     coq_of_context bound (sprintf "(%s %s)" t (gen_term_rec Coq t')) c
+     coq_of_context negations bound (sprintf "(%s %s)" t (gen_term_rec Coq t')) c
   | Lambda' (id,p,c) ->
-     let fresh = fresh_name bound in
+     let fresh = fresh_name (id::bound) in
       sprintf "(match %s with (conj %s %s) => %s end)"
-      t fresh id (coq_of_context (fresh::bound) fresh c)
+      t fresh id (coq_of_context (id::negations) (id::fresh::bound) fresh c)
   | DestructTermsPair (id',p',id'',p'',cmd) ->
      sprintf "(match %s with (conj %s %s) => %s end)"
-     t id' id'' (coq_of_command (id'::id''::bound) cmd)
+     t id' id'' (coq_of_command negations (id'::id''::bound) cmd)
   | DestructTermsPairFO (id',p',c) ->
      let fresh = fresh_name bound in
-      sprintf "(match %s with (ex_intro %s %s) => %s end)"
-      t id' fresh (coq_of_context (id'::fresh::bound) fresh c)
+      (* ex_intro takes the predicate first: a pattern names it _ (kernel/PLAN.md, item 12) *)
+      sprintf "(match %s with (ex_intro _ %s %s) => %s end)"
+      t id' fresh (coq_of_context negations (id'::fresh::bound) fresh c)
   | ContextsPair (c,c') ->
      let fresh = fresh_name bound in
       sprintf "(match %s with or_introl %s => %s | or_intror %s => %s end)"
-      t fresh (coq_of_context (fresh::bound) fresh c)
-      fresh (coq_of_context (fresh::bound) fresh c')
+      t fresh (coq_of_context negations (fresh::bound) fresh c)
+      fresh (coq_of_context negations (fresh::bound) fresh c')
   | MuTilde (id,p,cmd) ->
      sprintf "(let %s:%s := %s in %s)" 
-     id (gen_prop_rec Coq p) t (coq_of_command (id::bound) cmd)
-and coq_of_command bound =
+     id (gen_prop_rec Coq p) t (coq_of_command negations (id::bound) cmd)
+and coq_of_command negations bound =
  function
-    Play (t',c) -> coq_of_context bound (coq_of_term bound t') c
+    Play (t',c) -> coq_of_context negations bound (coq_of_term negations bound t') c
 
-let coq_of_pt = coq_of_term []
+let coq_of_pt = coq_of_term [] []
 
 let rec isabelle_of_term is_argument bound =
  function
@@ -267,6 +271,7 @@ let p_or_not_p = "classic"
 (*CSC: should the linear_* set of functions be given a different name? *)
 (*CSC: the function set linear_* can be merged with the function set
        lk_to_lj_plus_em_*, halving the computational complexity *)
+let lk_to_lj_plus_em ?(rocq=false) term =
 let rec linear_term id canoccur =
  function
   | TermMeta _
@@ -275,7 +280,10 @@ let rec linear_term id canoccur =
   | Hyp _ -> true
   | Lambda (id',p,t) -> if id = id' then true else linear_term id canoccur t
   | LambdaFO (id',p,t) -> if id = id' then true else linear_term id canoccur t
-  | Cons'(c,t) -> linear_context id canoccur c && linear_term id canoccur t
+  | Cons'(c,t) ->
+     (* In Rocq the left component is under a negation: jumping from it
+        to the surrounding conclusion requires the classical translation. *)
+     linear_context id (canoccur && not rocq) c && linear_term id canoccur t
   | TermsPair (t',t'') ->
      linear_term id canoccur t' && linear_term id canoccur t''
   | TermsPairFO (p,t',t'') -> linear_term id canoccur t''
@@ -306,6 +314,7 @@ and linear_command id canoccur =
     Play (t,c) ->
      linear_term id canoccur t && linear_context id canoccur c
 
+in
 let rec lk_to_lj_plus_em_term bound non_linear_conts =
  function
   | TermMeta id -> TermMeta id
@@ -384,7 +393,7 @@ and lk_to_lj_plus_em_command bound non_linear_conts =
       (lk_to_lj_plus_em_term bound non_linear_conts t,
        lk_to_lj_plus_em_context bound non_linear_conts c)
 
-let lk_to_lj_plus_em = lk_to_lj_plus_em_term [] []
+in lk_to_lj_plus_em_term [] [] term
 
 (* Putting everything together *)
 
@@ -412,7 +421,7 @@ let gen_file prover ohandle trace =
       | (T_qed pt) :: tl ->
          begin match pt with
          | Term t ->
-             let t' = if !lj then t else lk_to_lj_plus_em t in
+             let t' = if !lj then t else lk_to_lj_plus_em ~rocq:(prover = Coq) t in
              begin match prover with
              | Coq -> sprintf "%s. @.%s" (coq_of_pt t') (make_str prover tl)
              | Pvs -> raise NotImplemented

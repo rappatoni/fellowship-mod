@@ -1,0 +1,25 @@
+(* aida-certificate 0 *)
+(* id: e30b834615ded648 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/rules/01-identity.fsp#lk *)
+(* expected-term: ;:thesis:B->A.<\ax:B.?1.1||thesis> *)
+(* expected-site: 1.1 goal rhs A *)
+(* refused: step 2 `axiom ax.`: This is not trivial. Work some more. *)
+lk.
+full.
+declare A, B : bool.
+declare ax : (A).
+deny d : (B).
+declare t1 : (A -> A).
+declare t2 : (A -> A).
+declare t3 : (A).
+declare t4 : (B -> B).
+declare t5 : (A -> A).
+deny u1 : (B).
+deny u2 : (B).
+deny u3 : (B).
+theorem s1 : (B -> A).
+elim ax.
+axiom ax.
+(* discard theorem. *)

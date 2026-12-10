@@ -1,0 +1,11 @@
+aida-certificate 1
+id d3b315b4cff574fb
+logic lj full
+declare A : bool.
+declare k1 : (true).
+declare k2 : (A -> true).
+statement theorem k3 : (false -> A).
+side proof
+term-origin fellowship
+term ;:thesis:false->A.<\f:false.;:x:A.<f:false:_F_>:false->A:thesis>
+verdict accepted strict

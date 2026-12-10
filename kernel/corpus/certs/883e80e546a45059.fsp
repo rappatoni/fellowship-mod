@@ -1,0 +1,18 @@
+(* aida-certificate 0 *)
+(* id: 883e80e546a45059 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_adequacy.py::test_an_issue_in_under_the_witness_evaluates_to_a_value[discourse/counter_instance.fspy] *)
+(* expected-term: ;:'thesis:P ?c.<thesis||1?> *)
+(* expected-site: 1 goal lhs P ?c *)
+(* sent-term (typecheck): μ'x2:P ?c.<x2:P ?c||1:P ?c?> *)
+(* sent-term-explicit: μ'x2:P ?c.<x2:P ?c|P ?c|1:P ?c?> *)
+lk.
+full.
+declare iota : type.
+declare c : iota.
+declare P : iota -> bool.
+deny not_pc : (P [c]).
+deny not_c : (P[c]).
+antitheorem typecheck_issue_c_iota_P_c : [?c:iota] (P[?c]).
+(* discard theorem. *)

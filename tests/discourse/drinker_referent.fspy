@@ -17,7 +17,7 @@ cut ((Dr [z] -> false) -> Dr [z]) g.
 axiom f.
 elim.
 next.
-axiom g.
+moxia g.
 dixi.
 argument sup : (Dr [?x] -> false).
 elim p.
@@ -54,7 +54,7 @@ next.
 elim [y].
 elim.
 axiom n.
-axiom l.
+moxia l.
 next.
-axiom p.
+moxia p.
 dixi.

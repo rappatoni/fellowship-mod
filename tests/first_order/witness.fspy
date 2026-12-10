@@ -22,6 +22,6 @@ axiom pq.
 elim [x].
 elim.
 axiom.
-axiom r.
-axiom.
+moxia r.
+moxia.
 dixi.

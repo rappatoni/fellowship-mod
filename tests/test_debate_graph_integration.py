@@ -52,9 +52,9 @@ def _register(prover, *arguments):
 def test_support_debate_compiles(rules_prover):
     prover = rules_prover
     pArg = Argument(prover, 'pArg', 'P',
-                    ['cut (Q->P) rule', 'axiom pRule', 'elim', 'next', 'axiom rule'])
+                    ['cut (Q->P) rule', 'axiom pRule', 'elim', 'next', 'moxia rule'])
     qArg = Argument(prover, 'qArg', 'Q',
-                    ['cut ((R->false)->Q) rule', 'axiom qRule', 'elim', 'next', 'axiom rule'])
+                    ['cut ((R->false)->Q) rule', 'axiom qRule', 'elim', 'next', 'moxia rule'])
     _register(prover, pArg, qArg)
     g = _debate_graph(prover, "debate pro closed dsup : P.", "pArg.", "support qArg pArg.")
     by_name = {e.name: e for e in g.edges if e.role != "subargument"}
@@ -70,7 +70,7 @@ def test_support_debate_compiles(rules_prover):
 def test_attack_debate_compiles(rules_prover):
     prover = rules_prover
     pArg = Argument(prover, 'pArg2', 'P',
-                    ['cut (Q->P) rule', 'axiom pRule', 'elim', 'next', 'axiom rule'])
+                    ['cut (Q->P) rule', 'axiom pRule', 'elim', 'next', 'moxia rule'])
     qAtt = Argument(prover, 'qAtt', 'Q', [], is_anti=True)
     _register(prover, pArg, qAtt)
     g = _debate_graph(prover, "debate pro closed datt : P.", "pArg2.", "rebut qAtt pArg2.")

@@ -1,0 +1,13 @@
+(* aida-certificate 0 *)
+(* id: fc5aa1ef631b5198 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk minimal; fragment: propositional *)
+(* first recorded by: variant:28e662563d8fdfc7#lk-minimal *)
+(* expected-term: ;:'thesis:B.<thesis||nb__nob> *)
+lk.
+minimal.
+declare B : bool.
+deny nb__nob : (B).
+antitheorem nb__term : (B).
+moxia nb__nob.
+(* discard theorem. *)

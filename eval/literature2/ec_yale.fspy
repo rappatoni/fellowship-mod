@@ -21,7 +21,7 @@ cut (ClippedAlive2) k.
 axiom h.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.
 argument clipped : (ClippedAlive2).
 cut (Shoot2 -> Loaded2 -> ClippedAlive2) th.
@@ -30,7 +30,7 @@ elim.
 axiom shoot2.
 elim.
 axiom loaded2.
-axiom th.
+moxia th.
 dixi.
 counterargument dead3 : (Alive3).
 cut (~Alive3) x.
@@ -40,7 +40,7 @@ elim.
 axiom shoot2.
 elim.
 axiom loaded2.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.

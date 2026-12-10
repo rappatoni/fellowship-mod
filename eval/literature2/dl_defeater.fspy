@@ -13,7 +13,7 @@ by default.
 next.
 elim.
 axiom bird.
-axiom r.
+moxia r.
 dixi.
 counterargument defeater : (Bird -> Flies).
 cut (~(Bird -> Flies)) x.
@@ -21,7 +21,7 @@ cut (Heavy -> ~(Bird -> Flies)) th.
 axiom heavy_defeats.
 elim.
 axiom heavy.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.

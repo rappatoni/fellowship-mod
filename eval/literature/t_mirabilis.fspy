@@ -13,7 +13,7 @@ cut ((A->false)->A) g.
 next.
 elim.
 next.
-axiom g.
+moxia g.
 dixi.
 # P: ~A: assume A (h) and throw it to A's continuation (owed).
 argument p3 : (A->false).

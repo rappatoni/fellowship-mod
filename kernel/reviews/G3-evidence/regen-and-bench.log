@@ -1,0 +1,12 @@
+18067 certificate(s) written (0 outside the fragment, 11 listed divergences, 1850 with a sent term in the kernel's syntax), 0 failed; 12 site(s) whose kind in the term differs from the goal's mark in 8 certificate(s)
+703 of 16915 attempts, 4998420 bytes; 386 of 393 feature combinations -> kernel/corpus
+c44443bb2365c228c9b4aff52fac607e383bc6b4508c6c471005cc06d5584ed0  kernel/target/release/aida-kernel
+18067 certificates: {'agreement': 18048, 'listed divergence': 11, 'outside fragment': 8}
+703 certificates: {'agreement': 684, 'listed divergence': 11, 'outside fragment': 8}
+703 certificate(s) (session replay): 703 OK; fsp /Users/maxrapp/Work/Uni/fellowship-mod-kernel/wrap/fellowship/fsp SHA-256 0e4c7aa2e034d58f18a049ee63c5eae2f05eab08be59d512c3698a51d55b7d6f (pinned: Mac Mini build (Apple M4, macOS 26.1, which cannot run the macOS 27 build), OCaml 5.5.2, the same sources; pinned 2026-12-06 after 1,596 attempts recorded with the reference (the G0 subset; M1's census, rules, divergence and ILTP recordings) replayed on it without a difference (kernel/reviews/G1-mini-equivalence/))
+regen-done
+
+--- aida-kernel
+44fb23fdffb1021e9ccb186a2accb707b41bfd9851057308f2d6d3e223f43d73  kernel/target/release/aida-kernel
+--- benchmark term
+/tmp/bench-k9.cert: accepted, sent accepted (us: 26352,26327,26424,26385,26246,26663,26556)

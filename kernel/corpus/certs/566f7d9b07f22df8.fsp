@@ -1,0 +1,36 @@
+(* aida-certificate 0 *)
+(* id: 566f7d9b07f22df8 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lj; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/rules/02-cut.fsp#lj *)
+(* expected-term: ;:thesis:((A->B)->A)->A.<\h:(A->B)->A.;:x:A.<\a:A.;:y:B.<a||;:'z:A.<h||?1.1.1.1.2.2.1*1.1.1.1.2.2.2?>>||1.1.2?>||thesis> *)
+(* expected-site: 1.1.1.1.2.2.1 goal rhs A->B *)
+(* expected-site: 1.1.1.1.2.2.2 goal lhs A *)
+(* expected-site: 1.1.2 goal lhs A->B *)
+(* refused: step 6 `axiom x.`: x is neither in your hypothesis nor in your conclusion. *)
+(* refused: step 10 `axiom z.`: This is not trivial. Work some more. *)
+(* refused: step 11 `axiom x.`: x is neither in your hypothesis nor in your conclusion. *)
+(* refused: step 12 `qed.`: Tut tut tut. Finish the proof before issuing instructions! *)
+lj.
+full.
+declare A, B, C : bool.
+declare axC : (C).
+deny d : (B).
+deny dAB : (A -> B).
+declare c1 : ((A -> B) -> A -> B).
+deny c2 : (B).
+declare c3 : (B -> A).
+theorem cutr : (((A -> B) -> A) -> A).
+elim h.
+cut (A -> B) x.
+elim a.
+cut (A) y.
+axiom a.
+axiom x.
+cut ((A -> B) -> A) z.
+axiom h.
+elim.
+axiom z.
+axiom x.
+qed.
+(* discard theorem. *)

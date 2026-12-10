@@ -1,0 +1,12 @@
+aida-certificate 1
+id 4533c7e769874acb
+logic lk full
+declare N: type.
+declare O: N.
+declare P: N -> bool.
+declare ax: (forall n:N, P [n]).
+statement theorem t: (P[O]).
+side proof
+term-origin fellowship
+term ;:thesis:P O.<;:th:P O.<ax:forall n:N,P n:O*th>:P O:thesis>
+verdict accepted strict

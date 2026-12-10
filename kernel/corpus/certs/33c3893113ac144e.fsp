@@ -1,0 +1,14 @@
+(* aida-certificate 0 *)
+(* id: 33c3893113ac144e *)
+(* outcome: accepted *)
+(* side: proof; logic: lj; fragment: propositional *)
+(* first recorded by: variant:b73b26425acac747#lj *)
+(* expected-term: ;:thesis:P.<;:_:P.<?1.1||1.2?>||thesis> *)
+(* expected-site: 1.1 goal rhs P *)
+(* expected-site: 1.2 goal lhs P *)
+lj.
+full.
+declare P : bool.
+theorem a : (P).
+cut (P) _.
+(* discard theorem. *)

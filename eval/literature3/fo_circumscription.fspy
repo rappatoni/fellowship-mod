@@ -28,8 +28,8 @@ elim.
 cut (forall x:Animal, Ab [x] -> false) m.
 next.
 elim [tweety].
-axiom m.
-axiom r.
+moxia m.
+moxia r.
 dixi.
 counterargument ab_opus : (forall x:Animal, Ab [x] -> false).
 elim [opus].
@@ -39,6 +39,6 @@ axiom penguins_ab.
 elim [opus].
 elim.
 axiom penguin_opus.
-axiom r.
+moxia r.
 elim.
 dixi.

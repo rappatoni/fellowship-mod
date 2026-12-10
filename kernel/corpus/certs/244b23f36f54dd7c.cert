@@ -1,0 +1,20 @@
+aida-certificate 1
+id 244b23f36f54dd7c
+logic lk full
+declare Bird : bool.
+declare Flies : bool.
+declare Penguin : bool.
+declare Photo : bool.
+declare Sings : bool.
+declare bird : (Bird).
+declare penguins_dont_fly : (Penguin -> Flies -> false).
+declare photos_show : (Photo -> Penguin -> false).
+statement theorem sings : (Sings).
+side proof
+term-origin fellowship
+term ;:thesis:Sings.<!1:Sings:thesis>
+verdict accepted
+site 1 delegation right : hyps  ; ccls  ; vars  ; Sings
+sent-term μsings:Sings.<!1:Sings||sings:Sings>
+sent-term-kernel ;:sings:Sings.<!1:Sings:sings>
+sent-verdict accepted

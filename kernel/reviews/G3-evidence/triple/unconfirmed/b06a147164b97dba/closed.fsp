@@ -1,0 +1,12 @@
+declare S : type.
+declare c : S.
+declare P, Q : S -> bool.
+theorem typecheck_dual_closed : (((forall x:S,P[x])-P[c])->false).
+elim z_refuted.
+cut ((forall x:S,P[x])-P[c]) k_refuted.
+axiom z_refuted.
+elim h.
+elim [c].
+moxia h.
+qed.
+checkout proof term coq.

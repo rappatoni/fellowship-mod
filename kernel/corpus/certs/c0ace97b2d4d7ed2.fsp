@@ -1,0 +1,22 @@
+(* aida-certificate 0 *)
+(* id: c0ace97b2d4d7ed2 *)
+(* outcome: proved *)
+(* side: proof; logic: lk minimal; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/rules/04-subtraction.fsp#lk-minimal *)
+(* expected-term: ;:thesis:A.<;:c:A.<axAB||\x:B.c>||thesis> *)
+lk.
+minimal.
+declare A, B : bool.
+declare axA : (A).
+declare axAB : (A - B).
+deny dA : (A).
+deny dB : (B).
+declare s1 : (A - B).
+deny s2 : (A - B).
+deny s3 : (A - B).
+theorem sl : (A).
+cut (A - B) c.
+axiom axAB.
+elim x.
+axiom c.
+qed.

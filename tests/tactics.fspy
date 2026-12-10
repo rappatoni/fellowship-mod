@@ -9,7 +9,7 @@ cut (A->B) H.
 next.
 elim.
 next.
-axiom.
+moxia.
 
 dixi.
 
@@ -22,9 +22,9 @@ cut (A->B->false) z.
 next.
 elim.
 next.
-axiom.
+moxia.
 elim.
 axiom.
-axiom.
+moxia.
 elim.
 dixi.

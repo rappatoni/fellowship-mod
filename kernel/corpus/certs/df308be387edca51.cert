@@ -1,0 +1,14 @@
+aida-certificate 1
+id df308be387edca51
+logic lk full
+declare A, B : bool.
+declare N : type.
+declare c : N.
+declare P : N -> bool.
+statement theorem v : (forall x:N, P[x]).
+side proof
+term-origin fellowship
+term ;:thesis:forall x:N,P x.<?1:forall x:N,P x:thesis>
+verdict accepted
+site 1 obligation right : hyps  ; ccls  ; vars  ; forall x:N,P x
+refused-step 1 Need_args `elim x y.` : You need to specify at most one identifier. 

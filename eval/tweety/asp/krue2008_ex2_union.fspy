@@ -24,7 +24,7 @@ cut (B -> ~A) th.
 axiom r2_rule.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -34,5 +34,5 @@ cut (C -> A) th.
 axiom r3_rule.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.

@@ -1,0 +1,26 @@
+module: /Users/maxrapp/Work/Uni/fellowship-mod-kernel/bench-out/g6-m8/pinned-controls/modules/delta/site/aida_kernel/__init__.py kernel: accepted strict
+Fellowship refusal: Fellowship rejected the unfolded term for 'peirce': k is neither in your hypothesis nor in your conclusion.
+shadow mismatches: 1
+{
+  "time": "2026-12-08T12:20:53",
+  "id": "kernel-a388264f05e9baef",
+  "kind": "kernel",
+  "verdict": "diverge",
+  "summary": "Fellowship refuses the original term; Fellowship refuses the closed term",
+  "seconds": 0.307,
+  "details": {
+    "parts": {
+      "original": "refused",
+      "closing": "ok",
+      "fellowship": "refuses the closed term",
+      "rocq": "not run",
+      "vampire": "confirmed (a necessary condition only)"
+    },
+    "versions": {
+      "kernel": "0e1345bf07bfe0339a1ec15c36829bda0ffc4bb0dbb3236dba20aebfd9c11ca7",
+      "fellowship": "24d0a5aeb61d97c88fe2a558271981bd2a839de12b7dbfda1f7d04bc88d9404f",
+      "rocq": "The Rocq Prover, version 9.3.0",
+      "vampire": "Vampire 5.1.2 (Release build, commit )"
+    }
+  }
+}

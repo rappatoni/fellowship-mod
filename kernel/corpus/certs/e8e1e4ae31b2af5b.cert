@@ -1,0 +1,16 @@
+aida-certificate 1
+id e8e1e4ae31b2af5b
+logic lj full
+declare A, B : bool.
+declare ax : (A).
+deny d : (B).
+declare t1 : (A -> A).
+declare t2 : (A -> A).
+declare t3 : (A).
+declare t4 : (B -> B).
+declare t5 : (A -> A).
+statement antitheorem u1 : (B).
+side refutation
+term-origin fellowship
+term ;:'thesis:B.<thesis:B:d>
+verdict accepted strict

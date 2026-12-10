@@ -1,0 +1,17 @@
+(* aida-certificate 0 *)
+(* id: de367c328f4d2c15 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lj minimal; fragment: first-order *)
+(* first recorded by: variant:13b2dae3392e8862#lj-minimal *)
+(* expected-term: ;:'thesis:Dr ?x.<thesis||1!> *)
+(* expected-site: 1 delegation lhs Dr ?x *)
+lj.
+minimal.
+declare Pub : type.
+declare Dr : Pub -> bool.
+declare c : Pub.
+deny not_dc : (Dr [c] -> false).
+deny not_c : (Dr[c] -> false).
+antitheorem typecheck_issue_x_Pub_Dr_x : [?x:Pub] (Dr[?x]).
+by default.
+(* discard theorem. *)

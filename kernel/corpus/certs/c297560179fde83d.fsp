@@ -1,0 +1,37 @@
+(* aida-certificate 0 *)
+(* id: c297560179fde83d *)
+(* outcome: proved *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/census/06-goals.fsp *)
+(* expected-term: ;:thesis:A->A.<\a:A.a||thesis> *)
+(* refused: step 1 `next.`: There is only one goal, impossible to switch. *)
+(* refused: step 2 `prev.`: There is only one goal, impossible to switch. *)
+(* refused: step 3 `declare C : bool.`: Tut tut tut. Finish the proof before issuing instructions! *)
+(* refused: step 4 `deny d : (A).`: Tut tut tut. Finish the proof before issuing instructions! *)
+(* refused: step 5 `theorem t2 : (A).`: Tut tut tut. Finish the proof before issuing instructions! *)
+(* refused: step 6 `antitheorem t3 : (A).`: Tut tut tut. Finish the proof before issuing instructions! *)
+(* refused: step 7 `qed.`: Tut tut tut. Finish the proof before issuing instructions! *)
+(* refused: step 10 `qed t.`: You don't need to specify any argument. *)
+(* refused: step 11 `elim.`: Where is the goal ? *)
+(* refused: step 12 `next.`: Where is the goal ? *)
+(* refused: step 13 `prev.`: Where is the goal ? *)
+(* refused: step 14 `qed t.`: Tut tut tut. Finish the proof before issuing instructions! *)
+lk.
+full.
+declare A, B : bool.
+theorem t : (A -> A).
+next.
+prev.
+declare C : bool.
+deny d : (A).
+theorem t2 : (A).
+antitheorem t3 : (A).
+qed.
+elim a.
+axiom a.
+qed t.
+elim.
+next.
+prev.
+qed t.
+qed.

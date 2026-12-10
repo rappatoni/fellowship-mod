@@ -1,0 +1,9 @@
+aida-certificate 1
+id ddded3681f104086-closed
+logic lk full
+declare A, B, C, P, Q : bool.
+statement theorem typecheck_original_closed : (A->(A-false)).
+side proof
+term-origin caller
+term \x:A.(_F_*x)
+verdict accepted strict

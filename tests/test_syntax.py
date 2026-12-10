@@ -115,7 +115,7 @@ axiom r.
 elim.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.
 evaluate a.
 dixi.

@@ -1,0 +1,9 @@
+aida-certificate 1
+id 7b62ce5b585505e1
+logic lk minimal
+declare A, B : bool.
+statement theorem cases : ((A -> B) -> ((A -> false) -> B) -> B).
+side proof
+term-origin fellowship
+term ;:thesis:(A->B)->((A->false)->B)->B.<\f:A->B.\g:(A->false)->B.;:k:B.<g:(A->false)->B:\a:A.;:m:false.<f:A->B:a*k>*k>:(A->B)->((A->false)->B)->B:thesis>
+verdict accepted strict

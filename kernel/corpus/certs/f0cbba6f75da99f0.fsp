@@ -1,0 +1,15 @@
+(* aida-certificate 0 *)
+(* id: f0cbba6f75da99f0 *)
+(* outcome: proved *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: eval/literature/rationality_crash.fspy *)
+(* expected-term: ;:thesis:Z.<z||thesis> *)
+lk.
+full.
+declare Bird, Flies, Z : bool.
+declare bird : (Bird).
+declare z : (Z).
+deny not_z : (Z).
+theorem zpro : (Z).
+axiom z.
+qed.

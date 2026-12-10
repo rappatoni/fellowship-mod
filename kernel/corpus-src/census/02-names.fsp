@@ -1,0 +1,77 @@
+(* Census: a name already taken (Name_clash, tactics.ml:117 one name, :120 several). *)
+lk.
+declare A, B : bool.
+declare N : type.
+declare c : N.
+declare P : N -> bool.
+declare R : N -> N -> bool.
+(* expect: refused @instructions.ml:153 | A symbol named A is already defined *)
+declare A : bool.
+(* the first taken name is reported *)
+(* expect: refused @instructions.ml:153 | A symbol named B is already defined *)
+declare B, c : N.
+(* expect: refused @instructions.ml:153 | A symbol named c is already defined *)
+declare z, c : N.
+(* expect: accepted *)
+theorem t : (A -> A -> A).
+(* expect: accepted *)
+elim a.
+(* expect: refused @tactics.ml:369 | A symbol named a is already defined *)
+elim a.
+(* a hypothesis may not take a name of the signature either *)
+(* expect: refused @tactics.ml:369 | A symbol named c is already defined *)
+elim c.
+(* expect: accepted *)
+elim b.
+(* expect: refused @tactics.ml:331 | A symbol named b is already defined *)
+cut (A) b.
+(* expect: refused @tactics.ml:331 | A symbol named N is already defined *)
+cut (A) N.
+(* expect: accepted *)
+discard theorem.
+(* expect: accepted *)
+theorem f : (forall x:N, P[x]).
+(* expect: accepted *)
+elim x.
+(* expect: accepted *)
+discard theorem.
+(* expect: accepted *)
+theorem f2 : (forall x:N, P[x] -> P[x]).
+(* expect: refused @tactics.ml:541 | A symbol named c is already defined *)
+elim c.
+(* expect: accepted *)
+discard theorem.
+(* expect: accepted *)
+theorem f3 : (forall c:N, P[c]).
+(* expect: refused @tactics.ml:528 | A symbol named c is already defined *)
+elim.
+(* expect: accepted *)
+discard theorem.
+(* expect: accepted *)
+theorem f4 : (forall x,x:N, R[x][x]).
+(* expect: refused @tactics.ml:528 | Symbols named x,x are already defined *)
+elim.
+(* expect: accepted *)
+discard theorem.
+(* expect: accepted *)
+antitheorem g : (exists c:N, P[c]).
+(* expect: refused @tactics.ml:602 | A symbol named c is already defined *)
+elim.
+(* expect: refused @tactics.ml:618 | A symbol named c is already defined *)
+elim c.
+(* expect: accepted *)
+discard theorem.
+(* expect: accepted *)
+antitheorem m : (A - B).
+(* expect: refused @tactics.ml:400 | A symbol named A is already defined *)
+elim A.
+(* expect: accepted *)
+discard theorem.
+(* expect: accepted *)
+antitheorem k : (A /\ B).
+(* expect: refused @tactics.ml:423 | A symbol named A is already defined *)
+elim A x (B).
+(* expect: refused @tactics.ml:423 | Symbols named x,x are already defined *)
+elim x x (B).
+(* expect: accepted *)
+discard theorem.

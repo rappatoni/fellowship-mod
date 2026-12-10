@@ -22,7 +22,7 @@ cut (P0 -> P1) th.
 axiom r1_0.
 elim.
 next.
-axiom.
+moxia.
 dixi.
 
 argument a1_1 : (P1).
@@ -30,7 +30,7 @@ cut (P0 -> P1) th.
 axiom r1_1.
 elim.
 next.
-axiom.
+moxia.
 dixi.
 
 argument a2_0 : (P2).
@@ -38,7 +38,7 @@ cut (P1 -> P2) th.
 axiom r2_0.
 elim.
 next.
-axiom.
+moxia.
 dixi.
 
 argument a2_1 : (P2).
@@ -46,7 +46,7 @@ cut (P1 -> P2) th.
 axiom r2_1.
 elim.
 next.
-axiom.
+moxia.
 dixi.
 
 share a2_0.

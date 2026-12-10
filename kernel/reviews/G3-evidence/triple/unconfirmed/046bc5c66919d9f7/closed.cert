@@ -1,0 +1,11 @@
+aida-certificate 1
+id 046bc5c66919d9f7-closed
+logic lk full
+declare A, B : bool.
+declare _ : bool.
+declare site_1 : (A->A).
+statement theorem t_closed : (A->A).
+side proof
+term-origin caller
+term ;:k_site_1:A->A.<site_1:A->A:k_site_1>
+verdict accepted strict

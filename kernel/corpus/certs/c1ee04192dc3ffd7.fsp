@@ -1,0 +1,13 @@
+(* aida-certificate 0 *)
+(* id: c1ee04192dc3ffd7 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: kernel/tests/adversarial/steps/01-late-logic-switch.fsp *)
+(* expected-term: ;:thesis:A->B->A.<\x:A.?1.1||thesis> *)
+(* expected-site: 1.1 goal rhs B->A *)
+lk.
+full.
+declare A, B : bool.
+theorem t : (A -> B -> A).
+elim x.
+lj.

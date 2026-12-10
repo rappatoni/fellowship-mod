@@ -1,0 +1,13 @@
+aida-certificate 1
+id d15d9ef0d93ba77e
+logic lk full
+declare A, B, C : bool.
+declare axC : (C).
+deny d : (B).
+deny dAB : (A -> B).
+declare c1 : ((A -> B) -> A -> B).
+statement antitheorem c2 : (B).
+side refutation
+term-origin fellowship
+term ;:'thesis:B.<thesis:B:;:'x:B.<x:B:d>>
+verdict accepted strict

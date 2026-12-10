@@ -1,0 +1,84 @@
+(* Census: sort refusals in declarations, statements and steps (core.ml type_msg). *)
+lk.
+declare N, M : type.
+declare c : N.
+declare m : M.
+declare f : N -> N.
+declare P : N -> bool.
+declare A : bool.
+(* expect: refused @instructions.ml:161 | Symbol Q undefined *)
+declare x : Q.
+(* expect: refused @instructions.ml:159 | A is a proposition, not a sort. *)
+declare y : A.
+(* expect: refused @instructions.ml:159 | A is a proposition, not a sort. *)
+declare g : N -> A.
+(* expect: refused @instructions.ml:138 | Symbol Q undefined *)
+declare ax : (Q).
+(* expect: refused @instructions.ml:137 | Proposition N of type type is not a boolean. *)
+declare ax : (N).
+(* expect: refused @instructions.ml:137 | Proposition P of type N->bool is not a boolean. *)
+declare ax : (P).
+(* expect: refused @instructions.ml:138 | Proposition A of type bool is not a predicate, it cannot be applied. *)
+declare ax : (A[c]).
+(* expect: refused @instructions.ml:138 | Predicate P of type N->bool cannot be applied to m of type M. *)
+declare ax : (P[m]).
+(* expect: refused @instructions.ml:138 | Function f of type N->N cannot be applied to m of type M. *)
+declare ax : (P[f m]).
+(* expect: refused @instructions.ml:138 | Term c of type N is not a function, it cannot be applied. *)
+declare ax : (P[c m]).
+(* expect: refused @instructions.ml:176 | Symbol Q undefined *)
+deny d : (Q).
+(* expect: refused @instructions.ml:175 | Proposition c of type N is not a boolean. *)
+deny d : (c).
+(* expect: refused @instructions.ml:207 | Symbol Q undefined *)
+theorem t : (Q).
+(* expect: refused @instructions.ml:206 | Proposition N of type type is not a boolean. *)
+theorem t : (N).
+(* expect: refused @instructions.ml:207 | Predicate P of type N->bool cannot be applied to m of type M. *)
+antitheorem t : (P[m]).
+(* a declaration whose sort expression names a sort symbol of sort type is accepted, whatever it is *)
+(* expect: accepted *)
+declare z : c.
+(* in a proof *)
+(* expect: accepted *)
+theorem t : ((forall x:N, P[x]) -> exists y:N, P[y]).
+(* expect: accepted *)
+elim h.
+(* expect: refused @tactics.ml:342 | Proposition N of type type is not a boolean. *)
+cut (N) k.
+(* expect: refused @tactics.ml:343 | Symbol Q undefined *)
+cut (Q) k.
+(* expect: refused @tactics.ml:343 | Predicate P of type N->bool cannot be applied to m of type M. *)
+cut (P[m]) k.
+(* expect: refused @tactics.ml:571 | Term m of type M does not match the type N. *)
+elim [m].
+(* expect: refused @tactics.ml:582 | Symbol q undefined *)
+elim [q].
+(* expect: refused @tactics.ml:582 | Function f of type N->N cannot be applied to m of type M. *)
+elim [f m].
+(* expect: refused @tactics.ml:582 | Term c of type N is not a function, it cannot be applied. *)
+elim [c m].
+(* expect: accepted *)
+cut (forall x:N, P[x]) k.
+(* expect: accepted *)
+axiom h.
+(* expect: refused @tactics.ml:551 | Term m of type M does not match the type N. *)
+elim [m].
+(* expect: refused @tactics.ml:561 | Symbol q undefined *)
+elim [q].
+(* expect: refused @tactics.ml:561 | Term c of type N is not a function, it cannot be applied. *)
+elim [c c].
+(* an application as a witness *)
+(* expect: accepted *)
+elim [f c].
+(* expect: accepted *)
+discard theorem.
+(* on the left of a cut on the left side *)
+(* expect: accepted *)
+antitheorem u : (P[c]).
+(* expect: refused @tactics.ml:356 | Proposition c of type N is not a boolean. *)
+cut (c) k.
+(* expect: refused @tactics.ml:357 | Symbol Q undefined *)
+cut (Q) k.
+(* expect: accepted *)
+discard theorem.

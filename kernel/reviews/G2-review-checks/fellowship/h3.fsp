@@ -1,0 +1,11 @@
+lk.
+declare N : type.
+declare A : bool.
+declare _ : (A).
+theorem t : (A).
+axiom _.
+qed.
+deny _ : (A).
+antitheorem u : (A).
+moxia _.
+qed.

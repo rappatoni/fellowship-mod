@@ -1,0 +1,11 @@
+aida-certificate 1
+id 2063f0802f32fffb
+logic lk full
+declare A, B : bool.
+statement theorem a2 : (A - B).
+side proof
+term-origin fellowship
+term ;:thesis:A-B.<1.1?*?1.2:A-B:thesis>
+verdict accepted
+site 1.1 obligation left : hyps  ; ccls  ; vars  ; B
+site 1.2 obligation right : hyps  ; ccls  ; vars  ; A

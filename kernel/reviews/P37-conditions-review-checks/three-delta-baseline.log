@@ -1,0 +1,3 @@
+module: /private/tmp/p37c-fable/.venv/lib/python3.12/site-packages/aida_kernel/__init__.py kernel: refused Hyp_ccl_match at 1.1.2.1.1.2
+Fellowship refusal: Fellowship rejected the unfolded term for 'peirce': k is neither in your hypothesis nor in your conclusion.
+shadow mismatches: 0

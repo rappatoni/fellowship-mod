@@ -1,0 +1,14 @@
+ProductName:		macOS
+ProductVersion:		26.1
+BuildVersion:		25B78
+arm64
+Apple M4
+Python 3.12.12
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+rustc 1.100.1 (20ddd0171 2026-11-25)
+pytest 8.4.2
+d34ee5bdeffa3addbc31092df06ab1d00793689c7428167eb911d26bd29fea67  wrap/fellowship/fsp
+b08c4c18703809d2b96d6eb31c64c58a51a6fccb079cc589a21e1c05f46346f2  kernel/target/release/aida-kernel
+96a0aeee453d717b3b2950a9f95d964a57bb99e2cc03b9f6f3169924550c7919  .venv/lib/python3.12/site-packages/aida_kernel/aida_kernel.abi3.so
+88cd068898f215c67095502fe304cb270d4afccb4d2ee5dd584da27bf9622fc7
+88cd068898f215c67095502fe304cb270d4afccb4d2ee5dd584da27bf9622fc7

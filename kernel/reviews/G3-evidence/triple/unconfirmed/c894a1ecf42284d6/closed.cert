@@ -1,0 +1,14 @@
+aida-certificate 1
+id c894a1ecf42284d6-closed
+logic lj full
+declare iota : type.
+declare conrad, peter, pedro : iota.
+declare beat : iota -> iota -> bool.
+declare site_1_1_1 : (beat[peter][pedro]).
+declare site_1_2_1_1 : (beat[conrad][conrad]).
+declare site_1_2_2 : (beat[peter][conrad]).
+statement theorem fights_closed : (beat[peter][conrad]-beat[conrad][conrad]->false-beat[peter][pedro]->false).
+side proof
+term-origin caller
+term (;:k_site_1_1_1:beat peter pedro.<site_1_1_1:beat peter pedro:k_site_1_1_1>*_F_)*(;:k_site_1_2_1_1:beat conrad conrad.<site_1_2_1_1:beat conrad conrad:k_site_1_2_1_1>*_F_)*;:k_site_1_2_2:beat peter conrad.<site_1_2_2:beat peter conrad:k_site_1_2_2>
+verdict accepted strict

@@ -1,0 +1,15 @@
+aida-certificate 1
+id 030da9834ada1573-closed
+logic lk full
+declare Pub : type.
+declare c : Pub.
+declare Dr : Pub -> bool.
+declare b : (forall z:Pub, (Dr[z] -> false) -> (exists x:Pub, Dr[x] -> (forall y:Pub, Dr[y]))).
+declare site_1_1_1_1_1 : (forall y:Pub,Dr[c]->(forall z:Pub,((Dr[z]->false)->Dr[z])->Dr[z])).
+declare site_1_1_1_1_2_1_1_1_1_1 : (forall y:Pub,Dr[c]->(Dr[y]->false)->(forall z:Pub,(Dr[z]->false)->(exists x:Pub,Dr[x]->(forall y:Pub,Dr[y])))).
+declare site_1_1_1_1_2_1_1_1_2 : (forall y:Pub,Dr[c]->(Dr[y]->false)->(exists x:Pub,Dr[x]->(forall y:Pub,Dr[y]))->false).
+statement theorem a_closed : (exists x:Pub,Dr[x]->(forall y:Pub,Dr[y])).
+side proof
+term-origin caller
+term (c,\h:Dr c.\y:Pub.;:p:Dr y.<;:k_site_1_1_1_1_1:forall z:Pub,((Dr z->false)->Dr z)->Dr z.<site_1_1_1_1_1:forall y:Pub,Dr c->(forall z:Pub,((Dr z->false)->Dr z)->Dr z):y*h*k_site_1_1_1_1_1>:forall z:Pub,((Dr z->false)->Dr z)->Dr z:y*\n:Dr y->false.;:k:Dr y.<;:l:exists x:Pub,Dr x->(forall y:Pub,Dr y).<;:k_site_1_1_1_1_2_1_1_1_1_1:forall z:Pub,(Dr z->false)->(exists x:Pub,Dr x->(forall y:Pub,Dr y)).<site_1_1_1_1_2_1_1_1_1_1:forall y:Pub,Dr c->(Dr y->false)->(forall z:Pub,(Dr z->false)->(exists x:Pub,Dr x->(forall y:Pub,Dr y))):y*h*n*k_site_1_1_1_1_2_1_1_1_1_1>:forall z:Pub,(Dr z->false)->(exists x:Pub,Dr x->(forall y:Pub,Dr y)):y*n*l>:exists x:Pub,Dr x->(forall y:Pub,Dr y):;:'x_site_1_1_1_1_2_1_1_1_2:exists x:Pub,Dr x->(forall y:Pub,Dr y).<site_1_1_1_1_2_1_1_1_2:forall y:Pub,Dr c->(Dr y->false)->(exists x:Pub,Dr x->(forall y:Pub,Dr y))->false:y*h*n*x_site_1_1_1_1_2_1_1_1_2*_F_>>*p>)
+verdict accepted strict

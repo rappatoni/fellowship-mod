@@ -23,7 +23,7 @@ axiom pRule.
 elim.
 by default.
 next.
-axiom rule.
+moxia rule.
 dixi.
 
 % Challenge to Q, itself delegated.

@@ -1,0 +1,14 @@
+minimal.
+declare A, B, C, D : bool.
+declare a : (A).
+declare na : (A -> false).
+theorem r_closed : ((true-A)->false).
+elim z_refuted.
+cut (true-A) k_refuted.
+axiom z_refuted.
+elim x.
+cut (A) H1.
+axiom a.
+moxia x.
+qed.
+checkout proof term coq.

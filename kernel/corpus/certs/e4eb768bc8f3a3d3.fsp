@@ -1,0 +1,26 @@
+(* aida-certificate 0 *)
+(* id: e4eb768bc8f3a3d3 *)
+(* outcome: refused-step *)
+(* side: proof; logic: lj; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/rules/04-subtraction.fsp#lj *)
+(* expected-term: ;:thesis:A.<;:c:A.<axAB||\x:B.1.2.1?>||thesis> *)
+(* expected-site: 1.2.1 goal lhs A *)
+(* refused: step 4 `axiom c.`: c is neither in your hypothesis nor in your conclusion. *)
+(* refused: step 5 `qed.`: Tut tut tut. Finish the proof before issuing instructions! *)
+lj.
+full.
+declare A, B : bool.
+declare axA : (A).
+declare axAB : (A - B).
+deny dA : (A).
+deny dB : (B).
+declare s1 : (A - B).
+deny s2 : (A - B).
+deny s3 : (A - B).
+theorem sl : (A).
+cut (A - B) c.
+axiom axAB.
+elim x.
+axiom c.
+qed.
+(* discard theorem. *)

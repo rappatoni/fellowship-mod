@@ -33,7 +33,7 @@ elim [Q].
 elim [implf Q botf].
 elim.
 axiom HQ.
-axiom th.
-axiom b.
-axiom th.
+moxia th.
+moxia b.
+moxia th.
 qed.

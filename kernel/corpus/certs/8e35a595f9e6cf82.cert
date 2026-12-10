@@ -1,0 +1,14 @@
+aida-certificate 1
+id 8e35a595f9e6cf82
+logic lk full
+declare P:bool.
+statement antitheorem s3 : (P).
+side refutation
+term-origin fellowship
+term ;:'thesis:P.<thesis:P:;:'alt:P.<;:b:P.<;:_:P.<alt:P:b>:P:;:'_:P.<!1.1.2.1:P:b>>:P:1.2!>>
+verdict accepted
+site 1.1.2.1 delegation right : hyps alt:P ; ccls b:P ; vars  ; P
+site 1.2 delegation left : hyps alt:P ; ccls  ; vars  ; P
+sent-term μ'alt:P.<μb:P.<μ_:P.<alt:P||b:P>||μ'_:P.<!2:P||b:P>>||1:P!>
+sent-term-kernel ;:'alt:P.<;:b:P.<;:_:P.<alt:P:b>:P:;:'_:P.<!2:P:b>>:P:1!>
+sent-verdict accepted

@@ -1,0 +1,21 @@
+aida-certificate 1
+id 54201f986fec27ec
+logic lk full
+declare A : bool.
+declare B : bool.
+declare C : bool.
+declare again__d__H_A : bool.
+declare again__d__b : (B).
+declare again__d__c : (C).
+declare again__d__f_H_A_A : (again__d__H_A -> A).
+deny again__d__h_H_A_B : (again__d__H_A-B).
+deny again__d__h_H_A_C : (again__d__H_A-C).
+statement theorem again__a1 : (A).
+side proof
+term-origin fellowship
+term ;:thesis:A.<?1:A:thesis>
+verdict accepted
+site 1 obligation right : hyps  ; ccls  ; vars  ; A
+sent-term ?1:A
+sent-term-kernel ?1
+sent-verdict accepted

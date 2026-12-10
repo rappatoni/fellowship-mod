@@ -1,0 +1,9 @@
+aida-certificate 1
+id cae677daa9bfa3a4
+logic lk full
+declare A, B, C : bool.
+statement theorem g4 : ((A -> B) -> (B -> C) -> A -> C).
+side proof
+term-origin fellowship
+term ;:thesis:(A->B)->(B->C)->A->C.<\f:A->B.\g:B->C.\a:A.;:x:C.<;:y:B.<f:A->B:a*y>:B:;:'z:B.<g:B->C:z*x>>:(A->B)->(B->C)->A->C:thesis>
+verdict accepted strict

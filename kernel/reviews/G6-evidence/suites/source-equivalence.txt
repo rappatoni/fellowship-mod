@@ -1,0 +1,5 @@
+Local revision f7e8f6a. Mini rsync -rlpcni --files-from=LIST . Mac-mini.local:Work/Uni/fellowship-mod-kernel/
+2176 tracked paths compared. Content differences: 0. Timestamps alone differed on 1492.
+Manifest SHA-256: 765e872110a33c33df8ad87170ca9af2dcf06bf38fa6205068efde9c366b59d3
+SHA-256 of concatenated path, NUL, binary SHA-256 for each path in sorted order: 983a699251815a3d01c08eeba10226035a0790f6abd50318162fc8921e14eaab
+Scope: Makefile, pyproject.toml, kernel/Cargo.toml, kernel/Cargo.lock, kernel/reference-fsp.sha256, every tracked .fspy, and .py/.rs/.ml/.mli/.mly/.mll/.lark/.toml/.cert/.fsp/.fspy files below core, pres, wrap, tests, kernel/crates, kernel/tools, kernel/corpus and kernel/tests/adversarial. Each native fsp checked separately against its pin.

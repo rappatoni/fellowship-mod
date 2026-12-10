@@ -34,7 +34,7 @@ def to_fspy(conds):
                     out.append("next.")
                 else:
                     out += [f"elim h{i}.", f"cut ({up(y)}) k{i}.", f"axiom h{i}.", "by default.", "next."]
-            out += ["axiom th.", "dixi."]
+            out += ["moxia th.", "dixi."]          # the refutation goal, by the conclusion th (D-11)
     return "\n".join(out) + "\n"
 
 def to_adf(conds):

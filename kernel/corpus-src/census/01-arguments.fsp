@@ -1,0 +1,102 @@
+(* Census: wrong arguments to instructions and steps (Need_args, No_args). *)
+lk.
+(* a logic switch at the head, with an argument *)
+(* expect: refused @instructions.ml:119 | You don't need to specify any argument *)
+lk A.
+declare A, B : bool.
+declare N : type.
+declare c : N.
+declare P : N -> bool.
+(* expect: refused @instructions.ml:164 | You need to specify either a type and some variables ranging over it, or an axiom and its name *)
+declare A.
+(* expect: refused @instructions.ml:179 | You need to specify an axiom name and its body *)
+deny d.
+(* expect: refused @instructions.ml:215 | You need to specify the theorem's name and its body *)
+theorem t.
+(* expect: refused @instructions.ml:215 | You need to specify the theorem's name and its body *)
+antitheorem t.
+(* past the head the same command is too late (instructions.ml:120 is tried first) *)
+(* expect: refused @instructions.ml:120 | Only the first instructions can be used to specify a logical setting *)
+lk A.
+(* expect: refused @instructions.ml:329 | You don't need to specify any argument *)
+discard all A.
+(* expect: refused @instructions.ml:344 | You don't need to specify any argument *)
+discard theorem A.
+(* expect: accepted *)
+theorem t : (A -> (forall x:N, P[x]) -> exists y:N, P[y]).
+(* expect: refused @tactics.ml:375 | You need to specify an identifier *)
+elim.
+(* expect: refused @tactics.ml:375 | You need to specify an identifier *)
+elim a b.
+(* expect: refused @tactics.ml:724 | You need to specify at most one identifier *)
+axiom a b.
+(* expect: refused @tactics.ml:359 | You need to specify a proposition *)
+cut x.
+(* expect: refused @tactics.ml:359 | You need to specify a proposition *)
+cut (A).
+(* expect: refused @tactics.ml:662 | You don't need to specify any argument *)
+by default x.
+(* expect: refused @tactics.ml:670 | You don't need to specify any argument *)
+idtac x.
+(* expect: refused @tactics.ml:318 | You need to specify at most one identifier *)
+moxia a b.
+(* expect: refused @instructions.ml:234 | You don't need to specify any argument *)
+next x.
+(* expect: refused @instructions.ml:249 | You don't need to specify any argument *)
+prev x.
+(* expect: accepted *)
+elim a.
+(* expect: accepted *)
+elim h.
+(* expect: accepted *)
+cut (forall x:N, P[x]) k.
+(* expect: accepted *)
+axiom h.
+(* expect: refused @tactics.ml:562 | You need to specify a term *)
+elim.
+(* expect: refused @tactics.ml:562 | You need to specify a term *)
+elim x.
+(* expect: accepted *)
+elim [c].
+(* expect: refused @instructions.ml:273 | Tut tut tut. Finish the proof before issuing instructions! *)
+qed.
+(* expect: accepted *)
+discard theorem.
+(* expect: accepted *)
+theorem u : (exists y:N, P[y]).
+(* expect: refused @tactics.ml:583 | You need to specify a term *)
+elim.
+(* expect: refused @tactics.ml:583 | You need to specify a term *)
+elim x.
+(* expect: accepted *)
+discard theorem.
+(* expect: accepted *)
+theorem v : (forall x:N, P[x]).
+(* expect: refused @tactics.ml:542 | You need to specify at most one identifier *)
+elim x y.
+(* expect: accepted *)
+discard theorem.
+(* expect: accepted *)
+antitheorem w : (exists x:N, P[x]).
+(* expect: refused @tactics.ml:619 | You need to specify at most one identifier *)
+elim x y.
+(* expect: accepted *)
+discard theorem.
+(* expect: accepted *)
+antitheorem w2 : (A - B).
+(* expect: refused @tactics.ml:409 | You need to specify an identifier *)
+elim.
+(* expect: accepted *)
+discard theorem.
+(* expect: accepted *)
+antitheorem w3 : (A /\ B).
+(* expect: refused @tactics.ml:438 | You need to specify two identifers and a proposition *)
+elim.
+(* expect: accepted *)
+discard theorem.
+(* expect: accepted *)
+theorem w4 : (A \/ B).
+(* expect: refused @tactics.ml:452 | You need to specify either "left" or "right" *)
+elim.
+(* expect: accepted *)
+discard theorem.

@@ -1,0 +1,12 @@
+aida-certificate 1
+id cf8dc503403daacd
+logic lk full
+declare A, B, C : bool.
+declare mp : (A -> (A -> B) -> B).
+declare tr : ((A -> B) -> (B -> C) -> A -> C).
+declare af : (A -> B -> A).
+statement theorem peirce : (((A -> B) -> A) -> A).
+side proof
+term-origin fellowship
+term ;:thesis:((A->B)->A)->A.<\h:(A->B)->A.;:x:A.<h:(A->B)->A:\a:A.;:y:B.<a:A:x>*x>:((A->B)->A)->A:thesis>
+verdict accepted strict

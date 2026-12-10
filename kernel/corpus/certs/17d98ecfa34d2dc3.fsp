@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: 17d98ecfa34d2dc3 *)
+(* outcome: crashed *)
+(* side: proof; logic: lk; fragment: first-order *)
+(* first recorded by: kernel/corpus-src/census/11-crash.fsp *)
+(* expected-term: ;:thesis:(forall x:bool,x)->A.<\h:forall x:bool,x.;:k:A.<h||1.1.2?>||thesis> *)
+(* expected-site: 1.1.2 goal lhs forall x:bool,x *)
+lk.
+full.
+declare A : bool.
+theorem t : ((forall x:bool, x) -> A).
+elim h.
+cut (forall x:bool, x) k.
+axiom h.
+elim [A].
+(* Fellowship ended at the last command. *)

@@ -30,7 +30,7 @@ cut (A_1 -> ~A_2) th.
 axiom att_a_1_a_2.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -40,7 +40,7 @@ cut (A_2 -> ~A_3) th.
 axiom att_a_2_a_3.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -50,7 +50,7 @@ cut (A_3 -> ~A_4) th.
 axiom att_a_3_a_4.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -60,7 +60,7 @@ cut (A_4 -> ~A_5) th.
 axiom att_a_4_a_5.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -70,7 +70,7 @@ cut (A_5 -> ~A_6) th.
 axiom att_a_5_a_6.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.

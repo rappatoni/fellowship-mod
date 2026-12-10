@@ -1,0 +1,16 @@
+aida-certificate 1
+id 986903bf99b6502d-closed
+logic lk full
+declare N, M : type.
+declare c : N.
+declare m : M.
+declare f : N -> N.
+declare P : N -> bool.
+declare A : bool.
+declare z : c.
+declare site_1_1_2_1 : ((forall x:N,P[x])->P[f c]->false).
+statement theorem t_closed : ((forall x:N,P[x])->(exists y:N,P[y])).
+side proof
+term-origin caller
+term \h:forall x:N,P x.;:k:exists y:N,P y.<h:forall x:N,P x:f c*;:'x_site_1_1_2_1:P (f c).<site_1_1_2_1:(forall x:N,P x)->P (f c)->false:h*x_site_1_1_2_1*_F_>>
+verdict accepted strict

@@ -1,0 +1,180 @@
+lk.
+declare Ind : type.
+declare pedro : Ind.
+declare farmer : Ind -> bool.
+declare donkey : Ind -> bool.
+declare refq_u : Ind.
+declare refq_w : Ind.
+declare site_1_1 : (exists x:Ind,farmer[x]->(exists y:Ind,donkey[y])).
+declare site_1_2_2_1_1_1_1_1_1 : ((exists x:Ind,farmer[x]->(exists y:Ind,donkey[y]))->farmer[refq_u]->(exists y:Ind,donkey[y])).
+declare site_1_2_2_1_1_1_1_1_2_2_1_1_1_1 : ((exists x:Ind,farmer[x]->(exists y:Ind,donkey[y]))->farmer[refq_u]->(exists y:Ind,donkey[y])->donkey[refq_w]).
+declare site_1_2_2_1_1_1_1_1_2_2_1_1_2_2_1_1_1 : ((exists x:Ind,farmer[x]->(exists y:Ind,donkey[y]))->farmer[refq_u]->(exists y:Ind,donkey[y])->(exists y:Ind,donkey[y])->donkey[pedro]).
+declare site_1_2_2_1_1_1_1_1_2_2_1_1_2_2_1_1_2_2_1 : ((exists x:Ind,farmer[x]->(exists y:Ind,donkey[y]))->farmer[refq_u]->(exists y:Ind,donkey[y])->(exists y:Ind,donkey[y])->donkey[pedro]->donkey[pedro]).
+declare site_1_2_2_1_1_2_2_1_1_1_1 : ((exists x:Ind,farmer[x]->(exists y:Ind,donkey[y]))->(exists x:Ind,farmer[x]->(exists y:Ind,donkey[y]))->farmer[pedro]->(exists y:Ind,donkey[y])).
+declare site_1_2_2_1_1_2_2_1_1_1_2_2_1_1_1_1 : ((exists x:Ind,farmer[x]->(exists y:Ind,donkey[y]))->(exists x:Ind,farmer[x]->(exists y:Ind,donkey[y]))->farmer[pedro]->(exists y:Ind,donkey[y])->donkey[refq_w]).
+declare site_1_2_2_1_1_2_2_1_1_1_2_2_1_1_2_2_1_1_1 : ((exists x:Ind,farmer[x]->(exists y:Ind,donkey[y]))->(exists x:Ind,farmer[x]->(exists y:Ind,donkey[y]))->farmer[pedro]->(exists y:Ind,donkey[y])->(exists y:Ind,donkey[y])->donkey[pedro]).
+declare site_1_2_2_1_1_2_2_1_1_1_2_2_1_1_2_2_1_1_2_2_1 : ((exists x:Ind,farmer[x]->(exists y:Ind,donkey[y]))->(exists x:Ind,farmer[x]->(exists y:Ind,donkey[y]))->farmer[pedro]->(exists y:Ind,donkey[y])->(exists y:Ind,donkey[y])->donkey[pedro]->donkey[pedro]).
+theorem typecheck_rally_closed : (exists x:Ind,farmer[x]->(exists y:Ind,donkey[y])).
+cut (exists x:Ind,farmer[x]->(exists y:Ind,donkey[y])) alt1.
+cut (exists x:Ind,farmer[x]->(exists y:Ind,donkey[y])) k_site_1_1.
+axiom site_1_1.
+moxia k_site_1_1.
+cut (exists x:Ind,farmer[x]->(exists y:Ind,donkey[y])) b1.
+cut (exists x:Ind,farmer[x]->(exists y:Ind,donkey[y])) _.
+axiom b1.
+moxia alt1.
+cut (exists x:Ind,farmer[x]->(exists y:Ind,donkey[y])) _.
+cut (exists x:Ind,farmer[x]->(exists y:Ind,donkey[y])) rally.
+cut (exists x:Ind,farmer[x]->(exists y:Ind,donkey[y])) alt5.
+elim [refq_u].
+elim h.
+cut (exists y:Ind,donkey[y]) alt2.
+cut ((exists x:Ind,farmer[x]->(exists y:Ind,donkey[y]))->farmer[refq_u]->(exists y:Ind,donkey[y])) k_site_1_2_2_1_1_1_1_1_1.
+axiom site_1_2_2_1_1_1_1_1_1.
+elim.
+axiom b1.
+elim.
+axiom h.
+moxia k_site_1_2_2_1_1_1_1_1_1.
+cut (exists y:Ind,donkey[y]) b2.
+cut (exists y:Ind,donkey[y]) _.
+axiom b2.
+moxia alt2.
+cut (exists y:Ind,donkey[y]) _.
+cut (exists y:Ind,donkey[y]) some_donkey.
+cut (exists y:Ind,donkey[y]) alt3.
+elim [refq_w].
+cut ((exists x:Ind,farmer[x]->(exists y:Ind,donkey[y]))->farmer[refq_u]->(exists y:Ind,donkey[y])->donkey[refq_w]) k_site_1_2_2_1_1_1_1_1_2_2_1_1_1_1.
+axiom site_1_2_2_1_1_1_1_1_2_2_1_1_1_1.
+elim.
+axiom b1.
+elim.
+axiom h.
+elim.
+axiom b2.
+moxia k_site_1_2_2_1_1_1_1_1_2_2_1_1_1_1.
+cut (exists y:Ind,donkey[y]) b3.
+cut (exists y:Ind,donkey[y]) _.
+axiom b3.
+moxia alt3.
+cut (exists y:Ind,donkey[y]) _.
+elim [pedro].
+cut (donkey[pedro]) alt4.
+cut ((exists x:Ind,farmer[x]->(exists y:Ind,donkey[y]))->farmer[refq_u]->(exists y:Ind,donkey[y])->(exists y:Ind,donkey[y])->donkey[pedro]) k_site_1_2_2_1_1_1_1_1_2_2_1_1_2_2_1_1_1.
+axiom site_1_2_2_1_1_1_1_1_2_2_1_1_2_2_1_1_1.
+elim.
+axiom b1.
+elim.
+axiom h.
+elim.
+axiom b2.
+elim.
+axiom b3.
+moxia k_site_1_2_2_1_1_1_1_1_2_2_1_1_2_2_1_1_1.
+cut (donkey[pedro]) b4.
+cut (donkey[pedro]) _.
+axiom b4.
+moxia alt4.
+cut (donkey[pedro]) _.
+cut ((exists x:Ind,farmer[x]->(exists y:Ind,donkey[y]))->farmer[refq_u]->(exists y:Ind,donkey[y])->(exists y:Ind,donkey[y])->donkey[pedro]->donkey[pedro]) k_site_1_2_2_1_1_1_1_1_2_2_1_1_2_2_1_1_2_2_1.
+axiom site_1_2_2_1_1_1_1_1_2_2_1_1_2_2_1_1_2_2_1.
+elim.
+axiom b1.
+elim.
+axiom h.
+elim.
+axiom b2.
+elim.
+axiom b3.
+elim.
+axiom b4.
+moxia k_site_1_2_2_1_1_1_1_1_2_2_1_1_2_2_1_1_2_2_1.
+moxia alt4.
+moxia alt3.
+moxia some_donkey.
+moxia alt2.
+cut (exists x:Ind,farmer[x]->(exists y:Ind,donkey[y])) b5.
+cut (exists x:Ind,farmer[x]->(exists y:Ind,donkey[y])) _.
+axiom b5.
+moxia alt5.
+cut (exists x:Ind,farmer[x]->(exists y:Ind,donkey[y])) _.
+elim [pedro].
+elim h_2.
+cut (exists y:Ind,donkey[y]) alt6.
+cut ((exists x:Ind,farmer[x]->(exists y:Ind,donkey[y]))->(exists x:Ind,farmer[x]->(exists y:Ind,donkey[y]))->farmer[pedro]->(exists y:Ind,donkey[y])) k_site_1_2_2_1_1_2_2_1_1_1_1.
+axiom site_1_2_2_1_1_2_2_1_1_1_1.
+elim.
+axiom b1.
+elim.
+axiom b5.
+elim.
+axiom h_2.
+moxia k_site_1_2_2_1_1_2_2_1_1_1_1.
+cut (exists y:Ind,donkey[y]) b6.
+cut (exists y:Ind,donkey[y]) _.
+axiom b6.
+moxia alt6.
+cut (exists y:Ind,donkey[y]) _.
+cut (exists y:Ind,donkey[y]) some_donkey_2.
+cut (exists y:Ind,donkey[y]) alt7.
+elim [refq_w].
+cut ((exists x:Ind,farmer[x]->(exists y:Ind,donkey[y]))->(exists x:Ind,farmer[x]->(exists y:Ind,donkey[y]))->farmer[pedro]->(exists y:Ind,donkey[y])->donkey[refq_w]) k_site_1_2_2_1_1_2_2_1_1_1_2_2_1_1_1_1.
+axiom site_1_2_2_1_1_2_2_1_1_1_2_2_1_1_1_1.
+elim.
+axiom b1.
+elim.
+axiom b5.
+elim.
+axiom h_2.
+elim.
+axiom b6.
+moxia k_site_1_2_2_1_1_2_2_1_1_1_2_2_1_1_1_1.
+cut (exists y:Ind,donkey[y]) b7.
+cut (exists y:Ind,donkey[y]) _.
+axiom b7.
+moxia alt7.
+cut (exists y:Ind,donkey[y]) _.
+elim [pedro].
+cut (donkey[pedro]) alt8.
+cut ((exists x:Ind,farmer[x]->(exists y:Ind,donkey[y]))->(exists x:Ind,farmer[x]->(exists y:Ind,donkey[y]))->farmer[pedro]->(exists y:Ind,donkey[y])->(exists y:Ind,donkey[y])->donkey[pedro]) k_site_1_2_2_1_1_2_2_1_1_1_2_2_1_1_2_2_1_1_1.
+axiom site_1_2_2_1_1_2_2_1_1_1_2_2_1_1_2_2_1_1_1.
+elim.
+axiom b1.
+elim.
+axiom b5.
+elim.
+axiom h_2.
+elim.
+axiom b6.
+elim.
+axiom b7.
+moxia k_site_1_2_2_1_1_2_2_1_1_1_2_2_1_1_2_2_1_1_1.
+cut (donkey[pedro]) b8.
+cut (donkey[pedro]) _.
+axiom b8.
+moxia alt8.
+cut (donkey[pedro]) _.
+cut ((exists x:Ind,farmer[x]->(exists y:Ind,donkey[y]))->(exists x:Ind,farmer[x]->(exists y:Ind,donkey[y]))->farmer[pedro]->(exists y:Ind,donkey[y])->(exists y:Ind,donkey[y])->donkey[pedro]->donkey[pedro]) k_site_1_2_2_1_1_2_2_1_1_1_2_2_1_1_2_2_1_1_2_2_1.
+axiom site_1_2_2_1_1_2_2_1_1_1_2_2_1_1_2_2_1_1_2_2_1.
+elim.
+axiom b1.
+elim.
+axiom b5.
+elim.
+axiom h_2.
+elim.
+axiom b6.
+elim.
+axiom b7.
+elim.
+axiom b8.
+moxia k_site_1_2_2_1_1_2_2_1_1_1_2_2_1_1_2_2_1_1_2_2_1.
+moxia alt8.
+moxia alt7.
+moxia some_donkey_2.
+moxia alt6.
+moxia alt5.
+moxia rally.
+moxia alt1.
+qed.
+checkout proof term coq.

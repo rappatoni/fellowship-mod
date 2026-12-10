@@ -15,7 +15,7 @@ by default.
 next.
 elim.
 axiom quaker.
-axiom r.
+moxia r.
 dixi.
 counterargument hawk : (Dove).
 cut (Republican -> ~Dove) r.
@@ -32,7 +32,7 @@ cut (Dove -> Political) th.
 axiom doves_political.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # pol2: Political, from not-Dove; not-Dove is built from a refutation of Dove (owed).
 argument pol2 : (Political).
@@ -43,5 +43,5 @@ elim h.
 cut (Dove) k.
 axiom h.
 next.
-axiom th.
+moxia th.
 dixi.

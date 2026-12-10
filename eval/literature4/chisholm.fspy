@@ -20,7 +20,7 @@ cut (Go -> OTell) r.
 axiom tell_if_go.
 elim.
 next.
-axiom r.
+moxia r.
 dixi.
 argument o_not_tell : (ONotTell).
 cut ((Go -> false) -> ONotTell) r.
@@ -31,7 +31,7 @@ elim h.
 cut (Go) k.
 axiom h.
 moxia not_go.
-axiom r.
+moxia r.
 dixi.
 argument violated : (Violated).
 cut (OGo -> (Go -> false) -> Violated) r.
@@ -44,5 +44,5 @@ elim h.
 cut (Go) k.
 axiom h.
 moxia not_go.
-axiom r.
+moxia r.
 dixi.

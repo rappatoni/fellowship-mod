@@ -1,0 +1,20 @@
+aida-certificate 1
+id closing-names-taken
+# the names the closing would choose are taken
+logic lk full
+declare N, M : type.
+declare P, Q : N -> bool.
+declare R : N -> N -> bool.
+declare T : N -> N -> N -> bool.
+declare c, d : N.
+declare f : N -> N.
+declare g : N -> N -> N.
+declare A, B : bool.
+declare site_1 : (B).
+declare k_site_1 : N.
+statement theorem t : (B -> A).
+side proof
+term-origin caller
+term \x_site_1:B.?1
+verdict accepted
+site 1 obligation right : hyps x_site_1:B ; ccls  ; vars  ; A

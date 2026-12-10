@@ -1,0 +1,14 @@
+aida-certificate 1
+id 66412aa0bd2a624e
+logic lj full
+declare Quaker, Republican, Chicago, Pacifist, HasGun : bool.
+declare quaker : (Quaker).
+declare republican : (Republican).
+declare chicago : (Chicago).
+statement antitheorem r3 : (HasGun).
+side refutation
+term-origin fellowship
+term ;:'thesis:HasGun.<thesis:HasGun:;:'r:HasGun.<!1.1:Pacifist->HasGun->false:?1.2.1*r*_F_>>
+verdict accepted
+site 1.1 delegation right : hyps r:HasGun ; ccls  ; vars  ; Pacifist->HasGun->false
+site 1.2.1 obligation right : hyps r:HasGun ; ccls  ; vars  ; Pacifist

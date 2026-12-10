@@ -20,12 +20,12 @@ elim.
 next.
 elim.
 axiom kill.
-axiom t.
+moxia t.
 dixi.
 argument gently : (OGently).
 cut (Violated -> OGently) t.
 axiom reparation.
 elim.
 next.
-axiom t.
+moxia t.
 dixi.

@@ -1,0 +1,10 @@
+aida-certificate 1
+id formula-agrees
+logic lk full
+declare A, B, C : bool.
+declare a : (A).
+deny d : (A).
+statement theorem f1 : (B).
+side proof
+term ;:thesis:B.<;:k:B.<a:A:d>:B:thesis>
+verdict accepted strict

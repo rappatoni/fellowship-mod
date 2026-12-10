@@ -1,0 +1,12 @@
+(* aida-certificate 0 *)
+(* id: 254f40aa12fbc02d *)
+(* outcome: proved *)
+(* side: proof; logic: lj minimal; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/rules/05-constants.fsp#lj-minimal *)
+(* expected-term: ;:thesis:true.<_T_||thesis> *)
+lj.
+minimal.
+declare A : bool.
+theorem k1 : (true).
+elim.
+qed.

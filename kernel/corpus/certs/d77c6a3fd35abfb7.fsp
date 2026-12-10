@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: d77c6a3fd35abfb7 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk minimal; fragment: propositional *)
+(* first recorded by: variant:0d33608834c0f4e9#lk-minimal *)
+(* expected-term: ;:thesis:B-B.<1.1?*!1.2||thesis> *)
+(* expected-site: 1.1 goal lhs B *)
+(* expected-site: 1.2 delegation rhs B *)
+lk.
+minimal.
+declare B:bool.
+theorem attacked : (B-B).
+elim.
+next.
+by default.
+(* discard theorem. *)

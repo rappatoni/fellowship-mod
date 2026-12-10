@@ -6,7 +6,7 @@ cut (A -> false) th.
 axiom r1.
 elim.
 next.
-axiom.
+moxia.
 dixi.
 
 argument contradiction2 : (false).

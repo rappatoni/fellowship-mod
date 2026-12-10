@@ -1,0 +1,11 @@
+aida-certificate 1
+id 4d96cb7c8a35b7f2
+logic lk minimal
+declare P : bool.
+statement theorem a : (P).
+side proof
+term-origin fellowship
+term ;:thesis:P.<;:_:P.<?1.1:P:1.2?>:P:thesis>
+verdict accepted
+site 1.1 obligation right : hyps  ; ccls  ; vars  ; P
+site 1.2 obligation left : hyps  ; ccls  ; vars  ; P

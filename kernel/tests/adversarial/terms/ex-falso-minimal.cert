@@ -1,0 +1,7 @@
+aida-certificate 1
+id ex-falso-minimal
+logic lk minimal
+statement antitheorem f : (false).
+side refutation
+term ;:'thesis:false.<thesis:false:_F_>
+verdict refused Minimal_undef

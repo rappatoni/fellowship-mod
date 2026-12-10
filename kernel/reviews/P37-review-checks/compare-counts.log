@@ -1,0 +1,2 @@
+stats-compare.jsonl {"backend: same": 575772, "environment: same": 8571, "parser: both read alike": 897639, "typecheck: both accept": 15006, "parser: both refuse": 244, "backend: D-01": 1, "typecheck: D-01: replay refuses as not trivial, kernel accepts": 1}
+stats-engine.jsonl {"backend: same": 578436, "environment: same": 8642, "parser: both read alike": 901755, "typecheck: both accept": 15038, "parser: both refuse": 244, "backend: D-01": 2, "typecheck: D-01: replay refuses as not trivial, kernel accepts": 1}

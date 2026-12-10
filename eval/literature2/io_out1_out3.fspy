@@ -14,12 +14,12 @@ cut (A -> Ob) t.
 axiom n_ab.
 elim.
 axiom a.
-axiom t.
+moxia t.
 dixi.
 argument oc : (Oc).
 cut (B -> Oc) t.
 axiom n_bc.
 elim.
 next.
-axiom t.
+moxia t.
 dixi.

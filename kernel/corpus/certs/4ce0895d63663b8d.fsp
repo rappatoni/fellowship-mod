@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: 4ce0895d63663b8d *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: first-order *)
+(* first recorded by: tests/test_discourse_referents.py::test_a_counterargument_of_a_referent_statement_is_instantiated_at_the_use *)
+(* expected-term: ;:'thesis:Dr ?x->false.<thesis||!1.1*1.2?> *)
+(* expected-site: 1.1 delegation rhs Dr ?x *)
+(* expected-site: 1.2 goal lhs false *)
+lk.
+full.
+declare Pub : type.
+declare Dr : Pub -> bool.
+antitheorem c : (Dr[?x] -> false).
+elim.
+by default.
+(* discard theorem. *)

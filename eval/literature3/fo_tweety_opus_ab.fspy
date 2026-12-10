@@ -26,7 +26,7 @@ cut (Ab [tweety]) k.
 axiom h.
 by default.
 next.
-axiom r.
+moxia r.
 dixi.
 argument flies_opus : (Flies [opus]).
 cut (forall x:Animal, Bird [x] -> (Ab [x] -> false) -> Flies [x]) r.
@@ -38,14 +38,14 @@ axiom penguins_birds.
 elim [opus].
 elim.
 axiom penguin_opus.
-axiom s.
+moxia s.
 elim.
 elim h.
 cut (Ab [opus]) k.
 axiom h.
 by default.
 next.
-axiom r.
+moxia r.
 dixi.
 argument ab_opus : (Ab [opus]).
 cut (forall x:Animal, Penguin [x] -> Ab [x]) r.
@@ -53,7 +53,7 @@ axiom penguins_ab.
 elim [opus].
 elim.
 axiom penguin_opus.
-axiom r.
+moxia r.
 dixi.
 # s(CASP)'s ?- flies(X): an existential claim with a witness.
 argument some_flier : (exists x:Animal, Flies [x]).
@@ -69,5 +69,5 @@ cut (Ab [tweety]) k.
 axiom h.
 by default.
 next.
-axiom r.
+moxia r.
 dixi.

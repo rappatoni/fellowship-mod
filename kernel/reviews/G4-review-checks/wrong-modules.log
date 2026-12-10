@@ -1,0 +1,14 @@
+unchanged: suite on shadow: 18 failed, 5546 passed, 143 skipped, 4 xfailed, 574 warnings in 117.27s (0:01:57); 18 failed; mismatches logged: 0
+unchanged: changed terms: 20873; replay refuses and the kernel accepts: 1971, of which a site's proposition 1968, others 3; replay accepts and the kernel refuses: 125
+leaf-always-equal: suite on shadow: 35 failed, 5529 passed, 143 skipped, 5 xfailed, 574 warnings, 1 error in 101.93s (0:01:41); 35 failed; mismatches logged: {'typecheck: replay refused, direct accepted': 4}
+leaf-always-equal: changed terms: 20873; replay refuses and the kernel accepts: 3712, of which a site's proposition 2040, others 1672; replay accepts and the kernel refuses: 114
+annotation-never-compared: suite on shadow: 21 failed, 5543 passed, 143 skipped, 4 xfailed, 574 warnings in 169.31s (0:02:49); 21 failed; mismatches logged: 0
+annotation-never-compared: changed terms: 20873; replay refuses and the kernel accepts: 4224, of which a site's proposition 1968, others 2256; replay accepts and the kernel refuses: 18
+lam-binder-not-fresh: suite on shadow: 21 failed, 5543 passed, 143 skipped, 4 xfailed, 574 warnings in 129.73s (0:02:09); 21 failed; mismatches logged: 0
+lam-binder-not-fresh: changed terms: 20873; replay refuses and the kernel accepts: 1976, of which a site's proposition 1968, others 8; replay accepts and the kernel refuses: 125
+lj-keeps-conclusions-in-t*e: suite on shadow: 19 failed, 5545 passed, 143 skipped, 4 xfailed, 574 warnings in 122.91s (0:02:02); 19 failed; mismatches logged: 0
+lj-keeps-conclusions-in-t*e: changed terms: 20873; replay refuses and the kernel accepts: 1971, of which a site's proposition 1968, others 3; replay accepts and the kernel refuses: 125
+leaf-always-equal: tests failing beyond the unchanged checker: bound-names-literal closing-denial-and-conclusion-lk eigen-escape exists-several-names-swapped formula-wrong-sides-agree function-witness-captured-claim hidden-theorem inner-binder-substituted-claim nested-same-name-wrong rename-not-another-variant rename-variant-in-the-witness-captured renaming-capture-claim several-names-capture several-names-order-swapped two-witnesses-two-variables variable-in-a-hypothesis-renamed witness-captured-claim 
+annotation-never-compared: tests failing beyond the unchanged checker: annotation-mismatch renaming-wrong-annotation witness-captured-annotation 
+lam-binder-not-fresh: tests failing beyond the unchanged checker: binder-named-as-sort hypothesis-named-as-variable rebinding-lk  (read from its failed.txt before a second start of the script cleared that folder)
+lj-keeps-conclusions-in-t*e: tests failing beyond the unchanged checker: peirce-lj 

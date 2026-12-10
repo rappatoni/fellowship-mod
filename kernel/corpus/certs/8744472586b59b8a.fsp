@@ -1,0 +1,14 @@
+(* aida-certificate 0 *)
+(* id: 8744472586b59b8a *)
+(* outcome: accepted *)
+(* side: proof; logic: lk minimal; fragment: first-order *)
+(* first recorded by: variant:3f31785a38351057#lk-minimal *)
+(* expected-term: ;:thesis:rich ?a.<!1||thesis> *)
+(* expected-site: 1 delegation rhs rich ?a *)
+lk.
+minimal.
+declare iota : type.
+declare rich : iota -> bool.
+theorem foo : (rich[?a]).
+by default.
+(* discard theorem. *)

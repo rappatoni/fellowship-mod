@@ -1,0 +1,8 @@
+lk.
+declare A, B : bool.
+declare _ : bool.
+declare site_1 : (A->A).
+theorem t_closed : (A->A).
+axiom site_1.
+qed.
+checkout proof term coq.

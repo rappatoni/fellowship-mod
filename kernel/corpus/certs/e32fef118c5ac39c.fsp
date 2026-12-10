@@ -1,0 +1,22 @@
+(* aida-certificate 0 *)
+(* id: e32fef118c5ac39c *)
+(* outcome: refused-step *)
+(* side: refutation; logic: lk minimal; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/rules/02-cut.fsp#lk-minimal *)
+(* expected-term: ;:'thesis:A.<thesis||;:'_:A.<axC||1.2?>> *)
+(* expected-site: 1.2 goal lhs C *)
+(* refused: step 3 `moxia.`: This is not trivial. Work some more. *)
+lk.
+minimal.
+declare A, B, C : bool.
+declare axC : (C).
+deny d : (B).
+deny dAB : (A -> B).
+declare c1 : ((A -> B) -> A -> B).
+deny c2 : (B).
+declare c3 : (B -> A).
+antitheorem c4 : (A).
+cut (C) _.
+axiom axC.
+moxia.
+(* discard theorem. *)

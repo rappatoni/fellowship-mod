@@ -1,0 +1,14 @@
+aida-certificate 1
+id cf1f19422ea95276
+logic lk full
+declare A : bool.
+declare B : bool.
+statement antitheorem s2alt : (B -> A).
+side refutation
+term-origin fellowship
+term ;:'thesis:B->A.<thesis:B->A:1?>
+verdict accepted
+site 1 obligation left : hyps  ; ccls  ; vars  ; B->A
+sent-term μ's2alt:B->A.<s2alt:B->A||1:B->A?>
+sent-term-kernel ;:'s2alt:B->A.<s2alt:B->A:1?>
+sent-verdict accepted

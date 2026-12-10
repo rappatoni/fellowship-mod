@@ -1,0 +1,57 @@
+54 scripts; 408 statements; 10365 changed terms
+unchanged and accepted by both; the site comparison: {'agree': 386}
+replay refuses, kernel accepts: 1 {'agree': 1}
+accepted by both: 2968 {'agree': 2968}
+  AGREE BUT REPLAY REFUSES: binder-name tests/discourse/beat_lattice.fspy ~beat conrad conrad | ent term for 'mut' than the one unfolded; the instructions do not encode the term. The shapes first differ at mutilde/2/mu/2/mu/3/cons/1/mu/2/deleg/2.
+notes: []
+54 scripts; 408 statements unfolded; 386 accepted by both unchanged; 10365 changed terms
+unchanged: {('refused Hyp_ccl_match', 'refused Hyp_ccl_match'): 18, ('refused Unknown', 'refused not read'): 4}
+logics of the changed terms: {'lk': 10351, 'lj minimal': 14}
+| kind | accepted / accepted | accepted / refused | refused / accepted | refused / refused |
+| binder-name | 258 | 0 | 1 | 1299 |
+| binder-prop | 0 | 87 | 0 | 1429 |
+| drop-binder | 0 | 0 | 0 | 105 |
+| fo-term | 3 | 0 | 0 | 36 |
+| fo-var | 0 | 0 | 0 | 11 |
+| leaf-name | 62 | 0 | 0 | 1415 |
+| leaf-prop | 864 | 9 | 0 | 572 |
+| mu-unwrap | 259 | 0 | 0 | 3 |
+| site-kind | 691 | 0 | 0 | 0 |
+| site-prop | 2 | 0 | 0 | 689 |
+| site-prop-none | 0 | 0 | 0 | 689 |
+| swap-subterm | 829 | 0 | 0 | 1052 |
+total: {'refused / refused': 7300, 'accepted / accepted': 2968, 'accepted / refused': 96, 'refused / accepted': 1}
+
+disagreements by (kind, replay, direct):
+      87  ('binder-prop', 'accepted', 'refused AnnotationMismatch')
+       6  ('leaf-prop', 'accepted', 'refused Not_trivial')
+       3  ('leaf-prop', 'accepted', 'refused Undefined')
+       1  ('binder-name', 'refused shape', 'accepted')
+
+both refuse, by the two reasons:
+    2027  ('refused Hyp_ccl_match', 'refused Hyp_ccl_match')
+    1238  ('refused Name_clash', 'refused Name_clash')
+    1158  ('refused shape', 'refused AnnotationMismatch')
+     935  ('refused shape', 'refused sites')
+     885  ('refused Not_trivial', 'refused Not_trivial')
+     321  ('refused Not_trivial', 'refused AnnotationMismatch')
+     320  ('refused Undefined', 'refused Undefined')
+      75  ('refused No_elim', 'refused ConstructorMismatch')
+      65  ('refused Not_trivial', 'refused ConstructorMismatch')
+      58  ('refused Name_clash', 'refused AnnotationMismatch')
+      56  ('refused Hyp_ccl_match', 'refused AnnotationMismatch')
+      52  ('refused shape', 'refused Not_trivial')
+      26  ('refused shape', 'refused Undefined')
+      24  ('refused Undefined', 'refused ConstructorMismatch')
+      17  ('refused Hyp_ccl_match', 'refused ConstructorMismatch')
+      10  ('refused Need_args', 'refused ConstructorMismatch')
+       8  ('refused Elim_coward', 'refused ConstructorMismatch')
+       7  ('refused Undefined', 'refused AnnotationMismatch')
+       6  ('refused Name_clash', 'refused ConstructorMismatch')
+       5  ('refused Need_args', 'refused Undefined')
+       4  ('refused shape', 'refused ConstructorMismatch')
+       2  ('refused Type_mismatch', 'refused Type_mismatch')
+       1  ('refused Name_clash', 'refused Hyp_ccl_match')
+
+notes: 0 []
+could not be built: Counter()

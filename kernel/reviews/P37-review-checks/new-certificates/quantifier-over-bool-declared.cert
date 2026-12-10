@@ -1,0 +1,14 @@
+aida-certificate 1
+id quantifier-over-bool-declared
+logic lk full
+declare N, M : type.
+declare P, Q : N -> bool.
+declare R : N -> N -> bool.
+declare c : N.
+declare A, B : bool.
+declare ax : (forall p:bool, p).
+statement theorem t : (true).
+side proof
+term-origin caller
+term _T_
+verdict refused Predicate_variable

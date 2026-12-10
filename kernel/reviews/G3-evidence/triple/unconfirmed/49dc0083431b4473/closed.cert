@@ -1,0 +1,10 @@
+aida-certificate 1
+id 49dc0083431b4473-closed
+logic lk full
+declare A, B : bool.
+declare dne : (((A -> false) -> false) -> A).
+statement theorem nc_closed : (((true-A)->false)->A).
+side proof
+term-origin caller
+term \h:(true-A)->false.;:k:A.<h:(true-A)->false:(k*_T_)*_F_>
+verdict accepted strict

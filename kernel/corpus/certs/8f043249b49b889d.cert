@@ -1,0 +1,11 @@
+aida-certificate 1
+id 8f043249b49b889d
+logic lk minimal
+declare A, B, C : bool.
+statement theorem t : (A -> B -> C).
+side proof
+term-origin fellowship
+term ;:thesis:A->B->C.<\x:A.\y:B.?1.1.1:A->B->C:thesis>
+verdict accepted
+site 1.1.1 obligation right : hyps y:B, x:A ; ccls  ; vars  ; C
+refused-step 4 Instr_misuse `qed.` : Tut tut tut. Finish the proof before issuing instructions!

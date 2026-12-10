@@ -1,0 +1,18 @@
+aida-certificate 1
+id 0b16dbbf389b1359-closed
+# closed in full logic: _F_ closes a site on the left or a denial (a weaker check)
+logic lk full
+declare A,B,C:bool.
+declare rule1 : (B -> A).
+declare rule3 : (A -> C).
+declare rule4: (A -> C -> false).
+declare den_elur1 : ((true-A-B)->false).
+declare den_rule2 : ((B-C)->false).
+declare site_1_1 : (A).
+declare site_1_2_2_1_1_1_2_1 : (A->B).
+declare site_1_2_2_1_2_2_1_1_1_1 : (A->A->B->false).
+statement theorem typecheck_first_5_closed : (A).
+side proof
+term-origin caller
+term ;:alt12:A.<;:k_site_1_1:A.<site_1_1:A:k_site_1_1>:A:;:'b12:A.<;:_:A.<b12:A:alt12>:A:;:'_:A.<;:alt13:A.<;:first_2:A.<;:rule_7:A.<rule1:B->A:;:k_site_1_2_2_1_1_1_2_1:B.<site_1_2_2_1_1_1_2_1:A->B:b12*k_site_1_2_2_1_1_1_2_1>*rule_7>:A:first_2>:A:;:'b13:A.<;:_:A.<b13:A:alt13>:A:;:'_:A.<;:tester_2:A.<;:elur_2:A.<;:'x_site_1_2_2_1_2_2_1_1_1_1:B.<site_1_2_2_1_2_2_1_1_1_1:A->A->B->false:b12*b13*x_site_1_2_2_1_2_2_1_1_1_1*_F_>*elur_2*_T_:true-A-B:;:'y_denial:true-A-B.<den_elur1:(true-A-B)->false:y_denial*_F_>>:A:tester_2>:A:alt13>>>:A:alt12>>>
+verdict accepted strict

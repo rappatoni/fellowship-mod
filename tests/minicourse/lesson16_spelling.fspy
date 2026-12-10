@@ -21,7 +21,7 @@ cut (S -> (Q -> false)) th.
 axiom n.
 elim.
 next.
-axiom.
+moxia.
 dixi.
 
 argument p : (P).
@@ -29,7 +29,7 @@ cut (~Q -> P) th.
 axiom r.
 elim.
 next.
-axiom.
+moxia.
 dixi.
 
 label p.

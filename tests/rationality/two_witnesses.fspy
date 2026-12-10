@@ -31,7 +31,7 @@ axiom pRule.
 elim.
 by default.
 next.
-axiom rule.
+moxia rule.
 dixi.
 
 % Q from S, S taken by default.
@@ -41,7 +41,7 @@ axiom sq.
 elim.
 by default.
 next.
-axiom r.
+moxia r.
 dixi.
 
 % A by-default challenge to S.

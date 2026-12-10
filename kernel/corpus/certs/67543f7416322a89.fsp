@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: 67543f7416322a89 *)
+(* outcome: accepted *)
+(* side: proof; logic: lk minimal; fragment: propositional *)
+(* first recorded by: variant:9a1e687d95e647a9#lk-minimal *)
+(* expected-term: ;:thesis:OGo.<!1||thesis> *)
+(* expected-site: 1 delegation rhs OGo *)
+lk.
+minimal.
+declare Go, OGo, OTell, ONotTell, Violated : bool.
+deny not_go : (Go).
+declare tell_if_go : (Go -> OTell).
+declare excl : (ONotTell -> OTell -> false).
+theorem o_go : (OGo).
+by default.
+(* discard theorem. *)

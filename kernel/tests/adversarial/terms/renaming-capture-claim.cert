@@ -1,0 +1,10 @@
+aida-certificate 1
+id renaming-capture-claim
+logic lk full
+declare N : type.
+declare R : N -> N -> bool.
+declare ax : (forall x:N, exists y:N, R [x] [y]).
+statement theorem t : (forall y:N, R [y] [y]).
+side proof
+term \y:N.;:k:R y y.<ax:forall x:N,exists y:N,R x y:y*(y2:N).k>
+verdict refused Not_trivial

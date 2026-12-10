@@ -1,0 +1,204 @@
+(* Rules: the quantifiers (Part A rows first-order lambda, (u,t), u*e, (x:S).e), several names under one quantifier, substitution that renames. *)
+(* logics: lk lj lk-minimal lj-minimal *)
+declare N, M : type.
+declare c, y : N.
+declare m : M.
+declare f : N -> N.
+declare P, Q : N -> bool.
+declare R : N -> N -> bool.
+(* forall on the right, with the bound name and with a new one *)
+(* expect: accepted *)
+theorem q1 : (forall x:N, P[x] -> P[x]).
+(* expect: accepted *)
+elim.
+(* expect: accepted *)
+elim p.
+(* expect: accepted *)
+axiom p.
+(* expect: accepted *)
+qed.
+(* expect: accepted *)
+theorem q2 : (forall x:N, P[x] -> P[x]).
+(* expect: accepted *)
+elim z.
+(* expect: accepted *)
+elim p.
+(* expect: accepted *)
+axiom p.
+(* expect: accepted *)
+qed.
+(* several names under one quantifier: elim binds them all, elim NAME the first *)
+(* expect: accepted *)
+theorem q3 : (forall x,z:N, R[x][z] -> R[x][z]).
+(* expect: accepted *)
+elim.
+(* expect: accepted *)
+elim r.
+(* expect: accepted *)
+axiom r.
+(* expect: accepted *)
+qed.
+(* expect: accepted *)
+theorem q4 : (forall x,z:N, R[x][z] -> R[x][z]).
+(* expect: accepted *)
+elim u.
+(* expect: accepted *)
+elim v.
+(* expect: accepted *)
+elim r.
+(* expect: accepted *)
+axiom r.
+(* expect: accepted *)
+qed.
+(* exists on the right and forall on the left: a witness, and an application as witness *)
+(* expect: accepted *)
+theorem q5 : ((forall x:N, P[x]) -> exists z:N, P[z]).
+(* expect: accepted *)
+elim h.
+(* expect: accepted *)
+elim [f c].
+(* expect: accepted *)
+cut (forall x:N, P[x]) k.
+(* expect: accepted *)
+axiom h.
+(* expect: accepted *)
+elim [f c].
+(* expect: accepted *)
+axiom k.
+(* expect: accepted *)
+qed.
+(* several names under exists *)
+(* expect: accepted *)
+theorem q6 : ((forall x:N, R[x][x]) -> exists x,z:N, R[x][z]).
+(* expect: accepted *)
+elim h.
+(* expect: accepted *)
+elim [c].
+(* expect: accepted *)
+elim [c].
+(* expect: accepted *)
+cut (forall x:N, R[x][x]) k.
+(* expect: accepted *)
+axiom h.
+(* expect: accepted *)
+elim [c].
+(* expect: accepted *)
+axiom k.
+(* expect: accepted *)
+qed.
+(* exists on the left, with a new name and with the bound one *)
+(* expect: accepted *)
+theorem q7 : ((exists x:N, P[x]) -> exists z:N, P[z]).
+(* expect: accepted *)
+elim h.
+(* expect: accepted *)
+cut (exists x:N, P[x]) k.
+(* expect: accepted *)
+axiom h.
+(* expect: accepted *)
+elim w.
+(* expect: accepted *)
+cut (exists z:N, P[z]) n.
+(* expect: accepted *)
+elim [w].
+(* expect: accepted *)
+axiom n.
+(* expect: accepted *)
+axiom k.
+(* expect: accepted *)
+qed.
+(* expect: accepted *)
+theorem q8 : ((exists x,z:N, R[x][z]) -> exists u:N, exists v:N, R[u][v]).
+(* expect: accepted *)
+elim h.
+(* expect: accepted *)
+cut (exists x,z:N, R[x][z]) k.
+(* expect: accepted *)
+axiom h.
+(* expect: accepted *)
+elim.
+(* expect: accepted *)
+cut (exists u:N, exists v:N, R[u][v]) n.
+(* expect: accepted *)
+elim [x].
+(* expect: accepted *)
+elim [z].
+(* expect: accepted *)
+axiom n.
+(* expect: accepted *)
+axiom k.
+(* expect: accepted *)
+qed.
+(* substitution that must rename a bound name: y is a constant, and the witness *)
+(* expect: accepted *)
+theorem q9 : ((forall x:N, exists y:N, R[x][y]) -> exists z:N, R[y][z]).
+(* expect: accepted *)
+elim h.
+(* expect: accepted *)
+cut (forall x:N, exists y:N, R[x][y]) k.
+(* expect: accepted *)
+axiom h.
+(* expect: accepted *)
+elim [y].
+(* expect: accepted *)
+elim w.
+(* expect: accepted *)
+cut (exists z:N, R[y][z]) n.
+(* expect: accepted *)
+elim [w].
+(* expect: accepted *)
+axiom n.
+(* expect: accepted *)
+axiom k.
+(* expect: accepted *)
+qed.
+(* the case of tasks.org:3165: instantiating exists x with y under forall y *)
+(* expect: accepted *)
+theorem q10 : ((forall z:N, R[y][z]) -> exists x:N, forall y:N, R[x][y]).
+(* expect: accepted *)
+elim h.
+(* expect: accepted *)
+elim [y].
+(* expect: accepted *)
+elim w.
+(* expect: accepted *)
+cut (forall z:N, R[y][z]) k.
+(* expect: accepted *)
+axiom h.
+(* expect: accepted *)
+elim [w].
+(* expect: accepted *)
+axiom k.
+(* expect: accepted *)
+qed.
+(* rejections: a taken name, a witness of the wrong sort *)
+(* expect: accepted *)
+theorem q11 : (forall x:N, P[x] -> P[x]).
+(* expect: refused @tactics.ml:541 | A symbol named c is already defined *)
+elim c.
+(* expect: accepted *)
+discard theorem.
+(* expect: accepted *)
+theorem q12 : (exists x:N, P[x] -> P[x]).
+(* expect: refused @tactics.ml:571 | Term m of type M does not match the type N. *)
+elim [m].
+(* expect: accepted *)
+elim [c].
+(* expect: accepted *)
+elim p.
+(* expect: accepted *)
+axiom p.
+(* expect: accepted *)
+qed.
+(* a first-order variable may take the name of an axiom (check_variable does not look at the
+   theorems): the term prints as \ax:N.ax, the leaf being the axiom (DIVERGENCES D-17) *)
+declare A : bool.
+declare ax : (A).
+(* expect: accepted *)
+theorem q13 : (forall z:N, A).
+(* expect: accepted *)
+elim ax.
+(* expect: accepted *)
+axiom ax.
+(* expect: accepted *)
+qed.

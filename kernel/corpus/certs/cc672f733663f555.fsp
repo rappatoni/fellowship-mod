@@ -1,0 +1,29 @@
+(* aida-certificate 0 *)
+(* id: cc672f733663f555 *)
+(* outcome: refused-step *)
+(* side: refutation; logic: lj minimal; fragment: propositional *)
+(* first recorded by: variant:05d3f36710823504#lj-minimal *)
+(* expected-term: ;:'thesis:R.<thesis||;:'th:R.<anr||!1.2.1*th*1.2.2.2?>> *)
+(* expected-site: 1.2.1 delegation rhs A *)
+(* expected-site: 1.2.2.2 goal lhs false *)
+(* refused: step 8 `elim.`: Nothing to do in minimal logic. *)
+lj.
+minimal.
+declare A : bool.
+declare B : bool.
+declare Q : bool.
+declare R : bool.
+declare qa : (Q -> A).
+declare rb : (R -> B).
+declare bnq : (B -> Q -> false).
+declare anr : (A -> R -> false).
+antitheorem cR : (R).
+cut (A -> R -> false) th.
+axiom anr.
+elim.
+by default.
+next.
+elim.
+axiom th.
+elim.
+(* discard theorem. *)

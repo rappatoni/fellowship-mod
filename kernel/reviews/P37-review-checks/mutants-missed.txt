@@ -1,0 +1,2 @@
+crates/aida-kernel/src/alpha.rs:56:40: replace + with - in props
+crates/aida-kernel/src/alpha.rs:57:41: replace + with - in props

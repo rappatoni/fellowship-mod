@@ -1,0 +1,12 @@
+aida-certificate 1
+id 2c6dc99505bc763f
+logic lk full
+declare iota : type.
+declare pedro : iota.
+declare man, walks, farmer, whistles : iota -> bool.
+statement theorem pm : (man[pedro]).
+side proof
+term-origin fellowship
+term ;:thesis:man pedro.<!1:man pedro:thesis>
+verdict accepted
+site 1 delegation right : hyps  ; ccls  ; vars  ; man pedro

@@ -1,0 +1,14 @@
+aida-certificate 1
+id 23fd7faf3ffd7fe5
+logic lk full
+declare iota : type.
+declare c : iota.
+declare P : iota -> bool.
+deny not_pc : (P [c]).
+statement theorem a : (forall x:iota, P[x]).
+side proof
+term-origin fellowship
+term ;:thesis:forall x:iota,P x.<\x:iota.?1.1:forall x:iota,P x:thesis>
+verdict accepted
+site 1.1 obligation right : hyps  ; ccls  ; vars x:iota ; P x
+refused-step 2 No_switch `next.` : There is only one goal, impossible to switch.

@@ -1,0 +1,19 @@
+(* aida-certificate 0 *)
+(* id: 4827d940d0ad4e63 *)
+(* outcome: accepted *)
+(* side: proof; logic: lj minimal; fragment: first-order *)
+(* first recorded by: variant:8f300edd505d6165#lj-minimal *)
+(* expected-term: ;:thesis:P0 ?x.<;:h:P0 ?x.<!1.1||1.2?>||thesis> *)
+(* expected-site: 1.1 delegation rhs Q ?x *)
+(* expected-site: 1.2 goal lhs Q ?x *)
+lj.
+minimal.
+declare person : type.
+declare c0, c1, c2, c3 : person.
+declare P0, P1 : person -> bool.
+declare Q : person -> bool.
+theorem g0 : (P0[?x]).
+cut (Q [?x]) h.
+by default.
+next.
+(* discard theorem. *)

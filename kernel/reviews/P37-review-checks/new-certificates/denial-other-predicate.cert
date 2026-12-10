@@ -1,0 +1,14 @@
+aida-certificate 1
+id denial-other-predicate
+logic lk full
+declare N, M : type.
+declare P, Q : N -> bool.
+declare R : N -> N -> bool.
+declare c : N.
+declare A, B : bool.
+deny d : (exists x:N, P [x]).
+statement antitheorem t : (exists y:N, Q [y]).
+side refutation
+term-origin caller
+term d
+verdict refused Not_trivial

@@ -1,0 +1,17 @@
+(* aida-certificate 0 *)
+(* id: f94b6bcdbe13b868 *)
+(* outcome: refused-step *)
+(* side: refutation; logic: lk; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/census/01-arguments.fsp *)
+(* expected-term: ;:'thesis:A-B.<thesis||1?> *)
+(* expected-site: 1 goal lhs A-B *)
+(* refused: step 1 `elim.`: You need to specify an identifier. *)
+lk.
+full.
+declare A, B : bool.
+declare N : type.
+declare c : N.
+declare P : N -> bool.
+antitheorem w2 : (A - B).
+elim.
+(* discard theorem. *)

@@ -1,0 +1,12 @@
+aida-certificate 1
+id 7b56cc835dde68ca
+logic lk minimal
+declare iota : type.
+declare farmer : iota -> bool.
+statement theorem some : [?x:iota] (exists x:iota, farmer[x]).
+side proof
+term-origin fellowship
+term ;:thesis:exists x:iota,farmer x.<(?x,?1.1):exists x:iota,farmer x:thesis>
+verdict accepted
+site 1.1 obligation right : hyps  ; ccls  ; vars ?x:iota ; farmer ?x
+refused-step 2 No_switch `next.` : There is only one goal, impossible to switch.

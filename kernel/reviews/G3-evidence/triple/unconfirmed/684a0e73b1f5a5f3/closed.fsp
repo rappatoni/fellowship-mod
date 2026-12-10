@@ -1,0 +1,11 @@
+lk.
+declare i : type.
+declare P, Q : i -> bool.
+declare upd : i -> bool -> bool.
+declare c : i.
+declare B : bool.
+declare site_1 : (forall x:i,P[x]->Q[x]).
+theorem a_closed : (forall x:i,P[x]->Q[x]).
+axiom site_1.
+qed.
+checkout proof term coq.

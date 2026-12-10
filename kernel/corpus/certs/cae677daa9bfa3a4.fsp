@@ -1,0 +1,32 @@
+(* aida-certificate 0 *)
+(* id: cae677daa9bfa3a4 *)
+(* outcome: proved *)
+(* side: proof; logic: lk; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/rules/07-sites.fsp#lk *)
+(* expected-term: ;:thesis:(A->B)->(B->C)->A->C.<\f:A->B.\g:B->C.\a:A.;:x:C.<;:y:B.<f||a*y>||;:'z:B.<g||z*x>>||thesis> *)
+lk.
+full.
+declare A, B, C : bool.
+theorem g4 : ((A -> B) -> (B -> C) -> A -> C).
+elim f.
+elim g.
+elim a.
+cut (B) x.
+cut (A -> B) y.
+next.
+next.
+next.
+prev.
+prev.
+prev.
+idtac.
+axiom f.
+elim.
+axiom a.
+axiom y.
+cut (B -> C) z.
+axiom g.
+elim.
+axiom z.
+axiom x.
+qed.

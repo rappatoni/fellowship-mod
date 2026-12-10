@@ -1,0 +1,12 @@
+aida-certificate 1
+id 8fbc73219d3c3823-closed
+logic lk full
+declare N : type.
+declare R : N -> N -> bool.
+declare a, b : N.
+declare site_1_1_1 : ((forall a2:N,R[a2][a])->false).
+statement theorem u_closed : ((forall c:N,forall a,a2:N,R[a][c])->false).
+side proof
+term-origin caller
+term \z_refuted:forall c:N,forall a,a2:N,R a c.;:k_refuted:false.<z_refuted:forall c:N,forall a,a2:N,R a c:a*b*;:'x_site_1_1_1:forall a2:N,R a2 a.<site_1_1_1:(forall a2:N,R a2 a)->false:x_site_1_1_1*_F_>>
+verdict accepted strict

@@ -1,0 +1,16 @@
+(* aida-certificate 0 *)
+(* id: f2a1f64988a054d2 *)
+(* outcome: refused-step *)
+(* side: refutation; logic: lk; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/census/04-elim.fsp *)
+(* expected-term: ;:'thesis:true.<thesis||1?> *)
+(* expected-site: 1 goal lhs true *)
+(* refused: step 1 `elim.`: Cowardly refusing to do something complex to obtain back the same goal. *)
+lk.
+full.
+declare A : bool.
+declare N : type.
+declare P : N -> bool.
+antitheorem tt : (true).
+elim.
+(* discard theorem. *)

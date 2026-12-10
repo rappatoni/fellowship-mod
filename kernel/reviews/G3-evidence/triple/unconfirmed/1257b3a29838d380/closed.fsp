@@ -1,0 +1,11 @@
+lk.
+declare Pub : type.
+declare c : Pub.
+declare Dr : Pub -> bool.
+declare refq_x : Pub.
+theorem w_closed : (exists y:Pub,Dr[y]->Dr[y]).
+elim [refq_x].
+elim p.
+axiom p.
+qed.
+checkout proof term coq.

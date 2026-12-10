@@ -1,0 +1,89 @@
+Passages of the minicourses that mention Fellowship (kernel/PLAN.md M9: the minicourse texts are
+not rewritten; this list is for the author).  grep -n -i fellowship docs/minicourses/*.org, at the
+cut-over commit.  minicourse-scasp-import.org is a symlink into a scasp-aida checkout.
+
+== docs/minicourses/glossary.org (5)
+75:  may have sites. An argument is *strict* when it has none (Fellowship
+233:- Type check (replay) :: Fellowship replays the unfolded term as a
+318:  argument. Fellowship holds it in the theorem's goal environment, never
+414:  use: the intuitionistic fragment, what Fellowship's =lj= enforces.
+420:- Negation wrapper :: Fellowship's encoding of negation elimination,
+
+== docs/minicourses/minicourse-api.org (13)
+32:A *session* is one running Fellowship with its settings (=ProverWrapper=,
+38:A *new document* resets Fellowship (=discard all.=) and chooses the logic:
+42:Fellowship fixes the logic there. Later a change is refused; asking for
+84:  Fellowship tactics, then =dixi.= (shortcut =cr.=, "case rested"); a
+88:- Fellowship's own commands and tactics pass through untouched -
+89:  Fellowship's parser stays their grammar;
+183:| =error=    | Fellowship refused it                       |
+221:and at line 46 =d= is open. A failed block leaves Fellowship clean: the
+353:- *Concurrency.* Each session is one Fellowship process; Python threads
+376:2. Because Fellowship's state and everything compiled from it belong to one
+379:3. It waits for the lock: one Fellowship answers one command at a time.
+403:   Fellowship cannot roll back. The cost is a replay of the whole text,
+428:1. Give each editor its own session (one Fellowship process each) and send
+
+== docs/minicourses/minicourse-evaluation.org (8)
+119:(=Edge.term=), with the sites still numbered as Fellowship numbered them
+264:    Fellowship's replay refuses a hypothesis introduced twice. For an
+344:*After unfolding.* The term is replayed through Fellowship (the type
+354::     |  type check             core/dc/typecheck.py     Fellowship replays the term
+621:The term is *closed* (every variable is bound), and Fellowship has
+654:is already used elsewhere in the term, because Fellowship refuses a
+828:     and an argument Fellowship holds as strict is among the strict
+1199:later ones (=th_2=, =H1_2=), because Fellowship refuses a hypothesis
+
+== docs/minicourses/minicourse-first-order.org (4)
+15:Thirteen lessons on how AIDA handles quantifiers: from Fellowship's four
+44:Fellowship has four rules for the quantifiers, one per quantifier and
+74:The terms Fellowship builds (=Enriched proof term= in the log):
+167:does not declare: =?x= or =!x=. Fellowship as modified for AIDA reads
+
+== docs/minicourses/minicourse-scasp-import.org (3)
+102:in lower case, so it can collide with a Fellowship keyword; it then gets =n_=
+258:AIDA then, in the debate's own Fellowship session:
+431:   capitalised, and Fellowship's keywords are all lower case.
+
+== docs/minicourses/minicourse-sharing.org (7)
+356:The type check (lesson 9: Fellowship replays the term and the two shapes
+380:=Q -> false= (=canonical_prop=, lesson 2), and so does Fellowship, which
+385:=Q -> false= where =~Q= is required: one proposition for Fellowship, so
+391:aida-derived-negation), Fellowship told the two spellings apart: the
+402:: typecheck      'a2_0_1' replayed through Fellowship, the two terms agree up to alpha, site numbering and proposition spelling
+765:   statements are the same, and so are the propositions Fellowship
+771:   term carried both to Fellowship, which did not. Now Fellowship
+
+== docs/minicourses/minicourse-superdeduction.org (31)
+6:# AIDA, not manuscript prose. Every Fellowship or normaliser transcript
+18:  in the λ̄μμ̃-calculus, which is Fellowship's calculus.
+33:: wrap/fellowship/fsp -ascii -c tests/minicourse/superdeduction/s2_inclusion_right.fsp
+35:The fixtures in =tests/minicourse/superdeduction/= are raw Fellowship
+38:Fellowship only ever sees ordinary first-order proofs, so the course shows
+41:Reading Fellowship's ASCII output:
+58:| λ̄μμ̃ terms in the prover            | wrap/fellowship/core.ml              |
+59:| the tactics that decompose formulas | wrap/fellowship/tactics.ml (=elim=)  |
+125:1. Write the compatible theory of =⊆= as two Fellowship declarations.
+126:   Fellowship has no ⇔, so you need two implications.
+166:** Worked example: inclusion, decomposed by Fellowship
+169:compute it. Give Fellowship the right-hand side as a goal and apply =elim=
+176:Fellowship stops with one open goal and the partial proof term
+208:Fellowship's metavariables are AIDA's open sites. A super rule is
+243:rule Fly → Bird ∧ ¬Abnormal. Fellowship computes the right rule
+312:Fellowship's =t3rm=, =context= and =command= in core.ml are this
+358:Lesson S2 already showed Fellowship computing interpretations. The
+362:Fellowship's metavariables are typed by full sequents, the goals it
+383:   their interpretations, from the Fellowship output of lesson S3.
+543:In Fellowship, under =lj.= and with the compatible theory, the natural
+569:- *Cut in the kernel is free.* Fellowship always has cut, so LB⁺'s
+632:Burel's Figure 1 places Fellowship at the top, as the system that
+634:arrow from supernatural deduction back to Fellowship is the point of the
+636:first-order proof that Fellowship can check.
+640:leaves object-level binding to Fellowship's own quantifiers. Burel's
+651:- *What Fellowship lacks is the modulo.* Burel's calculus has no equality
+652:  predicate either. It has conversion built into every rule. Fellowship
+655:- *Fellowship's terms are enough for the encoding.* Terms are
+684:All of superdeduction lives in the wrapper, and Fellowship checks only
+689:   theory as axioms in Fellowship.
+717:*What the kernel does not certify.* Fellowship certifies soundness
+

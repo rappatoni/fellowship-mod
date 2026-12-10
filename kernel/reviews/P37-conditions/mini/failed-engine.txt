@@ -1,0 +1,11 @@
+ERROR tests/test_registered_debate.py::TestRefusals::test_an_ill_typed_term_is_refused_and_leaves_nothing
+FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_substitution_renames_every_binder
+FAILED tests/minicourse/test_evaluation_course.py::TestLesson10Strict::test_two_decisions_in_the_debate_about_c
+FAILED tests/minicourse/test_evaluation_course.py::TestLesson11Sigma::test_the_labelled_term
+FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_an_axiom_is_exposed
+FAILED tests/minicourse/test_evaluation_course.py::TestLesson8aUnfold::test_trace_and_term
+FAILED tests/minicourse/test_evaluation_course.py::TestLesson9Input::test_unfolded_term
+FAILED tests/minicourse/test_sharing_course.py::TestLesson17Instances::test_the_debate_names_three
+FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_bound_where_it_stands_the_lemma_is_captured
+FAILED tests/test_unfold_exposure.py::TestALemmaIsExposed::test_the_lemma_is_a_stack_element_of_its_statement
+FAILED tests/test_unfold_exposure.py::TestAnAxiomIsExposed::test_the_debate_about_the_axiom_stands_where_the_axiom_stood

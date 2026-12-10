@@ -1,0 +1,303 @@
+#+TITLE: Kernel benchmarks (kernel/PLAN.md section 8)
+#+DATE: 2026-12-07
+
+* M3: closed-proof checker growth
+
+Measured on one Mac Mini (Apple M4, arm64, macOS 26.1, rustc 1.100.1, release profile).
+The timed operation is =aida_kernel::check_statement= on an explicit closed LK proof of =A=.
+Setup interns =A=, declares the axiom =a : A=, and builds the proof before timing.
+At depth zero there is one leaf. Each level makes two copies of the previous tree and
+adds three nodes. For each k, the equivalent step script was compiled with the pinned
+Fellowship and ended with =chain defined.= and zero open goals. The Rust benchmark also
+requires zero sites on every call.
+
+There was one warm-up and five measured batches at each size, visiting approximately
+two million nodes per batch. The table gives nanoseconds per explicit proof or context
+node. The median of the six medians was 29.526 ns/node. All six medians were within
+±25% of that value. This experiment measures the closed generated chain of PLAN §9 G2.
+The 44,969-node wrapper fixture, parsing, open-site copying and the Python binding have
+separate costs.
+
+| k | Nodes | Min ns/node | Median ns/node | Max ns/node |
+|---+-------+-------------+----------------+-------------|
+| 4 | 61 | 32.623 | 32.929 | 32.942 |
+| 5 | 125 | 31.020 | 31.035 | 31.109 |
+| 6 | 253 | 29.848 | 29.918 | 30.141 |
+| 7 | 509 | 28.844 | 29.134 | 29.153 |
+| 8 | 1021 | 28.842 | 28.910 | 29.091 |
+| 9 | 2045 | 28.253 | 28.523 | 28.859 |
+
+#+begin_src sh
+cargo build --manifest-path kernel/Cargo.toml --release --example check_chain
+.venv/bin/python kernel/tools/check_growth.py kernel/target/release/examples/check_chain
+#+end_src
+
+The pinned Fellowship and benchmark executable hashes and all thirty measurements are in
+[[file:../../kernel/reviews/G2-evidence/growth.log][the original run log]]. The repository's separate =make -o install test-perf= run passed all 18 tests.
+
+* M5: the binding, the direct type check, and what remains (PLAN section 8, first table)
+
+*Load.* The Mac Mini was not idle: it hosts the DIREGA demonstrator, and after two restarts
+that day Spotlight was indexing (load average about 6.5 on its 10 cores when last looked
+at).  The two routes were measured alternately within every run, and the five runs vary
+little (the k = 9 replay 71.6 – 73.9 s, the direct route 0.574 – 0.587 s; the suite within
+±1 %), so the comparisons hold; the absolute times are probably somewhat higher than on an
+idle machine.
+
+Measured on the Mac Mini (Apple M4, macOS 26.1), 2026-12-07, kernel and wrapper of
+=kernel-rewrite= at the commits of the G4 packet, Fellowship =d34ee5bd…= (pinned), Python
+3.12.12, the module =aida_kernel= built by =make kernel=.  Five runs of each row, every
+measurement in a fresh process; median (minimum – maximum).  Script:
+[[file:m5_bench.py][m5_bench.py]]; raw rows: [[file:m5/m5-bench.jsonl][m5/m5-bench.jsonl]].
+
+** The type check against term size
+
+The issue term of P_k in the doubled-chain document of =replay_scale.py= (k "double"
+steps, the term doubling with k), checked by =core.dc.typecheck.typecheck= on the replay
+route (Fellowship, today's default) and on the direct route (the kernel, M5).  The direct
+route's time splits into building the certificate in Python (enrichment, printing the
+verbose term for the commands' formulas, the kernel's syntax, the declarations) and the
+kernel's call (=aida_kernel.check_direct=: reading, checking, the sites).  Equivalence: both
+routes accept at every k, and the direct route reports the open sites in the last column
+(the replay leaves the same number of goals open).
+
+| k | nodes | replay s | direct s | certificate s | kernel s | direct µs/node | sites |
+|---|---|---|---|---|---|---|---|
+| 4 | 1321 | 0.87 (0.84 – 0.88) | 0.020 (0.018 – 0.021) | 0.019 (0.017 – 0.021) | 0.001 (0.001 – 0.001) | 15.2 | 61 |
+| 5 | 2729 | 1.86 (1.83 – 1.89) | 0.041 (0.039 – 0.041) | 0.039 (0.038 – 0.040) | 0.001 (0.001 – 0.001) | 14.9 | 125 |
+| 6 | 5545 | 4.21 (4.11 – 4.21) | 0.068 (0.065 – 0.070) | 0.066 (0.063 – 0.067) | 0.002 (0.002 – 0.002) | 12.3 | 253 |
+| 7 | 11177 | 9.70 (9.68 – 9.75) | 0.138 (0.135 – 0.140) | 0.134 (0.131 – 0.136) | 0.004 (0.004 – 0.004) | 12.4 | 509 |
+| 8 | 22441 | 24.78 (24.72 – 25.28) | 0.290 (0.289 – 0.296) | 0.281 (0.280 – 0.287) | 0.009 (0.009 – 0.009) | 12.9 | 1021 |
+| 9 | 44969 | 71.91 (71.57 – 73.89) | 0.580 (0.574 – 0.587) | 0.562 (0.556 – 0.567) | 0.019 (0.018 – 0.019) | 12.9 | 2045 |
+
+Target (PLAN section 8): the type check of the 44,969-node term ≤ 1 s in process: 0.58 s, of
+which the kernel 0.019 s; growth within ±25 % of time per node: 12.3 – 15.2 µs per node
+around a median of 12.9.  The replay grows faster than the term (0.66 ms per node at k = 4,
+1.60 at k = 9).
+
+** The benchmark certificate, the declarations
+
+- The k = 9 certificate (=doubled-chain-k9.cert.gz=: Fellowship's term with its 2,045 sites
+  and the 44,969-node sent term): through =aida_kernel.check_certificate= 0.030 (0.029 – 0.032) s; by
+  =aida-kernel check --recorded --timing 1= 0.028 (0.027 – 0.028) s inside the process.  Target ≤ 0.2 s.
+- A direct check whose certificate declares 3,200 names (1,600 propositions, 1,600 axioms):
+  0.002 (0.002 – 0.002) s for the whole call, the signature built anew (plan item 23).  The target
+  for 3,200 declarations through the wrapper (≤ 1 s) belongs to M6, when the environment
+  moves to the kernel.
+- One proof step: M7 (the proof-state engine).
+
+** What remains in =label= and =evaluate= (the IRIS documents)
+
+The documents of bench/perf-2026-11 (the four court documents and the combined one), taken
+read-only from branch =iris-experiment= at =4f14696= (=lib/iris_experiment/build/rq3-*.fspy=;
+SHA-256 =26f5bf4c…= München, =d3fbd85c…= Köln, =284ca264…= Oldenburg, =1f63c3a8…= Stuttgart,
+=f3abfd28…= combined).  Each document runs command by command in one session; every analysis
+command (=graph=, =label=, =evaluate=) under cProfile, once per type-check route.  The
+columns give the cumulative time of the named functions over the document's analysis
+commands; the type check is mostly inside =label= and =evaluate=, and Lark's parsing partly
+inside the type check.  Script: [[file:m5_profile.py][m5_profile.py]]; the full profile with
+the 25 largest functions of every command: [[file:m5/m5-profile.json][m5/m5-profile.json]].
+
+| document | route | commands | total s | ADF solver s | type check s | Lark s | deep copies s |
+|---|---|---|---|---|---|---|---|
+| rq3-muenchen.fspy | replay | 3 | 10.31 | 6.45 | 3.70 | 3.03 | 0.09 |
+| rq3-muenchen.fspy | direct | 3 | 6.76 | 6.32 | 0.28 | 0.23 | 0.11 |
+| rq3-koeln.fspy | replay | 3 | 2.43 | 0.03 | 2.30 | 1.86 | 0.07 |
+| rq3-koeln.fspy | direct | 3 | 0.36 | 0.03 | 0.23 | 0.20 | 0.06 |
+| rq3-oldenburg.fspy | replay | 2 | 2.15 | 0.01 | 2.07 | 1.67 | 0.05 |
+| rq3-oldenburg.fspy | direct | 2 | 0.27 | 0.01 | 0.19 | 0.15 | 0.06 |
+| rq3-stuttgart.fspy | replay | 2 | 2.90 | 0.01 | 2.79 | 2.28 | 0.07 |
+| rq3-stuttgart.fspy | direct | 2 | 0.31 | 0.01 | 0.20 | 0.16 | 0.08 |
+| rq3-combined.fspy | replay | 11 | 29.13 | 18.56 | 9.63 | 7.77 | 0.47 |
+| rq3-combined.fspy | direct | 11 | 21.03 | 18.46 | 1.63 | 1.47 | 0.53 |
+
+On the direct route what remains is the ADF solver, an external process (=adf-bdd=, called
+from =core/comp/adf_label.py= through =oracle.run_adf_bdd=): 6.3 of 6.8 s for München and 18.5
+of 21.0 s for the combined document, where stable and preferred semantics need its models.
+Without it the analysis commands take 0.2 – 2.6 s, of which the type check 0.2 – 1.6 s, mostly
+Lark parsing the propositions the certificate is built from (the parser switch removes most
+of that); deep copies 0.1 – 0.5 s.  Unfolding and enrichment did not show as separate
+entries under the names the script looks for; their time is in the remainder.
+
+** The suite (=make test='s selection: =pytest -q -n auto tests=)
+
+Five runs of each setting, alternating, on the Mac Mini under the load described above;
+raw rows: [[file:m5/suite-times.jsonl][m5/suite-times.jsonl]].
+
+| setting | wall time s | result |
+|---|---|---|
+| defaults (=ACDC_PARSER=lark=, =ACDC_TYPECHECK_ROUTE=replay=) | 77.2 (76.9 – 77.7) | 5,320 passed, the 10 failures of G0 |
+| the kernel's routes (=kernel=, =direct=) | 17.5 (17.4 – 18.0) | 5,318 passed, 12 failed: the 10 and two tests of the reference's wording and artifacts |
+| both on =shadow= | 90.1 (89.6 – 92.9) | 5,320 passed, the 10 failures of G0; no mismatch in any run |
+
+The replay type check is most of the suite's time today: with the kernel's routes the suite
+takes a quarter of it.  The kernel backend (M7) is measured when it exists.
+
+* M6: the environment in the kernel (PLAN section 8, "3,200 declarations")
+
+Measured on the Mac Mini (Apple M4, macOS 26.1), 2026-12-08 (load average about 2), module
+and wrapper of =kernel-rewrite= after =5f5533d=, Fellowship =d34ee5bd…=.  Five runs of each
+row, each in a fresh process; median (minimum – maximum).  Script:
+[[file:m6_bench.py][m6_bench.py]]; raw rows: [[file:m6/m6-bench.jsonl][m6/m6-bench.jsonl]].
+
+The fixture: 3,200 separate commands, =declare P0 : bool.= … =declare P1599 : bool.= and
+=declare r0 : (P0 -> P1).= … =declare r1599 : (P1599 -> P0).=  The November figure (89.6 s)
+did not record its fixture; this one has the same count, every name its own command.
+
+| row | seconds |
+|---|---|
+| the kernel's environment alone (=Env.command= per command, then =declarations()=) | 0.061 (0.060 – 0.062) |
+| through the wrapper (=send_top_level=), =ACDC_BACKEND=fellowship= | 41.9 (41.7 – 42.0) |
+| the same, =shadow= | 44.3 (44.0 – 44.6) |
+| the same, =kernel= | 42.3 (42.0 – 42.4) |
+
+Equivalence: on every setting the document's 3,200 declarations are the same (one hash of
+the sorted view in all fifteen runs), and under =shadow= no difference was recorded.  The
+kernel's share meets the target (≤ 1 s).  Until M7 Fellowship receives every command on every
+setting, so the wrapper's rows are Fellowship's time; the target through the wrapper is
+measured again with the kernel backend (M7).
+
+* M7 proof steps, declarations and suite time
+
+Apple M4 Mac Mini, macOS 26.1, CPython 3.12.12. Sources =d8bfc95=, pinned Fellowship =d34ee5bd…= and release PyO3 module, five runs per row. Values give median (minimum–maximum). Load samples accompany the [[file:m7/step-load.log][step measurements]].
+
+** One live step in the doubled-chain replay
+
+The [[file:m7_bench.py][fixture]] builds the doubled-chain document and records the primitive commands for its issue term. A fresh process sends the quiet replay to the module and times the middle tenth of its steps. Before discard, the reference and the kernel must agree on mode, focus, messages, ordered goals and term hash. The [[file:m7/step-timings.jsonl][raw repetitions]] include the reference binary hash and the live term hash.
+
+| k | steps | open sites | middle tenth, µs per step |
+|---+-------+------------+---------------------------|
+| 4 | 917 | 61 | 15.83 (15.33–16.42) |
+| 5 | 1893 | 125 | 15.38 (15.21–15.62) |
+| 6 | 3845 | 253 | 14.58 (14.08–15.29) |
+| 7 | 7749 | 509 | 15.04 (14.83–15.75) |
+| 8 | 15557 | 1021 | 16.17 (15.75–16.96) |
+
+** 3,200 declarations
+
+The M6 fixture issues 1,600 proposition declarations and 1,600 axioms one command at a time. Every wrapper run returned the same sorted declaration view. The shadow runs recorded zero mismatches. [[file:m7/declaration-timings.jsonl][Raw repetitions]].
+
+| route | seconds |
+|-------+---------|
+| env | 0.061 (0.061–0.061) |
+| fellowship | 41.918 (41.508–42.007) |
+| shadow | 84.320 (83.547–86.641) |
+| kernel | 0.190 (0.188–0.206) |
+
+** Default test selection
+
+Five alternating runs of =make -o install test= with the existing build, ten pytest workers, Lark and the replay type-check route. The command skips the installation prerequisite. Wall time includes make and pytest. See [[file:m7/suite-times.jsonl][per-run outcomes and timings]].
+
+| backend | seconds |
+|---------+---------|
+| fellowship | 78.9 (78.2–89.0) |
+| kernel | 66.9 (65.4–69.8) |
+
+The 44,969-node type-check and k = 4…9 growth measurements above were taken at M5. This run measures the command backend.
+
+* M9: the term as a tree (plan item 34 c)
+
+Apple M4 Mac Mini, macOS 26.1, CPython 3.12.12, release PyO3 module; five runs per row, median
+(minimum–maximum); load average 3–5 (the demonstrator). The [[file:m9_tree_bench.py][fixture]]
+checks the doubled-chain document of M7 through the service under the kernel backend with the
+replay type check, once as shipped (=tree=: each step's term reaches =Argument= as the engine's
+tree) and once with the tree withheld (=printed=: the printed term read, as before), in fresh
+processes in alternating order. Every run registered the same arguments with the same terms
+(=kernel_tree.shape=). [[file:../../kernel/reviews/G7-evidence/tree/tree-bench.jsonl][Raw runs]].
+
+| k | arguments | tree, s | printed, s |
+|---+-----------+---------+------------|
+| 5 | 11 | 0.037 (0.037–0.037) | 0.051 (0.049–0.051) |
+| 6 | 13 | 0.041 (0.041–0.042) | 0.057 (0.056–0.058) |
+| 7 | 15 | 0.046 (0.046–0.046) | 0.064 (0.063–0.064) |
+
+The engine's step (M7's table) is unchanged: the tree is built only when =Argument= asks for it.
+
+* M9: the final benchmarks (PLAN section 8), at the cut-over
+
+Apple M4 Mac Mini, macOS 26.1, CPython 3.12.12; sources of the cut-over commit =98a3f7c= (the
+benchmark scripts as committed with this report), pinned Fellowship =24d0a5ae…=, release PyO3
+module (=make kernel=, =make kernel-check=); 2026-12-08, 23:18–23:53. Five runs per row, median
+(minimum–maximum); every measurement in a fresh process. Load averages at each stage are in
+[[file:m9/load.log][m9/load.log]] (1.3–1.8 during the benchmarks, 5–7 during the suite runs,
+which use every core); the DIREGA demonstrator was running. Driver:
+[[file:m9/final-bench.zsh][m9/final-bench.zsh]]; tables by [[file:m9/summarise.py][m9/summarise.py]].
+
+| PLAN section 8 measure | Target | Final |
+|---|---|---|
+| type check of the 44,969-node doubled-chain term (k = 9) | ≤ 1 s in process; ≤ 0.2 s by the command-line checker | 0.425 s on the direct route (the certificate built in Python 0.397 s, the kernel's call 0.019 s); 0.029 s by =aida-kernel check= |
+| growth, k = 4 … 9 | time per node within ±25 % | 8.8–9.5 µs per node on the direct route |
+| one proof step in the middle of the k = 8 replay | ≤ 20 µs, independent of term size | 15.4–16.4 µs, k = 4 … 8 |
+| 3,200 declarations | ≤ 1 s | 0.191 s on the kernel backend |
+| =make test= wall time | reported for both backends; no regression | 24.1 s (kernel) against 138.1 s (Fellowship route) |
+
+** The type check against term size
+
+=m5_bench.py= since the cut-over sets the backends explicitly: the replay on the Fellowship
+backend, the direct check on the kernel backend. Both routes accepted every term; the direct
+route with the sites shown. [[file:m9/m5.jsonl][Raw rows]].
+
+| k | nodes | replay (Fellowship), s | direct (kernel), s | direct: certificate, s | direct: kernel call, s | sites |
+|---+-------+------------------------+--------------------+------------------------+------------------------+-------|
+| 4 | 1,321 | 0.879 (0.876–0.882) | 0.012 (0.011–0.012) | 0.010 (0.010–0.011) | 0.0005 (0.0005–0.0006) | 61 |
+| 5 | 2,729 | 1.887 (1.871–1.897) | 0.025 (0.025–0.026) | 0.023 (0.023–0.024) | 0.0011 (0.0011–0.0011) | 125 |
+| 6 | 5,545 | 4.227 (4.218–4.236) | 0.049 (0.049–0.049) | 0.046 (0.045–0.046) | 0.0022 (0.0021–0.0022) | 253 |
+| 7 | 11,177 | 9.693 (9.678–9.766) | 0.099 (0.097–0.102) | 0.092 (0.090–0.095) | 0.0044 (0.0042–0.0045) | 509 |
+| 8 | 22,441 | 24.264 (24.255–25.042) | 0.214 (0.212–0.217) | 0.201 (0.199–0.203) | 0.0091 (0.0090–0.0094) | 1,021 |
+| 9 | 44,969 | 72.582 (72.152–74.963) | 0.425 (0.420–0.433) | 0.397 (0.392–0.404) | 0.0185 (0.0183–0.0187) | 2,045 |
+
+The k = 9 certificate of the benchmark term: 0.0303 (0.0302–0.0306) s through the module,
+0.0291 (0.0282–0.0293) s inside =aida-kernel check=, both "accepted, sent accepted". One direct
+check whose certificate declares 3,200 names: 0.0024 (0.0023–0.0024) s, accepted strict.
+
+** One live step, 3,200 declarations
+
+| k | steps | open sites | middle tenth, µs per step |
+|---+-------+------------+---------------------------|
+| 4 | 917 | 61 | 16.17 (15.29–16.25) |
+| 5 | 1,893 | 125 | 15.42 (15.17–16.12) |
+| 6 | 3,845 | 253 | 15.75 (15.46–15.87) |
+| 7 | 7,749 | 509 | 15.56 (15.25–16.00) |
+| 8 | 15,557 | 1,021 | 16.42 (16.33–16.58) |
+
+The pinned Fellowship replayed the same commands; term hash, goals, focus, messages and mode
+agreed in every run. [[file:m9/m7-steps.jsonl][Raw rows]].
+
+| route | seconds |
+|---|---|
+| env | 0.061 (0.061–0.062) |
+| fellowship | 42.263 (42.060–42.385) |
+| shadow | 84.812 (84.714–85.083) |
+| kernel | 0.191 (0.190–0.192) |
+
+Every wrapper run returned the same declaration view; the shadow runs recorded no mismatch.
+[[file:m9/m6.jsonl][Raw rows]].
+
+** The term as a tree, with the kernel's reader
+
+The benchmark of plan item 34 (c) again. Since the cut-over the printed term, when it is read,
+is read by the kernel's reader, not by Lark; the gain of the tree is then small. The same
+terms in every run. [[file:m9/tree.jsonl][Raw rows]].
+
+| k | arguments | tree, s | printed (kernel's reader), s |
+|---+-----------+---------+------------------------------|
+| 5 | 11 | 0.011 (0.011–0.012) | 0.012 (0.011–0.012) |
+| 6 | 13 | 0.013 (0.013–0.013) | 0.013 (0.013–0.013) |
+| 7 | 15 | 0.015 (0.015–0.015) | 0.015 (0.014–0.015) |
+
+** Default test selection
+
+Five alternating runs of =make -o install test= (the defaults: the kernel) and =make -o install
+test-fellowship= (the Fellowship route whole), ten pytest workers; wall time includes make.
+Each run: 5,950 passed, 82 skipped, 4 xfailed and the ten failures of G6 (make exits 2 for
+them). [[file:m9/suite-times.jsonl][Raw rows]], [[file:m9/suite-summaries.txt][pytest's summaries]].
+
+| target | seconds |
+|---|---|
+| =make test= (kernel) | 24.1 (23.7–25.3) |
+| =make test-fellowship= | 138.1 (137.9–138.7) |
+
+At M7 (=d8bfc95=) the Fellowship backend's =make test= took 78.9 s. The suite has grown since
+by about 500 tests, most with the merge of =main= (stable labellings by BAss the default); how
+much of the difference that explains is not measured.
+

@@ -1,0 +1,25 @@
+(* Census: the logic switches (instructions.ml:116-125); Fellowship starts intuitionistic. *)
+(* expect: note @instructions.ml:118 | Current logic: classic sequent calculus. *)
+lk.
+(* expect: note @instructions.ml:118 | Current logic: minimal classic sequent calculus. *)
+minimal.
+(* expect: note @instructions.ml:118 | Current logic: minimal intuitionistic sequent calculus. *)
+lj.
+(* expect: note @instructions.ml:118 | Current logic: intuitionistic sequent calculus. *)
+full.
+(* expect: accepted *)
+declare A : bool.
+(* expect: refused @instructions.ml:120 | Only the first instructions can be used to specify a logical setting. *)
+lk.
+(* expect: refused @instructions.ml:120 | Only the first instructions can be used to specify a logical setting. *)
+minimal.
+(* discard all starts again: the logic may be set *)
+(* expect: accepted *)
+discard all.
+(* expect: note @instructions.ml:118 | Current logic: classic sequent calculus. *)
+lk.
+(* a failed instruction also ends the head *)
+(* expect: refused @instructions.ml:161 | Symbol Q undefined *)
+declare x : Q.
+(* expect: refused @instructions.ml:120 | Only the first instructions can be used to specify a logical setting. *)
+lj.

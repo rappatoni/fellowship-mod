@@ -1,0 +1,17 @@
+(* aida-certificate 0 *)
+(* id: d3b315b4cff574fb *)
+(* outcome: proved *)
+(* side: proof; logic: lj; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/rules/05-constants.fsp#lj *)
+(* expected-term: ;:thesis:false->A.<\f:false.;:x:A.<f||_F_>||thesis> *)
+lj.
+full.
+declare A : bool.
+declare k1 : (true).
+declare k2 : (A -> true).
+theorem k3 : (false -> A).
+elim f.
+cut (false) x.
+axiom f.
+elim.
+qed.

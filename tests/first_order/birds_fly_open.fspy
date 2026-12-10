@@ -13,5 +13,5 @@ axiom wf.
 elim [x].
 elim.
 next.
-axiom r.
+moxia r.
 dixi.

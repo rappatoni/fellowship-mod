@@ -1,0 +1,31 @@
+(* aida-certificate 0 *)
+(* id: 9724bd7d6279b4a0 *)
+(* outcome: accepted *)
+(* side: refutation; logic: lk; fragment: propositional *)
+(* first recorded by: tests/test_debate_session.py::TestSameResults::test_fixture_debates[tests/counterarguments_and_undercut.fspy-u2] *)
+(* expected-term: ;:'thesis:LowballOffer.<thesis||;:'th:LowballOffer.<1.1.1?*th||r5>> *)
+(* expected-site: 1.1.1 goal lhs BadNegotiations *)
+(* sent-term (register): μ'arg5:LowballOffer.<arg5:LowballOffer||μ'th:LowballOffer.<1.1.1:BadNegotiations?*th:LowballOffer||r5:LowballOffer-BadNegotiations>> *)
+(* sent-term-explicit: μ'arg5:LowballOffer.<arg5:LowballOffer|LowballOffer|μ'th:LowballOffer.<1.1.1:BadNegotiations?*th:LowballOffer|LowballOffer-BadNegotiations|r5:LowballOffer-BadNegotiations>> *)
+lk.
+full.
+declare DealMetro : bool.
+declare EfficientMetro : bool.
+declare LowballOffer : bool.
+declare StrikeMetro : bool.
+declare UseMetro : bool.
+declare r1 : (EfficientMetro -> UseMetro).
+declare r2 : (StrikeMetro -> EfficientMetro -> false).
+declare r3 : (DealMetro -> StrikeMetro -> false).
+declare r4 : (LowballOffer -> DealMetro -> false).
+declare BadNegotiations : bool.
+deny r5 : (LowballOffer-BadNegotiations).
+declare NoCoffee : bool.
+declare r6 : (NoCoffee -> BadNegotiations).
+antitheorem arg5 : (LowballOffer).
+cut (LowballOffer-BadNegotiations) th.
+elim.
+next.
+axiom th.
+moxia r5.
+(* discard theorem. *)

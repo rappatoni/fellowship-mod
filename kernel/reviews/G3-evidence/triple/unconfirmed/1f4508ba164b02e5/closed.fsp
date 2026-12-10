@@ -1,0 +1,18 @@
+lk.
+declare iota : type.
+declare conrad, peter : iota.
+declare beat : iota -> iota -> bool.
+declare site_1_1_1 : (beat[peter][conrad]).
+declare site_1_2 : (beat[conrad][peter]).
+theorem brawl_closed : (beat[conrad][peter]-beat[peter][conrad]->false).
+elim.
+elim.
+cut (beat[peter][conrad]) k_site_1_1_1.
+axiom site_1_1_1.
+moxia k_site_1_1_1.
+elim.
+cut (beat[conrad][peter]) k_site_1_2.
+axiom site_1_2.
+moxia k_site_1_2.
+qed.
+checkout proof term coq.

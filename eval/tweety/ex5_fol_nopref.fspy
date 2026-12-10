@@ -30,7 +30,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -42,7 +42,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 tactic neg.
 axiom.
 dixi.
@@ -53,7 +53,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # d1_bob (defeasible): Snores_bob -> Misbehaves_bob
 argument d1_bob : (Misbehaves_bob).
@@ -62,7 +62,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # d2_alice (defeasible): Misbehaves_alice -> AccessDenied_alice
 argument d2_alice : (AccessDenied_alice).
@@ -71,7 +71,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # d2_bob (defeasible): Misbehaves_bob -> AccessDenied_bob
 argument d2_bob : (AccessDenied_bob).
@@ -80,7 +80,7 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.
 # d3_bob (defeasible): Professor_bob -> AccessAllowed_bob
 argument d3_bob : (AccessAllowed_bob).
@@ -89,5 +89,5 @@ by default.
 next.
 elim.
 next.
-axiom th.
+moxia th.
 dixi.

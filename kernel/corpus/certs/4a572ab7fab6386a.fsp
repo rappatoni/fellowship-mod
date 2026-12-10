@@ -1,0 +1,31 @@
+(* aida-certificate 0 *)
+(* id: 4a572ab7fab6386a *)
+(* outcome: refused-step *)
+(* side: proof; logic: lj; fragment: propositional *)
+(* first recorded by: kernel/corpus-src/rules/02-cut.fsp#lj *)
+(* expected-term: ;:thesis:A.<;:c:A.<axC||;:'h:C.<\q:A.;:z:B.<q||1.2.1.1.2?>||1.2.2?>>||thesis> *)
+(* expected-site: 1.2.1.1.2 goal lhs A *)
+(* expected-site: 1.2.2 goal lhs A->B *)
+(* refused: step 7 `axiom c.`: c is neither in your hypothesis nor in your conclusion. *)
+(* refused: step 8 `moxia dAB.`: This is not trivial. Work some more. *)
+(* refused: step 9 `qed.`: Tut tut tut. Finish the proof before issuing instructions! *)
+lj.
+full.
+declare A, B, C : bool.
+declare axC : (C).
+deny d : (B).
+deny dAB : (A -> B).
+declare c1 : ((A -> B) -> A -> B).
+deny c2 : (B).
+declare c3 : (B -> A).
+theorem cutl : (A).
+cut (C) c.
+axiom axC.
+cut (A -> B) h.
+elim q.
+cut (A) z.
+axiom q.
+axiom c.
+moxia dAB.
+qed.
+(* discard theorem. *)

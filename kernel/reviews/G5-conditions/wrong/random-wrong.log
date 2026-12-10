@@ -1,0 +1,77 @@
+--- seed 9008: logic lj, at step 19: 'moxia dn0.'
+    declare N : type.
+    declare c, d : N.
+    declare f : N -> N.
+    declare P, Q : N -> bool.
+    declare R : N -> N -> bool.
+    declare A, B, C : bool.
+    declare ax0 : ((P[d] -> (A -> R[c][d]))).
+    declare ax1 : ((exists x,x:N, (B -> true))).
+    deny dn0 : ((forall c:N, P[c])).
+    deny dn1 : ((exists y:N, (forall x:N, A))).
+    antitheorem t : (R[c][d]).
+    elim [d].
+    elim [A].
+    theorem minimal : (A).
+    elim [c].
+    next.
+    qed.
+    elim [f c] [c].
+    elim.
+    moxia dn0.
+    mode:
+      fellowship exception
+      kernel     success
+    current-goal-index:
+      fellowship 1
+      kernel     0
+    errors:
+      fellowship ['This is not trivial. Work some more.']
+      kernel     []
+    goals:
+      fellowship [{'meta': '1', 'kind': 'goal', 'side': 'lhs', 'active-prop': 'R c d', 'hyps': (), 'ccls': (), 'env': frozenset()}]
+      kernel     []
+    proof-term-hash:
+      fellowship 43d3feefa14d781cd0cfc16cef5f00b4
+      kernel     ;:'thesis:R c d.<thesis||dn0>
+--- seed 9011: logic lj, at step 26: 'axiom ax0.'
+    declare N : type.
+    declare c, d : N.
+    declare f : N -> N.
+    declare P, Q : N -> bool.
+    declare R : N -> N -> bool.
+    declare A, B, C : bool.
+    declare ax0 : ((exists x:N, (Q[x] -> R[c][d]))).
+    declare ax1 : ((true -> A)).
+    deny dn0 : (P[c]).
+    deny dn1 : ((exists c:N, R[c][d])).
+    theorem t : ((true - B)).
+    axiom x.
+    prev.
+    cut.
+    axiom k.
+    idtac y.
+    qed.
+    elim x y.
+    cut ((forall y:N, C)) x.
+    cut ax0.
+    cut.
+    axiom.
+    prev.
+    cut ((exists x:N, R[x][c])) ax0.
+    cut.
+    elim x y.
+    axiom ax0.
+    mode:
+      fellowship exception
+      kernel     subgoals
+    errors:
+      fellowship ['This is not trivial. Work some more.']
+      kernel     []
+    goals:
+      fellowship [{'meta': '1.1.1', 'kind': 'goal', 'side': 'rhs', 'active-prop': 'forall y:N,C', 'hyps': ((('name', 'x'), ('prop', 'B'), ('visible', 't')),), 'ccls': (), 'env': frozenset()}, {'meta': '1.1.2', 'kind': 'goal', 'side': 'lhs', 'active-prop': 'forall y:N,C', 'hyps': ((('name', 'x'), ('prop', 'B'), ('visible', 't')),), 'ccls': (), 'env': frozenset()}, {'meta': '1.2.1', 'kind': 'goal', 'side': 'rhs', 'a
+      kernel     [{'meta': '1.1.1', 'kind': 'goal', 'side': 'rhs', 'active-prop': 'forall y:N,C', 'hyps': ((('name', 'x'), ('prop', 'B'), ('visible', 't')),), 'ccls': (), 'env': frozenset()}, {'meta': '1.1.2', 'kind': 'goal', 'side': 'lhs', 'active-prop': 'forall y:N,C', 'hyps': ((('name', 'x'), ('prop', 'B'), ('visible', 't')),), 'ccls': (), 'env': frozenset()}, {'meta': '1.2.2', 'kind': 'goal', 'side': 'lhs', 'a
+    proof-term-hash:
+      fellowship 4d5ec6be3a02ed480debc58fdc157fed
+      kernel     ;:thesis:true-B.<;:'x:B.<?1.1.1||1.1.2?>*;:ax0:true.<ax0||1.2.2?>||thesis>
+seeds 9000:9300, 11218 states compared; 265 of 300 seeds compared to their end; seeds by how they ended: {'same': 265, 'differ': 29, 'D-16/D-21': 6}; continued past: {'D-19 (continued)': 246, 'D-18 (continued)': 80}

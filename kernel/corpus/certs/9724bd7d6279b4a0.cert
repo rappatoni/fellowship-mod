@@ -1,0 +1,25 @@
+aida-certificate 1
+id 9724bd7d6279b4a0
+logic lk full
+declare DealMetro : bool.
+declare EfficientMetro : bool.
+declare LowballOffer : bool.
+declare StrikeMetro : bool.
+declare UseMetro : bool.
+declare r1 : (EfficientMetro -> UseMetro).
+declare r2 : (StrikeMetro -> EfficientMetro -> false).
+declare r3 : (DealMetro -> StrikeMetro -> false).
+declare r4 : (LowballOffer -> DealMetro -> false).
+declare BadNegotiations : bool.
+deny r5 : (LowballOffer-BadNegotiations).
+declare NoCoffee : bool.
+declare r6 : (NoCoffee -> BadNegotiations).
+statement antitheorem arg5 : (LowballOffer).
+side refutation
+term-origin fellowship
+term ;:'thesis:LowballOffer.<thesis:LowballOffer:;:'th:LowballOffer.<1.1.1?*th:LowballOffer-BadNegotiations:r5>>
+verdict accepted
+site 1.1.1 obligation left : hyps th:LowballOffer ; ccls  ; vars  ; BadNegotiations
+sent-term μ'arg5:LowballOffer.<arg5:LowballOffer||μ'th:LowballOffer.<1.1.1:BadNegotiations?*th:LowballOffer||r5:LowballOffer-BadNegotiations>>
+sent-term-kernel ;:'arg5:LowballOffer.<arg5:LowballOffer:;:'th:LowballOffer.<1.1.1?*th:LowballOffer-BadNegotiations:r5>>
+sent-verdict accepted

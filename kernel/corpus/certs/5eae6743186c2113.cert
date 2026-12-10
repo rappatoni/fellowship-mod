@@ -1,0 +1,16 @@
+aida-certificate 1
+id 5eae6743186c2113
+logic lj full
+declare Pub : type.
+declare c : Pub.
+declare Dr : Pub -> bool.
+statement theorem typecheck_issue_Dr_c_1 : (Dr[c]).
+side proof
+term-origin fellowship
+term ;:thesis:Dr c.<;:alt1:Dr c.<!1.1:Dr c:;:'b1:Dr c.<;:_:Dr c.<b1:Dr c:;:'_:Dr c.<b1:Dr c:1.2.1.2.2?>>:Dr c:1.2.2?>>:Dr c:thesis>
+verdict accepted
+site 1.1 delegation right : hyps  ; ccls  ; vars  ; Dr c
+site 1.2.1.2.2 obligation left : hyps b1:Dr c ; ccls  ; vars  ; Dr c
+site 1.2.2 obligation left : hyps b1:Dr c ; ccls alt1:Dr c ; vars  ; Dr c
+refused-step 7 Hyp_ccl_match `moxia alt1.` : alt1 is neither in your hypothesis nor in your conclusion.
+refused-step 10 Hyp_ccl_match `moxia alt1.` : alt1 is neither in your hypothesis nor in your conclusion.

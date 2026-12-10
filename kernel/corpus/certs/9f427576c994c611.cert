@@ -1,0 +1,10 @@
+aida-certificate 1
+id 9f427576c994c611
+logic lj full
+declare B:bool.
+statement antitheorem sub : (B).
+side refutation
+term-origin fellowship
+term ;:'thesis:B.<thesis:B:1!>
+verdict accepted
+site 1 delegation left : hyps  ; ccls  ; vars  ; B

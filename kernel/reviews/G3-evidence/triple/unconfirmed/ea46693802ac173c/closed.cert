@@ -1,0 +1,14 @@
+aida-certificate 1
+id ea46693802ac173c-closed
+logic lk minimal
+declare i : type.
+declare P, Q : i -> bool.
+declare upd : i -> bool -> bool.
+declare c : i.
+declare B : bool.
+declare site_1 : (upd[c][B]).
+statement theorem u_closed : (upd[c][B]).
+side proof
+term-origin caller
+term ;:k_site_1:upd c B.<site_1:upd c B:k_site_1>
+verdict accepted strict

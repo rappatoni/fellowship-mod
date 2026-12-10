@@ -1,0 +1,97 @@
+(* Rules: implication on either side (Part A rows lambda and t*e); Peirce's law is the pair for the left rule. *)
+(* logics: lk lj lk-minimal lj-minimal *)
+declare A, B, C : bool.
+(* modus ponens: the right rule, then the left rule under a cut *)
+(* expect: accepted *)
+theorem mp : (A -> (A -> B) -> B).
+(* expect: accepted *)
+elim a.
+(* expect: accepted *)
+elim f.
+(* expect: accepted *)
+cut (A -> B) k.
+(* expect: accepted *)
+axiom f.
+(* expect: accepted *)
+elim.
+(* expect: accepted *)
+axiom a.
+(* expect: accepted *)
+axiom k.
+(* expect: accepted *)
+qed.
+(* transitivity *)
+(* expect: accepted *)
+theorem tr : ((A -> B) -> (B -> C) -> A -> C).
+(* expect: accepted *)
+elim f.
+(* expect: accepted *)
+elim g.
+(* expect: accepted *)
+elim a.
+(* expect: accepted *)
+cut (B -> C) k.
+(* expect: accepted *)
+axiom g.
+(* expect: accepted *)
+elim.
+(* expect: accepted *)
+cut (A -> B) m.
+(* expect: accepted *)
+axiom f.
+(* expect: accepted *)
+elim.
+(* expect: accepted *)
+axiom a.
+(* expect: accepted *)
+axiom m.
+(* expect: accepted *)
+axiom k.
+(* expect: accepted *)
+qed.
+(* the right rule with an affine binder: the hypothesis cannot be referred to *)
+(* expect: accepted *)
+theorem af : (A -> B -> A).
+(* expect: accepted *)
+elim a.
+(* expect: accepted *)
+elim _.
+(* expect: accepted *)
+axiom a.
+(* expect: accepted *)
+qed.
+(* expect: accepted *)
+theorem af2 : (A -> A).
+(* expect: accepted *)
+elim _.
+(* expect: refused @tactics.ml:272 | _ is neither in your hypothesis nor in your conclusion *)
+axiom _.
+(* expect: accepted *)
+discard theorem.
+(* Peirce's law: lj empties the conclusions of the term premise of the left rule *)
+(* expect: accepted *)
+theorem peirce : (((A -> B) -> A) -> A).
+(* expect: accepted *)
+elim h.
+(* expect: accepted *)
+cut ((A -> B) -> A) x.
+(* expect: accepted *)
+axiom h.
+(* expect: accepted *)
+elim.
+(* expect: accepted *)
+elim a.
+(* expect: accepted *)
+cut (A) y.
+(* expect: accepted *)
+axiom a.
+(* expect[lk lk-minimal]: accepted *)
+(* expect[lj lj-minimal]: refused @tactics.ml:272 | x is neither in your hypothesis nor in your conclusion *)
+axiom x.
+(* expect[lk lk-minimal]: accepted *)
+axiom x.
+(* expect[lk lk-minimal]: accepted *)
+(* expect[lj lj-minimal]: refused @instructions.ml:273 | Tut tut tut *)
+qed.
+(* expect[lj lj-minimal]: accepted *)
+discard theorem.

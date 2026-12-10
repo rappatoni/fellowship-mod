@@ -13,7 +13,7 @@ cut (P) k.
 axiom h.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.
 argument arg_r : (R).
 axiom r_fact.

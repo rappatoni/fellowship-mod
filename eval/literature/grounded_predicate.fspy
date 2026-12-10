@@ -21,12 +21,12 @@ cut (Ab [tweety]) k.
 axiom h.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.
 argument ab_sam : (Ab [sam]).
 cut (Penguin [sam] -> Ab [sam]) th.
 axiom ab_sam_rule.
 elim.
 axiom penguin_sam.
-axiom th.
+moxia th.
 dixi.

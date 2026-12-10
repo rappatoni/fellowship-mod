@@ -58,7 +58,7 @@ cut (A_B1 -> ~A_A) th.
 axiom att_a_B1_a_A.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -68,7 +68,7 @@ cut (A_B2 -> ~A_A) th.
 axiom att_a_B2_a_A.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -78,7 +78,7 @@ cut (A_B3 -> ~A_A) th.
 axiom att_a_B3_a_A.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -88,7 +88,7 @@ cut (A_B4 -> ~A_A) th.
 axiom att_a_B4_a_A.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -98,7 +98,7 @@ cut (A_C1 -> ~A_B1) th.
 axiom att_a_C1_a_B1.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -108,7 +108,7 @@ cut (A_C2 -> ~A_B1) th.
 axiom att_a_C2_a_B1.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -118,7 +118,7 @@ cut (A_C3 -> ~A_B2) th.
 axiom att_a_C3_a_B2.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -128,7 +128,7 @@ cut (A_C4 -> ~A_B3) th.
 axiom att_a_C4_a_B3.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -138,7 +138,7 @@ cut (A_D1 -> ~A_C1) th.
 axiom att_a_D1_a_C1.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -148,7 +148,7 @@ cut (A_D2 -> ~A_C2) th.
 axiom att_a_D2_a_C2.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -158,7 +158,7 @@ cut (A_D3 -> ~A_C3) th.
 axiom att_a_D3_a_C3.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -168,7 +168,7 @@ cut (A_E1 -> ~A_D1) th.
 axiom att_a_E1_a_D1.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.

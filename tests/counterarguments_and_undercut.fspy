@@ -15,7 +15,7 @@ cut (EfficientMetro -> UseMetro) th.
 axiom r1.
 elim.
 next.
-axiom.
+moxia.
 dixi.
 #
 # Next, a counterargument
@@ -27,7 +27,7 @@ cut (StrikeMetro -> ~EfficientMetro) th.
 axiom r2.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -54,7 +54,7 @@ cut (DealMetro -> ~StrikeMetro) th.
 axiom r3.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -78,7 +78,7 @@ cut (LowballOffer -> ~DealMetro) th.
 axiom r4.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.
@@ -114,7 +114,7 @@ cut (NoCoffee -> BadNegotiations) th.
 axiom r6.
 elim.
 next.
-axiom.
+moxia.
 dixi.
 # Constructing undercut
 debate con open u4 : LowballOffer.

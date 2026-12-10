@@ -22,7 +22,7 @@ axiom q_fact.
 elim.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.
 # {b,c} |- r
 argument arg_r : (R).
@@ -34,7 +34,7 @@ next.
 elim.
 by default.
 next.
-axiom th.
+moxia th.
 dixi.
 # the attack of r on the assumption a: a refutation of A from R (owed).
 counterargument att_a : (A).
@@ -43,7 +43,7 @@ cut (R -> ~A) th.
 axiom contrary_a.
 elim.
 next.
-axiom.
+moxia.
 tactic neg.
 axiom.
 dixi.

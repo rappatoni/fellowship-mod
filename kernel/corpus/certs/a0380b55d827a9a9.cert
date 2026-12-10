@@ -1,0 +1,12 @@
+aida-certificate 1
+id a0380b55d827a9a9
+logic lk minimal
+declare P,Q:bool.
+declare pRule : (Q->P).
+statement theorem typecheck_pOpen_2 : (Q).
+side proof
+term-origin fellowship
+term ;:thesis:Q.<;:alt4:Q.<?1.1:Q:;:'b4:Q.<;:_:Q.<b4:Q:alt4>:Q:;:'_:Q.<!1.2.2.1:Q:alt4>>>:Q:thesis>
+verdict accepted
+site 1.1 obligation right : hyps  ; ccls alt4:Q ; vars  ; Q
+site 1.2.2.1 delegation right : hyps b4:Q ; ccls alt4:Q ; vars  ; Q

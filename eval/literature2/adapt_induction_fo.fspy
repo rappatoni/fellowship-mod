@@ -15,5 +15,5 @@ argument pc : (Pr [c]).
 cut (forall x:D, Pr [x]) g.
 next.
 elim [c].
-axiom g.
+moxia g.
 dixi.

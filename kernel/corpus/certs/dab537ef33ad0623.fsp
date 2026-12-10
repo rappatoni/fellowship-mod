@@ -1,0 +1,15 @@
+(* aida-certificate 0 *)
+(* id: dab537ef33ad0623 *)
+(* outcome: accepted *)
+(* side: proof; logic: lj minimal; fragment: first-order *)
+(* first recorded by: variant:b091ce5b3c0343d5#lj-minimal *)
+(* expected-term: ;:thesis:farmer pedro.<!1||thesis> *)
+(* expected-site: 1 delegation rhs farmer pedro *)
+lj.
+minimal.
+declare iota : type.
+declare pedro : iota.
+declare farmer : iota -> bool.
+theorem fp : (farmer[pedro]).
+by default.
+(* discard theorem. *)

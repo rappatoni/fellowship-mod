@@ -1,0 +1,16 @@
+aida-certificate 1
+id 59db4f7128db7acb
+logic lk full
+declare iota : type.
+declare farmer, donkey : iota -> bool.
+declare has, bites : iota -> iota -> bool.
+statement antitheorem typecheck_issue_b_iota_donkey_b : [!a:iota, !b:iota] (donkey[!b] -> false).
+side refutation
+term-origin fellowship
+term ;:'thesis:donkey !b->false.<thesis:donkey !b->false:;:'alt1:donkey !b->false.<;:b1:donkey !b->false.<;:_:donkey !b->false.<alt1:donkey !b->false:!1.1.1.2.1*_F_>:donkey !b->false:;:'_:donkey !b->false.<alt1:donkey !b->false:b1>>:donkey !b->false:1.2?>>
+verdict accepted
+site 1.1.1.2.1 delegation right : hyps alt1:donkey !b->false ; ccls b1:donkey !b->false ; vars !a:iota, !b:iota ; donkey !b
+site 1.2 obligation left : hyps alt1:donkey !b->false ; ccls  ; vars !a:iota, !b:iota ; donkey !b->false
+sent-term μ'alt1:~donkey !b.<μb1:~donkey !b.<μ_:~donkey !b.<alt1:~donkey !b||!2:donkey !b*_F_>||μ'_:~donkey !b.<alt1:~donkey !b||b1:~donkey !b>>||1:~donkey !b?>
+sent-term-kernel ;:'alt1:~donkey !b.<;:b1:~donkey !b.<;:_:~donkey !b.<alt1:~donkey !b:!2*_F_>:~donkey !b:;:'_:~donkey !b.<alt1:~donkey !b:b1>>:~donkey !b:1?>
+sent-verdict accepted

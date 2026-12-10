@@ -213,7 +213,7 @@ def _coneg(send: Send, state: dict, args: List[str], *, minimal: bool, declared=
       ``true`` it leaves is proved by its constructor (``next. elim.``)
       and the focus goes back - the dual of refuting ``~A``;
     - refuting ``-A`` (on the left): ``λ̄x:A.μ̃z:true.<t||x>``, leaving the
-      proof ``t`` of ``A`` as the goal: ``elim x. cut (A) z. next. axiom
+      proof ``t`` of ``A`` as the goal: ``elim x. cut (A) z. next. moxia
       x.`` and the focus back - the dual of proving ``~A``.
       ``tactic coneg x.`` names the conclusion ``x``.
 
@@ -241,7 +241,7 @@ def _coneg(send: Send, state: dict, args: List[str], *, minimal: bool, declared=
     state = send(f"cut ({body.to_command()}) {z}.")
     proof = (focused_goal(state) or {}).get("meta")             # the proof of A
     send("next.")
-    state = send(f"axiom {x}.")
+    state = send(f"moxia {x}.")         # the refutation of A by the conclusion x (D-11)
     return _refocus(send, state, proof)
 
 

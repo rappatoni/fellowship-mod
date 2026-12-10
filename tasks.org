@@ -11947,6 +11947,674 @@ encodes rather than a debate move. Where a tactic is registered:
 
 * Performance and architecture
 
+** NEXT Replace Fellowship with a purpose-built type-checking kernel
+:PROPERTIES:
+:ID:             aida-kernel-rewrite
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         80:00
+:DEFERRALS:      0
+:OUTCOME:        A kernel written for AIDA (=kernel/=, Rust, loaded into Python) checks proof terms directly and carries out the primitive proof steps; the document model is wholly in the wrapper; Fellowship remains as the reference route (=acdc --backend fellowship=) and as one of three independent checks of a background audit (Fellowship, Rocq, Vampire).
+:VERIFY:         The commands of section 13 of =kernel/PLAN.md= run in =../fellowship-mod-kernel= with the results stated there; gate G7 recorded as PASS in =kernel/reviews/G7-review.md=; the author decides the merge.
+:END:
+
+Plan: =kernel/PLAN.md= (AI-written, Claude Fable 5.2, 2026-12-06), on
+branch =kernel-rewrite= in the worktree =../fellowship-mod-kernel=.
+Implementation by Opus, one milestone at a time; each gate is reviewed by
+Fable (=kernel/reviews/G<n>-review.md=) before work continues. Realises
+[[id:aida-certificate-checking-architecture]] (closed at M5 with its evidence).
+
+*** DONE Kernel M0: worktree, reference Fellowship, golden corpus, baselines
+CLOSED: [2026-12-06 Sun]
+:PROPERTIES:
+:ID:             aida-kernel-ground-truth
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         8:00
+:DEFERRALS:      0
+:OUTCOME:        The worktree and its venv exist; the reference Fellowship is a native path-copying build with its SHA-256 recorded; =wrap/prover.py= is split into the session and a =FellowshipBackend= with no change of behaviour; a recorder (=ACDC_RECORD=DIR=) writes step traces and certificates, from which =make kernel-corpus= builds the golden corpus with a coverage report; Rocq and Vampire are installed and an export trial reports how many of 200 accepted certificates compile in Rocq; replay and suite baselines are measured five times.
+:VERIFY:         =kernel/reviews/G0-packet.md= lists every command run with its result: the suite against the native build and after the refactor (identical per-test outcomes), the corpus coverage table, the export-trial table, the baselines; gate G0 recorded as PASS.
+:END:
+
+Evidence (2026-12-06, Opus; details and every command in =kernel/reviews/G0-packet.md=):
+- Reference build: native, path copying, batch Coq output (=FSP_EXPORT_BATCH=1=);
+  =fsp= SHA-256 =fd2f50b4113d93661c4e84deb5b9be303c869e234523d54eb24c746db8bd03e1=.
+  The full suite against it has the same per-test outcomes as against =main='s bytecode
+  build (5313 passed, the 10 failures already on =main=, 105 skipped, 4 xfailed).
+- =wrap/prover.py= split into the session and =wrap/backends/fellowship.py=: per-test
+  outcomes identical before and after on the same build.
+- Golden corpus: 14,349 attempts recorded from the suite and 335 scripts, 4,415 distinct;
+  every one replays through =fsp= as recorded (=kernel/tools/replay_cert.py=); committed
+  subset =kernel/corpus/= (390 attempts, 5.0 MB, all 127 feature combinations).
+- Rocq 9.3.0 and Vampire 5.1.2 (Homebrew). Export trial: 17 of 200 accepted certificates
+  compile as exported, 162 with a one-line header fix (=kernel/reviews/G0-export-trial/=).
+- Baselines: =bench/kernel-2026-12/baselines-m0.org=.
+Gate G0: PASS WITH CONDITIONS (=kernel/reviews/G0-review.md=, Fable, 2026-12-06); the
+conditions are carried into M1 and checked at G1.
+
+*** DONE Kernel M1: the specification of the calculus the kernel checks
+CLOSED: [2026-12-06 Sun]
+:PROPERTIES:
+:ID:             aida-kernel-spec
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         8:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-kernel-ground-truth
+:OUTCOME:        =kernel/SPEC.org= states the checker's rules (Part A, each with the line of Fellowship it copies and an accepting and a rejecting certificate), the proof steps (B), the syntax (C), the error codes with Fellowship's wording (D), the certificate and tuple-tree formats (E) and what the reader infers (F); =kernel/DIVERGENCES.org= is seeded.
+:VERIFY:         Every example certificate of SPEC runs through Fellowship with the stated verdict; gate G1 recorded as PASS.
+:END:
+
+Progress (2026-12-06, Opus; details and every command in =kernel/reviews/G1-packet.md=):
+- =kernel/SPEC.org= Parts A-F, a source line per rule (checked; five corrected); amendment 7
+  applied (=fresh₁=, =inst=); commands written =<t:P:e>= (author's decision).
+  =kernel/DIVERGENCES.org= D-01 to D-17; D-15 and D-16 decided by the author (the kernel is
+  stricter), D-17 and a repeated-name case of D-16 found looking for more (amendment 8).
+- G0 conditions: census (12 scripts, 229 expectations; =kernel/corpus/CENSUS.org= 113 rows, every
+  message fragment recorded or classified; 159 cited raise lines checked by
+  =tests/test_corpus_src_citations.py=); every rule in four logics (10 scripts, 40 runs, 1,728
+  expectations); session replay of every step (full corpus 17,991 of 17,991; compile mode 13,418
+  OK, 4,573 not replayed, 0 failed); pinned builds: the reference and, by the author's decision,
+  a Mac Mini build of the same sources, pinned after 1,596 attempts replayed on it without a
+  difference; the notice and amendments 7, 8 committed unchanged.
+- Corpus (Mac Mini build =0e4c7aa2…=): 28,935 attempts, 17,991 distinct, about 4,400 per logic
+  setting; 12,156 replays in other logics (4,354 refused at a step); ILTP: 112 problems, 288
+  scripts, 110 verdicts agree with ILTP, none disagrees, every predicted refusal given (62 lj,
+  286 lk-minimal, 242 lj-minimal). Committed subset: 690 attempts, 4.96 MB, replays on both builds.
+- Suite on the Mac Mini build: 5,049 passed, the 10 failures of G0, 62 skipped (s(CASP) absent).
+Gate G1: PASS WITH CONDITIONS (=kernel/reviews/G1-review.md=, Fable, 2026-12-06). The six
+conditions are done: SPEC and DIVERGENCES corrected (D-07, D-09, D-11, D-17 extended; D-18, D-19
+added), =make kernel-corpus= runs =kernel/tests/adversarial/steps= (23 of their attempts in the
+subset), certificates carry the sent term in the kernel's syntax with its own verdict (63 in the
+subset), a site's kind is the term's; checked at G2. The author's decisions after G1 (plan items
+12-18) are recorded in =kernel/PLAN.md=; D-18 and D-19 decided; ILTP traces left out of the
+committed subset (the TPTP's terms require permission for modified versions, ILTP states none).
+
+*** DONE Kernel M2: the syntax layer (store, parser, printer, substitution)
+CLOSED: [2026-12-06 Sun]
+:PROPERTIES:
+:ID:             aida-kernel-syntax
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         8:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-kernel-spec
+:OUTCOME:        =aida-kernel= holds the interned data; =aida-elab= parses and prints propositions, sorts, first-order terms and proof terms as Fellowship does, substitutes as Fellowship does, infers sorts and referent sorts and replaces =~A= and =-A= by their definitions.
+:VERIFY:         Parser trees identical to Lark's on the corpus and on generated text; print-then-parse identity; printed text identical to Fellowship's in the step traces; substitution identical to =core/ac/prop.py= and to Fellowship's =elim [t]=; =cargo fuzz= 10 minutes without a panic.
+:END:
+
+Evidence (2026-12-06, Opus; logs in =kernel/reviews/M2-evidence/=, Mac Mini, Fellowship
+=0e4c7aa2…=, kernel built from =c8b39a0=; =make kernel-reader= runs the same on the subset):
+- Rust workspace =kernel/=: =aida-kernel= (store, substitution, =inst=, sort inference,
+  declarations; 636 lines, std only), =aida-elab= (lexer, parsers, printer, referent sorts,
+  =~A= replaced), =aida-kernel-cli=; clippy with the plan's lints clean, 8 Rust tests.
+  Substitution and sort inference are in =aida-kernel= (the checker needs them), not in
+  =aida-elab= as the plan lists them: to be reported at G2.
+- Trees as Lark's: 71,762 proof terms and 2,903 propositions of the full corpus, 19,982 and
+  11,200 generated; the rest is outside Lark's language (=/\=, =\/=, sort annotations),
+  outside the kernel's (conjunction and disjunction terms), or has two readings in
+  Fellowship's printing (5 generated; SPEC C.3, C.4).
+- Printing byte for byte: 91,769 proof terms and 14,111 propositions (traces and generated).
+  Commands: all 13,396 read exactly when Fellowship reads them.
+- Substitution: 15,568 generated cases as =prop.py= (4,432 hit D-07); 2,021 recorded
+  =elim [t]= steps and 19,474 of 20,000 live probes give Fellowship's instance byte for byte
+  (7,876 rename a binder); the others are D-16 (526 probes, 2 steps) and D-07 (1 step).
+- Sort and referent errors: 275,090 commands accepted by both, 49 refused by both with
+  Fellowship's words; 6 cut labels already taken are the proof-state engine's test (M4).
+- =cargo fuzz run read_print=: 2,455,321 runs in 600 s, no panic (the first run found an
+  ill-sorted application head printed ambiguously, fixed).
+- Corpus regenerated: 18,067 attempts, all replayed (session 18,067 OK; compile 13,488 OK,
+  4,579 not replayed, 0 failed); subset 708 attempts, 4.96 MB, 386 of 393 feature
+  combinations, replays OK; suite 5,210 passed, the 10 failures known on =main=.
+
+*** DONE Kernel M3: the checker for the propositional fragment
+CLOSED: [2026-12-07 Mon]
+:PROPERTIES:
+:ID:             aida-kernel-checker-propositional
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         8:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-kernel-syntax
+:OUTCOME:        =check= decides =->=, =-=, =true=, =false=, cuts, sites, lk/lj/minimal, affine binders, theorems and antitheorems with look-up in theorems and denials; cut formulas are inferred; =aida-kernel check FILE.cert= runs.
+:VERIFY:         Identical verdicts, sites and site sequents on every propositional corpus certificate; at least 20,000 generated certificates through =kernel/tools/diff_fuzz.py= with no untriaged disagreement; the reference-free checks of PLAN section 6.4; =cargo mutants= survivors killed or explained; gate G2 recorded as PASS.
+:END:
+
+Evidence (2026-12-07, M3 implementation =9cb131c=). The [[file:kernel/reviews/G2-packet.md][G2 packet]] is ready for independent review.
+- Checked 18,067 recorded certificates (18,048 direct agreements, 11 listed divergences,
+  8 verified outside the fragment), all 708 subset certificates and the 18 reviewer certificates.
+- All 20,000 generated propositional verdicts matched live Fellowship. Another 256 boundary
+  cases matched their specified outcomes. Mutation testing reported zero missed out of 228.
+- All six generated closed chains met the ±25% time-per-node criterion. M3 remains =DOING=
+  until the independent G2 verdict. M4 depends on that verdict.
+Gate G2: PASS WITH CONDITIONS (=kernel/reviews/G2-review.md=, Fable, 2026-12-07; committed
+with its checks, 37 new adversarial certificates and plan items 19-23 in =31ed329=). Conditions
+1-4 done (evidence =kernel/reviews/G3-evidence/=, Mac Mini, Fellowship =0e4c7aa2…=, kernel
+=44fb23fd…=); condition 5 is M4's generator, checked at G3:
+- (1) =3e199b9=: result types spelled out in =check.rs=; the committed corpus certificates are
+  written with all their fields and checked by the Rust tests (703 attempts, all replayed);
+  =cargo mutants=: 174 mutants, 133 caught, 0 missed, 3 timeouts (endless loops), 38 not
+  compiled (=Default= of types without one); every "always succeeds" mutant caught.
+- (3) =ce67214=: the proof-term parser and the tree dump linear (80,000 binders: 83 ms, was
+  7.9 s); =make kernel-growth=: four shapes, 5,000 to 40,000, all within ±25 %; SPEC Part C
+  states the nesting limit; the benchmark term of PLAN §8 (44,969 nodes) accepted with its
+  2,045 sites as Fellowship gives them, 26 ms, 162 levels deep.
+- (4) =e760847=: =≡= compares bound propositional symbols by their binding, with tests.
+- Full corpus with the new kernel: 18,048 agree, 11 listed divergences, 8 outside the fragment.
+Open for the author: plan items 21 (quantifiers over propositions or predicates, the notice)
+and 22 (confirm the wrapper and =/\=, =\/= recording decisions).
+
+*** DONE Kernel M4: the checker for the first-order fragment
+CLOSED: [2026-12-07 Mon]
+:PROPERTIES:
+:ID:             aida-kernel-checker-first-order
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         8:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-kernel-checker-propositional
+:OUTCOME:        The checker decides quantifier rules, first-order terms, sorts and discourse referents, with the =λ=/=*=/pair ambiguities resolved by the reader; the TPTP writer exists.
+:VERIFY:         Identical verdicts on the first-order corpus certificates and on generated ones stressing capture and freshness; mutation testing again; every accepted corpus certificate triple-verified (Fellowship, Rocq within the scope agreed at G0, Vampire) and tabulated; gate G3 recorded as PASS.
+:END:
+
+Evidence (2026-12-07, M4 =c39ceec=..=cf4fcb3=; =kernel/reviews/G3-evidence/=). The
+[[file:kernel/reviews/G3-packet.md][G3 packet]] is ready for independent review; M4 stays =DOING= until the G3 verdict.
+- Rocq exporter fixes of plan item 12 built on both machines and pinned after replay
+  (MacBook =4779fd96…=, Mac Mini =d34ee5bd…=: full corpus 18,067 OK, 2,084 script expectations met).
+- Audit tools in =aida-elab=: closing, Fellowship steps, TPTP writer (=aida-kernel close|steps|tptp=).
+- Full corpus 18,048 agree, 11 listed divergences, 8 outside; first-order 2,590: 2,584 agree,
+  6 listed divergences; the 55 reviewer certificates as expected, their 28 closings accepted.
+- =gen_fuzz.py= (G2 condition 5): 40,000 seeds, half first-order, every mutation kind of the
+  condition, 1,326 + 846 capture cases; no disagreement. =cargo mutants=: as condition 1.
+- Triple verification of 18,055 accepted certificates: closing 18,051 (4: the G2 notice's case);
+  Rocq 17,861 confirmed, 58 with the =ex_intro= hint only, 131 export not supported, 1 listed
+  divergence, 0 suspect; Vampire 11,805 confirmed, 6,219 axioms contradict, 27 not first-order,
+  0 counter-models. Export trial rerun: 179 of G0's 200 compile as exported (G0: 17).
+- Suite on the Mac Mini with the new build: 5,210 passed, the 10 failures of G0.
+Open for the author (packet section 10): plan items 21 and 22; the =ex_intro= hint (a fourth
+header line?); subtraction left unsupported?; =kernel/HANDOFF.md=.
+Gate G3: PASS WITH CONDITIONS (=kernel/reviews/G3-review.md=, Fable, 2026-12-07; committed
+unchanged with its checks, 40 adversarial certificates (95 in all), the pending certificate
+=rename-own-unused-name= and plan items 24-27 in =d5235dc=). No wrong rule or verdict found.
+Condition 1 done (=d5235dc=); conditions 2 (generator) and 3 (triple check) are on M5.
+Open for the author (review section 3): plan items 21, 22, 24 (a renamed binder and its
+quantifier's other names), 25 (the Rocq exporter); =kernel/HANDOFF.md=.
+
+*** DONE Kernel M5: Python binding, parser switch, direct type check
+CLOSED: [2026-12-08 Tue]
+:PROPERTIES:
+:ID:             aida-kernel-python-binding
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         8:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-kernel-checker-first-order
+:OUTCOME:        The PyO3 module =aida_kernel= is built by =make kernel= and =make install=; =ACDC_PARSER= and =ACDC_TYPECHECK_ROUTE= switch the parser and the type check between Lark/replay, the kernel, and a shadow run that compares both.
+:VERIFY:         =make test-all= green with both switches on =shadow= and zero mismatches; the benchmark table of PLAN section 8 measured five times; gate G4 recorded as PASS.
+:END:
+
+Evidence (2026-12-07, =d5235dc=..; [[file:kernel/reviews/G4-packet.md][G4 packet]], =kernel/reviews/G4-evidence/=,
+=bench/kernel-2026-12/REPORT.org= section M5; Mac Mini, under the load of the DIREGA
+demonstrator).
+
+Gate G4 (2026-12-07): PASS WITH CONDITIONS ([[file:kernel/reviews/G4-review.md][review]]); the seven
+conditions done, evidence in [[file:kernel/reviews/G4-conditions.md][the conditions note]] and
+=kernel/reviews/G4-conditions/= (2026-12-08, =296197c= .. =39f9235= and the note's commit). They are the
+gate's record. In short: the direct route compares the sites and refuses a site without a
+proposition (plan items 28, 31 a); sorts written as Fellowship reads them; the wrapper reader
+reads as Lark does (480 s of generated texts and every sequence of four tokens, 0
+differences); both readers bound the depth of left chains (87 module cases, none ends the
+interpreter); =kernel/tools/route_mutants.py= with every shadow run (102,597 changed terms: the
+replay refuses and the kernel accepts 7, all with Fellowship accepting the steps and the sites
+agreeing; the wrong checker =lj-keeps-conclusions-in-t*e= noticed); the shadow suite with no
+mismatch log. The Mac Mini's release =aida-kernel= was stale from G2 condition 4 to G4 (=rsync -a=
+kept file times); every result that used it reran the same on a clean build, and
+=kernel/tools/source_stamp.py= now keys builds to the sources' contents.
+- The module =aida_kernel= (=make kernel=, PyO3, maturin), the wrapper's grammar read by the kernel
+  (=aida-elab/src/wrapper.rs=), =ACDC_PARSER= and =ACDC_TYPECHECK_ROUTE= (also =--parser=,
+  =--typecheck-route=) with shadow modes that fail a test on a difference.
+- The whole suite with the slow tests, both switches on shadow: no mismatch (548,069 texts,
+  7,838 type checks); only the 10 failures of G0. =make test=: 77.2 s by default, 17.5 s on the
+  kernel's routes, 90.1 s with both on shadow (medians of five).
+- The type check of the 44,969-node term: 0.58 s direct (the kernel 0.019 s) against 71.9 s by
+  replay; 12.3-15.2 us per node for k = 4..9.  Deep terms: a 100,000-node chain refused at the
+  reader's limit, 30,000 checked, no crash.  The 95 reviewer certificates the same through the
+  module as through =aida-kernel check=.
+- The two routes on 4,177 statements of 320 lk scripts: 4,119 accepted by both, 58 refused by
+  both, none by one only.  What remains of label/evaluate on the IRIS documents: the ADF solver
+  process (about 90 % on the larger two).
+- G3 conditions 2 and 3 done (=ad55e3f=, =fb48d58=, =2f253b6=); Rocq and Vampire on the Mac Mini
+  (plan item 27, =e82821d=).
+
+Beside M5, reported in the G4 packet (G3 review section 5):
+- Condition 2, the generator: the =lj= mutation at each of the four places where conclusions
+  are dropped (proof side of =μ=, of =μ'=, of =t*e=, the co-abstraction), counted per place;
+  statements with a quantifier over several names, none captured; binders whose first new
+  name is already free in the body. Evidence: 3,000 seeds give a disagreement for each of
+  =lj-keeps-conclusions-in-t*e=, =mutilde-term-keeps-conclusions-lj=,
+  =instance-drops-the-other-names= and =subst-variant-ignores-the-body= of
+  =kernel/reviews/G3-review-checks/hand_mutants.py=, and none for the unchanged checker.
+- Condition 3, the triple check: an absolute output folder; a missing export reported as
+  that, not as Fellowship's refusal; the whole triple check rerun on the Mac Mini (plan
+  item 27), its tables beside the MacBook's, differences explained.
+- Plan item 23: the binding must not end the interpreter on a 100,000-node chain (recursion
+  per level in the checker, substitution, comparison and release), with no new dependency
+  in =aida-kernel=; the signature copy of =check_statement= measured in the declaration
+  benchmark.
+- G4 packet (review section 7): the 95 reviewer certificates through the binding and the
+  command-line tool; the mutation table again if =aida-kernel= changes; the author's
+  decisions on review section 3 and what changed for each.
+
+*** DONE A sort that takes a function is declared with brackets in a debate's session
+CLOSED: [2026-12-08 Tue]
+:PROPERTIES:
+:ID:             aida-declaration-sort-brackets
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            1
+:EFFORT:         1:00
+:DEFERRALS:      0
+:OUTCOME:        =wrap/debate_session.declaration_command= writes a declared symbol's sort as Fellowship's language reads it, grouped with brackets (=[termf -> form] -> form=, not the wrapper's printing =(termf->form)->form=), so a registered debate in an lk document declaring such a symbol registers, and the kernel's direct route reads its declarations.
+:VERIFY:         =tests/test_kernel_binding.py::test_a_sort_taking_a_function_is_written_with_brackets= (=declaration_command=, a registered debate, both type-check routes); =kernel/reviews/G4-conditions/registered_fol.py= on the branch registers the debate.
+:END:
+
+Asked for by the author at G4 (plan item 31 b; G4 review 2.2). Done on =kernel-rewrite=
+(=39f9235=, with G4 condition 3: =core/ac/prop_render.sort_to_command=).
+
+*Live on =main=* (=5740a8a=, tested read-only 2026-12-08,
+=kernel/reviews/G4-conditions/registered-debate-main.log=): an lk document declaring
+=forallf : [termf -> form] -> form= and registering a debate that mentions it is refused at
+=cedat tempus.= ("=declare forallf : (termf->form)->form.= refused in its session: ... Parse
+error"); the same document with =forallf : termf -> form= registers. =lib/fol.fspy= cannot reach
+it (lj and minimal logic refuse debates first). Nothing was changed on =main=: *for the
+author:* take the fix to =main= before =kernel-rewrite= is merged, or wait for the merge.
+
+*** DONE Kernel M6: the environment moves to the kernel
+CLOSED: [2026-12-08 Tue]
+:PROPERTIES:
+:ID:             aida-kernel-environment
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         8:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-kernel-python-binding
+:OUTCOME:        =Document.env= holds the declarations, denials, theorems and logic; =declare=, =deny=, the logic head, =register=, =adopt=, registered debates and =qed= go through it; debate sessions use derived environments, with no child process under the kernel backend.
+:VERIFY:         =make test-all= green under =ACDC_BACKEND=shadow= with zero mismatches.
+:END:
+
+From the G2 review (2.6): =check_statement= trusts the referents it is given; =add_theorem=
+must refuse a statement with referents itself.
+
+Evidence (2026-12-08, =33b4d74= and =5f5533d=; Mac Mini; =kernel/reviews/G5-evidence/m6/=,
+=bench/kernel-2026-12/REPORT.org= section M6):
+- SPEC E.4: =aida_kernel.Kernel= (one per session, its store) and immutable =Env=: =command=
+  (A.7's declare and deny), =check=, =add_theorem= (accepted strict only; Referent_qed for a
+  statement with referents, as the G2 review asks; Instr_misuse for sites left),
+  =declarations=.  =aida-elab/src/docenv.rs=; =tests/test_kernel_env.py= (15).
+- =wrap/kernel_env.py=: =ACDC_BACKEND=fellowship|kernel|shadow= (=--backend=).  =Document.env=
+  follows the commands the session sends: declare and deny, the logic set at a document's
+  head, and every =qed= (the kernel checks Fellowship's final term and enters the theorem:
+  register, adopt, prove ... qed, raw theorem blocks).  Under =kernel= the document's
+  declarations are derived from it, in the order the payload's merge gives.  Debate sessions
+  share the session's kernel.  =tests/test_kernel_env_session.py= (5).
+- The whole suite with the slow tests: =ACDC_BACKEND=shadow= 5,683 passed, the 10 failures of
+  the default settings, no mismatch log, 6,604 environment comparisons the same (the one
+  "differ" in that run's counts is the planted difference of
+  =test_a_difference_is_recorded_once=, whose log is its own; the test now restores the
+  counts); =ACDC_BACKEND=kernel= 5,683 passed, the same 10 failures.
+- 3,200 declarations: the kernel's environment 0.061 s (target ≤ 1 s); through the wrapper
+  41.9 s / 44.3 s / 42.3 s (fellowship / shadow / kernel), Fellowship's time, since it still
+  receives every command; the same declarations on every setting.
+- *Deviation:* a debate session still starts its own Fellowship under =kernel=: its arguments
+  are registered by replaying their steps, which are Fellowship's until M7.  The plan's "no
+  child process under ACDC_BACKEND=kernel" is verified with M7's backend (G5: no =fsp=
+  started, asserted).
+
+*** DONE Kernel M7: the proof-state engine and the kernel backend
+CLOSED: [2026-12-08 Tue]
+:PROPERTIES:
+:ID:             aida-kernel-proof-steps
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         16:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-kernel-environment
+:OUTCOME:        =aida-proofstate= carries out the primitive steps; =KernelBackend= runs every command in process; goal display and messages come from the wrapper's tables; recordings hold proof states.
+:VERIFY:         Every step trace of the corpus replayed state by state; random step sequences agree with Fellowship; the suite and all scripts pass under =ACDC_BACKEND=kernel= with no =fsp= started and under =shadow= with zero mismatches; gate G5 recorded as PASS.
+:END:
+
+Plan (2026-12-08):
+1. =kernel/crates/aida-proofstate=: the steps of SPEC Part B on propositions as Fellowship
+   holds them (literal, D-01); a state is the term skeleton and a map from site to filling,
+   assembled on demand (PLAN section 8); goals, focus, marks (D-19), numbers, variables;
+   refusals with Part D's codes and wording.
+2. The module: =env.open(statement)= -> =ProofState=, =ps.step(command)=, =ps.state()= (the
+   fields of Fellowship's machine payload), =ps.qed()= -> =Env= (=add_theorem=).
+3. =kernel/tools/replay_engine.py=: every step trace of the corpus state by state (mode,
+   focus, goals with numbers, kinds, sides, propositions, hypotheses, conclusions,
+   variables as a set, the printed term's hash, messages); differences only where
+   DIVERGENCES lists one.
+4. =wrap/backends/kernel.py= (=KernelBackend=), =wrap/goal_display.py=, =wrap/messages.py=;
+   =ACDC_BACKEND=kernel= uses it with no =fsp= started (asserted), =shadow= compares the two
+   backends command by command.
+5. The printer mode that reproduces Fellowship's printing exactly (plan item 32 f).
+6. The suite under =kernel= and =shadow=, =make test-all=, random step sequences; then the
+   G5 packet (G4 review section 7; the G4 conditions review's remarks: =hand32.py= beside
+   every mutation run, =route_mutants.py --lk-in-lj= and "no mismatch log" with every shadow
+   run, clean builds keyed to the sources).
+Plan item 32 (d), the Rocq exporter, by M8; plan item 33 (=ab42c64=) for M8.
+
+Submitted for G5 review on 2026-12-08, implementation through =d8bfc95=.
+[[file:kernel/reviews/G5-packet.md][G5 packet]], [[file:bench/kernel-2026-12/REPORT.org][benchmarks]].
+The kernel, shadow and Fellowship full suites each passed 5,683 and failed the same ten
+baseline tests. All 335 scripts matched, with zero attempted Fellowship starts under kernel.
+Shadow compared 364,932 command replies and 6,491 environments with no mismatch log.
+Full replay: 18,033 identical, 33 documented divergences, one missing final reference state
+out of 18,067. Random sequences: 171,045 states, zero unexplained differences. The k=8
+median step was 16.17 µs and 3,200 declarations took 0.190 s. Two scripts timed out in the
+extended differential sweeps. Recording replay, debate inheritance, service options and
+human output are detailed in the packet. M7 remains DOING pending the independent G5 verdict.
+
+Gate G5: PASS WITH CONDITIONS ([[file:kernel/reviews/G5-review.md][review]]); the conditions are met
+([[file:kernel/reviews/G5-conditions.md][G5 conditions note]], evidence in =kernel/reviews/G5-conditions/=):
+the review and plan items 34 and 35 committed unchanged; seed 9155 is D-16 (first difference at
+step 22, hidden by quiet mode), the random sequences compare full states through a probe while
+quiet; D-16/D-21 is filed only by an exact prediction of both instances
+(=aida_kernel.instances=), and after D-18 the comparison drops the kernel's proof as Fellowship
+did and goes on: seeds 9000-13999, 4,850 of 5,000 compared to their end, no unexplained
+difference; the reviewer's wrong engine differs on 29 of 300 seeds; the four deferrals are tasks
+blocking M9 (=aida-kernel-recording-proof-state=, =aida-kernel-debate-derived-env=,
+=aida-kernel-proof-term-tree=, =aida-kernel-session-settings=). =DocEnv::enter_theorem= takes a
+=Checked= value only a successful check makes (finding 4).
+
+*** DONE Kernel M8: the background audit
+CLOSED: [2026-12-08 Tue]
+:PROPERTIES:
+:ID:             aida-kernel-audit
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         8:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-kernel-proof-steps id:aida-audit-architecture
+:OUTCOME:        The kernel's certificates are a kind of result of the general audit =wrap/audit/= (main, [[id:aida-audit-architecture]]): selected by hash, queued, and checked by a detached worker with Fellowship, Rocq and Vampire, registered as that kind's checks; outcomes are logged and contradictions raise the audit's alarms; README.md documents it.
+:VERIFY:         Unit tests per part; an end-to-end test at rate 1; three deliberately wrong kernels are each caught; a stalled worker never blocks a session; a report that goes to a GitHub issue carries no statement text; gate G6 recorded as PASS.
+:END:
+
+Amended 2026-12-08 at the author's request (plan item 33): the audit
+machinery - selection, queue, worker, log, reports, alarms, issues - is
+built once on main as [[id:aida-audit-architecture]] (that ID exists on
+main and resolves here once main is merged), with the two ADF solvers as
+its first client ([[id:aida-labeller-cross-audit]]). M8 merges main and
+adds the kernel's kind and its three checks; it does not build a second
+queue or worker. The audit's issue hook opens GitHub issues in the
+public repository rappatoni/fellowship-mod, so this kind's public body
+must leave out statement text (certificates contain it).
+
+The general audit landed on main at =076ba68= and was merged at =8a4b09d= after G5.
+M8 resumed 2026-12-08. Verify the certificate hooks and independent checks, correct
+the Rocq exporter and replay both candidate reference binaries before repinning.
+Record the three-backend suites, wrong-checker experiments and gate evidence for G6.
+
+G6 submitted 2026-12-08. See [[file:kernel/reviews/G6-packet.md][the packet and evidence]].
+All three backends had 6,156 passes and the same ten baseline failures. All three
+wrong kernels raised alarms. The corpus run checked 18,051 closings and Rocq
+confirmed 18,044 eligible exports. The two-hour route rerun left one script
+without comparisons and one group without a live Fellowship verdict.
+The independent reviewer passed G6 with conditions. Conditions 1–4 were implemented
+and checked on the Mini. See [[file:kernel/reviews/G6-conditions.md][the conditions note]] for the evidence and the author decision in plan item 36.
+
+*** DONE Kernel, deferred from M7: a recording completes from the proof state it holds
+CLOSED: [2026-12-08 Tue]
+:PROPERTIES:
+:ID:             aida-kernel-recording-proof-state
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            3
+:EFFORT:         6:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-kernel-proof-steps
+:OUTCOME:        Under the kernel backend an argument being recorded (=argument … dixi.=) holds the engine's proof state as a value: =dixi= completes from it with no replay of the steps, and abandoning a recording drops the value with no =discard theorem.= path; the Fellowship route keeps its behaviour.
+:VERIFY:         The suite and the scripts under =kernel=, =shadow= and =fellowship= with the same failures; a test counts the commands the engine receives at =dixi= (none replayed); the G7 packet reports it.
+:END:
+Started 2026-12-08 after the author accepted plan item 36 for version 1.
+Plan items 34 (a) and 35 (a); PLAN §4.2 ("a recording holds a proof state value"); deferred by
+the G5 packet (=a5c9a95=), accepted by the author at G5. Blocks M9.
+Done 2026-12-08: =Session::recording=, =Session::finish_recording= and =Session::snapshot= in
+=aida-proofstate= / =aida-kernel-py=; =wrap/prover.py=, =wrap/interpreter.py=, =wrap/registry.py=
+and =core/dc/argument.py= run kernel recordings in a private engine session, roll back failed
+live steps (including derived tactics), submit the assembled proof state directly at =dixi= / =qed=
+without replaying steps, and drop the private session on abandonment. Verified on the Mac Mini
+(=bench-out/m9/engine/final/=): =make kernel-check= exited 0; =tests/test_kernel_recording.py=
+and focused recording/syntax/service/debate tests passed (338 passed, 4 skipped, 1 xfailed);
+full suite passed 6,169 under each of =kernel=, =fellowship= and =shadow= with the exact 10 G6
+baseline failures, 163 skipped, 4 xfailed and zero shadow mismatches; =script_sweep.py= matched
+335/335 tracked scripts (all status (0, 0)), and all 335 passed under =shadow= with zero
+mismatches.
+
+*** DONE Kernel, deferred from M6/M7: a registered debate derives its environment from its parent's
+CLOSED: [2026-12-08 Tue]
+:PROPERTIES:
+:ID:             aida-kernel-debate-derived-env
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         4:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-kernel-proof-steps
+:OUTCOME:        Under the kernel backend a registered debate's session (=wrap/debate_session.py=) starts from an environment derived from its parent's (=Env= values, SPEC E.4) instead of replaying its declarations into a new engine session.
+:VERIFY:         =tests/test_debate_session.py= and =tests/test_registered_debate.py= under the three backends; a test shows no declaration replayed when a debate session starts; the G7 packet reports it.
+:END:
+Plan items 34 (b) and 35 (a); PLAN §4.2. Today (M7) a debate session under =kernel= is a second
+engine session in the same kernel (no process) that replays its spec. Blocks M9.
+Done 2026-12-08 (begun by Codex, finished by Claude Opus 5.5): =DocEnv::derive= /
+=Env.derive(selected, logic, minimal)= and =Kernel.session(env)= (SPEC E.4, E.5); a debate spec
+under =kernel= keeps the parent's =Env=, the selected =(name, kind)= and their commands
+(=shared=); the session starts from the derived environment and is sent only the spec's other
+declarations. =tests/test_debate_session.py= counts the commands the new engine receives: no
+declaration at a scoped debate's start, only =declare d__loc : (B).= for a registered one.
+Verified on the Mac Mini (=kernel/reviews/G7-evidence/derive/=): the whole suite 6,171 passed
+under each backend with the ten G6 failures, no shadow mismatch, 335/335 scripts the same.
+Mended at the cut-over (2026-12-08): the derived session listed its declarations by name, so
+the direct type check's certificate could declare a symbol before its sort; it lists them in the
+parent's order now (=kernel/reviews/G7-evidence/cutover/README.txt=).
+
+*** DONE Kernel, deferred from M7: the kernel backend hands over the term as a tree (proof-term-tree)
+CLOSED: [2026-12-08 Tue]
+:PROPERTIES:
+:ID:             aida-kernel-proof-term-tree
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            3
+:EFFORT:         6:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-kernel-proof-steps
+:OUTCOME:        The kernel backend's state carries =proof-term-tree= (PLAN §4.4): the term as the wrapper's tuple tree (SPEC E.2), so that =Argument._parse_proof_state= and the paths of a step parse no printed term under =kernel=.
+:VERIFY:         The suite under =kernel= with a guard that fails if the printed term is parsed on the path of a step; equivalence with the printed term on the corpus replay; the benchmarks of PLAN §8 again; the G7 packet reports it.
+:END:
+Plan items 34 (c) and 35 (a). Blocks M9.
+Done 2026-12-08: =aida-elab/src/tree.rs= builds the wrapper's tree (SPEC E.2) from the engine's
+term, with the reading rules of the wrapper's grammar; =Session.term_tree()= holds the term a
+reply printed (=TermTree.tuples()= builds the tree when asked); =ProverWrapper._attach_term_tree=
+puts it on each kernel reply's state as =proof-term-tree=; =Argument._state_body= reads it in
+=finish_proof= and =refuse_elim_on_derived= (SPEC E.5). =tests/conftest.py= fails a test that
+reads a printed term on the path of a step under =kernel=; =tests/test_kernel_term_tree.py=.
+Verified on the Mac Mini (=kernel/reviews/G7-evidence/tree/=): =replay_engine.py --trees= on the
+full corpus, 301,268 trees the same as the reading of the printed term and none different; the
+whole suite 6,177 passed under each backend with the ten G6 failures, no shadow mismatch,
+335/335 scripts the same; =bench/kernel-2026-12/m9_tree_bench.py=: a document check 0.037-0.046 s
+with the tree against 0.051-0.064 s reading the printed term, the same terms
+(=bench/kernel-2026-12/REPORT.org=, M9).
+
+*** DONE Kernel, deferred from M7: backend, parser and type-check route are settings of a session
+CLOSED: [2026-12-08 Tue]
+:PROPERTIES:
+:ID:             aida-kernel-session-settings
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         4:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-kernel-proof-steps
+:OUTCOME:        =ACDC_BACKEND=, =ACDC_PARSER= and =ACDC_TYPECHECK_ROUTE= are parameters of a session (the service and =acdc= options set them per session; the environment variables give the defaults), so that sessions on different backends can run side by side in one process (PLAN §4.4).
+:VERIFY:         A test runs a =fellowship= and a =kernel= session side by side in one process with the expected answers; the suite under the three backends; the G7 packet reports it.
+:END:
+Plan items 34 (d) and 35 (a). Today the switches are read from the process's environment. Blocks M9.
+Done 2026-12-08: =ProverWrapper= keeps =backend_mode=, =parser_route= and =typecheck_route= for its
+life (given, else ACDC_BACKEND, ACDC_PARSER, ACDC_TYPECHECK_ROUTE, else the defaults;
+=kernel_env.setting=); =setup_prover(backend=, parser=, typecheck_route=)= and =acdc='s options set
+them for the sessions made (the options no longer change the process's environment); debate
+sessions and isolated scripts take them over; the backend and the type-check route are read off
+the session, the parser through =core.ac.syntax.ROUTE=, set by =ProverWrapper.settings()= around
+each service call and each command of the interpreter. =tests/test_session_settings.py=.
+Verified on the Mac Mini (=kernel/reviews/G7-evidence/settings/=): the whole suite 6,181 passed
+under each backend with the ten G6 failures, no shadow mismatch, 335/335 scripts the same.
+
+*** DONE Kernel M9: cut-over to the kernel
+CLOSED: [2026-12-09 Wed]
+:PROPERTIES:
+:ID:             aida-kernel-cutover
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         8:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-kernel-audit id:aida-kernel-recording-proof-state id:aida-kernel-debate-derived-env id:aida-kernel-proof-term-tree id:aida-kernel-session-settings
+:OUTCOME:        The kernel backend, the direct type check, the kernel parser and the audit are the defaults; =fsp=, =pexpect= and =lark= are optional; =acdc --backend fellowship= keeps the old route whole and =make test-fellowship= tests it; the documentation says so.
+:VERIFY:         The suite passes under all three backends; final benchmarks and triple verification of the whole corpus recorded; gate G7 recorded as PASS; the author decides the merge.
+:END:
+Cut-over made 2026-12-08: the defaults are the kernel backend, its parser and the direct type
+check (=wrap/kernel_env.SWITCHES=); on the =fellowship= and =shadow= backends the parser and the
+type check default to Lark and the replay (the old route whole); =pexpect= and =lark= are the
+extra =fellowship=, =fsp= is looked for on the Fellowship route only; =make install-kernel=,
+=make test-fellowship=; README, =wrap/README.md=, =core/README.md=, =docs/dui-integration.md=.
+Verified on the Mac Mini (=kernel/reviews/G7-evidence/cutover/=): the whole suite 6,182 passed
+under the defaults, on the Fellowship route and under shadow, each with the ten G6 failures; no
+shadow mismatch; 335/335 scripts the same on both routes; an offline installation without
+=fsp=, =pexpect= and =lark= runs scripts, a debate and a service check on the kernel.
+2026-12-09: the final benchmarks meet every target of PLAN section 8
+(=bench/kernel-2026-12/REPORT.org=, M9 final); the wrong engine of G5 and the three wrong
+kernels of G6 are caught again on a fresh archive of =98a3f7c= (=kernel/reviews/G7-evidence/controls/=);
+the ten failing tests have one cause, a pinned negation wrapper (=G7-evidence/after/=); the
+triple verification of the whole corpus: 18,051 closed strict, Rocq 18,044 confirmed and 7 not
+checked by rule, Vampire 14,879 confirmed, none contradicting (=G7-evidence/triple/=). The G7
+packet: =kernel/reviews/G7-packet.md=.
+Gate G7 passed with conditions (=kernel/reviews/G7-review.md=); the conditions are met
+(=kernel/reviews/G7-conditions.md=, 2026-12-09): the audit bounds its cost (memory a tenth of
+the machine's per tool's process group, 30,000 nodes for the Fellowship check, 300 s per tool:
+the author's defaults), =make test-compare= (all three switches on shadow: no mismatch), a
+message when =aida_kernel= is missing, =wrap/kernel_env.py='s header. The merge into =main= is
+the author's decision; the proposals of packet section 11 and the open questions of section 10
+stay the author's.
+
+*** DONE Kernel plan item 37: the author's decisions on the divergences
+CLOSED: [2026-12-10 Thu]
+:PROPERTIES:
+:ID:             aida-kernel-divergence-decisions
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         8:00
+:DEFERRALS:      0
+:BLOCKED_BY:     id:aida-kernel-cutover
+:OUTCOME:        The kernel follows the author's decisions of 2026-12-09 on the divergences from Fellowship (=kernel/PLAN.md= item 37, =kernel/DIVERGENCES.org=): sameness up to bound names (D-01), one name per quantifier (D-02), a leaf's annotation checked (D-03), names kept with a warning (D-04, D-17), only types as sorts (D-05), =_= and taken names refused (D-06, D-08), =axiom= and =moxia= tied to the side (D-11), first-order quantifiers only (D-20); the audit, the comparison with Fellowship and the random step sequences check what they checked before.
+:VERIFY:         Review =kernel/reviews/P37-review.md= passed with conditions; the conditions met and recorded in =kernel/reviews/P37-conditions.md=; on the Mac Mini =make kernel-check= passes, the whole suite on the defaults, on the Fellowship route and compared has only the ten known failures and no mismatch, the wrong engine of G5 and the three wrong kernels of G6 are caught.
+:END:
+Implemented 2026-12-09 (=218b59c=, =63844a9=, =e44b20e=, =410dfec=, =afd093d=). The tasks to
+fix the same points in Fellowship are in =main='s =tasks.org= (uncommitted there). Review at
+=afd093d=: PASS WITH CONDITIONS (2026-12-09). Conditions, 2026-12-10: the review and its checks
+committed, the reviewer's 33 certificates held to their verdicts (=ada18b7=, =7f8ea7e=,
+=92c6dfe=); the audit hands Fellowship a certificate with literal leaves and one quantifier per
+name (=e5528ad=); D-01 and D-02 filed by prediction (=8681a9a=); the random sequences work again
+(=2d4710d=); README and =kernel/tools/axiom_moxia.py= (=844af3d=); one test for first-order
+quantifiers, the missed mutants tested, the hand-made and G6 wrong kernels up to date (=92c6dfe=,
+=156acd1=); after the conditions review, a leaf that differs otherwise left for Fellowship
+(=4dad781=), and the audit keeps a tool's result when macOS refuses to signal its finished process
+group (=924dbb5=). Verified on the Mac Mini (=kernel/reviews/P37-conditions.md=,
+=P37-conditions/mini/=): =make kernel-check= passes; the suite on the defaults, the Fellowship
+route and compared has the ten known failures and no mismatch; the reviewer's two theorems pass
+the audit with Fellowship and Rocq confirming; the three wrong kernels of G6 and the wrong engine
+of G5 are caught again; 335/335 scripts the same; benchmarks unchanged. The conditions review
+(=kernel/reviews/P37-conditions-review.md=) found them done. The local branch =demonstrator=
+(merged at =afd093d=) needs a second merge; the merge into =main= is the author's decision.
+
 ** BACKLOG Replace stepwise proof replay with certificate-oriented checking
 :PROPERTIES:
 :ID:             aida-certificate-checking-architecture
@@ -12998,7 +13666,8 @@ Questions the design has to answer:
 - delivery: a standalone HTML file opened like the PNGs today, or a view
   in the document UI.
 
-** BACKLOG Fellowship: fill a metavariable by path copying, not by rebuilding the proof term
+** DONE Fellowship: fill a metavariable by path copying, not by rebuilding the proof term
+CLOSED: [2026-12-06 Sun]
 :PROPERTIES:
 :ID:             aida-fsp-instantiate-path-copying
 :AREA:           phd
@@ -13013,6 +13682,18 @@ Questions the design has to answer:
 :OUTCOME:        =instantiate_in_t3rm= / =instantiate_in_context= / =instantiate_in_command= (wrap/fellowship/core.ml) return a node unchanged when nothing below it changed, so a tactic step allocates only along the path to the filled metavariable and the time per replay step no longer grows with the size of the proof term.
 :VERIFY:         bench/perf-2026-11/scripts/replay_scale.py 7 8 9 shows round trips per step that stay flat between the start and the middle of the replay (measured with the prototype: 275 -> 289 µs at k = 8, against 302 -> 636 µs before); every replay still passes the type check; Fellowship's tests and the AIDA suite pass with the rebuilt fsp.
 :END:
+
+Evidence against VERIFY (2026-12-06, branch =kernel-rewrite=, kernel M0;
+=kernel/reviews/G0-packet.md=, =bench/kernel-2026-12/baselines-m0.org=):
+- =core-pathcopy.patch= applied to =wrap/fellowship/core.ml=; native build
+  =fsp= SHA-256 =fd2f50b4113d93661c4e84deb5b9be303c869e234523d54eb24c746db8bd03e1=.
+- replay_scale.py 4 ... 9, five runs: round trips per step at the start / middle
+  of the k = 8 replay 330 / 351 µs (wrapper defaults) and 329 / 353 µs (=PX_FIX=1=),
+  against 302 / 636 µs before; Fellowship's part at k = 9 18.1 s with =PX_FIX=1=.
+- Every replay passed the type check (node and step counts identical in all runs).
+- The full suite against the rebuilt =fsp= has the same per-test outcomes as against
+  =main='s bytecode build (5313 passed; the 10 failures already on =main=). Fellowship
+  has no test directory in this tree (=wrap/fellowship/Makefile= =tests= finds none).
 
 Found 2026-11-13 (bench/perf-2026-11/REPORT.org, section 2). The function fills one
 metavariable but walks the whole proof term and allocates a new copy of
@@ -13029,7 +13710,8 @@ position. Related: the per-step list work over all open goals
 grows with the number of open goals (1,021 at k = 8); not separately
 measured.
 
-** BACKLOG Build fsp as native code
+** DONE Build fsp as native code
+CLOSED: [2026-12-06 Sun]
 :PROPERTIES:
 :ID:             aida-fsp-native-build
 :AREA:           phd
@@ -13044,6 +13726,19 @@ measured.
 :OUTCOME:        =make -C wrap/fellowship= (and =make install=) build Fellowship with ocamlopt (=make nc=) wherever a native compiler is available, falling back to bytecode with a message otherwise; README.md says which build is used.
 :VERIFY:         =head -c 2 wrap/fellowship/fsp= is no longer =#!=; the final 8.2 MB snapshot of replay_scale.py at k = 8 takes ~1.4 s instead of ~9 s; Fellowship's tests and the AIDA suite pass with the native fsp.
 :END:
+
+Evidence against VERIFY (2026-12-06, branch =kernel-rewrite=, kernel M0;
+=kernel/reviews/G0-packet.md=):
+- =wrap/fellowship/Makefile='s default target builds native code when =ocamlopt= is
+  found, bytecode with a message otherwise; =make install= builds it (=make fsp=,
+  kept as tracked when no OCaml compiler exists); README.md says which build is made.
+- =head -c 2 wrap/fellowship/fsp= is the Mach-O magic, not =#!=.
+- The final 8.2 MB snapshot of replay_scale.py at k = 8: 0.93 s (0.92 - 1.00, five
+  runs) with the pexpect fix (=PX_FIX=1=), as in the report's 0.9 s for native with
+  path copying; 12.6 s with the wrapper's defaults, where pexpect's read dominates
+  ([[id:aida-pexpect-read-window]] stays open).
+- The suite passes against it with the same per-test outcomes as against the
+  bytecode build; two clean rebuilds give the same SHA-256.
 
 Found 2026-11-13 (bench/perf-2026-11/REPORT.org): OCamlMakefile's default target is
 =byte-code=, so =fsp= runs under =ocamlrun= (=#!/opt/homebrew/bin/ocamlrun-a104=).

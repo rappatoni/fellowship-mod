@@ -1,0 +1,14 @@
+aida-certificate 1
+id 8c1aa4eb8aef5167
+logic lk minimal
+declare A : bool.
+declare k1 : (true).
+declare k2 : (A -> true).
+statement antitheorem k4 : (false).
+side refutation
+term-origin fellowship
+term ;:'thesis:false.<thesis:false:1?>
+verdict accepted
+site 1 obligation left : hyps  ; ccls  ; vars  ; false
+refused-step 1 Minimal_undef `elim.` : Nothing to do in minimal logic.
+refused-step 2 Instr_misuse `qed.` : Tut tut tut. Finish the proof before issuing instructions!

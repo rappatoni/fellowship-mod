@@ -1,0 +1,18 @@
+aida-certificate 1
+id 90e96a65eba9e0ef-closed
+logic lj full
+declare iota : type.
+declare farmer, donkey : iota -> bool.
+declare has, bites : iota -> iota -> bool.
+declare refq_c : iota.
+declare refq_d : iota.
+declare site_1_1 : (farmer[refq_c]-donkey[refq_d]->false).
+declare site_1_2_1_2_1_1_1 : ((farmer[refq_c]-donkey[refq_d]->false)->donkey[refq_d]).
+declare site_1_2_1_2_1_2 : ((farmer[refq_c]-donkey[refq_d]->false)->farmer[refq_c]).
+declare site_1_2_1_2_2 : ((farmer[refq_c]-donkey[refq_d]->false)->(farmer[refq_c]-donkey[refq_d]->false)->false).
+declare site_1_2_2 : ((farmer[refq_c]-donkey[refq_d]->false)->(farmer[refq_c]-donkey[refq_d]->false)->false).
+statement theorem typecheck_issue_c_iota_d_iota_farmer_c_donkey_d_closed : (farmer[refq_c]-donkey[refq_d]->false).
+side proof
+term-origin caller
+term ;:alt1:farmer refq_c-donkey refq_d->false.<;:k_site_1_1:farmer refq_c-donkey refq_d->false.<site_1_1:farmer refq_c-donkey refq_d->false:k_site_1_1>:farmer refq_c-donkey refq_d->false:;:'b1:farmer refq_c-donkey refq_d->false.<;:_:farmer refq_c-donkey refq_d->false.<b1:farmer refq_c-donkey refq_d->false:;:'_:farmer refq_c-donkey refq_d->false.<(;:k_site_1_2_1_2_1_1_1:donkey refq_d.<site_1_2_1_2_1_1_1:(farmer refq_c-donkey refq_d->false)->donkey refq_d:b1*k_site_1_2_1_2_1_1_1>*_F_)*;:k_site_1_2_1_2_1_2:farmer refq_c.<site_1_2_1_2_1_2:(farmer refq_c-donkey refq_d->false)->farmer refq_c:b1*k_site_1_2_1_2_1_2>:farmer refq_c-donkey refq_d->false:;:'x_site_1_2_1_2_2:farmer refq_c-donkey refq_d->false.<site_1_2_1_2_2:(farmer refq_c-donkey refq_d->false)->(farmer refq_c-donkey refq_d->false)->false:b1*x_site_1_2_1_2_2*_F_>>>:farmer refq_c-donkey refq_d->false:;:'x_site_1_2_2:farmer refq_c-donkey refq_d->false.<site_1_2_2:(farmer refq_c-donkey refq_d->false)->(farmer refq_c-donkey refq_d->false)->false:b1*x_site_1_2_2*_F_>>>
+verdict accepted strict

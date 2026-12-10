@@ -1,0 +1,17 @@
+18068 trace file(s): 2911 proposition(s), 71785 proof term(s), 13396 command(s)
+    13327  commands: read by both
+       69  commands: refused by both
+    19982  generated proof: same tree
+        5  generated proof: several readings (Fellowship's printing, SPEC C.3)
+    11200  generated prop: same tree
+    91769  printing proof: byte-identical
+        3  printing proof: outside the kernel's language (L(..), R(..), proof pairs)
+    14111  printing prop: byte-identical
+        2  traces proof: Lark cannot read (a binder annotated with bool or type, which Lark reads as a proposition)
+       18  traces proof: Lark cannot read (conjunction or disjunction)
+        3  traces proof: outside both languages (L(..), R(..), proof pairs)
+    71762  traces proof: same tree
+        8  traces prop: Lark cannot read (conjunction or disjunction)
+     2903  traces prop: same tree
+0 failure(s)
+$PY kernel/tools/parse_diff.py $B kernel/corpus-full/traces  --generated 2000  3719.10s user 11.04s system 851% cpu 7:18.01 total

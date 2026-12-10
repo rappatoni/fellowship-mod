@@ -1,0 +1,17 @@
+(* aida-certificate 0 *)
+(* id: 5a93db7376ee55e7 *)
+(* outcome: accepted *)
+(* side: proof; logic: lj; fragment: propositional *)
+(* first recorded by: kernel/tests/adversarial/steps/09-rebinding-in-lj.fsp#lj *)
+(* expected-term: ;:thesis:A->A.<;:k:A->A.<\k:A.?1.1.1||1.2?>||thesis> *)
+(* expected-site: 1.1.1 goal rhs A *)
+(* expected-site: 1.2 goal lhs A->A *)
+lj.
+full.
+declare A : bool.
+declare N : type.
+declare P : N -> bool.
+theorem r1 : (A -> A).
+cut (A -> A) k.
+elim k.
+(* discard theorem. *)

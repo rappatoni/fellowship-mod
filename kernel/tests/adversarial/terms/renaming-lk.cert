@@ -1,0 +1,10 @@
+aida-certificate 1
+id renaming-lk
+logic lk full
+declare N : type.
+declare R : N -> N -> bool.
+declare ax : (forall x:N, exists y:N, R [x] [y]).
+statement theorem t : (forall y:N, exists z:N, R [y] [z]).
+side proof
+term \y:N.;:k:exists z:N,R y z.<ax:forall x:N,exists y:N,R x y:y*(w:N).;:'h:R y w.<(w,h):exists z:N,R y z:k>>
+verdict accepted strict

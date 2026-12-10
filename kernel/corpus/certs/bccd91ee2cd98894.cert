@@ -1,0 +1,14 @@
+aida-certificate 1
+id bccd91ee2cd98894
+logic lk full
+declare i : type.
+declare P, Q : i -> bool.
+declare upd : i -> bool -> bool.
+declare c : i.
+declare B : bool.
+statement theorem u : (upd[c][B]).
+side proof
+term-origin fellowship
+term ;:thesis:upd c B.<?1:upd c B:thesis>
+verdict accepted
+site 1 obligation right : hyps  ; ccls  ; vars  ; upd c B

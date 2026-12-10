@@ -1,0 +1,24 @@
+(* aida-certificate 0 *)
+(* id: 28a86610c0a4ba46 *)
+(* outcome: accepted *)
+(* side: proof; logic: lj minimal; fragment: propositional *)
+(* first recorded by: variant:bf703f0c219e00a2#lj-minimal *)
+(* expected-term: ;:thesis:P.<;:alt:P.<!1.1||;:'b:P.<;:_:P.<b||1.2.1.2!>||;:'_:P.<b||alt>>>||thesis> *)
+(* expected-site: 1.1 delegation rhs P *)
+(* expected-site: 1.2.1.2 delegation lhs P *)
+lj.
+minimal.
+declare P:bool.
+theorem s1 : (P).
+cut (P) alt.
+by default.
+next.
+cut (P) b.
+cut (P) _.
+axiom b.
+by default.
+next.
+cut (P) _.
+axiom b.
+moxia alt.
+(* discard theorem. *)

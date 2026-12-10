@@ -1,0 +1,15 @@
+aida-certificate 1
+id 68675c0a2fa5e124
+logic lk full
+declare A, B : bool.
+declare N : type.
+declare c : N.
+declare P : N -> bool.
+declare R : N -> N -> bool.
+statement theorem f4 : (forall x,x:N, R[x][x]).
+side proof
+term-origin fellowship
+term ;:thesis:forall x,x:N,R x x.<?1:forall x,x:N,R x x:thesis>
+verdict accepted
+site 1 obligation right : hyps  ; ccls  ; vars  ; forall x,x:N,R x x
+refused-step 1 Name_clash `elim.` : Symbols named x,x are already defined. Be more imaginative !

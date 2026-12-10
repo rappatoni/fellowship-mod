@@ -1,0 +1,15 @@
+minimal.
+declare S : type.
+declare c : S.
+declare P, Q : S -> bool.
+theorem typecheck_dual_closed : ((P[c]-(exists x:S,P[x]))->false).
+elim z_refuted.
+cut (P[c]-(exists x:S,P[x])) k_refuted.
+axiom z_refuted.
+elim h.
+cut (exists x:S,P[x]) a.
+elim [c].
+axiom a.
+moxia h.
+qed.
+checkout proof term coq.
