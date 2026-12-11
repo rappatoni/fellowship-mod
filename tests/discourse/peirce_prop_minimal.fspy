@@ -1,0 +1,26 @@
+# Propositional Peirce as a debate of minimal arguments (every
+# continuation used exactly once) and a dual-minimal counterargument
+# (every hypothesis used exactly once): no ex falso anywhere.
+# s1 owes P under f; p2 gives P from the lemma (P->Q)->P, which f
+# captures, owing P->Q; c attacks the lemma, and its lambda
+# (lambda p. mu m:Q.<p || P?>, m unused) supports P->Q: the weakening
+# on Q that Peirce's law needs, which dual-minimality allows in a
+# counterargument. s1 evaluates to the classical proof term.
+lk.
+declare P,Q : bool.
+argument s1 : (((P -> Q)->P)->P).
+elim f.
+dixi.
+argument p2 : (P).
+cut ((P -> Q)->P) alpha.
+next.
+elim.
+next.
+moxia alpha.
+dixi.
+counterargument c : ((P->Q)->P).
+elim.
+elim p.
+cut (P) m.
+axiom p.
+dixi.

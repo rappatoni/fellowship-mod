@@ -286,6 +286,87 @@ def test_the_drinker_is_a_debate_that_presumes_nothing_classical():
         prover.close()
 
 
+# -- classical principles from minimal arguments -------------------------------------
+
+def unused_binders(body, anti):
+    """The binders that keep a pure-level term from being minimal: in an
+    argument a continuation binder, in a counterargument a hypothesis
+    binder, that is ``_`` or bound but never used ("exactly once", COMMA
+    2026; the pure level of core/dc/discipline.py asks at most once)."""
+    from core.ac.ast import ProofTerm
+    from core.dc.discipline import (CONTINUATION, HYPOTHESIS, binder_name,
+                                    _children, _occurrences)
+    binders, var_type = HYPOTHESIS if anti else CONTINUATION
+    found = []
+
+    def walk(node):
+        if not isinstance(node, ProofTerm):
+            return
+        if isinstance(node, binders):
+            name = binder_name(node)
+            if name == "_" or not any(_occurrences(child, name, var_type, binders)
+                                      for child in _children(node)):
+                found.append(name)
+        for child in _children(node):
+            walk(child)
+
+    walk(body)
+    return found
+
+
+@pytest.mark.parametrize("fixture, target, shape", [
+    # λf. μg.<f || (λp. μm:Q.<p || g>) * g>
+    ("peirce_prop_minimal.fspy", "s1",
+     r"λf:\(P->Q\)->P\.μ(\w+):P\.<f:\(P->Q\)->P\|\|λ(\w+):P\.μ\w+:Q\.<\2:P\|\|\1:P>\*\1:P>"),
+    # the same under λz
+    ("peirce_fo_minimal.fspy", "s1",
+     r"λz:Pub\.λf:\(Dr z->Q\)->Dr z\.μ(\w+):Dr z\.<f:\(Dr z->Q\)->Dr z\|\|"
+     r"λ(\w+):Dr z\.μ\w+:Q\.<\2:Dr z\|\|\1:Dr z>\*\1:Dr z>"),
+    # μa.<(c, λh. λy. μk.<(y, λd. μm:A.<d || k>) || a>) || a>
+    ("drinker_minimal.fspy", "pd",
+     r"μ(\w+):exists x:Pub,Dr x->\(forall y:Pub,Dr y\)\.<\(c,λ\w+:Dr c\.λy:Pub\.μ(\w+):Dr y\."
+     r"<\(y,λ(\w+):Dr y\.μ\w+:forall y:Pub,Dr y\.<\3:Dr y\|\|\2:Dr y>\)\|\|"
+     r"\1:exists x:Pub,Dr x->\(forall y:Pub,Dr y\)>\)\|\|\1:"),
+])
+def test_classical_principles_from_minimal_arguments(fixture, target, shape):
+    """Peirce's law (propositional, first-order) and the drinker as debates
+    whose arguments are minimal and counterarguments dual-minimal: no ex
+    falso.  The weakening the classical proof needs (an unused continuation
+    of type Q, or A) sits in a counterargument's lambda, which
+    dual-minimality allows; the debate evaluates to the classical proof."""
+    from core.dc.discipline import violations
+    prover, svc, report = session((DISCOURSE / fixture).read_text())
+    try:
+        assert report.ok
+        for name, argument in prover.arguments.items():
+            anti = bool(getattr(argument, "is_anti", False))
+            assert violations(argument.body, anti) == [], name
+            assert unused_binders(argument.body, anti) == [], name
+        cls, nf = evaluated(svc, target)
+        assert cls == "value"
+        assert re.search(shape, nf), nf
+        assert not referents_in(nf)
+    finally:
+        prover.close()
+
+
+def test_classical_principles_need_the_counterarguments():
+    """Without the dual-minimal counterarguments nothing supplies the
+    weakening, and the debates stay open."""
+    for fixture, target, drop in (("peirce_prop_minimal.fspy", "s1", ("c",)),
+                                  ("drinker_minimal.fspy", "pd", ("cd", "cz")),
+                                  ("drinker_minimal.fspy", "pd", ("cz",))):
+        text = (DISCOURSE / fixture).read_text()
+        for name in drop:
+            text = re.sub(r"\ncounterargument %s :.*?\ndixi\.\n" % name, "\n", text, flags=re.S)
+        prover, svc, report = session(text)
+        try:
+            assert report.ok
+            assert evaluated(svc, target)[0] == "open", (fixture, drop)
+        finally:
+            prover.close()
+
+
 def test_the_shared_route_refuses_a_referent_debate_with_a_pointer():
     prover, svc, _report = session((DISCOURSE / "peirce_fo.fspy").read_text(), pipeline="shared")
     try:

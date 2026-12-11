@@ -139,7 +139,10 @@ KNOWN["value => IN"] |= {("drinker_referent.fspy", text, "skeptical")
 KNOWN["value => IN"] |= {(fixture, text, "skeptical")
                          for fixture, text in (
                              ("drinker_referent.fspy", f"issue :[y?:Pub] ⊢ {DRINKER}"),
-                             ("drinker_referent.fspy", f"issue :[y?:Pub] ⊢ {PEIRCE}"))}
+                             ("drinker_referent.fspy", f"issue :[y?:Pub] ⊢ {PEIRCE}"),
+                             # first-order Peirce with Q := forall y, Dr y, owed by L
+                             ("drinker_minimal.fspy", "issue :[y?:Pub] ⊢ forall z:Pub,"
+                              "((Dr z->(forall y:Pub,Dr y))->Dr z)->Dr z"))}
 #: (peirce_fo_lemma's [?x:Pub] ⊢ forall z:Pub,Dr z->Dr z left with decision 1,
 #: 2026-11-27.  The drinker's entries are statements under the binder entry
 #: y?, which require_witnesses still owes: decision 1 is about ? parameters.)

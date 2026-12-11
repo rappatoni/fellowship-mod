@@ -17148,3 +17148,98 @@ name is right); the code name =presumption= for the delegation kind (the
 author treats the words as interchangeable); ordinary "by default" for
 an option's default value; the closed records of tasks.org, which stay
 as written.
+
+** BACKLOG Investigate: a lemma written as a lambda under a referent is not captured, so first-order Peirce stays open
+:PROPERTIES:
+:ID:             aida-fo-lambda-lemma-not-captured
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         2:00
+:DEFERRALS:      0
+:OUTCOME:        Either the first-order debate below evaluates to the classical proof as its propositional counterpart does, or the difference is recorded as intended with its reason (the author's decision); the cause is named in the code.
+:VERIFY:         The reproduction (tests/discourse/peirce_fo_minimal.fspy with p2's =next.= after the cut replaced by =elim g. next.=) gives =evaluate s1= a VALUE, or a test pins the decided result; the suite passes.
+:END:
+
+Found 2026-12-11 while checking whether Peirce's law needs a non-minimal
+argument (tests/discourse/peirce_prop_minimal.fspy, peirce_fo_minimal.fspy).
+p2 gives P from the lemma (P->Q)->P, owing P->Q. With the lemma written
+as a lambda (=cut ((P -> Q)->P) alpha. elim g. next. elim. next. moxia alpha.=,
+term =μalpha:P.<λg:P->Q.?P || ?(P->Q)*alpha>=) the propositional debate
+is a VALUE: the lemma is expanded as a node, attacked by c and captured
+by s1's =f=. Under =forall z=, with p2 and c stated for the referent
+=?x=, the same debate is OPEN (=?OUT=): the unfold trace shows
+"Dr z[t] captured as 'b2'" - the lambda's inner site is captured by the
+scaffold's binder of =Dr z=, the lemma =(Dr z->Q)->Dr z= is neither
+expanded nor captured by =f=, and c attacks nothing. With the lemma
+owed as an open site (=next.= instead of =elim g. next.=) both debates
+are VALUEs; the fixtures use that form.
+
+Suspected cause, unchecked: [[id:aida-fo-open-source-horn]] keeps a horn
+in its argument when its content mentions a first-order variable bound
+above it; read at =z=, the lambda's =?x= is that variable. If so, the
+question for the author is whether a horn whose statement a binder in
+scope stands for should still be captured.
+
+** BACKLOG Investigate: a lambda horn whose body is a pair is refused, "root proposition missing"
+:PROPERTIES:
+:ID:             aida-lambda-horn-root-proposition-missing
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         2:00
+:DEFERRALS:      0
+:OUTCOME:        The argument below is registered (or refused with a reason that names a rule of the pure level), and the cause is named: whether enrichment leaves the lambda without a proposition (mechanism B of tests/test_adequacy.py, "a pair directly under a lambda has no proposition") or the horn rule should not expose it.
+:VERIFY:         The reproduction registers on the shared and the unfolded pipeline; added to tests/discourse/drinker_minimal.fspy in place of L and pd it evaluates to the drinker's classical proof; a test pins it; the suite passes.
+:END:
+
+Found 2026-12-11 (with [[id:aida-fo-lambda-lemma-not-captured]]). The
+drinker as one minimal argument: its enriched term is the intended one,
+=μal.<?PD || λk.(c, λh.λy.μbe.<?PZ || y*λn.μbe2.<k || (y,n)*y*be2>*be>)*al>=,
+but registration fails on both pipelines with "'m' cannot be added to
+the document graph: Edge 'm.λ1': root proposition missing; run
+enrichment first." (core/dc/debate_graph.py, the side of a horn's
+root). The horn =λk.(c, ...)= is a lambda whose body is a pair; a
+lambda with a site for its body (=λk:B.?A=) registers. Split into the
+lemma L : (D -> A) -> D and pd, as in drinker_minimal.fspy, it works.
+
+Reproduction (D = =exists x:Pub, Dr [x] -> (forall y:Pub, Dr [y])=,
+A = =forall y:Pub, Dr [y]=):
+
+#+begin_example
+lk.
+declare Pub : type.
+declare c : Pub.
+declare Dr : Pub -> bool.
+argument m : (exists x:Pub, Dr [x] -> (forall y:Pub, Dr [y])).
+cut ((((exists x:Pub, Dr [x] -> (forall y:Pub, Dr [y])) -> (forall y:Pub, Dr [y])) -> (exists x:Pub, Dr [x] -> (forall y:Pub, Dr [y]))) -> (exists x:Pub, Dr [x] -> (forall y:Pub, Dr [y]))) al.
+next.
+elim.
+elim k.
+elim [c].
+elim h.
+elim y.
+cut (forall z:Pub, ((Dr [z] -> (forall y:Pub, Dr [y])) -> Dr [z]) -> Dr [z]) be.
+next.
+elim [y].
+elim.
+elim n.
+cut ((exists x:Pub, Dr [x] -> (forall y:Pub, Dr [y])) -> (forall y:Pub, Dr [y])) be2.
+axiom k.
+elim.
+elim [y].
+axiom n.
+elim [y].
+moxia be2.
+moxia be.
+moxia al.
+dixi.
+#+end_example

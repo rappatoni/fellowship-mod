@@ -1,0 +1,28 @@
+# First-order Peirce as a debate of minimal arguments and a dual-minimal
+# counterargument: peirce_prop_minimal.fspy under forall z, with p2 and c
+# stated for the referent ?x, which stands for z at s1's site. p2 owes
+# its lemma as an open site (next.); written as a lambda (elim g. next.)
+# the debate stays open (tasks.org, aida-fo-lambda-lemma-not-captured).
+lk.
+# Referents are instantiated on the unfolded route only, for now.
+pipeline unfolded.
+declare Pub : type.
+declare Dr : Pub -> bool.
+declare Q : bool.
+argument s1 : (forall z:Pub, ((Dr [z] -> Q) -> Dr [z]) -> Dr [z]).
+elim z.
+elim f.
+dixi.
+argument p2 : (Dr [?x]).
+cut ((Dr [?x] -> Q) -> Dr [?x]) alpha.
+next.
+elim.
+next.
+moxia alpha.
+dixi.
+counterargument c : ((Dr [?x] -> Q) -> Dr [?x]).
+elim.
+elim p.
+cut (Dr [?x]) m.
+axiom p.
+dixi.

@@ -1,0 +1,67 @@
+# The drinker paradox, D = exists x, Dr x -> forall y, Dr y, as a debate
+# of minimal arguments and dual-minimal counterarguments: no ex falso and
+# no false; Peirce's law is used with Q := A = forall y, Dr y, twice.
+# pd evaluates to the classical proof term
+# (c, λh. λy. μk.<(y, λd. μm:A.<d || k>) || a>), a used twice.
+# - L: given k : D -> A, D with witness c; each Dr y by first-order
+#   Peirce at y, whose premise is k applied to (y, n), at y.
+# - pd and cd: Peirce at D inlined - D from L, owing D -> A, which cd's
+#   lambda supplies (its continuation mm unused, the weakening on A).
+# - sz, pz, cz: first-order Peirce at Dr z, as in peirce_fo_minimal.fspy.
+# Written as one argument (L's lambda inside pd) the drinker is refused
+# (tasks.org, aida-lambda-horn-root-proposition-missing).
+lk.
+# Referents are instantiated on the unfolded route only, for now.
+pipeline unfolded.
+declare Pub : type.
+declare c : Pub.
+declare Dr : Pub -> bool.
+argument L : (((exists x:Pub, Dr [x] -> (forall y:Pub, Dr [y])) -> (forall y:Pub, Dr [y])) -> (exists x:Pub, Dr [x] -> (forall y:Pub, Dr [y]))).
+elim k.
+elim [c].
+elim h.
+elim y.
+cut (forall z:Pub, ((Dr [z] -> (forall y:Pub, Dr [y])) -> Dr [z]) -> Dr [z]) be.
+next.
+elim [y].
+elim.
+elim n.
+cut ((exists x:Pub, Dr [x] -> (forall y:Pub, Dr [y])) -> (forall y:Pub, Dr [y])) be2.
+axiom k.
+elim.
+elim [y].
+axiom n.
+elim [y].
+moxia be2.
+moxia be.
+dixi.
+argument pd : (exists x:Pub, Dr [x] -> (forall y:Pub, Dr [y])).
+cut (((exists x:Pub, Dr [x] -> (forall y:Pub, Dr [y])) -> (forall y:Pub, Dr [y])) -> (exists x:Pub, Dr [x] -> (forall y:Pub, Dr [y]))) alpha.
+next.
+elim.
+next.
+moxia alpha.
+dixi.
+counterargument cd : (((exists x:Pub, Dr [x] -> (forall y:Pub, Dr [y])) -> (forall y:Pub, Dr [y])) -> (exists x:Pub, Dr [x] -> (forall y:Pub, Dr [y]))).
+elim.
+elim p.
+cut (exists x:Pub, Dr [x] -> (forall y:Pub, Dr [y])) mm.
+axiom p.
+dixi.
+argument sz : (forall z:Pub, ((Dr [z] -> (forall y:Pub, Dr [y])) -> Dr [z]) -> Dr [z]).
+elim z.
+elim f.
+dixi.
+argument pz : (Dr [?x]).
+cut ((Dr [?x] -> (forall y:Pub, Dr [y])) -> Dr [?x]) alpha.
+next.
+elim.
+next.
+moxia alpha.
+dixi.
+counterargument cz : ((Dr [?x] -> (forall y:Pub, Dr [y])) -> Dr [?x]).
+elim.
+elim p.
+cut (Dr [?x]) mm.
+axiom p.
+dixi.
