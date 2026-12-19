@@ -14257,6 +14257,65 @@ Causes:
 Out of scope: deleting a debate that is already closed, which raises its
 own questions (citations of it, a registered debate's extensions).
 
+** BACKLOG A debate opened by an argument with an open choice fails to type-check
+:PROPERTIES:
+:ID:             aida-debate-open-choice-undefined
+:AREA:           phd
+:PROJECT:        aida
+:REPO:           AIDA
+:IMPORTANT:      yes
+:URGENT:         no
+:EISENHOWER:     Q2
+:ICK:            2
+:EFFORT:         3:00
+:DEFERRALS:      0
+:OUTCOME:        A debate whose move is an argument with an open choice (=argument decision : [?o:Order] (exists o:Order, Lawful [o]). elim [?o]. dixi.=) type-checks, evaluates and draws as the argument does when evaluated on its own, with its witness chosen by the debate; or the refusal says that open choices are not supported in debates and why.
+:VERIFY:         The reproduction below, as a test fixture, evaluates the debate =d= to the value =evaluate decision.= gives, =(o1, !IN:Lawful o1)=, on the kernel and on the Fellowship route; the IRIS court-order debate (below) evaluates to the witness =o_entry=.
+:END:
+
+Found 2026-12-19 (AI-recorded) while putting IRIS's court-order example
+(branch iris-experiment, =lib/iris_experiment/rq4-6-7-metanorm.org=,
+layer 2b, block =orders=) into one debate with =meta_c='s moves. Every
+such debate, closed or open, is refused at the type check, even with
+only the order arguments as moves.
+
+Reproduction on main (e475415), with both backends:
+
+#+begin_src fspy
+pipeline unfolded.
+declare Order : type.
+declare o1, o2 : Order.
+declare Lawful : Order -> bool.
+
+argument l1 : (Lawful [o1]).
+by default.
+dixi.
+
+argument decision : [?o:Order] (exists o:Order, Lawful [o]).
+elim [?o].
+dixi.
+
+evaluate decision.
+
+debate pro closed d : (exists o:Order, Lawful [o]).
+decision.
+l1.
+cedat tempus.
+evaluate d.
+#+end_src
+
+- =evaluate decision.=: VALUE, =μdecision:exists o:Order,Lawful
+  o.<(o1,!IN:Lawful o1)||decision:exists o:Order,Lawful o>=.
+- the debate: "Type check failed for debate 'd': the kernel refused
+  the unfolded term for 'd': refused Undefined at 2.2.1.1.1"; with
+  =ACDC_BACKEND=fellowship=: "Fellowship rejected the unfolded term for
+  'd': Symbol ?o undefined". The open choice =?o= is not bound in the
+  debate's unfolded term, while the argument's own unfolding binds it
+  (the witness scaffold).
+- Without =pipeline unfolded.=, =evaluate decision.= is refused as
+  designed ("reaches a statement with a discourse referent, which only
+  the unfolded route instantiates").
+
 ** BACKLOG Document, and let authors state, the order of a witness scaffold's candidates
 :PROPERTIES:
 :ID:             aida-witness-candidate-order
